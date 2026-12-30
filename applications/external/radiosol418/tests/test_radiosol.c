@@ -13,8 +13,14 @@ bool host_exists;
 bool host_write_fail;
 
 static RadioRaPacket make_pkt(
-    uint8_t h0, uint8_t h1, uint8_t h2,
-    uint8_t p0, uint8_t p1, uint8_t p2, uint8_t p3, uint8_t p4) {
+    uint8_t h0,
+    uint8_t h1,
+    uint8_t h2,
+    uint8_t p0,
+    uint8_t p1,
+    uint8_t p2,
+    uint8_t p3,
+    uint8_t p4) {
     RadioRaPacket p = {.len = 10u, .pkt_type = (uint8_t)(h0 >> 4), .checksum_ok = true};
     uint8_t hdr[3] = {h0, h1, h2};
     uint8_t pay[5] = {p0, p1, p2, p3, p4};
@@ -110,8 +116,9 @@ static void test_detail_button_events(void) {
     for(unsigned key = InputKeyUp; key <= InputKeyDown; key++) {
         event.key = (InputKey)key;
         event.type = InputTypeLong;
-        assert(radiora_detail_input(&event) ==
-               (key == InputKeyUp ? RadioRaDetailInputOn : RadioRaDetailInputOff));
+        assert(
+            radiora_detail_input(&event) ==
+            (key == InputKeyUp ? RadioRaDetailInputOn : RadioRaDetailInputOff));
         event.type = InputTypeRepeat;
         for(unsigned i = 0; i < 10; i++) {
             assert(radiora_detail_input(&event) == RadioRaDetailInputConsume);
@@ -213,9 +220,10 @@ static void test_saved_devices_and_protocol_builders(void) {
     assert(radiora_devices_load(&loaded));
     radiora_house_get_name(&loaded, 0xAAu, hname, sizeof(hname));
     assert(strcmp(hname, "Test House") == 0);
-    assert(loaded.count == 5 && !loaded.items[0].is_switch && loaded.items[1].is_btn &&
-           loaded.items[2].is_switch && loaded.items[3].is_master && loaded.items[3].addr == 0x26u &&
-           loaded.items[4].is_repeater && loaded.items[4].addr == 0x07u);
+    assert(
+        loaded.count == 5 && !loaded.items[0].is_switch && loaded.items[1].is_btn &&
+        loaded.items[2].is_switch && loaded.items[3].is_master && loaded.items[3].addr == 0x26u &&
+        loaded.items[4].is_repeater && loaded.items[4].addr == 0x07u);
 
     uint8_t hdr[3], pay[5];
     assert(radiora_device_build_timed_command(&loaded.items[0], false, 15u, 0x7Du, hdr, pay));
@@ -233,7 +241,8 @@ static void test_saved_devices_and_protocol_builders(void) {
     assert(radiora_build_lockout_command(0xAAu, true, hdr, pay) && pay[0] == 0xA0);
     assert(radiora_build_lockout_command(0xAAu, false, hdr, pay) && pay[0] == 0xF0);
     assert(radiora_build_flash_command(0xAAu, true, hdr, pay) && pay[0] == 0x62 && pay[4] == 0x07);
-    assert(radiora_build_flash_command(0xAAu, false, hdr, pay) && pay[0] == 0x72 && pay[4] == 0x07);
+    assert(
+        radiora_build_flash_command(0xAAu, false, hdr, pay) && pay[0] == 0x72 && pay[4] == 0x07);
     assert(radiora_build_security_command(0xAAu, false, true, hdr, pay) && pay[0] == 0x06);
     assert(radiora_build_security_command(0xAAu, false, false, hdr, pay) && pay[0] == 0x16);
     assert(radiora_build_security_command(0xAAu, true, true, hdr, pay) && pay[0] == 0x26);
@@ -245,10 +254,18 @@ static void test_saved_devices_and_protocol_builders(void) {
     assert(!radiora_build_master_button_command(0xAAu, 0x15u, 0u, true, hdr, pay));
 
     assert(radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, true, false, hdr, pay));
-    assert(hdr[0] == 0x39 && hdr[2] == 0x00 && pay[0] == 0x02 && pay[1] == 0xE0 && pay[2] == 0x01 && pay[4] == 0x46);
-    assert(radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, true, true, hdr, pay) && pay[2] == 0x03);
-    assert(radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, false, false, hdr, pay) && pay[2] == 0xFE);
-    assert(radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, false, true, hdr, pay) && pay[2] == 0xDC);
+    assert(
+        hdr[0] == 0x39 && hdr[2] == 0x00 && pay[0] == 0x02 && pay[1] == 0xE0 && pay[2] == 0x01 &&
+        pay[4] == 0x46);
+    assert(
+        radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, true, true, hdr, pay) &&
+        pay[2] == 0x03);
+    assert(
+        radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, false, false, hdr, pay) &&
+        pay[2] == 0xFE);
+    assert(
+        radiora_build_master_raise_lower(0xAAu, 0x46u, 14u, false, true, hdr, pay) &&
+        pay[2] == 0xDC);
 
     assert(radiora_build_master_led_command(0xAAu, 0x16u, 14u, true, hdr, pay));
     assert(pay[0] == 0x69 && pay[1] == 0x16 && pay[2] == 0xE2 && pay[3] == 0x10 && pay[4] == 0x46);
@@ -265,7 +282,8 @@ static void test_saved_devices_and_protocol_builders(void) {
     assert(radiora_devices_remove(&loaded, 0) && loaded.count == 4);
 }
 
-static void encode_manchester_into(uint8_t* chips, unsigned start, const uint8_t* bytes, unsigned n) {
+static void
+    encode_manchester_into(uint8_t* chips, unsigned start, const uint8_t* bytes, unsigned n) {
     unsigned pos = start;
     for(unsigned b = 0; b < n; b++) {
         uint8_t nibs[2] = {(uint8_t)(bytes[b] & 0x0Fu), (uint8_t)(bytes[b] >> 4)};
@@ -297,21 +315,33 @@ static void test_repeater_status_bitmap_decode(void) {
         chips[base + 1] = 1u;
         for(unsigned k = 0; k < 4; k++) {
             unsigned id = ch * 4 + k;
-            if(id == 0) { chips[base + 2 + k*2] = 1u; chips[base + 3 + k*2] = 0u; }      // ON
-            else if(id == 3) { chips[base + 2 + k*2] = 0u; chips[base + 3 + k*2] = 1u; } // OFF
+            if(id == 0) {
+                chips[base + 2 + k * 2] = 1u;
+                chips[base + 3 + k * 2] = 0u;
+            } // ON
+            else if(id == 3) {
+                chips[base + 2 + k * 2] = 0u;
+                chips[base + 3 + k * 2] = 1u;
+            } // OFF
             else {
                 uint8_t nr = (uint8_t)((k & 1u) ? 0u : 1u);
-                chips[base + 2 + k*2] = nr; chips[base + 3 + k*2] = nr;
+                chips[base + 2 + k * 2] = nr;
+                chips[base + 3 + k * 2] = nr;
             }
         }
         const uint8_t* c = &chips[base + 2];
-        uint8_t hi = (uint8_t)(((1u - c[3]) << 3) | ((1u - c[2]) << 2) | ((1u - c[1]) << 1) | (1u - c[0]));
-        uint8_t lo = (uint8_t)(((1u - c[7]) << 3) | ((1u - c[6]) << 2) | ((1u - c[5]) << 1) | (1u - c[4]));
+        uint8_t hi =
+            (uint8_t)(((1u - c[3]) << 3) | ((1u - c[2]) << 2) | ((1u - c[1]) << 1) | (1u - c[0]));
+        uint8_t lo =
+            (uint8_t)(((1u - c[7]) << 3) | ((1u - c[6]) << 2) | ((1u - c[5]) << 1) | (1u - c[4]));
         body[4 + ch] = (uint8_t)((hi << 4) | lo);
     }
 
     uint32_t s1 = 0, s2 = 0;
-    for(uint32_t i = 0; i < 12; i++) { s1 += body[i]; s2 += (i + 1u) * body[i]; }
+    for(uint32_t i = 0; i < 12; i++) {
+        s1 += body[i];
+        s2 += (i + 1u) * body[i];
+    }
     uint8_t tail[2] = {
         (uint8_t)(((s2 + 255u - 9u) % 255u) ? ((s2 + 255u - 9u) % 255u) : 0xFFu),
         (uint8_t)(((s1 + 255u - 9u) % 255u) ? ((s1 + 255u - 9u) % 255u) : 0xFFu),
@@ -330,7 +360,10 @@ static void test_repeater_status_bitmap_decode(void) {
     while(idx < 200 && !got) {
         uint8_t lv = chips[idx];
         unsigned run = 0;
-        while(idx < 200 && chips[idx] == lv) { run++; idx++; }
+        while(idx < 200 && chips[idx] == lv) {
+            run++;
+            idx++;
+        }
         if(radiora_decoder_feed(&dec, lv != 0, run * 64u, &pkt)) got = true;
     }
     assert(got && radiora_packet_is_status_map(&pkt));
@@ -351,7 +384,10 @@ static void test_repeater_status_bitmap_decode(void) {
     while(idx < 200 && !got) {
         uint8_t lv = chips[idx];
         unsigned run = 0;
-        while(idx < 200 && chips[idx] == lv) { run++; idx++; }
+        while(idx < 200 && chips[idx] == lv) {
+            run++;
+            idx++;
+        }
         if(radiora_decoder_feed(&dec, lv != 0, run * 64u, &pkt)) got = true;
     }
     assert(!got);

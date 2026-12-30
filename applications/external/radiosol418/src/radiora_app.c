@@ -162,20 +162,19 @@ static void tx_anim_tick(RadioRaApp* app, TxAnimTarget target) {
     } else if(target == TxAnimDimPicker) {
         with_view_model(app->dim_picker_view, DimPickerViewModel * m, { m->tx_frame++; }, true);
     } else if(target == TxAnimTimedPicker) {
-        with_view_model(app->timed_picker_view, TimedPickerViewModel * m, { m->tx_frame++; }, true);
+        with_view_model(
+            app->timed_picker_view, TimedPickerViewModel * m, { m->tx_frame++; }, true);
     } else if(target == TxAnimRemote) {
         with_view_model(app->remote_list_view, RemoteListViewModel * m, { m->tx_frame++; }, true);
     } else if(target == TxAnimRemoteDetail) {
-        with_view_model(app->remote_detail_view, RemoteDetailViewModel * m, { m->tx_frame++; }, true);
+        with_view_model(
+            app->remote_detail_view, RemoteDetailViewModel * m, { m->tx_frame++; }, true);
     } else if(target == TxAnimMasterBtn) {
         with_view_model(app->master_btn_view, MasterBtnViewModel * m, { m->tx_frame++; }, true);
     }
 }
 
-bool radiora_transmit_buffer_anim(
-    RadioRaApp* app,
-    TxAnimTarget target,
-    const char* tx_label) {
+bool radiora_transmit_buffer_anim(RadioRaApp* app, TxAnimTarget target, const char* tx_label) {
     uint32_t freq = app_get_freq(app);
     if(!furi_hal_region_is_frequency_allowed(freq)) {
         return false;
@@ -315,8 +314,13 @@ static void format_event_summary(
                 }
                 return;
             }
-            snprintf(out, out_sz, "%s %02X %us", is_delay ? "Dly" : "Fade",
-                     (unsigned)(pkt->bytes[4] & 0xF3u), (unsigned)sec);
+            snprintf(
+                out,
+                out_sz,
+                "%s %02X %us",
+                is_delay ? "Dly" : "Fade",
+                (unsigned)(pkt->bytes[4] & 0xF3u),
+                (unsigned)sec);
             return;
         }
         if(op == 0x71u || op == 0x81u) {
@@ -324,19 +328,21 @@ static void format_event_summary(
             return;
         }
         if(op == 0x06u || op == 0x16u || op == 0x26u || op == 0x36u) {
-            const char* lbl =
-                (op == 0x06u) ? "SecSld ON" :
-                (op == 0x16u) ? "SecSld OFF" :
-                (op == 0x26u) ? "SecFsh ON" : "SecFsh OFF";
+            const char* lbl = (op == 0x06u) ? "SecSld ON" :
+                              (op == 0x16u) ? "SecSld OFF" :
+                              (op == 0x26u) ? "SecFsh ON" :
+                                              "SecFsh OFF";
             snprintf(out, out_sz, "%s (%02X)", lbl, pkt->bytes[1]);
             return;
         }
         if(op == 0x62u || op == 0x72u) {
-            snprintf(out, out_sz, "%s (%02X)", op == 0x62u ? "Flash ON" : "Flash OFF", pkt->bytes[1]);
+            snprintf(
+                out, out_sz, "%s (%02X)", op == 0x62u ? "Flash ON" : "Flash OFF", pkt->bytes[1]);
             return;
         }
         if(op == 0xA0u || op == 0xF0u) {
-            snprintf(out, out_sz, "%s (%02X)", op == 0xA0u ? "Prg Lock" : "Prg Unlk", pkt->bytes[1]);
+            snprintf(
+                out, out_sz, "%s (%02X)", op == 0xA0u ? "Prg Lock" : "Prg Unlk", pkt->bytes[1]);
             return;
         }
         if(op == 0x91u || op == 0xA1u) {
@@ -345,8 +351,12 @@ static void format_event_summary(
                 if(flg != 0u) {
                     uint8_t sec = radiora_level_from_wire(pkt->bytes[5]);
                     snprintf(
-                        out, out_sz, "%.7s %c%us",
-                        known->name, flg == 0x04u ? 'D' : 'F', (unsigned)sec);
+                        out,
+                        out_sz,
+                        "%.7s %c%us",
+                        known->name,
+                        flg == 0x04u ? 'D' : 'F',
+                        (unsigned)sec);
                 } else {
                     snprintf(out, out_sz, "%.9s %s", known->name, op == 0x91u ? "ON" : "OFF");
                 }
@@ -356,12 +366,21 @@ static void format_event_summary(
             if(flg != 0u) {
                 uint8_t sec = radiora_level_from_wire(pkt->bytes[5]);
                 snprintf(
-                    out, out_sz, "M%02X B%u %c%u",
-                    (unsigned)pkt->bytes[7], (unsigned)bnum, flg == 0x04u ? 'D' : 'F', (unsigned)sec);
+                    out,
+                    out_sz,
+                    "M%02X B%u %c%u",
+                    (unsigned)pkt->bytes[7],
+                    (unsigned)bnum,
+                    flg == 0x04u ? 'D' : 'F',
+                    (unsigned)sec);
             } else {
                 snprintf(
-                    out, out_sz, "M%02X B%u %s",
-                    (unsigned)pkt->bytes[7], (unsigned)bnum, op == 0x91u ? "ON" : "OFF");
+                    out,
+                    out_sz,
+                    "M%02X B%u %s",
+                    (unsigned)pkt->bytes[7],
+                    (unsigned)bnum,
+                    op == 0x91u ? "ON" : "OFF");
             }
             return;
         }
@@ -375,13 +394,25 @@ static void format_event_summary(
         if(op == 0x69u) {
             uint8_t bnum = (uint8_t)((pkt->bytes[5] >> 4) + 1u);
             bool led_on = (pkt->bytes[5] & 0x02u) != 0u;
-            snprintf(out, out_sz, "M%02X B%u L%s", (unsigned)pkt->bytes[4], (unsigned)bnum, led_on ? "ON" : "OF");
+            snprintf(
+                out,
+                out_sz,
+                "M%02X B%u L%s",
+                (unsigned)pkt->bytes[4],
+                (unsigned)bnum,
+                led_on ? "ON" : "OF");
             return;
         }
     }
     if(grouped && pkt->len == 10u) {
-        snprintf(out, out_sz, "T%X %02X:%X P%02X",
-                 pkt->pkt_type, pkt->bytes[1], pkt->bytes[2] & 0x0Fu, pkt->bytes[3]);
+        snprintf(
+            out,
+            out_sz,
+            "T%X %02X:%X P%02X",
+            pkt->pkt_type,
+            pkt->bytes[1],
+            pkt->bytes[2] & 0x0Fu,
+            pkt->bytes[3]);
     } else {
         snprintf(out, out_sz, "T%X %02X %02X", pkt->pkt_type, pkt->bytes[1], pkt->bytes[2]);
     }
@@ -417,8 +448,8 @@ static void handle_rx_packet_decode(RadioRaApp* app, const RadioRaPacket* pkt, u
         app->rx_list_view,
         RxListViewModel * m,
         {
-            bool added = radiora_capture_feed(
-                &m->capture, pkt, now, furi_ms_to_ticks(RX_DEDUP_MS));
+            bool added =
+                radiora_capture_feed(&m->capture, pkt, now, furi_ms_to_ticks(RX_DEDUP_MS));
             if(added && m->selected > 0 && m->selected + 1u < m->capture.count) {
                 m->selected++;
             }
@@ -429,10 +460,7 @@ static void handle_rx_packet_decode(RadioRaApp* app, const RadioRaPacket* pkt, u
 static bool handle_rx_packet_remote(RadioRaApp* app, const RadioRaPacket* pkt) {
     if(!radiora_devices_update_from_packet(&app->devices, pkt)) return false;
     with_view_model(
-        app->remote_list_view,
-        RemoteListViewModel * m,
-        { m->devices = app->devices; },
-        true);
+        app->remote_list_view, RemoteListViewModel * m, { m->devices = app->devices; }, true);
     uint8_t sel = app->remote_selected;
     if(sel < app->devices.count) {
         with_view_model(
@@ -536,9 +564,16 @@ static int32_t rx_worker_fn(void* context) {
                     FURI_LOG_D(
                         TAG,
                         "RX10 %02X %02X %02X | %02X %02X %02X %02X %02X | %02X %02X",
-                        pkt.bytes[0], pkt.bytes[1], pkt.bytes[2],
-                        pkt.bytes[3], pkt.bytes[4], pkt.bytes[5], pkt.bytes[6], pkt.bytes[7],
-                        pkt.bytes[8], pkt.bytes[9]);
+                        pkt.bytes[0],
+                        pkt.bytes[1],
+                        pkt.bytes[2],
+                        pkt.bytes[3],
+                        pkt.bytes[4],
+                        pkt.bytes[5],
+                        pkt.bytes[6],
+                        pkt.bytes[7],
+                        pkt.bytes[8],
+                        pkt.bytes[9]);
                 } else if(radiora_packet_is_status_map(&pkt)) {
                     FURI_LOG_D(
                         TAG,
@@ -547,7 +582,8 @@ static int32_t rx_worker_fn(void* context) {
                         (unsigned long)radiora_status_map_on_mask(&pkt),
                         (unsigned long)radiora_status_map_off_mask(&pkt));
                 } else {
-                    FURI_LOG_D(TAG, "RX3 %02X %02X %02X", pkt.bytes[0], pkt.bytes[1], pkt.bytes[2]);
+                    FURI_LOG_D(
+                        TAG, "RX3 %02X %02X %02X", pkt.bytes[0], pkt.bytes[1], pkt.bytes[2]);
                 }
                 uint32_t now = furi_get_tick();
                 if(app->rx_target == RxTargetDecode) {
@@ -592,7 +628,8 @@ static int32_t rx_worker_fn(void* context) {
                     } else if(radiora_is_status_packet(&pkt) && pkt.bytes[1] == app->scan_probe_house) {
                         uint8_t addr = pkt.bytes[7];
                         uint8_t lvl = (pkt.bytes[3] == 0x01u || pkt.bytes[3] == 0x21u) ?
-                            radiora_level_from_wire(pkt.bytes[4]) : 0u;
+                                          radiora_level_from_wire(pkt.bytes[4]) :
+                                          0u;
                         if(app->scan_all_mode) {
                             with_view_model(
                                 app->scan_view,
@@ -622,7 +659,8 @@ static int32_t rx_worker_fn(void* context) {
                     }
                 } else if(app->rx_target == RxTargetHouseScan) {
                     if(pkt.bytes[1] == app->scan_probe_house) {
-                        if((pkt.len == 3u && pkt.bytes[0] == 0x09u && (pkt.bytes[2] & 0xF0u) != 0u) ||
+                        if((pkt.len == 3u && pkt.bytes[0] == 0x09u &&
+                            (pkt.bytes[2] & 0xF0u) != 0u) ||
                            (pkt.len == 10u && (pkt.bytes[3] == 0x21u || pkt.bytes[3] == 0x31u)) ||
                            radiora_packet_is_status_map(&pkt)) {
                             app->scan_replied = true;
@@ -638,17 +676,10 @@ static int32_t rx_worker_fn(void* context) {
             last_rssi_tick = now;
             int16_t rssi = (int16_t)furi_hal_subghz_get_rssi();
             if(app->rx_target == RxTargetDecode) {
-                with_view_model(
-                    app->rx_list_view,
-                    RxListViewModel * m,
-                    { m->rssi = rssi; },
-                    true);
+                with_view_model(app->rx_list_view, RxListViewModel * m, { m->rssi = rssi; }, true);
             } else if(app->rx_target == RxTargetRemote) {
                 with_view_model(
-                    app->remote_list_view,
-                    RemoteListViewModel * m,
-                    { m->rssi = rssi; },
-                    true);
+                    app->remote_list_view, RemoteListViewModel * m, { m->rssi = rssi; }, true);
             }
         }
 
@@ -752,14 +783,22 @@ static void raw_tx_view_draw(Canvas* canvas, void* model) {
         buf,
         sizeof(buf),
         "Pay: %02X %02X %02X %02X %02X",
-        m->payload[0], m->payload[1], m->payload[2], m->payload[3], m->payload[4]);
+        m->payload[0],
+        m->payload[1],
+        m->payload[2],
+        m->payload[3],
+        m->payload[4]);
     canvas_draw_str(canvas, 2, 37, buf);
 
     // Status message
     if(m->status_msg[0] != '\0') {
         canvas_draw_str(canvas, 2, 48, m->status_msg);
     } else {
-        canvas_draw_str(canvas, 2, 48, m->observed_sequence ? "Mode: 4-frame (Hold OK:.sub)" : "Mode: Single (Hold OK:.sub)");
+        canvas_draw_str(
+            canvas,
+            2,
+            48,
+            m->observed_sequence ? "Mode: 4-frame (Hold OK:.sub)" : "Mode: Single (Hold OK:.sub)");
     }
 
     elements_button_left(canvas, "Hdr");
@@ -788,10 +827,20 @@ static bool raw_tx_view_input(InputEvent* event, void* context) {
             return true;
         }
         char path[96];
-        snprintf(path, sizeof(path), "%s/RadioRA_%02X%02X%02X_%02X%02X%02X%02X%02X_%s.sub",
-                 RADIORA_SUB_DIR, app->header[0], app->header[1], app->header[2],
-                 app->payload[0], app->payload[1], app->payload[2], app->payload[3],
-                 app->payload[4], app->observed_sequence ? "pair" : "single");
+        snprintf(
+            path,
+            sizeof(path),
+            "%s/RadioRA_%02X%02X%02X_%02X%02X%02X%02X%02X_%s.sub",
+            RADIORA_SUB_DIR,
+            app->header[0],
+            app->header[1],
+            app->header[2],
+            app->payload[0],
+            app->payload[1],
+            app->payload[2],
+            app->payload[3],
+            app->payload[4],
+            app->observed_sequence ? "pair" : "single");
         bool ok = radiora_save_sub_file(path, &app->tx_buf, app_get_freq(app));
         sync_raw_tx_model(app, ok ? "Saved .sub!" : "SD save failed!");
         if(ok) notification_message(app->notifications, &sequence_blink_green_100);
@@ -851,8 +900,13 @@ static void rx_list_view_draw(Canvas* canvas, void* model) {
 
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
-    snprintf(buf, sizeof(buf), "%s (%u) %ddBm",
-             m->capture.raw ? "RAW" : "RX", (unsigned)m->capture.count, (int)m->rssi);
+    snprintf(
+        buf,
+        sizeof(buf),
+        "%s (%u) %ddBm",
+        m->capture.raw ? "RAW" : "RX",
+        (unsigned)m->capture.count,
+        (int)m->rssi);
     canvas_draw_str(canvas, 2, 10, buf);
     canvas_draw_line(canvas, 0, 12, 127, 12);
 
@@ -1002,8 +1056,15 @@ void rx_detail_view_draw(Canvas* canvas, void* model) {
     canvas_draw_str(canvas, 2, 32, buf);
 
     if(pkt->len == 10u) {
-        snprintf(buf, sizeof(buf), "Pay:%02X %02X %02X %02X %02X",
-                 pkt->bytes[3], pkt->bytes[4], pkt->bytes[5], pkt->bytes[6], pkt->bytes[7]);
+        snprintf(
+            buf,
+            sizeof(buf),
+            "Pay:%02X %02X %02X %02X %02X",
+            pkt->bytes[3],
+            pkt->bytes[4],
+            pkt->bytes[5],
+            pkt->bytes[6],
+            pkt->bytes[7]);
     } else {
         snprintf(buf, sizeof(buf), "Short packet; no checksum");
     }
@@ -1012,8 +1073,13 @@ void rx_detail_view_draw(Canvas* canvas, void* model) {
     if(m->toast[0] != '\0') {
         canvas_draw_str(canvas, 2, 49, m->toast);
     } else if(pkt->len == 10u) {
-        snprintf(buf, sizeof(buf), "Chk:%02X %02X %s",
-                 pkt->bytes[8], pkt->bytes[9], pkt->checksum_ok ? "OK" : "BAD");
+        snprintf(
+            buf,
+            sizeof(buf),
+            "Chk:%02X %02X %s",
+            pkt->bytes[8],
+            pkt->bytes[9],
+            pkt->checksum_ok ? "OK" : "BAD");
         canvas_draw_str(canvas, 2, 49, buf);
     }
 
@@ -1052,11 +1118,7 @@ void rx_detail_toast(RadioRaApp* app, const char* text) {
 }
 
 void rx_detail_set_level(RadioRaApp* app, uint8_t level) {
-    with_view_model(
-        app->rx_detail_view,
-        RxDetailViewModel * m,
-        { m->cur_level = level; },
-        true);
+    with_view_model(app->rx_detail_view, RxDetailViewModel * m, { m->cur_level = level; }, true);
 }
 
 void send_captured_action(RadioRaApp* app, bool turn_on) {
@@ -1072,8 +1134,8 @@ void send_captured_action(RadioRaApp* app, bool turn_on) {
         rx_detail_toast(app, "Encode failed!");
         return;
     }
-    bool is_direct = radiora_is_status_packet(&source) ||
-                     source.bytes[3] == 0x45u || source.bytes[3] == 0x55u || source.bytes[3] == 0x99u;
+    bool is_direct = radiora_is_status_packet(&source) || source.bytes[3] == 0x45u ||
+                     source.bytes[3] == 0x55u || source.bytes[3] == 0x99u;
     const char* anim_lbl = is_direct ? (turn_on ? "Direct ON" : "Direct OFF") :
                                        (turn_on ? "Cmd ON" : "Cmd OFF");
 
@@ -1118,9 +1180,11 @@ void dim_picker_view_draw(Canvas* canvas, void* model) {
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(
-        canvas, 2, 10,
+        canvas,
+        2,
+        10,
         m->mode == 2u ? "Spoof All 32 Level" :
-        (m->mode == 1u ? "Spoof Status Level" : "Set Dim Level"));
+                        (m->mode == 1u ? "Spoof Status Level" : "Set Dim Level"));
     canvas_draw_line(canvas, 0, 12, 127, 12);
 
     // Big centered percentage readout
@@ -1156,7 +1220,10 @@ static void submenu_cb(void* context, uint32_t index) {
             uint8_t h = app->devices.houses[i].house;
             bool found = false;
             for(uint8_t j = 0u; j < n_houses; j++) {
-                if(houses[j] == h) { found = true; break; }
+                if(houses[j] == h) {
+                    found = true;
+                    break;
+                }
             }
             if(!found) {
                 houses[n_houses] = h;
@@ -1187,8 +1254,12 @@ static void submenu_cb(void* context, uint32_t index) {
             for(uint8_t j = 0u; j < n_houses; j++) {
                 char hname[RADIORA_DEVICE_NAME_MAX];
                 radiora_house_get_name(&app->devices, houses[j], hname, sizeof(hname));
-                snprintf(app->house_labels[j], sizeof(app->house_labels[j]),
-                         "%.18s (%u)", hname, (unsigned)counts[j]);
+                snprintf(
+                    app->house_labels[j],
+                    sizeof(app->house_labels[j]),
+                    "%.18s (%u)",
+                    hname,
+                    (unsigned)counts[j]);
                 submenu_add_item(
                     app->houses_menu, app->house_labels[j], houses[j], houses_menu_cb, app);
             }
@@ -1333,74 +1404,73 @@ int32_t radiora_app(void* p) {
         0,
         128,
         64,
-        tx_ok ?
-            ("\e#RadioSol418 v" FAP_VERSION "\n"
-             "by Jmaxxz\n\n"
-             "A tool for decoding,\n"
-             "scanning, and\n"
-             "transmitting 418 MHz\n"
-             "OOK RadioRA Classic\n"
-             "packets.\n\n"
-             "\e#About RadioRA\n"
-             "Introduced by Lutron in\n"
-             "1997 and sold into the\n"
-             "late 2000s, RadioRA\n"
-             "Classic was an early\n"
-             "whole-home wireless RF\n"
-             "lighting system (before\n"
-             "RA 2/3 moved to 434\n"
-             "MHz Clear Connect).\n\n"
-             "It uses unencrypted 418\n"
-             "MHz OOK Manchester\n"
-             "packets with 8-bit house\n"
-             "codes, up to 32\n"
-             "dimmers/switches, wall\n"
-             "masters, RS-232\n"
-             "bridges, and RF\n"
-             "repeaters.\n\n"
-             "\e#Notice & Disclaimer\n"
-             "Use ONLY on systems\n"
-             "you own or are\n"
-             "authorized to test.\n"
-             "Scans, raw TX, and\n"
-             "spoofing can toggle\n"
-             "lights/outlets or disrupt\n"
-             "controllers. Use at your\n"
-             "own risk.\n\n"
-             "RadioSol418 is\n"
-             "unaffiliated with Lutron.\n"
-             "Lutron and RadioRA are\n"
-             "trademarks of Lutron\n"
-             "Electronics Co., Inc.") :
-            ("\e#RadioSol418 v" FAP_VERSION "\n"
-             "by Jmaxxz\n\n"
-             "A tool for decoding and\n"
-             "monitoring 418 MHz OOK\n"
-             "RadioRA Classic\n"
-             "packets.\n\n"
-             "\e#About RadioRA\n"
-             "Introduced by Lutron in\n"
-             "1997 and sold into the\n"
-             "late 2000s, RadioRA\n"
-             "Classic was an early\n"
-             "whole-home wireless RF\n"
-             "lighting system (before\n"
-             "RA 2/3 moved to 434\n"
-             "MHz Clear Connect).\n\n"
-             "It uses unencrypted 418\n"
-             "MHz OOK Manchester\n"
-             "packets with 8-bit house\n"
-             "codes, up to 32\n"
-             "dimmers/switches, wall\n"
-             "masters, RS-232\n"
-             "bridges, and RF\n"
-             "repeaters.\n\n"
-             "\e#Notice & Disclaimer\n"
-             "RadioSol418 is\n"
-             "unaffiliated with Lutron.\n"
-             "Lutron and RadioRA are\n"
-             "trademarks of Lutron\n"
-             "Electronics Co., Inc."));
+        tx_ok ? ("\e#RadioSol418 v" FAP_VERSION "\n"
+                 "by Jmaxxz\n\n"
+                 "A tool for decoding,\n"
+                 "scanning, and\n"
+                 "transmitting 418 MHz\n"
+                 "OOK RadioRA Classic\n"
+                 "packets.\n\n"
+                 "\e#About RadioRA\n"
+                 "Introduced by Lutron in\n"
+                 "1997 and sold into the\n"
+                 "late 2000s, RadioRA\n"
+                 "Classic was an early\n"
+                 "whole-home wireless RF\n"
+                 "lighting system (before\n"
+                 "RA 2/3 moved to 434\n"
+                 "MHz Clear Connect).\n\n"
+                 "It uses unencrypted 418\n"
+                 "MHz OOK Manchester\n"
+                 "packets with 8-bit house\n"
+                 "codes, up to 32\n"
+                 "dimmers/switches, wall\n"
+                 "masters, RS-232\n"
+                 "bridges, and RF\n"
+                 "repeaters.\n\n"
+                 "\e#Notice & Disclaimer\n"
+                 "Use ONLY on systems\n"
+                 "you own or are\n"
+                 "authorized to test.\n"
+                 "Scans, raw TX, and\n"
+                 "spoofing can toggle\n"
+                 "lights/outlets or disrupt\n"
+                 "controllers. Use at your\n"
+                 "own risk.\n\n"
+                 "RadioSol418 is\n"
+                 "unaffiliated with Lutron.\n"
+                 "Lutron and RadioRA are\n"
+                 "trademarks of Lutron\n"
+                 "Electronics Co., Inc.") :
+                ("\e#RadioSol418 v" FAP_VERSION "\n"
+                 "by Jmaxxz\n\n"
+                 "A tool for decoding and\n"
+                 "monitoring 418 MHz OOK\n"
+                 "RadioRA Classic\n"
+                 "packets.\n\n"
+                 "\e#About RadioRA\n"
+                 "Introduced by Lutron in\n"
+                 "1997 and sold into the\n"
+                 "late 2000s, RadioRA\n"
+                 "Classic was an early\n"
+                 "whole-home wireless RF\n"
+                 "lighting system (before\n"
+                 "RA 2/3 moved to 434\n"
+                 "MHz Clear Connect).\n\n"
+                 "It uses unencrypted 418\n"
+                 "MHz OOK Manchester\n"
+                 "packets with 8-bit house\n"
+                 "codes, up to 32\n"
+                 "dimmers/switches, wall\n"
+                 "masters, RS-232\n"
+                 "bridges, and RF\n"
+                 "repeaters.\n\n"
+                 "\e#Notice & Disclaimer\n"
+                 "RadioSol418 is\n"
+                 "unaffiliated with Lutron.\n"
+                 "Lutron and RadioRA are\n"
+                 "trademarks of Lutron\n"
+                 "Electronics Co., Inc."));
     view_set_previous_callback(widget_get_view(app->about_widget), nav_submenu_to_menu_cb);
     view_dispatcher_add_view(app->view_dispatcher, ViewAbout, widget_get_view(app->about_widget));
 
@@ -1437,39 +1507,102 @@ int32_t radiora_app(void* p) {
     app->house_actions_menu = submenu_alloc();
     submenu_set_header(app->house_actions_menu, "House Actions");
     if(tx_ok) {
-        submenu_add_item(app->house_actions_menu, "All Lights ON", HouseActionAllOn, house_actions_menu_cb, app);
-        submenu_add_item(app->house_actions_menu, "All Lights OFF", HouseActionAllOff, house_actions_menu_cb, app);
-        submenu_add_item(app->house_actions_menu, "Master Button...", HouseActionMasterBtn, house_actions_menu_cb, app);
+        submenu_add_item(
+            app->house_actions_menu, "All Lights ON", HouseActionAllOn, house_actions_menu_cb, app);
+        submenu_add_item(
+            app->house_actions_menu,
+            "All Lights OFF",
+            HouseActionAllOff,
+            house_actions_menu_cb,
+            app);
+        submenu_add_item(
+            app->house_actions_menu,
+            "Master Button...",
+            HouseActionMasterBtn,
+            house_actions_menu_cb,
+            app);
     }
-    submenu_add_item(app->house_actions_menu, "Discover Switches...", HouseActionScan, house_actions_menu_cb, app);
-    submenu_add_item(app->house_actions_menu, "Discover Masters...", HouseActionDiscoverMasters, house_actions_menu_cb, app);
-    submenu_add_item(app->house_actions_menu, "Discover Repeaters...", HouseActionDiscoverRepeaters, house_actions_menu_cb, app);
+    submenu_add_item(
+        app->house_actions_menu,
+        "Discover Switches...",
+        HouseActionScan,
+        house_actions_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_actions_menu,
+        "Discover Masters...",
+        HouseActionDiscoverMasters,
+        house_actions_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_actions_menu,
+        "Discover Repeaters...",
+        HouseActionDiscoverRepeaters,
+        house_actions_menu_cb,
+        app);
     if(tx_ok) {
-        submenu_add_item(app->house_actions_menu, "Special Modes >", HouseActionSpecial, house_actions_menu_cb, app);
+        submenu_add_item(
+            app->house_actions_menu,
+            "Special Modes >",
+            HouseActionSpecial,
+            house_actions_menu_cb,
+            app);
     }
-    submenu_add_item(app->house_actions_menu, "House Details", HouseActionDetails, house_actions_menu_cb, app);
-    submenu_add_item(app->house_actions_menu, "Rename House...", HouseActionRename, house_actions_menu_cb, app);
+    submenu_add_item(
+        app->house_actions_menu, "House Details", HouseActionDetails, house_actions_menu_cb, app);
+    submenu_add_item(
+        app->house_actions_menu, "Rename House...", HouseActionRename, house_actions_menu_cb, app);
     view_set_previous_callback(submenu_get_view(app->house_actions_menu), nav_to_remote_list_cb);
     view_dispatcher_add_view(
         app->view_dispatcher, ViewHouseActions, submenu_get_view(app->house_actions_menu));
 
     app->house_special_menu = submenu_alloc();
     submenu_set_header(app->house_special_menu, "Special Modes");
-    submenu_add_item(app->house_special_menu, "Sec Solid ON", SpecialActionSecSolidOn, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Sec Solid OFF", SpecialActionSecSolidOff, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Sec Flash ON", SpecialActionSecFlashOn, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Sec Flash OFF", SpecialActionSecFlashOff, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Flash ON", SpecialActionFlashOn, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Flash OFF", SpecialActionFlashOff, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Prg Lock", SpecialActionPrgLock, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Prg Unlock", SpecialActionPrgUnlock, house_special_menu_cb, app);
-    submenu_add_item(app->house_special_menu, "Spoof All 32...", SpecialActionSpoofAll, house_special_menu_cb, app);
+    submenu_add_item(
+        app->house_special_menu,
+        "Sec Solid ON",
+        SpecialActionSecSolidOn,
+        house_special_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_special_menu,
+        "Sec Solid OFF",
+        SpecialActionSecSolidOff,
+        house_special_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_special_menu,
+        "Sec Flash ON",
+        SpecialActionSecFlashOn,
+        house_special_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_special_menu,
+        "Sec Flash OFF",
+        SpecialActionSecFlashOff,
+        house_special_menu_cb,
+        app);
+    submenu_add_item(
+        app->house_special_menu, "Flash ON", SpecialActionFlashOn, house_special_menu_cb, app);
+    submenu_add_item(
+        app->house_special_menu, "Flash OFF", SpecialActionFlashOff, house_special_menu_cb, app);
+    submenu_add_item(
+        app->house_special_menu, "Prg Lock", SpecialActionPrgLock, house_special_menu_cb, app);
+    submenu_add_item(
+        app->house_special_menu, "Prg Unlock", SpecialActionPrgUnlock, house_special_menu_cb, app);
+    submenu_add_item(
+        app->house_special_menu,
+        "Spoof All 32...",
+        SpecialActionSpoofAll,
+        house_special_menu_cb,
+        app);
     view_set_previous_callback(submenu_get_view(app->house_special_menu), nav_to_house_actions_cb);
     view_dispatcher_add_view(
         app->view_dispatcher, ViewHouseSpecial, submenu_get_view(app->house_special_menu));
 
     app->house_detail_view = view_alloc();
-    view_allocate_model(app->house_detail_view, ViewModelTypeLocking, sizeof(HouseDetailViewModel));
+    view_allocate_model(
+        app->house_detail_view, ViewModelTypeLocking, sizeof(HouseDetailViewModel));
     view_set_context(app->house_detail_view, app);
     view_set_draw_callback(app->house_detail_view, house_detail_view_draw);
     view_set_input_callback(app->house_detail_view, house_detail_view_input);
@@ -1494,7 +1627,8 @@ int32_t radiora_app(void* p) {
     view_dispatcher_add_view(app->view_dispatcher, ViewRemoteList, app->remote_list_view);
 
     app->remote_detail_view = view_alloc();
-    view_allocate_model(app->remote_detail_view, ViewModelTypeLocking, sizeof(RemoteDetailViewModel));
+    view_allocate_model(
+        app->remote_detail_view, ViewModelTypeLocking, sizeof(RemoteDetailViewModel));
     view_set_context(app->remote_detail_view, app);
     view_set_draw_callback(app->remote_detail_view, remote_detail_view_draw);
     view_set_input_callback(app->remote_detail_view, remote_detail_view_input);
@@ -1517,7 +1651,8 @@ int32_t radiora_app(void* p) {
     // RX Decode high-level list view
     app->rx_list_view = view_alloc();
     view_allocate_model(app->rx_list_view, ViewModelTypeLocking, sizeof(RxListViewModel));
-    with_view_model(app->rx_list_view, RxListViewModel * m, { m->devices = &app->devices; }, false);
+    with_view_model(
+        app->rx_list_view, RxListViewModel * m, { m->devices = &app->devices; }, false);
     view_set_context(app->rx_list_view, app);
     view_set_draw_callback(app->rx_list_view, rx_list_view_draw);
     view_set_input_callback(app->rx_list_view, rx_list_view_input);
@@ -1527,7 +1662,8 @@ int32_t radiora_app(void* p) {
     // RX Decode drill-in detail view
     app->rx_detail_view = view_alloc();
     view_allocate_model(app->rx_detail_view, ViewModelTypeLocking, sizeof(RxDetailViewModel));
-    with_view_model(app->rx_detail_view, RxDetailViewModel * m, { m->devices = &app->devices; }, false);
+    with_view_model(
+        app->rx_detail_view, RxDetailViewModel * m, { m->devices = &app->devices; }, false);
     view_set_context(app->rx_detail_view, app);
     view_set_draw_callback(app->rx_detail_view, rx_detail_view_draw);
     view_set_input_callback(app->rx_detail_view, rx_detail_view_input);
@@ -1536,7 +1672,8 @@ int32_t radiora_app(void* p) {
 
     app->actions_menu = submenu_alloc();
     submenu_set_header(app->actions_menu, "More Actions");
-    submenu_add_item(app->actions_menu, "Save to Remote...", ActionSaveRemote, actions_menu_cb, app);
+    submenu_add_item(
+        app->actions_menu, "Save to Remote...", ActionSaveRemote, actions_menu_cb, app);
     if(tx_ok) {
         submenu_add_item(app->actions_menu, "Send ON (100%)", ActionSendOn, actions_menu_cb, app);
         submenu_add_item(app->actions_menu, "Send OFF (0%)", ActionSendOff, actions_menu_cb, app);
@@ -1565,7 +1702,8 @@ int32_t radiora_app(void* p) {
     view_dispatcher_add_view(app->view_dispatcher, ViewDimPicker, app->dim_picker_view);
 
     app->timed_picker_view = view_alloc();
-    view_allocate_model(app->timed_picker_view, ViewModelTypeLocking, sizeof(TimedPickerViewModel));
+    view_allocate_model(
+        app->timed_picker_view, ViewModelTypeLocking, sizeof(TimedPickerViewModel));
     view_set_context(app->timed_picker_view, app);
     view_set_draw_callback(app->timed_picker_view, timed_picker_view_draw);
     view_set_input_callback(app->timed_picker_view, timed_picker_view_input);

@@ -25,13 +25,7 @@ static int32_t spoof_all_worker_fn(void* context) {
     }
     app->scan_running = false;
     radiora_rx_start(app, RxTargetRemote);
-    with_view_model(
-        app->dim_picker_view,
-        DimPickerViewModel * m,
-        {
-            m->toast[0] = '\0';
-        },
-        true);
+    with_view_model(app->dim_picker_view, DimPickerViewModel * m, { m->toast[0] = '\0'; }, true);
     return 0;
 }
 
@@ -48,8 +42,8 @@ bool dim_picker_view_input(InputEvent* event, void* context) {
         return false;
     }
 
-    if(event->key == InputKeyUp || event->key == InputKeyRight ||
-       event->key == InputKeyDown || event->key == InputKeyLeft) {
+    if(event->key == InputKeyUp || event->key == InputKeyRight || event->key == InputKeyDown ||
+       event->key == InputKeyLeft) {
         bool inc = (event->key == InputKeyUp || event->key == InputKeyRight);
         uint8_t step = (event->type == InputTypeRepeat) ? 5u : 1u;
         with_view_model(
@@ -91,7 +85,8 @@ bool dim_picker_view_input(InputEvent* event, void* context) {
             }
             radiora_scan_stop(app);
             app->scan_running = true;
-            app->scan_thread = furi_thread_alloc_ex("RadioRaSpoof", 4096, spoof_all_worker_fn, app);
+            app->scan_thread =
+                furi_thread_alloc_ex("RadioRaSpoof", 4096, spoof_all_worker_fn, app);
             furi_thread_start(app->scan_thread);
             return true;
         }
@@ -105,9 +100,8 @@ bool dim_picker_view_input(InputEvent* event, void* context) {
         if(app->dim_from_remote) {
             if(app->remote_selected >= app->devices.count) return true;
             RadioRaDevice* dev = &app->devices.items[app->remote_selected];
-            bool built = spoof ?
-                radiora_device_build_status_spoof(dev, level, cmd_hdr, cmd_pay) :
-                radiora_device_build_command(dev, level, cmd_hdr, cmd_pay);
+            bool built = spoof ? radiora_device_build_status_spoof(dev, level, cmd_hdr, cmd_pay) :
+                                 radiora_device_build_command(dev, level, cmd_hdr, cmd_pay);
             if(!built || !radiora_encode_observed_sequence(&app->tx_buf, cmd_hdr, cmd_pay)) {
                 with_view_model(
                     app->dim_picker_view,
@@ -139,8 +133,10 @@ bool dim_picker_view_input(InputEvent* event, void* context) {
                 app->dim_picker_view,
                 DimPickerViewModel * m,
                 {
-                    if(ok) m->toast[0] = '\0';
-                    else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                    if(ok)
+                        m->toast[0] = '\0';
+                    else
+                        snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
                 },
                 true);
             return true;
@@ -166,8 +162,10 @@ bool dim_picker_view_input(InputEvent* event, void* context) {
             app->dim_picker_view,
             DimPickerViewModel * m,
             {
-                if(ok) m->toast[0] = '\0';
-                else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                if(ok)
+                    m->toast[0] = '\0';
+                else
+                    snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
             },
             true);
         return true;
@@ -251,8 +249,7 @@ bool timed_picker_view_input(InputEvent* event, void* context) {
         return false;
     }
 
-    if((event->key == InputKeyUp || event->key == InputKeyDown) &&
-       event->type == InputTypeShort) {
+    if((event->key == InputKeyUp || event->key == InputKeyDown) && event->type == InputTypeShort) {
         with_view_model(
             app->timed_picker_view,
             TimedPickerViewModel * m,
@@ -278,7 +275,8 @@ bool timed_picker_view_input(InputEvent* event, void* context) {
                     }
                 } else {
                     if(inc) {
-                        m->seconds = (m->seconds + step > 240u) ? 240u : (uint8_t)(m->seconds + step);
+                        m->seconds = (m->seconds + step > 240u) ? 240u :
+                                                                  (uint8_t)(m->seconds + step);
                     } else {
                         m->seconds = (m->seconds <= step + 1u) ? 1u : (uint8_t)(m->seconds - step);
                     }
@@ -304,21 +302,30 @@ bool timed_picker_view_input(InputEvent* event, void* context) {
         uint8_t level = turn_on ? 0xFFu : 0x00u;
         uint8_t cmd_hdr[3], cmd_pay[5];
         char lbl[20];
-        snprintf(lbl, sizeof(lbl), "%s %us %s",
-                 is_delay ? "Dly" : "Fade", (unsigned)sec, turn_on ? "ON" : "OFF");
+        snprintf(
+            lbl,
+            sizeof(lbl),
+            "%s %us %s",
+            is_delay ? "Dly" : "Fade",
+            (unsigned)sec,
+            turn_on ? "ON" : "OFF");
 
         bool built = false;
         if(app->dim_from_remote) {
             if(app->remote_selected < app->devices.count) {
                 built = radiora_device_build_timed_command(
                     &app->devices.items[app->remote_selected],
-                    is_delay, sec, level, cmd_hdr, cmd_pay);
+                    is_delay,
+                    sec,
+                    level,
+                    cmd_hdr,
+                    cmd_pay);
             }
         } else {
             RadioRaPacket source;
             if(rx_detail_get_packet(app, &source)) {
-                built = radiora_build_timed_command(
-                    &source, is_delay, sec, level, cmd_hdr, cmd_pay);
+                built =
+                    radiora_build_timed_command(&source, is_delay, sec, level, cmd_hdr, cmd_pay);
             }
         }
 
@@ -351,8 +358,10 @@ bool timed_picker_view_input(InputEvent* event, void* context) {
             app->timed_picker_view,
             TimedPickerViewModel * m,
             {
-                if(ok) m->toast[0] = '\0';
-                else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                if(ok)
+                    m->toast[0] = '\0';
+                else
+                    snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
             },
             true);
         return true;
@@ -370,7 +379,8 @@ void sync_remote_list_model(RadioRaApp* app, const char* toast) {
             m->house = app->active_house;
             m->tx_allowed = app_tx_allowed(app);
             m->house_count = 0u;
-            for(uint8_t i = 0u; i < app->devices.count && m->house_count < RADIORA_MAX_DEVICES; i++) {
+            for(uint8_t i = 0u; i < app->devices.count && m->house_count < RADIORA_MAX_DEVICES;
+                i++) {
                 if(app->devices.items[i].house == app->active_house) {
                     m->house_indices[m->house_count++] = i;
                 }
@@ -456,8 +466,7 @@ void remote_list_view_draw(Canvas* canvas, void* model) {
 
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
-    snprintf(buf, sizeof(buf), "%.10s (%u) %ddB",
-             hname, (unsigned)m->house_count, (int)m->rssi);
+    snprintf(buf, sizeof(buf), "%.10s (%u) %ddB", hname, (unsigned)m->house_count, (int)m->rssi);
     canvas_draw_str(canvas, 2, 10, buf);
     canvas_draw_line(canvas, 0, 12, 127, 12);
 
@@ -465,7 +474,11 @@ void remote_list_view_draw(Canvas* canvas, void* model) {
     if(m->devices.count == 0u && m->devices.house_count == 0u) {
         canvas_draw_str_aligned(canvas, 64, 27, AlignCenter, AlignCenter, "No saved houses yet");
         canvas_draw_str_aligned(
-            canvas, 64, 39, AlignCenter, AlignCenter,
+            canvas,
+            64,
+            39,
+            AlignCenter,
+            AlignCenter,
             m->tx_allowed ? "Scan or sniff to begin" : "Sniff 418 MHz to begin");
         if(m->tx_allowed) {
             elements_button_center(canvas, "Scan");
@@ -496,8 +509,9 @@ void remote_list_view_draw(Canvas* canvas, void* model) {
             snprintf(buf, sizeof(buf), "%.14s Actions", hname);
         } else {
             const RadioRaDevice* d = &m->devices.items[m->house_indices[row_idx - 1u]];
-            icon_kind = d->is_repeater ? 4u :
-                        ((d->is_btn || d->is_master) ? 3u : (d->is_switch ? 2u : 1u));
+            icon_kind = d->is_repeater ?
+                            4u :
+                            ((d->is_btn || d->is_master) ? 3u : (d->is_switch ? 2u : 1u));
             if(d->is_repeater) {
                 snprintf(state, sizeof(state), "R%02X", (unsigned)d->addr);
             } else if(d->is_master) {
@@ -524,14 +538,16 @@ void remote_list_view_draw(Canvas* canvas, void* model) {
             draw_tiny_icon(canvas, 2, (uint8_t)(y_top), icon_kind);
             canvas_draw_str(canvas, 12, y_top + 7, buf);
             if(state[0] != '\0') {
-                canvas_draw_str_aligned(canvas, right_x, y_top + 7, AlignRight, AlignBottom, state);
+                canvas_draw_str_aligned(
+                    canvas, right_x, y_top + 7, AlignRight, AlignBottom, state);
             }
             canvas_set_color(canvas, ColorBlack);
         } else {
             draw_tiny_icon(canvas, 2, (uint8_t)(y_top), icon_kind);
             canvas_draw_str(canvas, 12, y_top + 7, buf);
             if(state[0] != '\0') {
-                canvas_draw_str_aligned(canvas, right_x, y_top + 7, AlignRight, AlignBottom, state);
+                canvas_draw_str_aligned(
+                    canvas, right_x, y_top + 7, AlignRight, AlignBottom, state);
             }
         }
     }
@@ -566,8 +582,10 @@ void open_dim_picker_for_remote(RadioRaApp* app, uint8_t idx, uint8_t mode) {
     if(mode != 2u && idx >= app->devices.count) return;
     app->dim_from_remote = true;
     app->remote_selected = idx;
-    uint8_t cur_pct = (mode == 2u) ? 100u :
-        (uint8_t)(((unsigned)app->devices.items[idx].last_level * 100u + 127u) / 255u);
+    uint8_t cur_pct =
+        (mode == 2u) ?
+            100u :
+            (uint8_t)(((unsigned)app->devices.items[idx].last_level * 100u + 127u) / 255u);
     with_view_model(
         app->dim_picker_view,
         DimPickerViewModel * dm,
@@ -631,17 +649,25 @@ void remote_detail_view_draw(Canvas* canvas, void* model) {
 
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(
-        canvas, 2, 22,
+        canvas,
+        2,
+        22,
         d->is_btn ? "Type: Panel Button" :
-        (d->is_switch ? "Type: Relay Switch" : "Type: Direct Dimmer"));
+                    (d->is_switch ? "Type: Relay Switch" : "Type: Direct Dimmer"));
 
-    snprintf(buf, sizeof(buf), "House: 0x%02X  Addr: 0x%02X", (unsigned)d->house, (unsigned)d->addr);
+    snprintf(
+        buf, sizeof(buf), "House: 0x%02X  Addr: 0x%02X", (unsigned)d->house, (unsigned)d->addr);
     canvas_draw_str(canvas, 2, 32, buf);
 
     if(d->is_btn) {
-        snprintf(buf, sizeof(buf), "Pay: %02X %02X %02X %02X",
-                 (unsigned)d->btn_pay[0], (unsigned)d->btn_pay[1],
-                 (unsigned)d->btn_pay[2], (unsigned)d->btn_pay[3]);
+        snprintf(
+            buf,
+            sizeof(buf),
+            "Pay: %02X %02X %02X %02X",
+            (unsigned)d->btn_pay[0],
+            (unsigned)d->btn_pay[1],
+            (unsigned)d->btn_pay[2],
+            (unsigned)d->btn_pay[3]);
     } else if(!d->state_known) {
         snprintf(buf, sizeof(buf), "Level: Unknown (no RX yet)");
     } else if(d->last_level == 0u) {
@@ -710,8 +736,10 @@ bool remote_detail_view_input(InputEvent* event, void* context) {
                 app->remote_detail_view,
                 RemoteDetailViewModel * m,
                 {
-                    if(ok) m->toast[0] = '\0';
-                    else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                    if(ok)
+                        m->toast[0] = '\0';
+                    else
+                        snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
                 },
                 true);
             notification_message(
@@ -883,8 +911,10 @@ bool remote_list_view_input(InputEvent* event, void* context) {
             app->remote_list_view,
             RemoteListViewModel * m,
             {
-                if(m->selected > 0u) m->selected--;
-                else m->selected = m->house_count;
+                if(m->selected > 0u)
+                    m->selected--;
+                else
+                    m->selected = m->house_count;
                 if(m->selected >= 1u && m->selected <= m->house_count) {
                     app->remote_selected = m->house_indices[m->selected - 1u];
                 }
@@ -897,8 +927,10 @@ bool remote_list_view_input(InputEvent* event, void* context) {
             app->remote_list_view,
             RemoteListViewModel * m,
             {
-                if(m->selected < m->house_count) m->selected++;
-                else m->selected = 0u;
+                if(m->selected < m->house_count)
+                    m->selected++;
+                else
+                    m->selected = 0u;
                 if(m->selected >= 1u && m->selected <= m->house_count) {
                     app->remote_selected = m->house_indices[m->selected - 1u];
                 }
@@ -1010,8 +1042,8 @@ static void remote_actions_menu_cb(void* context, uint32_t index) {
             if(radiora_build_flash_command(app->devices.items[sel].house, on, hdr, pay) &&
                radiora_encode_observed_sequence(&app->tx_buf, hdr, pay)) {
                 radiora_rx_stop(app);
-                bool ok = radiora_transmit_buffer_anim(
-                    app, TxAnimRemote, on ? "Flash ON" : "Flash OFF");
+                bool ok =
+                    radiora_transmit_buffer_anim(app, TxAnimRemote, on ? "Flash ON" : "Flash OFF");
                 radiora_rx_start(app, RxTargetRemote);
                 sync_remote_list_model(app, ok ? "" : app_tx_err_msg(app));
                 notification_message(
@@ -1085,7 +1117,12 @@ static void remote_actions_menu_cb(void* context, uint32_t index) {
         text_input_reset(app->text_input);
         text_input_set_header_text(app->text_input, "Switch name");
         text_input_set_result_callback(
-            app->text_input, text_input_done_cb, app, app->save_name, RADIORA_DEVICE_NAME_MAX, false);
+            app->text_input,
+            text_input_done_cb,
+            app,
+            app->save_name,
+            RADIORA_DEVICE_NAME_MAX,
+            false);
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewTextInput);
     } else if(index == RemoteActionDelete) {
         bool ok = radiora_devices_remove(&app->devices, sel) &&
@@ -1102,35 +1139,75 @@ static void open_remote_actions_menu(RadioRaApp* app) {
     submenu_reset(app->remote_actions_menu);
     submenu_set_header(app->remote_actions_menu, d->name);
     if(d->is_repeater) {
-        snprintf(app->house_header, sizeof(app->house_header), "%.15s R%02X", d->name, (unsigned)d->addr);
+        snprintf(
+            app->house_header,
+            sizeof(app->house_header),
+            "%.15s R%02X",
+            d->name,
+            (unsigned)d->addr);
         submenu_set_header(app->remote_actions_menu, app->house_header);
-        submenu_add_item(app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
-        submenu_add_item(app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
+        submenu_add_item(
+            app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
+        submenu_add_item(
+            app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewRemoteActions);
         return;
     }
     bool tx_ok = app_tx_allowed(app);
     if(d->is_master) {
         if(tx_ok) {
-            submenu_add_item(app->remote_actions_menu, "Open Keypad", RemoteActionDetails, remote_actions_menu_cb, app);
+            submenu_add_item(
+                app->remote_actions_menu,
+                "Open Keypad",
+                RemoteActionDetails,
+                remote_actions_menu_cb,
+                app);
         }
-        submenu_add_item(app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
-        submenu_add_item(app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
+        submenu_add_item(
+            app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
+        submenu_add_item(
+            app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewRemoteActions);
         return;
     }
     if(tx_ok) {
-        submenu_add_item(app->remote_actions_menu, "Send ON (100%)", RemoteActionSendOn, remote_actions_menu_cb, app);
-        submenu_add_item(app->remote_actions_menu, "Send OFF (0%)", RemoteActionSendOff, remote_actions_menu_cb, app);
+        submenu_add_item(
+            app->remote_actions_menu,
+            "Send ON (100%)",
+            RemoteActionSendOn,
+            remote_actions_menu_cb,
+            app);
+        submenu_add_item(
+            app->remote_actions_menu,
+            "Send OFF (0%)",
+            RemoteActionSendOff,
+            remote_actions_menu_cb,
+            app);
         if(!d->is_btn && !d->is_switch) {
-            submenu_add_item(app->remote_actions_menu, "Set Dim %...", RemoteActionDim, remote_actions_menu_cb, app);
+            submenu_add_item(
+                app->remote_actions_menu,
+                "Set Dim %...",
+                RemoteActionDim,
+                remote_actions_menu_cb,
+                app);
         }
         if(!d->is_btn) {
-            submenu_add_item(app->remote_actions_menu, "Fade / Delay...", RemoteActionTimed, remote_actions_menu_cb, app);
-            submenu_add_item(app->remote_actions_menu, "Spoof Status...", RemoteActionSpoof, remote_actions_menu_cb, app);
+            submenu_add_item(
+                app->remote_actions_menu,
+                "Fade / Delay...",
+                RemoteActionTimed,
+                remote_actions_menu_cb,
+                app);
+            submenu_add_item(
+                app->remote_actions_menu,
+                "Spoof Status...",
+                RemoteActionSpoof,
+                remote_actions_menu_cb,
+                app);
         }
     }
-    submenu_add_item(app->remote_actions_menu, "Details", RemoteActionDetails, remote_actions_menu_cb, app);
+    submenu_add_item(
+        app->remote_actions_menu, "Details", RemoteActionDetails, remote_actions_menu_cb, app);
     if(!d->is_btn) {
         submenu_add_item(
             app->remote_actions_menu,
@@ -1139,9 +1216,12 @@ static void open_remote_actions_menu(RadioRaApp* app) {
             remote_actions_menu_cb,
             app);
     }
-    submenu_add_item(app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
-    submenu_add_item(app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
-    submenu_set_selected_item(app->remote_actions_menu, tx_ok ? RemoteActionSendOn : RemoteActionDetails);
+    submenu_add_item(
+        app->remote_actions_menu, "Rename...", RemoteActionRename, remote_actions_menu_cb, app);
+    submenu_add_item(
+        app->remote_actions_menu, "Delete", RemoteActionDelete, remote_actions_menu_cb, app);
+    submenu_set_selected_item(
+        app->remote_actions_menu, tx_ok ? RemoteActionSendOn : RemoteActionDetails);
     view_dispatcher_switch_to_view(app->view_dispatcher, ViewRemoteActions);
 }
 
@@ -1161,7 +1241,12 @@ void actions_menu_cb(void* context, uint32_t index) {
         text_input_reset(app->text_input);
         text_input_set_header_text(app->text_input, "Switch name");
         text_input_set_result_callback(
-            app->text_input, text_input_done_cb, app, app->save_name, RADIORA_DEVICE_NAME_MAX, false);
+            app->text_input,
+            text_input_done_cb,
+            app,
+            app->save_name,
+            RADIORA_DEVICE_NAME_MAX,
+            false);
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewTextInput);
     } else if(index == ActionSendOn || index == ActionSendOff) {
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewRxDetail);
@@ -1179,10 +1264,7 @@ void actions_menu_cb(void* context, uint32_t index) {
         app->dim_from_remote = false;
         uint8_t cur = 0;
         with_view_model(
-            app->rx_detail_view,
-            RxDetailViewModel * m,
-            { cur = m->cur_level; },
-            false);
+            app->rx_detail_view, RxDetailViewModel * m, { cur = m->cur_level; }, false);
         uint8_t cur_pct = (uint8_t)(((unsigned)cur * 100u + 127u) / 255u);
         with_view_model(
             app->dim_picker_view,
@@ -1207,19 +1289,29 @@ void actions_menu_cb(void* context, uint32_t index) {
         app->text_purpose = TextPurposeSaveSub;
         g_text_input_back_view = ViewRxDetail;
         if(radiora_is_status_packet(&pkt)) {
-            snprintf(app->save_name, sizeof(app->save_name), "RA_%02X_%02X",
-                     pkt.bytes[1], pkt.bytes[7]);
+            snprintf(
+                app->save_name, sizeof(app->save_name), "RA_%02X_%02X", pkt.bytes[1], pkt.bytes[7]);
         } else if(pkt.len == 10u && (pkt.bytes[3] == 0x45u || pkt.bytes[3] == 0x55u)) {
-            snprintf(app->save_name, sizeof(app->save_name), "RA_%02X_%02X",
-                     pkt.bytes[1], pkt.bytes[4]);
+            snprintf(
+                app->save_name, sizeof(app->save_name), "RA_%02X_%02X", pkt.bytes[1], pkt.bytes[4]);
         } else {
-            snprintf(app->save_name, sizeof(app->save_name), "RA_%02X%02X%02X",
-                     pkt.bytes[0], pkt.bytes[1], pkt.bytes[2]);
+            snprintf(
+                app->save_name,
+                sizeof(app->save_name),
+                "RA_%02X%02X%02X",
+                pkt.bytes[0],
+                pkt.bytes[1],
+                pkt.bytes[2]);
         }
         text_input_reset(app->text_input);
         text_input_set_header_text(app->text_input, "Save .sub filename");
         text_input_set_result_callback(
-            app->text_input, text_input_done_cb, app, app->save_name, sizeof(app->save_name), false);
+            app->text_input,
+            text_input_done_cb,
+            app,
+            app->save_name,
+            sizeof(app->save_name),
+            false);
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewTextInput);
     }
 }
@@ -1249,10 +1341,7 @@ bool rx_detail_view_input(InputEvent* event, void* context) {
         bool step_up = (action == RadioRaDetailInputPrevious);
         uint8_t cur = 0;
         with_view_model(
-            app->rx_detail_view,
-            RxDetailViewModel * m,
-            { cur = m->cur_level; },
-            false);
+            app->rx_detail_view, RxDetailViewModel * m, { cur = m->cur_level; }, false);
         uint8_t next = step_dim_level(cur, step_up);
         char lbl[8];
         unsigned pct = ((unsigned)next * 100u + 127u) / 255u;
@@ -1280,18 +1369,17 @@ bool rx_detail_view_input(InputEvent* event, void* context) {
             app->rx_detail_view,
             RxDetailViewModel * m,
             {
-                if(ok) m->toast[0] = '\0';
-                else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                if(ok)
+                    m->toast[0] = '\0';
+                else
+                    snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
             },
             true);
         return true;
     } else if(event->key == InputKeyOk) {
         uint8_t cur = 0;
         with_view_model(
-            app->rx_detail_view,
-            RxDetailViewModel * m,
-            { cur = m->cur_level; },
-            false);
+            app->rx_detail_view, RxDetailViewModel * m, { cur = m->cur_level; }, false);
         send_captured_action(app, cur == 0u);
         return true;
     }
@@ -1319,4 +1407,3 @@ uint32_t nav_to_remote_list_cb(void* context) {
     UNUSED(context);
     return ViewRemoteList;
 }
-

@@ -12,8 +12,7 @@ static uint8_t event_family(uint8_t type) {
 static bool same_event(const RadioRaPacket* a, const RadioRaPacket* b) {
     // Capture-list heuristic, not a verified address or retry interpretation.
     return a->len == 10u && b->len == 10u &&
-           event_family(a->pkt_type) == event_family(b->pkt_type) &&
-           a->bytes[1] == b->bytes[1] &&
+           event_family(a->pkt_type) == event_family(b->pkt_type) && a->bytes[1] == b->bytes[1] &&
            (a->bytes[2] & 0x0Fu) == (b->bytes[2] & 0x0Fu) &&
            memcmp(&a->bytes[3], &b->bytes[3], 5) == 0;
 }
@@ -50,8 +49,8 @@ bool radiora_capture_feed(
 
     if(!capture->raw) {
         for(uint8_t offset = 0; offset < capture->count; offset++) {
-            uint8_t index = (capture->head + RADIORA_EVENT_HISTORY - offset) %
-                            RADIORA_EVENT_HISTORY;
+            uint8_t index =
+                (capture->head + RADIORA_EVENT_HISTORY - offset) % RADIORA_EVENT_HISTORY;
             RadioRaEvent* event = &capture->events[index];
             if(now - event->first_tick <= window_ticks && same_event(&event->pkt, packet)) {
                 add_variant(event, packet);
@@ -61,7 +60,7 @@ bool radiora_capture_feed(
     }
 
     uint8_t index = capture->count == 0 ? 0u :
-                    (uint8_t)((capture->head + 1u) % RADIORA_EVENT_HISTORY);
+                                          (uint8_t)((capture->head + 1u) % RADIORA_EVENT_HISTORY);
     RadioRaEvent* event = &capture->events[index];
     memset(event, 0, sizeof(*event));
     event->pkt = *packet;

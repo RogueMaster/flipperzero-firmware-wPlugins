@@ -7,16 +7,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define RADIORA_DEFAULT_FREQ_HZ  418026000u
-#define RADIORA_MAX_TIMINGS      1024u
-#define RADIORA_SUB_DIR          "/ext/subghz/radiosol418"
-#define RADIORA_SUB_GEN_DIR      "/ext/subghz/radiosol418/gen"
-#define RADIORA_DATA_DIR         "/ext/apps_data/radiosol418"
-#define RADIORA_SETTINGS_PATH    "/ext/apps_data/radiosol418/settings.cfg"
-#define RADIORA_DEVICES_PATH     "/ext/apps_data/radiosol418/devices.cfg"
-#define RADIORA_MAX_DEVICES      32u
-#define RADIORA_MAX_HOUSES       8u
-#define RADIORA_DEVICE_NAME_MAX  24u
+#define RADIORA_DEFAULT_FREQ_HZ 418026000u
+#define RADIORA_MAX_TIMINGS     1024u
+#define RADIORA_SUB_DIR         "/ext/subghz/radiosol418"
+#define RADIORA_SUB_GEN_DIR     "/ext/subghz/radiosol418/gen"
+#define RADIORA_DATA_DIR        "/ext/apps_data/radiosol418"
+#define RADIORA_SETTINGS_PATH   "/ext/apps_data/radiosol418/settings.cfg"
+#define RADIORA_DEVICES_PATH    "/ext/apps_data/radiosol418/devices.cfg"
+#define RADIORA_MAX_DEVICES     32u
+#define RADIORA_MAX_HOUSES      8u
+#define RADIORA_DEVICE_NAME_MAX 24u
 
 typedef struct {
     uint8_t header[3];
@@ -31,7 +31,7 @@ extern const uint8_t radiora_cc1101_preset[];
 extern const uint8_t radiora_cc1101_rx_preset[];
 extern const char* const radiora_cc1101_preset_hex;
 
-#define RADIORA_MAX_PKT_BYTES    20u
+#define RADIORA_MAX_PKT_BYTES 20u
 
 typedef struct {
     uint8_t bytes[RADIORA_MAX_PKT_BYTES];
@@ -45,12 +45,12 @@ typedef struct {
     uint8_t house;
     uint8_t addr;
     bool is_btn;
-    bool is_switch;     // True = relay switch (no dim scrubber), False = dimmer
-    bool is_master;     // True = Master Control keypad (addr = master_id, e.g. 0x26)
-    bool is_repeater;   // True = Repeater (addr = 0x07 Main, 0x17 Aux1, ...)
+    bool is_switch; // True = relay switch (no dim scrubber), False = dimmer
+    bool is_master; // True = Master Control keypad (addr = master_id, e.g. 0x26)
+    bool is_repeater; // True = Repeater (addr = 0x07 Main, 0x17 Aux1, ...)
     uint8_t btn_pay[4]; // Pay[1..4] when is_btn == true
     uint8_t last_level; // Last known/sent linear level (0..255)
-    bool state_known;   // True only after RX or TX in this session
+    bool state_known; // True only after RX or TX in this session
 } RadioRaDevice;
 
 typedef struct {
@@ -101,13 +101,14 @@ bool radiora_encode_observed_sequence(
 
 // Streaming RX decoder
 void radiora_decoder_reset(RadioRaDecoder* dec);
-bool radiora_decoder_feed(RadioRaDecoder* dec, bool level, uint32_t duration_us, RadioRaPacket* out_pkt);
+bool radiora_decoder_feed(
+    RadioRaDecoder* dec,
+    bool level,
+    uint32_t duration_us,
+    RadioRaPacket* out_pkt);
 
 // Flipper .sub file export
-bool radiora_save_sub_file(
-    const char* filepath,
-    const RadioRaTimingBuf* buf,
-    uint32_t freq_hz);
+bool radiora_save_sub_file(const char* filepath, const RadioRaTimingBuf* buf, uint32_t freq_hz);
 
 // Persistent settings (/ext/apps_data/radiosol418/settings.cfg)
 void radiora_settings_defaults(RadioRaSettings* s);
@@ -121,7 +122,8 @@ static inline uint8_t radiora_addr_from_id(uint8_t id) {
 
 // Extract 32-bit ON and OFF bitmasks from a decoded repeater status-bitmap packet (pkt_type==7, len==12)
 static inline bool radiora_packet_is_status_map(const RadioRaPacket* pkt) {
-    return pkt && pkt->len == 12u && pkt->pkt_type == 7u && pkt->bytes[3] == 0x12u && pkt->checksum_ok;
+    return pkt && pkt->len == 12u && pkt->pkt_type == 7u && pkt->bytes[3] == 0x12u &&
+           pkt->checksum_ok;
 }
 
 static inline uint32_t radiora_status_map_on_mask(const RadioRaPacket* pkt) {
@@ -139,11 +141,7 @@ bool radiora_devices_load(RadioRaDeviceList* list);
 bool radiora_devices_save(const RadioRaDeviceList* list);
 bool radiora_devices_upsert(RadioRaDeviceList* list, const RadioRaDevice* dev);
 bool radiora_devices_remove(RadioRaDeviceList* list, uint8_t index);
-void radiora_house_get_name(
-    const RadioRaDeviceList* list,
-    uint8_t house,
-    char* out,
-    size_t out_sz);
+void radiora_house_get_name(const RadioRaDeviceList* list, uint8_t house, char* out, size_t out_sz);
 bool radiora_house_set_name(RadioRaDeviceList* list, uint8_t house, const char* name);
 bool radiora_device_from_packet(const RadioRaPacket* pkt, const char* name, RadioRaDevice* out_dev);
 bool radiora_device_build_command(
@@ -206,12 +204,9 @@ bool radiora_build_master_led_command(
     bool led_on,
     uint8_t out_header[3],
     uint8_t out_payload[5]);
-const RadioRaDevice* radiora_devices_find_for_packet(
-    const RadioRaDeviceList* list,
-    const RadioRaPacket* pkt);
-bool radiora_devices_update_from_packet(
-    RadioRaDeviceList* list,
-    const RadioRaPacket* pkt);
+const RadioRaDevice*
+    radiora_devices_find_for_packet(const RadioRaDeviceList* list, const RadioRaPacket* pkt);
+bool radiora_devices_update_from_packet(RadioRaDeviceList* list, const RadioRaPacket* pkt);
 
 typedef enum {
     RadioRaExportMastersOff = 0,

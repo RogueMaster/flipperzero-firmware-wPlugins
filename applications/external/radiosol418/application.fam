@@ -2,6 +2,7 @@ App(
     appid="radiosol418",
     name="RadioSol418",
     apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
     entry_point="radiora_app",
     sources=[
         "src/radiora_app.c",
@@ -12,11 +13,11 @@ App(
         "src/radiora_protocol.c",
         "src/radiora_storage.c",
     ],
-    requires=["gui", "storage"],
     stack_size=4 * 1024,
     fap_icon="radiosol_10px.png",
     fap_category="Sub-GHz",
-    fap_version="1.0",
     fap_author="Jmaxxz",
+    fap_weburl="https://github.com/jmaxxz/RadioSol418",
+    fap_version="1.0",
     fap_description="418 MHz OOK wireless lighting decoder, scanner, and remote",
 )

@@ -9,10 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool radiora_save_sub_file(
-    const char* filepath,
-    const RadioRaTimingBuf* buf,
-    uint32_t freq_hz) {
+bool radiora_save_sub_file(const char* filepath, const RadioRaTimingBuf* buf, uint32_t freq_hz) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     storage_simply_mkdir(storage, "/ext/subghz");
     storage_simply_mkdir(storage, RADIORA_SUB_DIR);
@@ -78,11 +75,20 @@ bool radiora_settings_load(RadioRaSettings* s) {
         if(sscanf(
                buf,
                "version=2\nheader=%2X%2X%2X\npayload=%2X%2X%2X%2X%2X\nfreq=%u\nseq=%u\n%n",
-               &h0, &h1, &h2, &p0, &p1, &p2, &p3, &p4, &freq, &seq, &consumed) == 10 &&
-           consumed == (int)n && h0 <= 0xFFu && h1 <= 0xFFu && h2 <= 0xFFu &&
-           p0 <= 0xFFu && p1 <= 0xFFu && p2 <= 0xFFu && p3 <= 0xFFu && p4 <= 0xFFu &&
-           (h0 & 0x0Fu) == 9u && freq < 3u && seq <= 1u &&
-           (!seq || h0 == 0x19u)) {
+               &h0,
+               &h1,
+               &h2,
+               &p0,
+               &p1,
+               &p2,
+               &p3,
+               &p4,
+               &freq,
+               &seq,
+               &consumed) == 10 &&
+           consumed == (int)n && h0 <= 0xFFu && h1 <= 0xFFu && h2 <= 0xFFu && p0 <= 0xFFu &&
+           p1 <= 0xFFu && p2 <= 0xFFu && p3 <= 0xFFu && p4 <= 0xFFu && (h0 & 0x0Fu) == 9u &&
+           freq < 3u && seq <= 1u && (!seq || h0 == 0x19u)) {
             s->header[0] = (uint8_t)h0;
             s->header[1] = (uint8_t)h1;
             s->header[2] = (uint8_t)h2;
@@ -120,9 +126,14 @@ bool radiora_settings_save(const RadioRaSettings* s) {
             buf,
             sizeof(buf),
             "version=2\nheader=%02X%02X%02X\npayload=%02X%02X%02X%02X%02X\nfreq=%u\nseq=%u\n",
-            (unsigned)s->header[0], (unsigned)s->header[1], (unsigned)s->header[2],
-            (unsigned)s->payload[0], (unsigned)s->payload[1], (unsigned)s->payload[2],
-            (unsigned)s->payload[3], (unsigned)s->payload[4],
+            (unsigned)s->header[0],
+            (unsigned)s->header[1],
+            (unsigned)s->header[2],
+            (unsigned)s->payload[0],
+            (unsigned)s->payload[1],
+            (unsigned)s->payload[2],
+            (unsigned)s->payload[3],
+            (unsigned)s->payload[4],
             (unsigned)s->freq_idx,
             s->observed_sequence ? 1u : 0u);
         ok = len > 0 && (size_t)len < sizeof(buf);
@@ -189,8 +200,16 @@ bool radiora_devices_load(RadioRaDeviceList* list) {
                         radiora_sanitize_device_name(p + pos, dev.name);
                         radiora_devices_upsert(list, &dev);
                     } else if(
-                        sscanf(p, "B,%2X,%2X,%2X%2X%2X%2X,%n",
-                               &house, &addr, &b0, &b1, &b2, &b3, &pos) == 6 &&
+                        sscanf(
+                            p,
+                            "B,%2X,%2X,%2X%2X%2X%2X,%n",
+                            &house,
+                            &addr,
+                            &b0,
+                            &b1,
+                            &b2,
+                            &b3,
+                            &pos) == 6 &&
                         pos > 0) {
                         dev.is_btn = true;
                         dev.house = (uint8_t)house;
@@ -236,7 +255,8 @@ bool radiora_devices_save(const RadioRaDeviceList* list) {
                 char clean[RADIORA_DEVICE_NAME_MAX];
                 radiora_sanitize_device_name(h->name, clean);
                 if(clean[0] != '\0') {
-                    int w = snprintf(buf + pos, cap - pos, "H,%02X,%s\n", (unsigned)h->house, clean);
+                    int w =
+                        snprintf(buf + pos, cap - pos, "H,%02X,%s\n", (unsigned)h->house, clean);
                     if(w > 0 && pos + (size_t)w < cap) pos += (size_t)w;
                 }
             }
@@ -247,22 +267,41 @@ bool radiora_devices_save(const RadioRaDeviceList* list) {
                 int w = 0;
                 if(d->is_repeater) {
                     w = snprintf(
-                        buf + pos, cap - pos, "R,%02X,%02X,%s\n",
-                        (unsigned)d->house, (unsigned)d->addr, clean);
+                        buf + pos,
+                        cap - pos,
+                        "R,%02X,%02X,%s\n",
+                        (unsigned)d->house,
+                        (unsigned)d->addr,
+                        clean);
                 } else if(d->is_master) {
                     w = snprintf(
-                        buf + pos, cap - pos, "M,%02X,%02X,%s\n",
-                        (unsigned)d->house, (unsigned)d->addr, clean);
+                        buf + pos,
+                        cap - pos,
+                        "M,%02X,%02X,%s\n",
+                        (unsigned)d->house,
+                        (unsigned)d->addr,
+                        clean);
                 } else if(d->is_btn) {
                     w = snprintf(
-                        buf + pos, cap - pos, "B,%02X,%02X,%02X%02X%02X%02X,%s\n",
-                        (unsigned)d->house, (unsigned)d->addr,
-                        (unsigned)d->btn_pay[0], (unsigned)d->btn_pay[1],
-                        (unsigned)d->btn_pay[2], (unsigned)d->btn_pay[3], clean);
+                        buf + pos,
+                        cap - pos,
+                        "B,%02X,%02X,%02X%02X%02X%02X,%s\n",
+                        (unsigned)d->house,
+                        (unsigned)d->addr,
+                        (unsigned)d->btn_pay[0],
+                        (unsigned)d->btn_pay[1],
+                        (unsigned)d->btn_pay[2],
+                        (unsigned)d->btn_pay[3],
+                        clean);
                 } else {
                     w = snprintf(
-                        buf + pos, cap - pos, "%c,%02X,%02X,%s\n",
-                        d->is_switch ? 'S' : 'D', (unsigned)d->house, (unsigned)d->addr, clean);
+                        buf + pos,
+                        cap - pos,
+                        "%c,%02X,%02X,%s\n",
+                        d->is_switch ? 'S' : 'D',
+                        (unsigned)d->house,
+                        (unsigned)d->addr,
+                        clean);
                 }
                 if(w > 0 && pos + (size_t)w < cap) pos += (size_t)w;
             }
@@ -285,9 +324,8 @@ void radiora_sanitize_filename(const char* name, char* out, size_t out_size) {
     bool prev_sep = true;
     for(size_t i = 0u; name && name[i] != '\0' && j + 1u < out_size; i++) {
         unsigned char c = (unsigned char)name[i];
-        bool ok_char =
-            (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-            (c >= '0' && c <= '9') || c == '-';
+        bool ok_char = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                       (c >= '0' && c <= '9') || c == '-';
         if(ok_char) {
             out[j++] = (char)c;
             prev_sep = false;
@@ -296,7 +334,8 @@ void radiora_sanitize_filename(const char* name, char* out, size_t out_size) {
             prev_sep = true;
         }
     }
-    while(j > 0u && out[j - 1u] == '_') j--;
+    while(j > 0u && out[j - 1u] == '_')
+        j--;
     if(j == 0u) {
         snprintf(out, out_size, "unnamed");
     } else {
@@ -317,7 +356,8 @@ uint32_t radiora_export_sub_tree_count(
     RadioRaExportMastersMode masters_mode) {
     if(!devices) return 0u;
     uint8_t houses[RADIORA_MAX_HOUSES];
-    uint32_t total = (uint32_t)radiora_devices_list_houses(devices, houses, RADIORA_MAX_HOUSES) * 2u;
+    uint32_t total =
+        (uint32_t)radiora_devices_list_houses(devices, houses, RADIORA_MAX_HOUSES) * 2u;
     uint32_t per_master = export_master_files_per_device(masters_mode);
     for(uint8_t i = 0u; i < devices->count; i++) {
         const RadioRaDevice* d = &devices->items[i];
@@ -399,8 +439,8 @@ bool radiora_export_sub_tree(
     storage_simply_remove_recursive(storage, RADIORA_SUB_GEN_DIR);
     bool ok = storage_simply_mkdir(storage, RADIORA_SUB_GEN_DIR);
 
-    char (*used_houses)[32] = calloc(RADIORA_MAX_HOUSES, 32u);
-    char (*used_devs)[32] = calloc(RADIORA_MAX_DEVICES, 32u);
+    char(*used_houses)[32] = calloc(RADIORA_MAX_HOUSES, 32u);
+    char(*used_devs)[32] = calloc(RADIORA_MAX_DEVICES, 32u);
     char* path = malloc(160u);
     if(!used_houses || !used_devs || !path) ok = false;
 
@@ -425,11 +465,31 @@ bool radiora_export_sub_tree(
         uint8_t hdr[3], pay[5];
         if(radiora_build_all_command(h, true, hdr, pay)) {
             snprintf(path, 160u, "%s/%s/all_on.sub", RADIORA_SUB_GEN_DIR, hdir);
-            if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+            if(!export_sub_cmd(
+                   path,
+                   hdr,
+                   pay,
+                   freq_hz,
+                   scratch_buf,
+                   files_written,
+                   total,
+                   progress_cb,
+                   progress_ctx))
+                ok = false;
         }
         if(ok && radiora_build_all_command(h, false, hdr, pay)) {
             snprintf(path, 160u, "%s/%s/all_off.sub", RADIORA_SUB_GEN_DIR, hdir);
-            if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+            if(!export_sub_cmd(
+                   path,
+                   hdr,
+                   pay,
+                   freq_hz,
+                   scratch_buf,
+                   files_written,
+                   total,
+                   progress_cb,
+                   progress_ctx))
+                ok = false;
         }
 
         uint8_t dev_seen = 0u;
@@ -456,35 +516,147 @@ bool radiora_export_sub_tree(
 
             if(d->is_master) {
                 for(uint8_t bi = 0u; ok && bi < 15u; bi++) {
-                    snprintf(path, 160u, "%s/%s/%s/btn_%02u", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
+                    snprintf(
+                        path,
+                        160u,
+                        "%s/%s/%s/btn_%02u",
+                        RADIORA_SUB_GEN_DIR,
+                        hdir,
+                        ddir,
+                        (unsigned)(bi + 1u));
                     storage_simply_mkdir(storage, path);
 
                     if(radiora_build_master_button_command(h, d->addr, bi, true, hdr, pay)) {
-                        snprintf(path, 160u, "%s/%s/%s/btn_%02u/on.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                        if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                        snprintf(
+                            path,
+                            160u,
+                            "%s/%s/%s/btn_%02u/on.sub",
+                            RADIORA_SUB_GEN_DIR,
+                            hdir,
+                            ddir,
+                            (unsigned)(bi + 1u));
+                        if(!export_sub_cmd(
+                               path,
+                               hdr,
+                               pay,
+                               freq_hz,
+                               scratch_buf,
+                               files_written,
+                               total,
+                               progress_cb,
+                               progress_ctx))
+                            ok = false;
                     }
-                    if(ok && radiora_build_master_button_command(h, d->addr, bi, false, hdr, pay)) {
-                        snprintf(path, 160u, "%s/%s/%s/btn_%02u/off.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                        if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                    if(ok &&
+                       radiora_build_master_button_command(h, d->addr, bi, false, hdr, pay)) {
+                        snprintf(
+                            path,
+                            160u,
+                            "%s/%s/%s/btn_%02u/off.sub",
+                            RADIORA_SUB_GEN_DIR,
+                            hdir,
+                            ddir,
+                            (unsigned)(bi + 1u));
+                        if(!export_sub_cmd(
+                               path,
+                               hdr,
+                               pay,
+                               freq_hz,
+                               scratch_buf,
+                               files_written,
+                               total,
+                               progress_cb,
+                               progress_ctx))
+                            ok = false;
                     }
                     if(ok && masters_mode >= RadioRaExportMastersLeds) {
                         if(radiora_build_master_led_command(h, d->addr, bi, true, hdr, pay)) {
-                            snprintf(path, 160u, "%s/%s/%s/btn_%02u/led_on.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                            if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                            snprintf(
+                                path,
+                                160u,
+                                "%s/%s/%s/btn_%02u/led_on.sub",
+                                RADIORA_SUB_GEN_DIR,
+                                hdir,
+                                ddir,
+                                (unsigned)(bi + 1u));
+                            if(!export_sub_cmd(
+                                   path,
+                                   hdr,
+                                   pay,
+                                   freq_hz,
+                                   scratch_buf,
+                                   files_written,
+                                   total,
+                                   progress_cb,
+                                   progress_ctx))
+                                ok = false;
                         }
-                        if(ok && radiora_build_master_led_command(h, d->addr, bi, false, hdr, pay)) {
-                            snprintf(path, 160u, "%s/%s/%s/btn_%02u/led_off.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                            if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                        if(ok &&
+                           radiora_build_master_led_command(h, d->addr, bi, false, hdr, pay)) {
+                            snprintf(
+                                path,
+                                160u,
+                                "%s/%s/%s/btn_%02u/led_off.sub",
+                                RADIORA_SUB_GEN_DIR,
+                                hdir,
+                                ddir,
+                                (unsigned)(bi + 1u));
+                            if(!export_sub_cmd(
+                                   path,
+                                   hdr,
+                                   pay,
+                                   freq_hz,
+                                   scratch_buf,
+                                   files_written,
+                                   total,
+                                   progress_cb,
+                                   progress_ctx))
+                                ok = false;
                         }
                     }
                     if(ok && masters_mode >= RadioRaExportMastersFull) {
                         if(radiora_build_master_raise_lower(h, d->addr, bi, true, true, hdr, pay)) {
-                            snprintf(path, 160u, "%s/%s/%s/btn_%02u/raise.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                            if(!export_sub_single(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                            snprintf(
+                                path,
+                                160u,
+                                "%s/%s/%s/btn_%02u/raise.sub",
+                                RADIORA_SUB_GEN_DIR,
+                                hdir,
+                                ddir,
+                                (unsigned)(bi + 1u));
+                            if(!export_sub_single(
+                                   path,
+                                   hdr,
+                                   pay,
+                                   freq_hz,
+                                   scratch_buf,
+                                   files_written,
+                                   total,
+                                   progress_cb,
+                                   progress_ctx))
+                                ok = false;
                         }
-                        if(ok && radiora_build_master_raise_lower(h, d->addr, bi, false, true, hdr, pay)) {
-                            snprintf(path, 160u, "%s/%s/%s/btn_%02u/lower.sub", RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)(bi + 1u));
-                            if(!export_sub_single(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                        if(ok && radiora_build_master_raise_lower(
+                                     h, d->addr, bi, false, true, hdr, pay)) {
+                            snprintf(
+                                path,
+                                160u,
+                                "%s/%s/%s/btn_%02u/lower.sub",
+                                RADIORA_SUB_GEN_DIR,
+                                hdir,
+                                ddir,
+                                (unsigned)(bi + 1u));
+                            if(!export_sub_single(
+                                   path,
+                                   hdr,
+                                   pay,
+                                   freq_hz,
+                                   scratch_buf,
+                                   files_written,
+                                   total,
+                                   progress_cb,
+                                   progress_ctx))
+                                ok = false;
                         }
                     }
                 }
@@ -493,12 +665,32 @@ bool radiora_export_sub_tree(
 
             if(radiora_device_build_command(d, 0xFFu, hdr, pay)) {
                 snprintf(path, 160u, "%s/%s/%s/on.sub", RADIORA_SUB_GEN_DIR, hdir, ddir);
-                if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                if(!export_sub_cmd(
+                       path,
+                       hdr,
+                       pay,
+                       freq_hz,
+                       scratch_buf,
+                       files_written,
+                       total,
+                       progress_cb,
+                       progress_ctx))
+                    ok = false;
             }
 
             if(ok && radiora_device_build_command(d, 0x00u, hdr, pay)) {
                 snprintf(path, 160u, "%s/%s/%s/off.sub", RADIORA_SUB_GEN_DIR, hdir, ddir);
-                if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) ok = false;
+                if(!export_sub_cmd(
+                       path,
+                       hdr,
+                       pay,
+                       freq_hz,
+                       scratch_buf,
+                       files_written,
+                       total,
+                       progress_cb,
+                       progress_ctx))
+                    ok = false;
             }
 
             if(ok && !d->is_btn && !d->is_switch && dim_pcts) {
@@ -509,9 +701,23 @@ bool radiora_export_sub_tree(
                     if(lvl == 0u) lvl = 1u;
                     if(radiora_device_build_command(d, lvl, hdr, pay)) {
                         snprintf(
-                            path, 160u, "%s/%s/%s/dim_%02u.sub",
-                            RADIORA_SUB_GEN_DIR, hdir, ddir, (unsigned)pct);
-                        if(!export_sub_cmd(path, hdr, pay, freq_hz, scratch_buf, files_written, total, progress_cb, progress_ctx)) {
+                            path,
+                            160u,
+                            "%s/%s/%s/dim_%02u.sub",
+                            RADIORA_SUB_GEN_DIR,
+                            hdir,
+                            ddir,
+                            (unsigned)pct);
+                        if(!export_sub_cmd(
+                               path,
+                               hdr,
+                               pay,
+                               freq_hz,
+                               scratch_buf,
+                               files_written,
+                               total,
+                               progress_cb,
+                               progress_ctx)) {
                             ok = false;
                         }
                     }

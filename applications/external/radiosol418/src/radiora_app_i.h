@@ -30,9 +30,9 @@
 
 #define TAG "RadioRA"
 
-#define RX_RING_SIZE     256u
-#define RX_RING_MASK     (RX_RING_SIZE - 1u)
-#define RX_DEDUP_MS      1200u
+#define RX_RING_SIZE 256u
+#define RX_RING_MASK (RX_RING_SIZE - 1u)
+#define RX_DEDUP_MS  1200u
 
 typedef enum {
     ViewMenu = 0,
@@ -341,7 +341,6 @@ typedef struct {
 
 #define RADIORA_FIXED_FREQ_HZ 418000000u
 
-
 static inline uint32_t app_get_freq(const RadioRaApp* app) {
     UNUSED(app);
     return RADIORA_FIXED_FREQ_HZ;
@@ -354,8 +353,6 @@ static inline bool app_tx_allowed(const RadioRaApp* app) {
 static inline const char* app_tx_err_msg(const RadioRaApp* app) {
     return app_tx_allowed(app) ? "TX failed!" : "TX blocked: region";
 }
-
-
 
 typedef enum {
     TxAnimNone = 0,
@@ -396,9 +393,10 @@ bool house_scan_view_input(InputEvent* event, void* context);
 typedef struct {
     uint8_t house;
     uint8_t master_idx; // 0..15 -> master_id = (master_idx << 4) | 0x06
-    uint8_t btn_idx;    // 0..15 -> displayed as 1..16, wire nibble-swapped
-    uint8_t action;     // 0=ON, 1=OFF, 2=Raise, 3=Lower, 4=LED ON, 5=LED OFF, 6=Save Master/Btn, 7=Save Btn
-    uint8_t row;        // locked: 0=Button, 1=Action; unlocked: 0=Master, 1=Button, 2=Action
+    uint8_t btn_idx; // 0..15 -> displayed as 1..16, wire nibble-swapped
+    uint8_t
+        action; // 0=ON, 1=OFF, 2=Raise, 3=Lower, 4=LED ON, 5=LED OFF, 6=Save Master/Btn, 7=Save Btn
+    uint8_t row; // locked: 0=Button, 1=Action; unlocked: 0=Master, 1=Button, 2=Action
     bool locked_master; // True when opened from a saved Master Control in Remote
     char title[RADIORA_DEVICE_NAME_MAX];
     bool tx_active;

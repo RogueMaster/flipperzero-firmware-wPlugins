@@ -98,10 +98,12 @@ static bool append_packet_timings(
     size_t n = 0;
 
     // Preamble: 9 ON, 1 OFF, 1 ON, 8 OFF
-    for(int i = 0; i < 9; i++) chips[n++] = 1;
+    for(int i = 0; i < 9; i++)
+        chips[n++] = 1;
     chips[n++] = 0;
     chips[n++] = 1;
-    for(int i = 0; i < 8; i++) chips[n++] = 0;
+    for(int i = 0; i < 8; i++)
+        chips[n++] = 0;
 
     for(size_t b = 0; b < pkt_len; b++) {
         uint8_t nibs[2] = {(uint8_t)(pkt[b] & 0x0Fu), (uint8_t)((pkt[b] >> 4) & 0x0Fu)};
@@ -192,11 +194,8 @@ void radiora_decoder_reset(RadioRaDecoder* dec) {
     dec->chip_count = 0;
 }
 
-static bool decode_manchester_bytes(
-    const uint8_t* chips,
-    uint16_t start,
-    uint8_t n_bytes,
-    uint8_t* out) {
+static bool
+    decode_manchester_bytes(const uint8_t* chips, uint16_t start, uint8_t n_bytes, uint8_t* out) {
     for(uint8_t b = 0; b < n_bytes; b++) {
         uint8_t val = 0;
         for(uint8_t ni = 0; ni < 2u; ni++) {
@@ -206,9 +205,12 @@ static bool decode_manchester_bytes(
                 uint8_t c0 = chips[nib_base + bi * 2u];
                 uint8_t c1 = chips[nib_base + bi * 2u + 1u];
                 uint8_t bit_val;
-                if(c0 == 0u && c1 == 1u) bit_val = 1u;
-                else if(c0 == 1u && c1 == 0u) bit_val = 0u;
-                else return false;
+                if(c0 == 0u && c1 == 1u)
+                    bit_val = 1u;
+                else if(c0 == 1u && c1 == 0u)
+                    bit_val = 0u;
+                else
+                    return false;
                 if(bi == 0u) {
                     if(bit_val != 1u) return false;
                 } else {
@@ -246,10 +248,10 @@ static bool decode_status_bitmap(const uint8_t* chips, uint16_t n, RadioRaPacket
         // Verify 2-chip Manchester '1' start bit ('01')
         if(padded[base] != 0u || padded[base + 1u] != 1u) return false;
         const uint8_t* c = &padded[base + 2u];
-        uint8_t hi = (uint8_t)(((1u - c[3]) << 3) | ((1u - c[2]) << 2) |
-                               ((1u - c[1]) << 1) | (1u - c[0]));
-        uint8_t lo = (uint8_t)(((1u - c[7]) << 3) | ((1u - c[6]) << 2) |
-                               ((1u - c[5]) << 1) | (1u - c[4]));
+        uint8_t hi =
+            (uint8_t)(((1u - c[3]) << 3) | ((1u - c[2]) << 2) | ((1u - c[1]) << 1) | (1u - c[0]));
+        uint8_t lo =
+            (uint8_t)(((1u - c[7]) << 3) | ((1u - c[6]) << 2) | ((1u - c[5]) << 1) | (1u - c[4]));
         body[4u + chunk] = (uint8_t)((hi << 4) | lo);
         for(uint8_t k = 0; k < 4u; k++) {
             uint8_t c0 = c[k * 2u];
@@ -345,7 +347,11 @@ static bool finalize_chips(const uint8_t* chips, uint16_t count, RadioRaPacket* 
     return out_pkt->checksum_ok;
 }
 
-bool radiora_decoder_feed(RadioRaDecoder* dec, bool level, uint32_t duration_us, RadioRaPacket* out_pkt) {
+bool radiora_decoder_feed(
+    RadioRaDecoder* dec,
+    bool level,
+    uint32_t duration_us,
+    RadioRaPacket* out_pkt) {
     switch(dec->state) {
     case RadioRaDecIdle:
         // Preamble starts with 9 ON chips (~573 us)
@@ -451,7 +457,8 @@ void radiora_sanitize_device_name(const char* src, char out[RADIORA_DEVICE_NAME_
             out[j++] = c;
         }
     }
-    while(j > 0 && out[j - 1] == ' ') j--;
+    while(j > 0 && out[j - 1] == ' ')
+        j--;
     out[j] = '\0';
 }
 
@@ -479,8 +486,8 @@ bool radiora_device_from_packet(const RadioRaPacket* pkt, const char* name, Radi
         memcpy(out_dev->btn_pay, &pkt->bytes[4], 4);
         out_dev->last_level = (op == 0x91u) ? 0xFFu : 0u;
     } else if(
-        op == 0x71u || op == 0x81u || op == 0x02u || op == 0xA0u || op == 0xF0u ||
-        op == 0x06u || op == 0x16u || op == 0x26u || op == 0x36u || op == 0x69u) {
+        op == 0x71u || op == 0x81u || op == 0x02u || op == 0xA0u || op == 0xF0u || op == 0x06u ||
+        op == 0x16u || op == 0x26u || op == 0x36u || op == 0x69u) {
         uint8_t mid = (op == 0x69u) ? pkt->bytes[4] : pkt->bytes[7];
         if((mid & 0x0Fu) != 0x06u) return false;
         out_dev->is_master = true;
@@ -492,8 +499,12 @@ bool radiora_device_from_packet(const RadioRaPacket* pkt, const char* name, Radi
 
     radiora_sanitize_device_name(name, out_dev->name);
     if(out_dev->name[0] == '\0') {
-        snprintf(out_dev->name, sizeof(out_dev->name), "%s %02X",
-                 out_dev->is_btn ? "Btn" : "Dim", (unsigned)out_dev->addr);
+        snprintf(
+            out_dev->name,
+            sizeof(out_dev->name),
+            "%s %02X",
+            out_dev->is_btn ? "Btn" : "Dim",
+            (unsigned)out_dev->addr);
     }
     return true;
 }
@@ -693,10 +704,13 @@ bool radiora_devices_upsert(RadioRaDeviceList* list, const RadioRaDevice* dev) {
     RadioRaDevice clean = *dev;
     radiora_sanitize_device_name(dev->name, clean.name);
     if(clean.name[0] == '\0') {
-        snprintf(clean.name, sizeof(clean.name), "%s %02X",
-                 clean.is_repeater ? "Rptr" :
-                 (clean.is_master ? "Master" : (clean.is_btn ? "Btn" : "Dim")),
-                 (unsigned)clean.addr);
+        snprintf(
+            clean.name,
+            sizeof(clean.name),
+            "%s %02X",
+            clean.is_repeater ? "Rptr" :
+                                (clean.is_master ? "Master" : (clean.is_btn ? "Btn" : "Dim")),
+            (unsigned)clean.addr);
     }
     for(uint8_t i = 0; i < list->count; i++) {
         RadioRaDevice* cur = &list->items[i];
@@ -721,11 +735,7 @@ bool radiora_devices_remove(RadioRaDeviceList* list, uint8_t index) {
     return true;
 }
 
-void radiora_house_get_name(
-    const RadioRaDeviceList* list,
-    uint8_t house,
-    char* out,
-    size_t out_sz) {
+void radiora_house_get_name(const RadioRaDeviceList* list, uint8_t house, char* out, size_t out_sz) {
     if(list) {
         for(uint8_t i = 0; i < list->house_count; i++) {
             if(list->houses[i].house == house && list->houses[i].name[0] != '\0') {
@@ -795,16 +805,13 @@ static int find_device_index_for_packet(
     return -1;
 }
 
-const RadioRaDevice* radiora_devices_find_for_packet(
-    const RadioRaDeviceList* list,
-    const RadioRaPacket* pkt) {
+const RadioRaDevice*
+    radiora_devices_find_for_packet(const RadioRaDeviceList* list, const RadioRaPacket* pkt) {
     int idx = find_device_index_for_packet(list, pkt, NULL);
     return idx >= 0 ? &list->items[idx] : NULL;
 }
 
-bool radiora_devices_update_from_packet(
-    RadioRaDeviceList* list,
-    const RadioRaPacket* pkt) {
+bool radiora_devices_update_from_packet(RadioRaDeviceList* list, const RadioRaPacket* pkt) {
     if(radiora_packet_is_status_map(pkt)) {
         uint8_t house = pkt->bytes[1];
         uint32_t on_mask = radiora_status_map_on_mask(pkt);
@@ -846,7 +853,10 @@ uint8_t radiora_devices_list_houses(
         uint8_t h = list->houses[i].house;
         bool seen = false;
         for(uint8_t j = 0u; j < n; j++) {
-            if(out_houses[j] == h) { seen = true; break; }
+            if(out_houses[j] == h) {
+                seen = true;
+                break;
+            }
         }
         if(!seen) out_houses[n++] = h;
     }
@@ -854,7 +864,10 @@ uint8_t radiora_devices_list_houses(
         uint8_t h = list->items[i].house;
         bool seen = false;
         for(uint8_t j = 0u; j < n; j++) {
-            if(out_houses[j] == h) { seen = true; break; }
+            if(out_houses[j] == h) {
+                seen = true;
+                break;
+            }
         }
         if(!seen) out_houses[n++] = h;
     }

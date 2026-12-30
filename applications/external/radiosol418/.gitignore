@@ -1,8 +1,0 @@
-.DS_Store
-.vscode/
-.cache/
-dist/
-build/
-*.o
-*.elf
-*.fap

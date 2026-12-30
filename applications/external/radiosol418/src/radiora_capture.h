@@ -5,7 +5,7 @@
 
 #include "radiora_protocol.h"
 
-#define RADIORA_EVENT_HISTORY 24u
+#define RADIORA_EVENT_HISTORY  24u
 #define RADIORA_EVENT_VARIANTS 32u
 
 typedef struct {

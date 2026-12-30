@@ -55,7 +55,8 @@ static int32_t scan_worker_fn(void* context) {
                 uint32_t total = furi_ms_to_ticks(3500u);
                 while(app->scan_running && (furi_get_tick() - start) < total) {
                     uint8_t prog = (uint8_t)(((furi_get_tick() - start) * 31u) / total);
-                    with_view_model(app->scan_view, ScanViewModel * m, { m->cur_id = prog; }, true);
+                    with_view_model(
+                        app->scan_view, ScanViewModel * m, { m->cur_id = prog; }, true);
                     furi_delay_ms(50);
                 }
                 radiora_rx_stop(app);
@@ -122,7 +123,11 @@ static int32_t scan_worker_fn(void* context) {
 
 void scan_view_draw(Canvas* canvas, void* model) {
     static const char* const kScanModes[5] = {
-        "Passive (Listen)", "Probe OFF", "Probe ON", "All OFF (Fast)", "All ON (Fast)",
+        "Passive (Listen)",
+        "Probe OFF",
+        "Probe ON",
+        "All OFF (Fast)",
+        "All ON (Fast)",
     };
     ScanViewModel* m = model;
     char buf[48];
@@ -133,12 +138,16 @@ void scan_view_draw(Canvas* canvas, void* model) {
         if(m->mode == 0u || m->mode >= 3u) {
             snprintf(buf, sizeof(buf), "Listening... (%u)", (unsigned)m->found_count);
         } else {
-            snprintf(buf, sizeof(buf), "Scanning %u/32  (%u)",
-                     (unsigned)(m->cur_id + 1u), (unsigned)m->found_count);
+            snprintf(
+                buf,
+                sizeof(buf),
+                "Scanning %u/32  (%u)",
+                (unsigned)(m->cur_id + 1u),
+                (unsigned)m->found_count);
         }
     } else if(m->done) {
-        snprintf(buf, sizeof(buf), "Found %u (H:%02X)",
-                 (unsigned)m->found_count, (unsigned)m->house);
+        snprintf(
+            buf, sizeof(buf), "Found %u (H:%02X)", (unsigned)m->found_count, (unsigned)m->house);
     } else {
         snprintf(buf, sizeof(buf), "Discover Sw (H:%02X)", (unsigned)m->house);
     }
@@ -177,12 +186,16 @@ void scan_view_draw(Canvas* canvas, void* model) {
             return;
         }
         if(m->mode >= 3u) {
-            snprintf(buf, sizeof(buf), "Sent %s; collecting...",
-                     m->mode == 4u ? "All ON" : "All OFF");
+            snprintf(
+                buf, sizeof(buf), "Sent %s; collecting...", m->mode == 4u ? "All ON" : "All OFF");
         } else {
             uint8_t addr = radiora_addr_from_id(m->cur_id);
-            snprintf(buf, sizeof(buf), "Probing addr 0x%02X (%s)...",
-                     (unsigned)addr, m->mode == 2u ? "ON" : "OFF");
+            snprintf(
+                buf,
+                sizeof(buf),
+                "Probing addr 0x%02X (%s)...",
+                (unsigned)addr,
+                m->mode == 2u ? "ON" : "OFF");
         }
         canvas_draw_str(canvas, 2, 23, buf);
         elements_progress_bar(canvas, 14, 28, 100, (float)(m->cur_id + 1u) / 32.0f);
@@ -193,7 +206,8 @@ void scan_view_draw(Canvas* canvas, void* model) {
     }
 
     if(m->found_count == 0u) {
-        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignCenter, "No switches responded.");
+        canvas_draw_str_aligned(
+            canvas, 64, 32, AlignCenter, AlignCenter, "No switches responded.");
         elements_button_center(canvas, "Rescan");
         return;
     }
@@ -211,8 +225,7 @@ void scan_view_draw(Canvas* canvas, void* model) {
         const char* known_name = NULL;
         if(m->devices) {
             for(uint8_t i = 0; i < m->devices->count; i++) {
-                if(!m->devices->items[i].is_btn &&
-                   m->devices->items[i].house == m->house &&
+                if(!m->devices->items[i].is_btn && m->devices->items[i].house == m->house &&
                    m->devices->items[i].addr == addr) {
                     known_name = m->devices->items[i].name;
                     break;
@@ -222,7 +235,8 @@ void scan_view_draw(Canvas* canvas, void* model) {
         if(known_name) {
             snprintf(buf, sizeof(buf), "0x%02X %-11.11s [Saved]", (unsigned)addr, known_name);
         } else {
-            snprintf(buf, sizeof(buf), "0x%02X Dim %02X      [New]", (unsigned)addr, (unsigned)addr);
+            snprintf(
+                buf, sizeof(buf), "0x%02X Dim %02X      [New]", (unsigned)addr, (unsigned)addr);
         }
         if(is_sel) {
             canvas_set_color(canvas, ColorBlack);
@@ -279,9 +293,8 @@ bool scan_view_input(InputEvent* event, void* context) {
                 app->scan_view,
                 ScanViewModel * m,
                 {
-                    m->mode = (event->key == InputKeyRight) ?
-                        (uint8_t)((m->mode + 1u) % 5u) :
-                        (uint8_t)((m->mode + 4u) % 5u);
+                    m->mode = (event->key == InputKeyRight) ? (uint8_t)((m->mode + 1u) % 5u) :
+                                                              (uint8_t)((m->mode + 4u) % 5u);
                     m->toast[0] = '\0';
                 },
                 true);
@@ -334,8 +347,7 @@ bool scan_view_input(InputEvent* event, void* context) {
                 false);
             bool exists = false;
             for(uint8_t j = 0; j < app->devices.count; j++) {
-                if(!app->devices.items[j].is_btn &&
-                   app->devices.items[j].house == house &&
+                if(!app->devices.items[j].is_btn && app->devices.items[j].house == house &&
                    app->devices.items[j].addr == addr) {
                     exists = true;
                     break;
@@ -343,8 +355,11 @@ bool scan_view_input(InputEvent* event, void* context) {
             }
             if(!exists) {
                 RadioRaDevice dev = {
-                    .house = house, .addr = addr, .is_btn = false,
-                    .last_level = lvl, .state_known = true,
+                    .house = house,
+                    .addr = addr,
+                    .is_btn = false,
+                    .last_level = lvl,
+                    .state_known = true,
                 };
                 snprintf(dev.name, sizeof(dev.name), "Dim %02X", (unsigned)addr);
                 if(radiora_devices_upsert(&app->devices, &dev)) added++;
@@ -354,7 +369,13 @@ bool scan_view_input(InputEvent* event, void* context) {
         with_view_model(
             app->scan_view,
             ScanViewModel * m,
-            { snprintf(m->toast, sizeof(m->toast), ok ? "Saved %u new!" : "Save failed!", (unsigned)added); },
+            {
+                snprintf(
+                    m->toast,
+                    sizeof(m->toast),
+                    ok ? "Saved %u new!" : "Save failed!",
+                    (unsigned)added);
+            },
             true);
         if(ok) notification_message(app->notifications, &sequence_blink_green_100);
         return true;
@@ -372,8 +393,11 @@ bool scan_view_input(InputEvent* event, void* context) {
                 },
                 false);
             RadioRaDevice dev = {
-                .house = house, .addr = addr, .is_btn = false,
-                .last_level = lvl, .state_known = true,
+                .house = house,
+                .addr = addr,
+                .is_btn = false,
+                .last_level = lvl,
+                .state_known = true,
             };
             snprintf(dev.name, sizeof(dev.name), "Dim %02X", (unsigned)addr);
             bool ok = radiora_devices_upsert(&app->devices, &dev) &&
@@ -381,7 +405,13 @@ bool scan_view_input(InputEvent* event, void* context) {
             with_view_model(
                 app->scan_view,
                 ScanViewModel * m,
-                { snprintf(m->toast, sizeof(m->toast), ok ? "Saved 0x%02X!" : "Save failed!", (unsigned)addr); },
+                {
+                    snprintf(
+                        m->toast,
+                        sizeof(m->toast),
+                        ok ? "Saved 0x%02X!" : "Save failed!",
+                        (unsigned)addr);
+                },
                 true);
             if(ok) notification_message(app->notifications, &sequence_blink_green_100);
             return true;
@@ -394,21 +424,30 @@ bool scan_view_input(InputEvent* event, void* context) {
         with_view_model(
             app->scan_view,
             ScanViewModel * m,
-            { m->selected--; m->toast[0] = '\0'; },
+            {
+                m->selected--;
+                m->toast[0] = '\0';
+            },
             true);
         return true;
     } else if(event->key == InputKeyDown && selected + 1u < found_count) {
         with_view_model(
             app->scan_view,
             ScanViewModel * m,
-            { m->selected++; m->toast[0] = '\0'; },
+            {
+                m->selected++;
+                m->toast[0] = '\0';
+            },
             true);
         return true;
     } else if(event->key == InputKeyRight && event->type == InputTypeShort) {
         with_view_model(
             app->scan_view,
             ScanViewModel * m,
-            { m->done = false; m->toast[0] = '\0'; },
+            {
+                m->done = false;
+                m->toast[0] = '\0';
+            },
             true);
         return true;
     }
@@ -461,7 +500,8 @@ static int32_t house_scan_worker_fn(void* context) {
         uint32_t listen_ms = 90u;
         if(mode == 0u) {
             // Silent repeater ping: 3-byte link claim (09 <H> 04) with short trailing gap
-            RadioRaPacket lc = {.bytes = {0x09u, house, 0x04u}, .len = 3u, .pkt_type = 0u, .checksum_ok = true};
+            RadioRaPacket lc = {
+                .bytes = {0x09u, house, 0x04u}, .len = 3u, .pkt_type = 0u, .checksum_ok = true};
             encoded = radiora_encode_packet(&app->tx_buf, &lc);
             if(encoded && app->tx_buf.count > 0u) {
                 app->tx_buf.timings[app->tx_buf.count - 1u] = -500;
@@ -525,7 +565,11 @@ static int32_t house_scan_worker_fn(void* context) {
 
 void house_scan_view_draw(Canvas* canvas, void* model) {
     static const char* const kModes[] = {
-        "Silent (Rptr)", "Addr OFF", "Addr ON", "All OFF", "All ON",
+        "Silent (Rptr)",
+        "Addr OFF",
+        "Addr ON",
+        "All OFF",
+        "All ON",
     };
     HouseScanViewModel* m = model;
     char buf[48];
@@ -533,8 +577,12 @@ void house_scan_view_draw(Canvas* canvas, void* model) {
     canvas_clear(canvas);
     canvas_set_font(canvas, FontPrimary);
     if(m->scanning) {
-        snprintf(buf, sizeof(buf), "Houses %u/256 (%u)",
-                 (unsigned)(m->cur_house + 1u), (unsigned)m->found_count);
+        snprintf(
+            buf,
+            sizeof(buf),
+            "Houses %u/256 (%u)",
+            (unsigned)(m->cur_house + 1u),
+            (unsigned)m->found_count);
     } else if(m->done) {
         snprintf(buf, sizeof(buf), "Found %u House(s)", (unsigned)m->found_count);
     } else {
@@ -555,8 +603,12 @@ void house_scan_view_draw(Canvas* canvas, void* model) {
             canvas_draw_str(canvas, 2, 46, "Very noisy, high reliability!");
         } else {
             uint8_t addr = radiora_addr_from_id(m->dev_id);
-            snprintf(buf, sizeof(buf), "Switch #: %u (0x%02X)",
-                     (unsigned)(m->dev_id + 1u), (unsigned)addr);
+            snprintf(
+                buf,
+                sizeof(buf),
+                "Switch #: %u (0x%02X)",
+                (unsigned)(m->dev_id + 1u),
+                (unsigned)addr);
             canvas_draw_str(canvas, 2, 35, buf);
             canvas_draw_str(canvas, 2, 46, "Up/Down: Addr (toggles!)");
         }
@@ -651,9 +703,8 @@ bool house_scan_view_input(InputEvent* event, void* context) {
                 app->house_scan_view,
                 HouseScanViewModel * m,
                 {
-                    m->mode = (event->key == InputKeyRight) ?
-                        (uint8_t)((m->mode + 1u) % 5u) :
-                        (uint8_t)((m->mode + 4u) % 5u);
+                    m->mode = (event->key == InputKeyRight) ? (uint8_t)((m->mode + 1u) % 5u) :
+                                                              (uint8_t)((m->mode + 4u) % 5u);
                 },
                 true);
             return true;
@@ -667,7 +718,8 @@ bool house_scan_view_input(InputEvent* event, void* context) {
                     if(event->key == InputKeyUp) {
                         m->dev_id = (uint8_t)((m->dev_id + 1u) % RADIORA_MAX_DEVICES);
                     } else {
-                        m->dev_id = (uint8_t)((m->dev_id + RADIORA_MAX_DEVICES - 1u) % RADIORA_MAX_DEVICES);
+                        m->dev_id = (uint8_t)((m->dev_id + RADIORA_MAX_DEVICES - 1u) %
+                                              RADIORA_MAX_DEVICES);
                     }
                 },
                 true);
@@ -685,7 +737,8 @@ bool house_scan_view_input(InputEvent* event, void* context) {
             }
             radiora_scan_stop(app);
             app->scan_running = true;
-            app->scan_thread = furi_thread_alloc_ex("RadioRaHScan", 4096, house_scan_worker_fn, app);
+            app->scan_thread =
+                furi_thread_alloc_ex("RadioRaHScan", 4096, house_scan_worker_fn, app);
             furi_thread_start(app->scan_thread);
             return true;
         }
@@ -703,7 +756,10 @@ bool house_scan_view_input(InputEvent* event, void* context) {
         with_view_model(
             app->house_scan_view,
             HouseScanViewModel * m,
-            { m->done = false; m->toast[0] = '\0'; },
+            {
+                m->done = false;
+                m->toast[0] = '\0';
+            },
             true);
         return true;
     } else if(event->key == InputKeyOk && event->type == InputTypeShort && found_count == 0u) {
@@ -727,8 +783,11 @@ bool house_scan_view_input(InputEvent* event, void* context) {
         if(mode == 1u || mode == 2u) {
             uint8_t addr = radiora_addr_from_id(dev_id);
             RadioRaDevice dev = {
-                .house = h, .addr = addr, .is_btn = false,
-                .last_level = mode == 2u ? 0xFFu : 0x00u, .state_known = true,
+                .house = h,
+                .addr = addr,
+                .is_btn = false,
+                .last_level = mode == 2u ? 0xFFu : 0x00u,
+                .state_known = true,
             };
             snprintf(dev.name, sizeof(dev.name), "Dim %02X", (unsigned)addr);
             radiora_devices_upsert(&app->devices, &dev);
@@ -753,8 +812,11 @@ void house_detail_view_draw(Canvas* canvas, void* model) {
             mcnt++;
             if(mcnt <= 4u && mpos + 5u < sizeof(mlist)) {
                 mpos += (size_t)snprintf(
-                    mlist + mpos, sizeof(mlist) - mpos, "%s%02X",
-                    mcnt > 1u ? "," : "", (unsigned)((i << 4) | 0x06u));
+                    mlist + mpos,
+                    sizeof(mlist) - mpos,
+                    "%s%02X",
+                    mcnt > 1u ? "," : "",
+                    (unsigned)((i << 4) | 0x06u));
             }
         }
     }
@@ -771,7 +833,8 @@ void house_detail_view_draw(Canvas* canvas, void* model) {
         canvas_draw_str(canvas, 2, 24, "Press any button on each");
         canvas_draw_str(canvas, 2, 34, "Master Control keypad...");
         if(mcnt > 0u) {
-            snprintf(buf, sizeof(buf), "Found %u: %s%s", (unsigned)mcnt, mlist, mcnt > 4u ? "+" : "");
+            snprintf(
+                buf, sizeof(buf), "Found %u: %s%s", (unsigned)mcnt, mlist, mcnt > 4u ? "+" : "");
         } else {
             snprintf(buf, sizeof(buf), "Found: 0 (listening...)");
         }
@@ -802,8 +865,11 @@ void house_detail_view_draw(Canvas* canvas, void* model) {
         for(uint8_t b = 0u; b < 4u; b++) {
             if(m->rptr_slot_mask & (1u << b)) {
                 spos += (size_t)snprintf(
-                    slots + spos, sizeof(slots) - spos, "%s%s",
-                    spos > 0u ? ", " : "", kSlotNames[b]);
+                    slots + spos,
+                    sizeof(slots) - spos,
+                    "%s%s",
+                    spos > 0u ? ", " : "",
+                    kSlotNames[b]);
             }
         }
         if(spos > 0u) {
@@ -834,22 +900,32 @@ void house_detail_view_draw(Canvas* canvas, void* model) {
     canvas_draw_line(canvas, 0, 12, 127, 12);
 
     snprintf(
-        buf, sizeof(buf), "Saved: %u (%u ON)  Seen: %u",
-        (unsigned)m->total_devices, (unsigned)m->on_devices, (unsigned)m->seen_switches);
+        buf,
+        sizeof(buf),
+        "Saved: %u (%u ON)  Seen: %u",
+        (unsigned)m->total_devices,
+        (unsigned)m->on_devices,
+        (unsigned)m->seen_switches);
     canvas_draw_str(canvas, 2, 22, buf);
 
     snprintf(buf, sizeof(buf), "Repeaters seen: %u", (unsigned)m->rptr_count);
     canvas_draw_str(canvas, 2, 31, buf);
 
     if(mcnt > 0u) {
-        snprintf(buf, sizeof(buf), "Masters: %u (%s%s)", (unsigned)mcnt, mlist, mcnt > 4u ? "+" : "");
+        snprintf(
+            buf, sizeof(buf), "Masters: %u (%s%s)", (unsigned)mcnt, mlist, mcnt > 4u ? "+" : "");
     } else {
         snprintf(buf, sizeof(buf), "Masters seen: 0");
     }
     canvas_draw_str(canvas, 2, 40, buf);
 
     if(m->pkt_count > 0u) {
-        snprintf(buf, sizeof(buf), "RX: %lu pkts  %ddBm", (unsigned long)m->pkt_count, (int)m->last_rssi);
+        snprintf(
+            buf,
+            sizeof(buf),
+            "RX: %lu pkts  %ddBm",
+            (unsigned long)m->pkt_count,
+            (int)m->last_rssi);
     } else {
         snprintf(buf, sizeof(buf), "RX: 0 pkts this session");
     }
@@ -861,7 +937,8 @@ void house_detail_view_draw(Canvas* canvas, void* model) {
 static void open_rename_house(RadioRaApp* app) {
     app->text_purpose = TextPurposeRenameHouse;
     g_text_input_back_view = ViewRemoteList;
-    radiora_house_get_name(&app->devices, app->active_house, app->save_name, RADIORA_DEVICE_NAME_MAX);
+    radiora_house_get_name(
+        &app->devices, app->active_house, app->save_name, RADIORA_DEVICE_NAME_MAX);
     text_input_reset(app->text_input);
     text_input_set_header_text(app->text_input, "House name");
     text_input_set_result_callback(
@@ -906,7 +983,8 @@ bool house_detail_view_input(InputEvent* event, void* context) {
                 HouseDetailViewModel * m,
                 {
                     snprintf(
-                        m->toast, sizeof(m->toast),
+                        m->toast,
+                        sizeof(m->toast),
                         ok ? "Saved %u master(s)!" : "Save failed!",
                         (unsigned)saved);
                 },
@@ -922,9 +1000,13 @@ bool house_detail_view_input(InputEvent* event, void* context) {
         if(event->key == InputKeyRight) {
             uint8_t rmask = 0u;
             with_view_model(
-                app->house_detail_view, HouseDetailViewModel * m, { rmask = m->rptr_slot_mask; }, false);
+                app->house_detail_view,
+                HouseDetailViewModel * m,
+                { rmask = m->rptr_slot_mask; },
+                false);
             if(rmask == 0u) return true;
-            static const char* const kRNames[4] = {"Main Rptr", "Aux Rptr 1", "Aux Rptr 2", "Aux Rptr 3"};
+            static const char* const kRNames[4] = {
+                "Main Rptr", "Aux Rptr 1", "Aux Rptr 2", "Aux Rptr 3"};
             uint8_t saved = 0u;
             for(uint8_t b = 0u; b < 4u; b++) {
                 if(!(rmask & (1u << b))) continue;
@@ -942,7 +1024,8 @@ bool house_detail_view_input(InputEvent* event, void* context) {
                 HouseDetailViewModel * m,
                 {
                     snprintf(
-                        m->toast, sizeof(m->toast),
+                        m->toast,
+                        sizeof(m->toast),
                         ok ? "Saved %u rptr(s)!" : "Save failed!",
                         (unsigned)saved);
                 },
@@ -953,7 +1036,8 @@ bool house_detail_view_input(InputEvent* event, void* context) {
         }
         if(event->key == InputKeyOk) {
             if(!app_tx_allowed(app)) return true;
-            RadioRaPacket ping = {.bytes = {0x09u, house, 0x04u}, .len = 3u, .pkt_type = 0u, .checksum_ok = true};
+            RadioRaPacket ping = {
+                .bytes = {0x09u, house, 0x04u}, .len = 3u, .pkt_type = 0u, .checksum_ok = true};
             with_view_model(
                 app->house_detail_view,
                 HouseDetailViewModel * m,
@@ -1097,12 +1181,23 @@ void master_btn_view_draw(Canvas* canvas, void* model) {
     canvas_draw_line(canvas, 0, 12, 127, 12);
 
     static const char* const act_unlocked[8] = {
-        "ON (91)", "OFF (A1)", "Raise (02)", "Lower (02)",
-        "LED ON (69)", "LED OFF (69)", "Save Master", "Save Button",
+        "ON (91)",
+        "OFF (A1)",
+        "Raise (02)",
+        "Lower (02)",
+        "LED ON (69)",
+        "LED OFF (69)",
+        "Save Master",
+        "Save Button",
     };
     static const char* const act_locked[7] = {
-        "ON (91)", "OFF (A1)", "Raise (02)", "Lower (02)",
-        "LED ON (69)", "LED OFF (69)", "Save Button",
+        "ON (91)",
+        "OFF (A1)",
+        "Raise (02)",
+        "Lower (02)",
+        "LED ON (69)",
+        "LED OFF (69)",
+        "Save Button",
     };
 
     uint8_t num_rows = m->locked_master ? 2u : 3u;
@@ -1129,7 +1224,8 @@ void master_btn_view_draw(Canvas* canvas, void* model) {
             snprintf(buf, sizeof(buf), sel ? "< %u >" : "%u", (unsigned)(m->btn_idx + 1u));
         } else {
             canvas_draw_str(canvas, 4, y_top + 9, "Action");
-            const char* aname = m->locked_master ? act_locked[m->action % 7u] : act_unlocked[m->action % 8u];
+            const char* aname = m->locked_master ? act_locked[m->action % 7u] :
+                                                   act_unlocked[m->action % 8u];
             snprintf(buf, sizeof(buf), sel ? "< %s >" : "%s", aname);
         }
         canvas_draw_str_aligned(canvas, 124, y_top + 9, AlignRight, AlignBottom, buf);
@@ -1171,10 +1267,7 @@ bool master_btn_view_input(InputEvent* event, void* context) {
         if(act == 2u || act == 3u) {
             if(event->type == InputTypeRelease) {
                 with_view_model(
-                    app->master_btn_view,
-                    MasterBtnViewModel * m,
-                    { m->tx_active = false; },
-                    true);
+                    app->master_btn_view, MasterBtnViewModel * m, { m->tx_active = false; }, true);
                 return true;
             }
             if(event->type != InputTypePress && event->type != InputTypeRepeat) {
@@ -1185,7 +1278,8 @@ bool master_btn_view_input(InputEvent* event, void* context) {
             uint8_t mid = (uint8_t)((midx << 4) | 0x06u);
             uint8_t hdr[3], pay[5];
             char lbl[20];
-            snprintf(lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), is_raise ? "Raise" : "Lower");
+            snprintf(
+                lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), is_raise ? "Raise" : "Lower");
             with_view_model(
                 app->master_btn_view,
                 MasterBtnViewModel * m,
@@ -1291,11 +1385,17 @@ bool master_btn_view_input(InputEvent* event, void* context) {
                 dev.addr = mid;
                 snprintf(dev.name, sizeof(dev.name), "Master %02X", (unsigned)mid);
             } else {
-                if(!radiora_build_master_button_command(house, mid, bidx, true, hdr, pay)) return true;
+                if(!radiora_build_master_button_command(house, mid, bidx, true, hdr, pay))
+                    return true;
                 dev.addr = 0x04u;
                 dev.is_btn = true;
                 memcpy(dev.btn_pay, &pay[1], 4);
-                snprintf(dev.name, sizeof(dev.name), "M%02X Btn %u", (unsigned)mid, (unsigned)(bidx + 1u));
+                snprintf(
+                    dev.name,
+                    sizeof(dev.name),
+                    "M%02X Btn %u",
+                    (unsigned)mid,
+                    (unsigned)(bidx + 1u));
             }
             bool ok = radiora_devices_upsert(&app->devices, &dev) &&
                       radiora_devices_save(&app->devices);
@@ -1303,7 +1403,9 @@ bool master_btn_view_input(InputEvent* event, void* context) {
             with_view_model(
                 app->master_btn_view,
                 MasterBtnViewModel * m,
-                { snprintf(m->toast, sizeof(m->toast), ok ? "Saved to Remote!" : "Save failed!"); },
+                {
+                    snprintf(m->toast, sizeof(m->toast), ok ? "Saved to Remote!" : "Save failed!");
+                },
                 true);
             notification_message(
                 app->notifications, ok ? &sequence_blink_green_100 : &sequence_blink_red_100);
@@ -1316,7 +1418,8 @@ bool master_btn_view_input(InputEvent* event, void* context) {
         if(act == 2u || act == 3u) {
             bool is_raise = (act == 2u);
             bool is_repeat = (event->type == InputTypeRepeat);
-            snprintf(lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), is_raise ? "Raise" : "Lower");
+            snprintf(
+                lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), is_raise ? "Raise" : "Lower");
             if(radiora_build_master_raise_lower(house, mid, bidx, is_raise, is_repeat, hdr, pay)) {
                 RadioRaPacket p = {.len = 10u, .pkt_type = 3u, .checksum_ok = true};
                 radiora_build_packet(p.bytes, hdr, pay);
@@ -1332,7 +1435,8 @@ bool master_btn_view_input(InputEvent* event, void* context) {
                      radiora_transmit_buffer_anim(app, TxAnimMasterBtn, lbl);
             }
         } else {
-            snprintf(lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), act == 0u ? "ON" : "OFF");
+            snprintf(
+                lbl, sizeof(lbl), "Btn %u %s", (unsigned)(bidx + 1u), act == 0u ? "ON" : "OFF");
             if(radiora_build_master_button_command(house, mid, bidx, act == 0u, hdr, pay)) {
                 ok = radiora_encode_observed_sequence(&app->tx_buf, hdr, pay) &&
                      radiora_transmit_buffer_anim(app, TxAnimMasterBtn, lbl);
@@ -1342,8 +1446,10 @@ bool master_btn_view_input(InputEvent* event, void* context) {
             app->master_btn_view,
             MasterBtnViewModel * m,
             {
-                if(ok) m->toast[0] = '\0';
-                else snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
+                if(ok)
+                    m->toast[0] = '\0';
+                else
+                    snprintf(m->toast, sizeof(m->toast), "%s", app_tx_err_msg(app));
             },
             true);
         notification_message(
@@ -1407,8 +1513,10 @@ void house_actions_menu_cb(void* context, uint32_t index) {
     if(index == HouseActionDetails || index == HouseActionDiscoverMasters ||
        index == HouseActionDiscoverRepeaters) {
         uint8_t dmode = 0u;
-        if(index == HouseActionDiscoverMasters) dmode = 1u;
-        else if(index == HouseActionDiscoverRepeaters) dmode = 2u;
+        if(index == HouseActionDiscoverMasters)
+            dmode = 1u;
+        else if(index == HouseActionDiscoverRepeaters)
+            dmode = 2u;
         with_view_model(
             app->house_detail_view,
             HouseDetailViewModel * hm,
@@ -1472,4 +1580,3 @@ void house_actions_menu_cb(void* context, uint32_t index) {
         view_dispatcher_switch_to_view(app->view_dispatcher, ViewHouseActions);
     }
 }
-

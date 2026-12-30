@@ -6,11 +6,11 @@ App(
     entry_point="paxton_scribe_app",
     sources=["*.c*", "!test"],
     stack_size=4 * 1024,
-    requires=["gui", "storage", "dialogs"],
     fap_icon="images/fob_10px.png",
     fap_icon_assets="images",
     fap_category="RFID",
     fap_author="mishamyte",
+    fap_weburl="https://github.com/DarkFlippers/paxton-scribe",
     fap_version="0.1",
     fap_description="Reads Paxton Net2 and Switch2 fobs, saves them and exports the number as EM4100. Unofficial",
 )

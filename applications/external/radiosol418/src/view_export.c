@@ -4,11 +4,23 @@
 #include "radiora_app_i.h"
 
 const uint8_t export_default_dims[EXPORT_DIM_ROW_COUNT] = {
-    1u, 5u, 25u, 50u, 75u, 0u, 0u,
+    1u,
+    5u,
+    25u,
+    50u,
+    75u,
+    0u,
+    0u,
 };
 
 static const char* const export_row_labels[EXPORT_DIM_ROW_COUNT] = {
-    "Dim 1", "Dim 2", "Dim 3", "Dim 4", "Dim 5", "Dim 6", "Dim 7",
+    "Dim 1",
+    "Dim 2",
+    "Dim 3",
+    "Dim 4",
+    "Dim 5",
+    "Dim 6",
+    "Dim 7",
 };
 
 static uint8_t export_step_pct(uint8_t cur, bool up, bool fast) {
@@ -28,7 +40,10 @@ static size_t export_collect_dims(
         if(v == 0u || v >= 100u) continue;
         bool dup = false;
         for(size_t j = 0u; j < n; j++) {
-            if(out_dims[j] == v) { dup = true; break; }
+            if(out_dims[j] == v) {
+                dup = true;
+                break;
+            }
         }
         if(!dup) out_dims[n++] = v;
     }
@@ -102,8 +117,7 @@ void export_sub_join_worker(RadioRaApp* app) {
 uint32_t nav_export_back_cb(void* context) {
     RadioRaApp* app = context;
     ExportPhase phase = ExportPhaseConfig;
-    with_view_model(
-        app->export_sub_view, ExportSubViewModel * m, { phase = m->phase; }, false);
+    with_view_model(app->export_sub_view, ExportSubViewModel * m, { phase = m->phase; }, false);
     if(phase == ExportPhaseRunning) return ViewExportSub;
     if(phase == ExportPhaseConfirm) {
         with_view_model(
@@ -134,8 +148,10 @@ static void draw_export_fallback_art(Canvas* canvas, uint8_t tick, bool done) {
         // Animated progress dots inside card
         uint8_t step = (uint8_t)(tick % 4u);
         for(uint8_t i = 0u; i < 3u; i++) {
-            if(i < step) canvas_draw_disc(canvas, 21 + (int)i * 9, y + 25, 3);
-            else canvas_draw_circle(canvas, 21 + (int)i * 9, y + 25, 3);
+            if(i < step)
+                canvas_draw_disc(canvas, 21 + (int)i * 9, y + 25, 3);
+            else
+                canvas_draw_circle(canvas, 21 + (int)i * 9, y + 25, 3);
         }
     }
 }
@@ -154,10 +170,16 @@ void export_sub_view_draw(Canvas* canvas, void* model) {
         draw_export_fallback_art(canvas, m->anim_tick, false);
 #endif
         canvas_set_font(canvas, FontPrimary);
-        static const char* const dots[4] = {"Exporting", "Exporting.", "Exporting..", "Exporting..."};
+        static const char* const dots[4] = {
+            "Exporting", "Exporting.", "Exporting..", "Exporting..."};
         canvas_draw_str(canvas, 64, 18, dots[m->anim_tick % 4u]);
         canvas_set_font(canvas, FontSecondary);
-        snprintf(buf, sizeof(buf), "%lu / %lu files", (unsigned long)m->done_files, (unsigned long)m->total_files);
+        snprintf(
+            buf,
+            sizeof(buf),
+            "%lu / %lu files",
+            (unsigned long)m->done_files,
+            (unsigned long)m->total_files);
         canvas_draw_str(canvas, 64, 31, buf);
         float prog = (m->total_files > 0u) ? ((float)m->done_files / (float)m->total_files) : 0.0f;
         if(prog > 1.0f) prog = 1.0f;
@@ -207,7 +229,8 @@ void export_sub_view_draw(Canvas* canvas, void* model) {
 
     if(m->house_count == 0u) {
         canvas_draw_str_aligned(canvas, 64, 30, AlignCenter, AlignCenter, "No saved houses yet.");
-        canvas_draw_str_aligned(canvas, 64, 42, AlignCenter, AlignCenter, "Scan or save switches first.");
+        canvas_draw_str_aligned(
+            canvas, 64, 42, AlignCenter, AlignCenter, "Scan or save switches first.");
         return;
     }
 
@@ -238,7 +261,8 @@ void export_sub_view_draw(Canvas* canvas, void* model) {
             if(m->dim_slots[slot] == 0u) {
                 snprintf(buf, sizeof(buf), sel ? "< Off >" : "Off");
             } else {
-                snprintf(buf, sizeof(buf), sel ? "< %u%% >" : "%u%%", (unsigned)m->dim_slots[slot]);
+                snprintf(
+                    buf, sizeof(buf), sel ? "< %u%% >" : "%u%%", (unsigned)m->dim_slots[slot]);
             }
         }
         canvas_draw_str_aligned(canvas, 118, y_top + 9, AlignRight, AlignBottom, buf);
@@ -279,7 +303,10 @@ bool export_sub_view_input(InputEvent* event, void* context) {
     if(phase == ExportPhaseConfirm) {
         if(event->key == InputKeyLeft) {
             with_view_model(
-                app->export_sub_view, ExportSubViewModel * m, { m->phase = ExportPhaseConfig; }, true);
+                app->export_sub_view,
+                ExportSubViewModel * m,
+                { m->phase = ExportPhaseConfig; },
+                true);
             return true;
         }
         if(event->key == InputKeyOk || event->key == InputKeyRight) {
@@ -296,10 +323,12 @@ bool export_sub_view_input(InputEvent* event, void* context) {
                 },
                 true);
             if(!app->export_timer) {
-                app->export_timer = furi_timer_alloc(export_anim_timer_cb, FuriTimerTypePeriodic, app);
+                app->export_timer =
+                    furi_timer_alloc(export_anim_timer_cb, FuriTimerTypePeriodic, app);
             }
             if(app->export_timer) furi_timer_start(app->export_timer, 250u);
-            app->export_thread = furi_thread_alloc_ex("RadioRaExport", 4096u, export_worker_thread_fn, app);
+            app->export_thread =
+                furi_thread_alloc_ex("RadioRaExport", 4096u, export_worker_thread_fn, app);
             furi_thread_start(app->export_thread);
             return true;
         }
@@ -316,12 +345,15 @@ bool export_sub_view_input(InputEvent* event, void* context) {
             ExportSubViewModel * m,
             {
                 if(event->key == InputKeyUp) {
-                    m->cursor = (m->cursor == 0u) ? (uint8_t)(total_rows - 1u) : (uint8_t)(m->cursor - 1u);
+                    m->cursor = (m->cursor == 0u) ? (uint8_t)(total_rows - 1u) :
+                                                    (uint8_t)(m->cursor - 1u);
                 } else {
                     m->cursor = (uint8_t)((m->cursor + 1u) % total_rows);
                 }
-                if(m->cursor < m->scroll) m->scroll = m->cursor;
-                else if(m->cursor >= m->scroll + 3u) m->scroll = (uint8_t)(m->cursor - 2u);
+                if(m->cursor < m->scroll)
+                    m->scroll = m->cursor;
+                else if(m->cursor >= m->scroll + 3u)
+                    m->scroll = (uint8_t)(m->cursor - 2u);
             },
             true);
         return true;
@@ -335,7 +367,8 @@ bool export_sub_view_input(InputEvent* event, void* context) {
                 if(m->cursor == 0u) {
                     if(event->type == InputTypeShort) {
                         uint8_t mm = (uint8_t)m->masters_mode;
-                        mm = (event->key == InputKeyRight) ? (uint8_t)((mm + 1u) & 3u) : (uint8_t)((mm + 3u) & 3u);
+                        mm = (event->key == InputKeyRight) ? (uint8_t)((mm + 1u) & 3u) :
+                                                             (uint8_t)((mm + 3u) & 3u);
                         m->masters_mode = (RadioRaExportMastersMode)mm;
                         app->export_masters_mode = m->masters_mode;
                     }
@@ -351,8 +384,7 @@ bool export_sub_view_input(InputEvent* event, void* context) {
                 }
                 uint8_t dims[EXPORT_DIM_ROW_COUNT];
                 size_t dc = export_collect_dims(m->dim_slots, dims);
-                m->total_files =
-                    radiora_export_sub_tree_count(&app->devices, dc, m->masters_mode);
+                m->total_files = radiora_export_sub_tree_count(&app->devices, dc, m->masters_mode);
             },
             true);
         return true;
@@ -360,24 +392,19 @@ bool export_sub_view_input(InputEvent* event, void* context) {
 
     if(event->key == InputKeyOk && event->type == InputTypeShort) {
         with_view_model(
-            app->export_sub_view,
-            ExportSubViewModel * m,
-            { m->phase = ExportPhaseConfirm; },
-            true);
+            app->export_sub_view, ExportSubViewModel * m, { m->phase = ExportPhaseConfirm; }, true);
         return true;
     }
 
     return false;
 }
 
-
 void export_sub_view_open(RadioRaApp* app) {
     uint8_t houses[RADIORA_MAX_HOUSES];
     uint8_t hcnt = radiora_devices_list_houses(&app->devices, houses, RADIORA_MAX_HOUSES);
     uint8_t dims[EXPORT_DIM_ROW_COUNT];
     size_t dc = export_collect_dims(app->export_dim_slots, dims);
-    uint32_t total =
-        radiora_export_sub_tree_count(&app->devices, dc, app->export_masters_mode);
+    uint32_t total = radiora_export_sub_tree_count(&app->devices, dc, app->export_masters_mode);
     with_view_model(
         app->export_sub_view,
         ExportSubViewModel * m,

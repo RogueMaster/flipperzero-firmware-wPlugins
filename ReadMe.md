@@ -417,6 +417,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [RPC GPS v3.0 (By ezod, xMasterX & apfxtech)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc)
 - Updated: [NFC Magic v2.5 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
 - Added: [PokeUDS Gift v1.8 (By IdontexistVX)](https://github.com/IdontexistVX/pokeuds-gift) `Req: ESP32-S2/BW16 with PokeUDS Gift firmware`
+- Added: [RadioSol418 v1.0 (By jmaxxz)](https://github.com/jmaxxz/RadioSol418) - 418 MHz OOK lighting tool
+- Added: [Paxton Scribe v0.1 (By mishamyte)](https://github.com/DarkFlippers/paxton-scribe) - For Paxton Net2 and Switch2 fobs
 
 <a name="release"></a>
 
@@ -1335,6 +1337,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Password Manager v1.2 (By Rrycbarm)](https://github.com/Rrycbarm/flipperZeroPasswordManager) | `Tools` |
 | [Passy v1.6 (By bettse)](https://github.com/bettse/passy) - Electronic passport reader | `NFC` |
 | [Pause Timer v1.0 (By Matt-London)](https://github.com/Matt-London/pause_timer) | `Infrared` |
+| [Paxton Scribe v0.1 (By mishamyte)](https://github.com/DarkFlippers/paxton-scribe) - For Paxton Net2 and Switch2 fobs | `RFID` |
 | [PayTo Wallets v0.1 (By Rastislav Core)](https://github.com/rastislavcore/flipper_payto) | `NFC` |
 | [PC Health Remote v1.1 (By ataman-lab)](https://github.com/ataman-lab/pc-health-remote) Req: [Backend](https://github.com/ataman-lab/pc-health-remote/tree/main/backend) | `Bluetooth` |
 | [PC Monitor USB v2.0 (By DonJulve & TheSainEyereg)](https://github.com/DonJulve/Flipper-Zero-PC-Monitor-USB) Req: [Backend](https://github.com/DonJulve/Flipper-Zero-PC-Monitor-USB-Backend) | `USB` |
@@ -1380,6 +1383,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Radar Scanner v2.0 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/flipper-radar) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [Radiation Sensor v1.0 (By sionyx)](https://github.com/sionyx/flipper_radsens) `Req: RadSens` | `GPIO/Sensors` |
 | [Radio Scanner v0.3 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner) | `Sub-GHz` |
+| [RadioSol418 v1.0 (By jmaxxz)](https://github.com/jmaxxz/RadioSol418) - 418 MHz OOK lighting tool | `Sub-GHz` |
 | [Rainbow LED v0.3 (By Floppa_King_Really)](https://github.com/FloppaKing356/flipper-rainbow-led) - RGB effects for the built-in status LED | `Tools` |
 | [Ray Hunter Client v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [RC2014 ColecoVision (By ezod)](https://github.com/ezod/flipperzero-rc2014-coleco) | `GPIO` |
