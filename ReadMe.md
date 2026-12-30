@@ -42,6 +42,8 @@ This software is for experimental purposes only and is not meant for any illegal
 - Corrected the [GPIO 7-Segment Output](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) app version to 1.3
 - Updated: [NFC Magic v2.6 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328)
 - Updated: [Zero Buster v1.1 (By DonJulve)](https://github.com/DonJulve/Zero_Buster)
+- Updated: [Bresser Weather v1.0 (By orbman7)](https://github.com/vindolin/flipperzero-bresser-weather/pulls) to fix false low-battery warnings and receiver stalls, reduce CPU usage and save 3.5 KB of stack space
+- Updated: [Time Tracker v1.0.6 (By MassivDash)](https://github.com/MassivDash/flipper-tracker/releases/tag/v1.0.6) version to reflect fixes already included from [Unleashed Apps #314](https://github.com/xMasterX/all-the-plugins/pull/314)
 
 <a name="release"></a>
 
@@ -1150,7 +1152,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Thermometer v0.2.1 (By niki-timofe)](https://github.com/niki-timofe/flipperzero-app-onewire) | `GPIO` |
 | [Tile Scanner v0.2 (By kdiller713)](https://github.com/kdiller713/public-FlipperApps/tree/main/tile_scanner) `Req: ESP32` | `GPIO/ESP32` |
 | [Time Dilation Calculator v1.0 (By ejfox)](https://github.com/ejfox/flipper-space-calculators) | `Tools` |
-| [Time Tracker v1.0.3 (By MassivDash)](https://github.com/MassivDash/flipper-tracker) | `Tools` |
+| [Time Tracker v1.0.6 (By MassivDash)](https://github.com/MassivDash/flipper-tracker) | `Tools` |
 | [Timed Remote v0.1 (By anders-dc)](https://github.com/anders-dc/timed-remote) | `Infrared` |
 | [Timer v0.1 (By nagamine-git)](https://github.com/nagamine-git/flipperzero_timer_app) | `Tools` |
 | [Timer Clock v1.0 (By GreyhoundPicking)](https://github.com/dasander87/timer_clock) - Stopwatch and countdown timer | `Tools` |

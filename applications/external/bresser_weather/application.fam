@@ -4,7 +4,7 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     targets=["f7"],
     entry_point="bresser_weather_app",
-    stack_size=3 * 1024,
+    stack_size=2 * 1024,  # 1.1 KB used
     fap_icon="icon.png",
     sources=["bresser_weather.c", "bresser_protocol.c"],
     fap_category="Sub-GHz",

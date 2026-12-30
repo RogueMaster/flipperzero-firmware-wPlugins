@@ -49,8 +49,12 @@ static bool decode_6in1(const uint8_t* msg, BresserReading* out) {
     out->sensor_type = msg[6] >> 4;
     out->channel = msg[6] & 0x07;
     out->startup = (msg[6] & 0x08) == 0;
-    out->battery_ok = (msg[13] >> 1) & 1;
     out->frame_flags = msg[16] & 0x0f;
+    /* In rain frames msg[13] holds rain digits, not the battery flag. */
+    if(!(out->frame_flags & 1)) {
+        out->battery_ok = (msg[13] >> 1) & 1;
+        out->fields |= BresserFieldBattery;
+    }
 
     uint8_t type = out->sensor_type;
 
@@ -134,7 +138,7 @@ static bool decode_6in1(const uint8_t* msg, BresserReading* out) {
         }
     }
 
-    return (out->fields != 0);
+    return (out->fields & ~BresserFieldBattery) != 0;
 }
 
 static bool decode_5in1(const uint8_t* msg, BresserReading* out) {
@@ -159,6 +163,7 @@ static bool decode_5in1(const uint8_t* msg, BresserReading* out) {
     out->channel = 0;
     out->startup = (msg[15] & 0x80) == 0;
     out->battery_ok = (msg[25] & 0x80) == 0;
+    out->fields |= BresserFieldBattery;
     out->frame_flags = 0;
 
     if(bcd_nibbles_valid(msg[20], 2) && (msg[21] & 0x0f) <= 9) {
@@ -194,7 +199,7 @@ static bool decode_5in1(const uint8_t* msg, BresserReading* out) {
         out->fields &= (uint8_t) ~(BresserFieldHumidity | BresserFieldWind);
     }
 
-    return (out->fields != 0);
+    return (out->fields & ~BresserFieldBattery) != 0;
 }
 
 BresserProtocol

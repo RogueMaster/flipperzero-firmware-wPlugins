@@ -24,6 +24,7 @@
 #define PENDING_FRAME_MAX 8
 #define STALE_MS          (10 * 60 * 1000)
 #define REFRESH_MS        500
+#define RX_POLL_MS        20 /* a packet takes 28 ms, the FIFO holds two */
 
 #define BRESSER_FREQUENCY 868300000u
 
@@ -281,13 +282,15 @@ static void format_list_value(const Sensor* sensor, uint8_t mode, char* out, siz
         }
         break;
     case ListReadingStatus: {
-        const char* batt = sensor->battery_ok ? "OK" : "LO";
+        /* A 6-in-1 station may be heard first through a rain frame, which does
+         * not carry the battery flag. */
+        bool batt_known = sensor->fields & BresserFieldBattery;
+        const char* batt = !batt_known ? "--" : sensor->battery_ok ? "OK" : "LO";
         if(sensor->rssi > -99.5f && sensor->rssi < 0.0f) {
             snprintf(out, size, "%s %3.0fdBm", batt, (double)sensor->rssi);
         } else if(sensor->rssi > -200.0f && sensor->rssi <= -99.5f) {
             /* One-character battery flag keeps the spacing at <= -100 dBm. */
-            snprintf(
-                out, size, "%c %4.0fdBm", sensor->battery_ok ? 'O' : 'L', (double)sensor->rssi);
+            snprintf(out, size, "%c %4.0fdBm", !batt_known ? '-' : batt[0], (double)sensor->rssi);
         } else {
             snprintf(out, size, "%s %3s%s", batt, "--", "dBm");
         }
@@ -674,7 +677,8 @@ static void draw_detail(Canvas* canvas, void* context) {
 
     /* Battery / RSSI / channel */
     char batt[8];
-    snprintf(batt, sizeof(batt), "%s", sensor.battery_ok ? "OK" : "LOW");
+    bool batt_known = sensor.fields & BresserFieldBattery;
+    snprintf(batt, sizeof(batt), "%s", !batt_known ? "--" : sensor.battery_ok ? "OK" : "LOW");
     char channel[6];
     if(sensor.protocol == BresserProtocol6in1) {
         snprintf(channel, sizeof(channel), "ch%u", sensor.channel);
@@ -745,9 +749,12 @@ static bool apply_reading(App* app, const BresserReading* reading, float rssi) {
     sensor->id = reading->id;
     sensor->sensor_type = reading->sensor_type;
     sensor->channel = reading->channel;
-    sensor->battery_ok = reading->battery_ok;
     sensor->startup = reading->startup;
 
+    if(reading->fields & BresserFieldBattery) {
+        sensor->fields |= BresserFieldBattery;
+        sensor->battery_ok = reading->battery_ok;
+    }
     if(reading->fields & BresserFieldTemp) {
         sensor->fields |= BresserFieldTemp;
         sensor->temp_c = reading->temp_c;
@@ -855,16 +862,41 @@ static bool custom_event_callback(void* context, uint32_t event) {
     return true;
 }
 
+/*
+ * The cc1101_ functions expect the caller to have acquired the SPI bus: a read
+ * without it crashes, acquiring it twice hangs. Acquire it once for several
+ * reads, as that takes longer than a read.
+ */
 static uint8_t cc1101_read_reg_raw(uint8_t addr, bool status) {
     uint8_t tx[2] = {(uint8_t)(addr | 0x80 | (status ? 0x40 : 0x00)), 0};
     uint8_t rx[2] = {0};
-    furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
     furi_hal_spi_bus_trx(&furi_hal_spi_bus_handle_subghz, tx, rx, sizeof(tx), 1000);
-    furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
     return rx[1];
 }
 
+/* RXBYTES can be misread while it changes (CC1101 errata): read until two
+ * values agree. */
+static uint8_t cc1101_rx_bytes(void) {
+    uint8_t previous;
+    uint8_t value = cc1101_read_reg_raw(CC1101_STATUS_RXBYTES, true);
+    do {
+        previous = value;
+        value = cc1101_read_reg_raw(CC1101_STATUS_RXBYTES, true);
+    } while(value != previous);
+    return value;
+}
+
+static void cc1101_read_rx_fifo(uint8_t* data, uint8_t size) {
+    furi_assert(size < 64);
+    uint8_t tx[64] = {0};
+    uint8_t rx[64] = {0};
+    tx[0] = 0xFF; // FIFO, read, burst
+    furi_hal_spi_bus_trx(&furi_hal_spi_bus_handle_subghz, tx, rx, (size_t)size + 1, 1000);
+    memcpy(data, &rx[1], size);
+}
+
 static void log_radio_registers(void) {
+    furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
     uint8_t mdm4 = cc1101_read_reg_raw(CC1101_MDMCFG4, false);
     uint8_t mdm3 = cc1101_read_reg_raw(CC1101_MDMCFG3, false);
     uint8_t d_rate_e = mdm4 & 0x0f;
@@ -895,27 +927,8 @@ static void log_radio_registers(void) {
         cc1101_read_reg_raw(CC1101_SYNC1, false),
         cc1101_read_reg_raw(CC1101_SYNC0, false),
         cc1101_read_reg_raw(0x35, true));
+    furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
     FURI_LOG_I(TAG, "%s", msg);
-}
-
-static uint8_t cc1101_rx_bytes_status(void) {
-    uint8_t tx[2] = {0xFB, 0}; // RXBYTES status register, burst read
-    uint8_t rx[2] = {0};
-    furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
-    furi_hal_spi_bus_trx(&furi_hal_spi_bus_handle_subghz, tx, rx, sizeof(tx), 1000);
-    furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
-    return rx[1];
-}
-
-static void cc1101_read_rx_fifo(uint8_t* data, uint8_t size) {
-    furi_assert(size < 64);
-    uint8_t tx[64] = {0};
-    uint8_t rx[64] = {0};
-    tx[0] = 0xFF; // FIFO, read, burst
-    furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
-    furi_hal_spi_bus_trx(&furi_hal_spi_bus_handle_subghz, tx, rx, (size_t)size + 1, 1000);
-    furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
-    memcpy(data, &rx[1], size);
 }
 
 /*
@@ -938,23 +951,26 @@ static int32_t rx_thread_callback(void* context) {
     App* app = context;
 
     while(app->rx_running) {
-        uint8_t status = cc1101_rx_bytes_status();
-        if(status & 0x80) {
-            /* RX FIFO overflow: restart the packet engine. */
+        uint8_t packet[29]; /* 27-byte packet, then RSSI and LQI */
+
+        furi_hal_spi_acquire(&furi_hal_spi_bus_handle_subghz);
+        uint8_t rx_bytes = cc1101_rx_bytes();
+        bool overflow = rx_bytes & 0x80;
+        bool received = !overflow && rx_bytes >= sizeof(packet);
+        if(received) cc1101_read_rx_fifo(packet, sizeof(packet));
+        furi_hal_spi_release(&furi_hal_spi_bus_handle_subghz);
+
+        if(overflow) {
+            /* The flush leaves the chip in IDLE. */
             furi_hal_subghz_flush_rx();
-        } else if((status & 0x7f) >= 29) {
-            /* 27-byte fixed packet + RSSI + LQI appended by the packet engine. */
-            uint8_t packet[29];
-            cc1101_read_rx_fifo(packet, sizeof(packet));
-            if(packet[0] == 0xD4) {
-                int8_t rssi_raw = (int8_t)packet[27];
-                float rssi = (float)rssi_raw * 0.5f - 74.0f;
-                handle_packet(app, &packet[1], rssi);
-            } else {
-                furi_hal_subghz_flush_rx();
-            }
+            furi_hal_subghz_rx();
+        } else if(received && packet[0] == 0xD4) {
+            float rssi = (int8_t)packet[27] * 0.5f - 74.0f;
+            handle_packet(app, &packet[1], rssi);
         }
-        furi_delay_ms(3);
+        /* Any other packet is noise. Do not flush: in RX that can leave the
+         * receiver deaf. */
+        furi_delay_ms(RX_POLL_MS);
     }
     return 0;
 }
@@ -981,12 +997,13 @@ static void radio_start(App* app) {
     furi_hal_subghz_load_custom_preset(bresser_radio_preset);
     furi_hal_subghz_set_frequency_and_path(BRESSER_FREQUENCY);
     furi_hal_subghz_flush_rx();
+    furi_hal_subghz_rx();
 
     app->rx_running = true;
-    app->rx_thread = furi_thread_alloc_ex("BresserRx", 4096, rx_thread_callback, app);
+    /* 550 bytes used, measured with known packets. */
+    app->rx_thread = furi_thread_alloc_ex("BresserRx", 1536, rx_thread_callback, app);
     furi_thread_start(app->rx_thread);
 
-    furi_hal_subghz_rx();
     log_radio_registers();
     app->radio_ok = true;
     FURI_LOG_I(TAG, "Listening on 868.300 MHz, 2-FSK 8.21 kBaud (packet mode)");

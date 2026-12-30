@@ -27,6 +27,7 @@ typedef enum {
     BresserFieldRain = (1 << 3),
     BresserFieldUv = (1 << 4),
     BresserFieldSoilMoisture = (1 << 5),
+    BresserFieldBattery = (1 << 6),
 } BresserField;
 
 typedef struct {

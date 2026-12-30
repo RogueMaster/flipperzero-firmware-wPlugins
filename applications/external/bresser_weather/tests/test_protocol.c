@@ -136,6 +136,32 @@ int main(void) {
     assert(!(reading.fields & BresserFieldRain));
     assert(reading.fields & BresserFieldWind);
 
+    /* Rain frames carry rain digits where the battery flag otherwise is: a rain
+     * total of 23.6 mm must not be reported as a low battery. */
+    uint8_t rain[BRESSER_PACKET_LEN];
+    memcpy(rain, frame_6in1, sizeof(rain));
+    rain[12] = 0xFF;
+    rain[13] = (uint8_t)~0x02;
+    rain[14] = (uint8_t)~0x36;
+    rain[15] = 0xFF;
+    rain[16] = 0xF1;
+    build_frame_from_body(rain);
+    proto = bresser_decode_packet(rain, &reading);
+    assert(proto == BresserProtocol6in1);
+    assert(reading.fields == (BresserFieldWind | BresserFieldRain));
+    assert(reading.rain_mm > 23.5f && reading.rain_mm < 23.7f);
+
+    /* Temperature frames do carry it: set means OK, clear means low. */
+    memcpy(rain, frame_6in1, sizeof(rain));
+    rain[13] |= 0x02;
+    build_frame_from_body(rain);
+    assert(bresser_decode_packet(rain, &reading) == BresserProtocol6in1);
+    assert((reading.fields & BresserFieldBattery) && reading.battery_ok);
+    rain[13] &= (uint8_t)~0x02;
+    build_frame_from_body(rain);
+    assert(bresser_decode_packet(rain, &reading) == BresserProtocol6in1);
+    assert((reading.fields & BresserFieldBattery) && !reading.battery_ok);
+
     /* 6-in-1 sensor-type variants: temp/humidity data with type-specific flags. */
     uint8_t type_frame[BRESSER_PACKET_LEN];
 
