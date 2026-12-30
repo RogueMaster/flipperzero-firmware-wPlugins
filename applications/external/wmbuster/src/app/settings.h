@@ -68,6 +68,7 @@ typedef struct {
     bool sound; /* beep per telegram, Finder tone */
     bool vibration; /* buzz per telegram and on Clear meters */
     bool scan_led; /* cyan blink while scanning */
+    bool history; /* keep a telegram a day of the pinned water meters */
 } WmbusSettings;
 
 /* Factory defaults (what a missing or empty settings.txt gives). */

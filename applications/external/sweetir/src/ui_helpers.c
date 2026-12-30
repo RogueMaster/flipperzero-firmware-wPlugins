@@ -1,5 +1,13 @@
 #include "ui_helpers.h"
+#include <furi.h>
 #include <stddef.h>
+
+UiOffset ui_jiggle_offset(uint32_t phase) {
+    static const UiOffset steps[] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    uint32_t frame = furi_get_tick() / furi_ms_to_ticks(UI_JIGGLE_PERIOD_MS);
+    UiOffset step = steps[(frame + phase) % COUNT_OF(steps)];
+    return (UiOffset){step.x * UI_JIGGLE_AMOUNT, step.y * UI_JIGGLE_AMOUNT};
+}
 
 void ui_draw_rbutton_bg(
     Canvas* canvas,

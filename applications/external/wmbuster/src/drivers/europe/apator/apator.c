@@ -228,7 +228,7 @@ static size_t decode_apator_eitn40(const WmbusDecodeCtx* ctx, char* o, size_t ca
     apator_eitn40_temp(p + 4, rad, sizeof(rad));
     apator_eitn40_temp(p + 6, room, sizeof(room));
 
-    /* History comes last: a stored meter row keeps only what fits. */
+    /* History comes last: a short buffer cuts the oldest months first. */
     size_t pos = (size_t)snprintf(
         o,
         cap,

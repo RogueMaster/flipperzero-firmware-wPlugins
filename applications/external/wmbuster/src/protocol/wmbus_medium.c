@@ -75,8 +75,9 @@ const char* wmbus_medium_str(uint8_t code) {
         return "Warm water";
     case 0x72:
         return "Cold water";
+    /* FHKV heat cost allocators: mvt TCH,69,80 / TCH,94,80. */
     case 0x80:
-        return "Electricity";
+        return "Heat cost allocator";
     default:
         return "Unknown";
     }

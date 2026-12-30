@@ -127,7 +127,7 @@ size_t wmbus_tpl_header_len(uint8_t ci, const uint8_t* p, size_t n);
  * any of BUSY / ERROR / ALARM (bits 1..0), "POWER LOW" (bit 2),
  * "PERM ERR" (bit 3), "TEMP ERR" (bit 4), and "MFCT xx" (hex) for the
  * manufacturer bits 7..5, joined by spaces. Cut to fit `cap`. What a make
- * means by bits 7..5: wmbus_engine_status (drivers/engine/driver.h). */
+ * means by a flag: wmbus_engine_status (drivers/engine/driver.h). */
 void wmbus_tpl_status_str(uint8_t sts, char* out, size_t cap);
 
 /* The flags of a TPL status byte, one mask each, so the detail screen can

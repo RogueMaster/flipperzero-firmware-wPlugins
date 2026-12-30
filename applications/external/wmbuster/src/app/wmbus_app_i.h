@@ -18,6 +18,7 @@
 
 #include "../protocol/wmbus_link.h"
 #include "../protocol/wmbus_compact.h"
+#include "telegram.h"
 #include "meter.h"
 #include "meter_table.h"
 #include "favourites.h"
@@ -30,6 +31,7 @@
 #define WMBUS_APP_FAVOURITES_FILE WMBUS_APP_DATA_DIR "/favourites.csv"
 #define WMBUS_APP_METERS_FILE     WMBUS_APP_DATA_DIR "/meters.csv"
 #define WMBUS_APP_LOG_DIR         WMBUS_APP_DATA_DIR "/log"
+#define WMBUS_APP_HISTORY_DIR     WMBUS_APP_DATA_DIR "/history"
 #define WMBUS_APP_EXPORT_DIR      WMBUS_APP_DATA_DIR "/export"
 
 #define WMBUS_MAX_FRAME 290 /* L can be up to 255 + overhead */
@@ -60,16 +62,6 @@ typedef enum {
     WmbusViewClearDialog, /* added only while it asks          */
     WmbusView_Count,
 } WmbusView;
-
-/* Decrypted text of a meter whose row shows its readings in clear. Few
- * meters have both and a key, so these are allocated when needed. */
-#define WMBUS_ENC_TEXTS 8
-typedef struct {
-    uint32_t id;
-    uint16_t manuf;
-    uint32_t tick;
-    char text[WMBUS_TEXT_MAX];
-} WmbusEncText;
 
 typedef struct WmbusApp WmbusApp;
 typedef struct WmbusWorker WmbusWorker;
@@ -106,14 +98,10 @@ struct WmbusApp {
     WmbusSettings settings;
     WmbusFavourites favourites; /* pinned meters; guarded by `lock` */
     MeterTable meters; /* guarded by `lock` */
-    WmbusEncText* enc_texts[WMBUS_ENC_TEXTS]; /* guarded by `lock` */
     int selected; /* index into meters.rows[] */
 
-    /* Decoded text of the telegram being handled, copied into its meter
-     * row and the SD log. Worker thread only (wmbus_app_on_telegram). */
-    char last_text[512];
-    /* Compact-frame formats learned from full frames. Worker thread
-     * only; zeroed with the app. */
+    /* Compact-frame formats learned from full frames. Guarded by `lock`;
+     * zeroed with the app. */
     WmbusCompactCache compact;
 
     WmbusWorker* worker; /* NULL unless receiving */
@@ -132,12 +120,7 @@ struct WmbusApp {
     volatile bool finder_active;
     uint32_t telegram_seq; /* goes up with what Scan shows; worker only */
     uint32_t last_shown_seq; /* what UI last drew */
-
-    /* Count of every accepted telegram since launch or Clear meters, whether
-     * the meter row was retained or evicted from the bounded meter
-     * table. Useful as a "the radio is alive" indicator when the storage
-     * cap (WMBUS_MAX_METERS) has been hit and meters.count plateaus. */
-    uint32_t total_telegrams;
+    const char* shown_log_problem; /* wmbus_log_problem on Scan or Config */
 
     /* The last save failed: tried again on exit. */
     bool settings_unsaved;
@@ -175,10 +158,13 @@ bool wmbus_meters_saved_only(WmbusApp* app, const MeterTable* table, size_t* cou
 bool wmbus_meters_clear(Storage* storage);
 
 /* Write the meter table to WMBUS_APP_EXPORT_DIR/meters_<date>_<time>.csv
- * (file name into `name`). Takes app->lock per row. Returns the rows
+ * (file name into `name`). The readings need the driver packs: they are loaded
+ * one after another, so the rows are grouped by them. *no_driver counts the
+ * rows left without a reading because their pack could not be loaded. Takes
+ * app->lock per row. Returns the rows
  * written, or -1 if the SD card refused. Check the heap first, for the
- * wmbus_meters_export_heap bytes it takes meanwhile. */
-int wmbus_meters_export(WmbusApp* app, char* name, size_t name_cap);
+ * wmbus_meters_export_heap bytes it takes besides the packs. */
+int wmbus_meters_export(WmbusApp* app, char* name, size_t name_cap, int* no_driver);
 size_t wmbus_meters_export_heap(void);
 
 /* Lifecycle */
@@ -187,6 +173,11 @@ void wmbus_app_free(WmbusApp* app);
 
 /* Called from worker context with a fully decoded link-layer frame. */
 void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* frame, size_t len, int8_t rssi);
+
+/* wmbus_telegram_open with the app's keys, as far as the settings allow, and
+ * its compact formats. Hold app->lock, and as long as `tg` is used: it points
+ * into buffers that every call shares. */
+void wmbus_app_open_telegram(WmbusApp* app, WmbusLinkFrame* link, WmbusTelegram* tg);
 
 /* Called from worker context when it changed to the other radio, so that Scan
  * shows it. */
@@ -197,6 +188,8 @@ void wmbus_app_on_radio_change(WmbusApp* app);
  * Flipper. make_room stops reception, which goes on after Scan is left, if
  * that is what it takes (about 4 KB); Scan starts it again. */
 bool wmbus_heap_has(size_t need);
+/* For `need` bytes in several blocks, the largest of `block`. */
+bool wmbus_heap_has_split(size_t need, size_t block);
 bool wmbus_heap_make_room(WmbusApp* app, size_t need);
 
 /* The Scan and Detail screens exist from the opening of Scan until the main
@@ -220,7 +213,8 @@ void wmbus_meter_views_close(WmbusApp* app);
 void wmbus_rare_view_open(WmbusApp* app, WmbusView id);
 void wmbus_rare_view_close(WmbusApp* app);
 
-/* Heap that the worker and the Scan and Detail screens would still take. */
+/* Heap that the worker and the Scan and Detail screens would still take. Not
+ * the driver pack: driver_packs_pending_heap. */
 size_t wmbus_app_pending_heap(const WmbusApp* app);
 
 /* What a scene shows instead of its screen when the heap is too short: a

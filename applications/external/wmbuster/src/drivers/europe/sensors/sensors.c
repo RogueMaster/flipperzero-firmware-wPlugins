@@ -21,8 +21,17 @@ const WmbusDriver wmbus_drv_lansenth = {
     .mvt = k_mvt_lansenth,
 };
 
-static const WmbusMVT k_mvt_lansenpu[] =
-    {{"LAS", 0x14, 0x00}, {"LAS", 0x1B, 0x00}, {"LAS", 0x0B, 0x02}, {{0}, 0, 0}};
+/* 0A,37 and 28,xx: the outdoor pulse counter LAN-WMBUS-O-P, not in
+ * wmbusmeters; Lansen's "WMBUS data format" v1.2 for it. 0A,37 is the radio
+ * unit (link header), 28,xx the meter it counts for (long TPL header, medium
+ * as configured). OMS records, TPL status bit 2 = low battery only. */
+static const WmbusMVT k_mvt_lansenpu[] = {
+    {"LAS", 0x0A, 0x37},
+    {"LAS", 0x28, 0xFF},
+    {"LAS", 0x14, 0x00},
+    {"LAS", 0x1B, 0x00},
+    {"LAS", 0x0B, 0x02},
+    {{0}, 0, 0}};
 const WmbusDriver wmbus_drv_lansenpu = {
     .title = "Lansen pulse",
     .mvt = k_mvt_lansenpu,

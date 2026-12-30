@@ -23,7 +23,8 @@ typedef struct {
     uint8_t lock; /* MeterLock */
     char name[5]; /* type "Heat" or manufacturer "TCH"       */
     char id[5]; /* last four hex digits                    */
-    char value[16]; /* short reading, e.g. "381.6 m3", or ENC  */
+    char encrypted[METER_COUNT_LEN]; /* packets, meter_count_fmt */
+    char clear[METER_COUNT_LEN];
 } ScanRow;
 
 /* Where the list stands. */
@@ -69,15 +70,14 @@ void scan_canvas_set_button_callback(ScanCanvas* sc, ScanCanvasButtonCb cb, void
 typedef size_t (*ScanCanvasFillCb)(ScanRow* rows, void* ctx);
 void scan_canvas_fill_rows(ScanCanvas* sc, ScanCanvasFillCb fill, void* ctx);
 
-/* Set the header's left text and what the name column shows. A frequency at
- * the start of `band` ("868.95 T+C INT") is left out when there is no room
- * for it. `total_telegrams` is shown after the meter count, behind a packet
- * mark, so the user sees the radio is still receiving even after the meter
- * table fills. `empty_text`, a string constant, is shown centred when the
- * list has no rows. */
+/* Set the header's left text and what the name column shows. The
+ * number of rows is shown on the right. `empty_text`, a string constant, is shown
+ * centred when there are none. */
 void scan_canvas_set_meta(
     ScanCanvas* sc,
     const char* band,
     bool show_brand,
-    uint32_t total_telegrams,
     const char* empty_text);
+
+/* A few letters between the footer buttons, a string constant; NULL = none. */
+void scan_canvas_set_note(ScanCanvas* sc, const char* note);

@@ -63,7 +63,7 @@ size_t oms_split_emit(
     if(pos >= cap) return pos;
 
     size_t cut = oms_split_find_mfct(apdu, apdu_len);
-    pos += wmbus_app_render(apdu, cut, out + pos, cap - pos);
+    pos += wmbus_app_render_rows(apdu, cut, out + pos, cap - pos, WMBUS_APP_ROWS_BEFORE_OWN);
 
     if(mfct_off_out) *mfct_off_out = cut;
     if(cut + 1 < apdu_len) {

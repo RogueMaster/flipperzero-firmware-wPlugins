@@ -122,7 +122,7 @@ static uint32_t prios_seed(uint32_t base_key, const WmbusDecodeCtx* c) {
 }
 
 /* Append a label/value row, respecting the 11/19-char width budget that
- * `src/ui/detail_canvas.c` enforces. Returns updated cursor. */
+ * `src/ui/detail_row.h` holds. Returns updated cursor. */
 static size_t row(char* o, size_t cap, size_t pos, const char* label, const char* fmt, ...) {
     if(pos >= cap) return pos;
     int n = snprintf(o + pos, cap - pos, "%s ", label);
@@ -291,6 +291,7 @@ static size_t decode_izar_ex(const WmbusDecodeCtx* ctx, char* out, size_t cap) {
     /* Total / last-month consumption in liters → m³ for display. */
     if(enc_len >= 5) {
         uint32_t total_l = u32le_at(dec + 1);
+        wmbus_engine_note_litres(total_l);
         pos =
             row(out,
                 cap,

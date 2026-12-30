@@ -25,6 +25,8 @@
  *     bit 5, 6 = memory day 1, 2 (volume 4, day 1, month 1; not shown)
  *     bit 7 = monthly history  (12 x 3 LE bytes in 10 x the unit of the
  *                               total, then the day of month)
+ * For 0x17 the vendor describes the same layout and the status byte: B METERS
+ * "HYDRODIGIT COMBO User Manual" v1.4.3, p. 11-16. 0x1E is not in it.
  * The upstream driver still reads 0x17 with the first layout, but its own
  * 0x17 telegrams have exactly the length of the second one.
  *
@@ -78,6 +80,24 @@ static size_t
     return pos;
 }
 
+static size_t add_backflow(char* o, size_t cap, size_t pos, const uint8_t* p) {
+    unsigned long l = le(p, 4);
+    ADD("Backflow  %lu.%03lu m3\n", l / 1000, l % 1000);
+    return pos;
+}
+
+/* `v` is in units of 10 l for a total in litres (VIF 0x13), and grows with
+ * the unit of the total. */
+static size_t add_month(char* o, size_t cap, size_t pos, int month, uint32_t v, uint8_t vol_vif) {
+    unsigned long whole = v / 100, frac = v % 100;
+    for(uint8_t f = 0x13; f < vol_vif; f++) {
+        whole = whole * 10 + frac / 10;
+        frac = frac % 10 * 10;
+    }
+    ADD("Mn%d  %lu.%02lu m3\n", month, whole, frac);
+    return pos;
+}
+
 static size_t add_tamper(
     char* o,
     size_t cap,
@@ -123,15 +143,14 @@ static size_t trailer_classic(const uint8_t* m, size_t mlen, char* o, size_t cap
         i += 3;
     }
     if((fid & 0x04) && i + 4 <= mlen) {
-        unsigned long l = le(m + i, 4);
-        ADD("Backflow  %lu.%03lu m3\n", l / 1000, l % 1000);
+        pos = add_backflow(o, cap, pos, m + i);
         i += 4;
     }
     if((fid & 0x10) && i + 36 <= mlen) {
         for(int month = 1; month <= 4; month++, i += 3) {
-            unsigned long v = le(m + i, 3);
+            uint32_t v = le(m + i, 3);
             if(v >= 10000000) v = 0; /* sentinel for pre-install */
-            ADD("Mn%d  %lu.%02lu m3\n", month, v / 100, v % 100);
+            pos = add_month(o, cap, pos, month, v, 0x13);
         }
     }
     return pos;
@@ -159,36 +178,23 @@ static size_t
         i += 1;
     }
     if(fid & 0x02) {
-        unsigned long l = le(m + i, 4);
-        ADD("Backflow  %lu.%03lu m3\n", l / 1000, l % 1000);
+        pos = add_backflow(o, cap, pos, m + i);
         i += 4;
     }
-    if(fid & 0x04) {
-        pos = add_date(o, cap, pos, "Fraud", m[i + 2], bcd_month(m[i + 1]), m[i]);
+    static const char k_date[3][6] = {"Fraud", "Leak", "Burst"}; /* bits 2, 3, 4 */
+    for(int n = 0; n < 3; n++) {
+        if(!(fid & (0x04 << n))) continue;
+        pos = add_date(o, cap, pos, k_date[n], m[i + 2], bcd_month(m[i + 1]), m[i]);
         /* 0x40 = backflow, 0x20 = overflow. */
-        pos = add_tamper(o, cap, pos, m[i + 1] & 0x60, NULL, "backflow", "overflow");
-        i += 3;
-    }
-    if(fid & 0x08) {
-        pos = add_date(o, cap, pos, "Leak", m[i + 2], bcd_month(m[i + 1]), m[i]);
-        i += 3;
-    }
-    if(fid & 0x10) {
-        pos = add_date(o, cap, pos, "Burst", m[i + 2], bcd_month(m[i + 1]), m[i]);
+        if(n == 0) pos = add_tamper(o, cap, pos, m[i + 1] & 0x60, NULL, "backflow", "overflow");
         i += 3;
     }
     if(fid & 0x20) i += 6;
     if(fid & 0x40) i += 6;
     if((fid & 0x80) && vol_vif) {
-        /* VIF 0x13 (total in litres) → months in units of 10 l. */
         for(int month = 1; month <= 4; month++, i += 3) {
             uint32_t v = le(m + i, 3);
-            unsigned long whole = v / 100, frac = v % 100;
-            for(uint8_t f = 0x13; f < vol_vif; f++) {
-                whole = whole * 10 + frac / 10;
-                frac = frac % 10 * 10;
-            }
-            if(v != 0xFFFFFF) ADD("Mn%d  %lu.%02lu m3\n", month, whole, frac);
+            if(v != 0xFFFFFF) pos = add_month(o, cap, pos, month, v, vol_vif);
         }
     }
     return pos;
@@ -210,6 +216,43 @@ static size_t decode_hydrodigit(const WmbusDecodeCtx* ctx, char* o, size_t cap) 
     return pos < cap ? pos : cap - 1;
 }
 
+/* The alarm flags in the status byte of version 0x17, manual p. 11. The table is
+ * for telegrams without an ELL. For the OMS v4 form, behind an ELL, p. 15 only
+ * refers to "Alarm Flags", and the table of that name (p. 26) has another bit
+ * order, so those keep the standard names. Bit 2 (battery removed or under a
+ * year left) is POWER LOW as everywhere. */
+static const char* hydrodigit_status(
+    uint8_t version,
+    uint8_t medium,
+    const WmbusStatusFlag* f,
+    char* out,
+    size_t cap) {
+    /* Bit 7 reverse installation, 6 continuous reverse flow, 5 overflow. */
+    static const char k_flow[7][20] = {
+        "overflow",
+        "backflow",
+        "backflow+overflow",
+        "reverse install",
+        "reversed+overflow",
+        "reversed+backflow",
+        "rev+backfl+overflow"};
+    (void)medium;
+    if(version != 0x17 || !f->bare) return NULL;
+    const char* name = NULL;
+    if(f->part & 0xE0)
+        name = k_flow[(f->part >> 5) - 1];
+    else if(f->part == 0x10)
+        name = "burst";
+    else if(f->part == 0x08)
+        return ""; /* "don't care" */
+    else if(f->part == 0x03)
+        name = "leak";
+    else
+        return NULL;
+    snprintf(out, cap, "%s", name);
+    return "Status";
+}
+
 static const WmbusMVT k_mvt[] = {
     /* All hydrodigit telegrams identify as BMeters water (manuf BMT). */
     {"BMT", 0x13, 0x07},
@@ -223,5 +266,5 @@ static const WmbusMVT k_mvt[] = {
 const WmbusDriver wmbus_drv_bmeters_hydrodigit = {
     .title = "BMeters Hydrodigit",
     .mvt = k_mvt,
-    .fn = &(const WmbusDriverFns){.decode_ex = decode_hydrodigit},
+    .fn = &(const WmbusDriverFns){.decode_ex = decode_hydrodigit, .status = hydrodigit_status},
 };

@@ -119,9 +119,10 @@ static size_t
     }
 
     /* The meter list shows the first row, and a date is not a reading. */
-    if(total)
+    if(total) {
+        wmbus_engine_note_litres(le32(total));
         volume_row(&r, 0, le32(total) / 1000u, le32(total) % 1000u);
-    else
+    } else
         row(&r, "Status  no decoder\n");
     /* Hour and minute as in wmbusmeters issue #2221 (PR #2225), which
      * compared them with a clock; the xmq of 3d1e083 has other bits. */
@@ -206,6 +207,7 @@ static size_t decode_thirds(const WmbusDecodeCtx* ctx, char* o, size_t cap) {
         frac = whole % 1000u;
         whole /= 1000u;
     }
+    wmbus_engine_note_litres(whole * 1000u + frac);
     Rows r = {o, cap, 0, false};
     row(&r, "%s\n", title);
     volume_row(&r, 0, whole, frac);

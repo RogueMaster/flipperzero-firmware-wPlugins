@@ -3,8 +3,8 @@
  * Opened with OK on the Data page of a locked meter (ENC / BAD).
  *
  * Save puts the key in the in-memory store under app->lock, which the
- * worker holds while it looks keys up, so it is used from the meter's
- * next packet; then appends a line to keys.csv outside the lock (an SD
+ * worker holds while it looks keys up; the detail screen tries it on the
+ * telegram kept with the meter when it is back. Then appends a line to keys.csv outside the lock (an SD
  * write must not stall the worker). A popup says how it went and closes
  * back to the detail screen after 2 s or on Back. Back on the keypad
  * leaves without saving. */
@@ -99,7 +99,7 @@ static void save(WmbusApp* app) {
     else if(!auto_dec)
         snprintf(s_text, sizeof(s_text), "Auto-decrypt is off\nin Settings");
     else
-        snprintf(s_text, sizeof(s_text), "Decrypts from the\nnext packet");
+        snprintf(s_text, sizeof(s_text), "Used from now on");
     show_result(app, title, s_text);
 }
 

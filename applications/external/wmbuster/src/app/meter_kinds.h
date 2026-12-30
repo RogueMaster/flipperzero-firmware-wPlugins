@@ -1,24 +1,25 @@
 #pragma once
 /* Meters that send two telegrams under one ID, one in clear and one
  * encrypted (Techem: CI A2 in T1 and an OMS telegram in C1, seconds
- * apart). Which of them fills the meter's row, and when the next one of
- * either kind is due. No furi includes, so it builds in the host tests. */
+ * apart). The row keeps the latest of each: the one in clear is on the Data
+ * page and the encrypted one on a page of its own, or on the Data page when
+ * nothing came in clear. No furi includes, so it builds in the host tests. */
 
 #include "meter.h"
 
-/* True when text decoded from a telegram holds values, as opposed to a
- * payload no driver reads (hex dump) or a failed frame. The caller knows
- * whether the telegram stayed locked. */
-bool wmbus_text_has_reading(const char* text);
+/* Note an encrypted telegram just heard. False when the row must keep the
+ * one it has: a telegram that stays locked never wipes one that opened, as a
+ * meter may also send some in a mode the app can't read. */
+bool meter_note_encrypted(WmbusMeter* m, bool decrypted, bool key_found);
 
-/* Whether a telegram of `kind` whose decoded text is `text` replaces what
- * the row shows. Readings in clear come first, then decrypted ones, then a
- * payload without values, then a locked telegram; within a kind the newest
- * wins, except that a locked telegram never wipes a reading. */
-bool meter_takes_row(const WmbusMeter* m, MeterKind kind, bool decrypted, const char* text);
+/* A number of packets for the list, which counts the encrypted ones and those
+ * in clear apart: "999", then whole thousands, "1k" to "99k", where it stops, as
+ * both have to fit the row. Empty for 0. */
+#define METER_COUNT_LEN 4
+void meter_count_fmt(uint32_t n, char out[METER_COUNT_LEN]);
 
-/* The row shows data in clear and the meter also sends encrypted: the
- * encrypted telegram has a page of its own. */
+/* The meter sends in clear and encrypted: the encrypted telegram has a page
+ * of its own. */
 bool meter_has_both(const WmbusMeter* m);
 
 typedef enum {

@@ -5,7 +5,7 @@
  * The engine is intentionally small. It does three things:
  *
  *   1. Walks a hand-curated array of `WmbusDriver` descriptors
- *      (see `src/drivers/engine/registry.c`) and finds the first one
+ *      (see `src/drivers/packs/registry_list.h`) and finds the first one
  *      that matches the (manufacturer, version, medium) triple
  *      from the wM-Bus link layer. Wildcards are allowed.
  *
@@ -21,7 +21,11 @@
  *      No separate model table.
  *
  * Adding a new meter is one file under `src/drivers/europe/<mfr>/`
- * plus one extern + one entry in `src/drivers/engine/registry.c`.
+ * plus one line in `src/drivers/packs/registry_list.h`.
+ *
+ * None of this is in the app itself: it is compiled into driver packs, one
+ * .fal per group of manufacturers, and the app loads one while a meter's page
+ * is open. It reaches the engine through `WmbusDriverApi`.
  * The contributing walkthrough is in `CONTRIBUTING.md`.
  */
 
@@ -132,13 +136,23 @@ typedef size_t (*WmbusNotesFn)(
     char* out,
     size_t cap);
 
-/* What this make means by the manufacturer bits 7..5 of the TPL status byte
- * `status` (the whole byte: other bits may be part of the code). Also asked
- * when bit 4 (temporary error) is set without them. Writes the
- * value of the row (at most 19 characters) to `out` and returns its label
- * (at most 11), or NULL when the code is not documented for this meter. */
-typedef const char* (
-    *WmbusStatusFn)(uint8_t version, uint8_t medium, uint8_t status, char* out, size_t cap);
+/* One flag of the TPL status byte, as wmbus_tpl_status_parts splits it. */
+typedef struct {
+    uint8_t status; /* the whole byte: other bits may be part of a code     */
+    uint8_t part; /* the flag asked about: bits 7..5, 4, 3, 2 or 1..0     */
+    bool bare; /* from a short TPL header (CI 0x7A) that is not in an ELL */
+} WmbusStatusFlag;
+
+/* What this make means by a flag of the TPL status byte; asked for each one that
+ * is set. Writes the value of the row (at most 19 characters) to `out` and
+ * returns its label (at most 11), "" for a flag without a meaning, which gets no
+ * row, or NULL when it is not documented for this meter. */
+typedef const char* (*WmbusStatusFn)(
+    uint8_t version,
+    uint8_t medium,
+    const WmbusStatusFlag* flag,
+    char* out,
+    size_t cap);
 
 /* What a driver does on its own, for the few that do anything: most are a
  * title and an MVT list. Kept out of `WmbusDriver`, which is in RAM once per
@@ -152,8 +166,7 @@ typedef struct {
 
 /* One row per logical meter family. Drivers live in their own .c
  * files under `src/drivers/europe/<manufacturer>/`; they expose a
- * `const WmbusDriver` global that `engine/registry.c`
- * references via `extern`. */
+ * `const WmbusDriver` global that `packs/registry_list.h` names. */
 typedef struct {
     const char* title; /* user-visible (e.g. "Sensus iPERL water") */
     const WmbusMVT* mvt; /* null-terminated MVT list                 */
@@ -210,16 +223,32 @@ size_t wmbus_engine_notes(
     char* out,
     size_t cap);
 
-/* The meaning of bits 7..4 of the TPL status byte for the driver of (M,V,T),
- * as in WmbusStatusFn. NULL when those bits are 0 or the driver does not
- * know the code: show wmbus_tpl_status_str's "MFCT xx" or "TEMP ERR" then. */
+/* The meaning of a flag of the TPL status byte for the driver of (M,V,T), as in
+ * WmbusStatusFn. NULL when no flag is set or the driver does not know it: show
+ * the words of wmbus_tpl_status_str then. */
 const char* wmbus_engine_status(
     uint16_t manuf,
     uint8_t version,
     uint8_t medium,
-    uint8_t status,
+    const WmbusStatusFlag* flag,
     char* out,
     size_t cap);
+
+/* A decoder that reads the total of a water meter from a layout of its own
+ * calls this where it writes that row, so the page and the history can't
+ * differ. Volumes in standard records are found without it. */
+void wmbus_engine_note_litres(uint32_t litres);
+
+/* The total of a water meter in whole litres; false when the telegram has none.
+ * `decrypted`: `ctx->apdu` are records after a TPL decryption, which go to the
+ * walker and the driver's `notes`. The decoder runs with `scratch` (at least 256
+ * bytes) for its text. */
+bool wmbus_engine_litres(
+    const WmbusDecodeCtx* ctx,
+    bool decrypted,
+    char* scratch,
+    size_t cap,
+    uint32_t* litres);
 
 /* Friendly model name for a (M,V,T) triple — the same data the
  * dispatcher uses, kept consistent between the meter list and the
@@ -236,8 +265,59 @@ size_t wmbus_engine_render_oms(
     size_t apdu_len,
     char* out,
     size_t cap);
+/* The same with at most `max_rows` rows of the walker: for a driver that adds
+ * rows of its own (WMBUS_APP_ROWS_BEFORE_OWN). */
+size_t wmbus_engine_render_oms_rows(
+    const char* title,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    char* out,
+    size_t cap,
+    uint8_t max_rows);
 
-/* The hand-curated registry. Defined in `src/drivers/engine/registry.c`.
- * Walk it from index 0 to `wmbus_engine_registry_len - 1`. */
+/* What the app sees of a loaded driver pack: the functions above, which are
+ * in the pack and not in the app. The entry point of the .fal. Raise the
+ * version with any change of the struct or of what the functions take. */
+#define WMBUS_DRIVER_API_APPID   "wmbuster_drivers"
+#define WMBUS_DRIVER_API_VERSION 4
+typedef struct {
+    void (*ctx_init)(
+        WmbusDecodeCtx* ctx,
+        const WmbusLinkFrame* link,
+        uint8_t ci,
+        const uint8_t* data,
+        size_t len);
+    size_t (*decode_ctx)(const WmbusDecodeCtx* ctx, char* out, size_t cap);
+    /* wmbus_app_render_rows: the OMS walker alone. */
+    size_t (*render)(const uint8_t* rec, size_t len, char* out, size_t cap, uint8_t max_rows);
+    size_t (*notes)(
+        uint16_t manuf,
+        uint8_t version,
+        uint8_t medium,
+        const uint8_t* rec,
+        size_t len,
+        char* out,
+        size_t cap);
+    const char* (*status)(
+        uint16_t manuf,
+        uint8_t version,
+        uint8_t medium,
+        const WmbusStatusFlag* flag,
+        char* out,
+        size_t cap);
+    /* The string is in the pack: copy it before the pack goes. */
+    const char* (*model_name)(uint16_t manuf, uint8_t version, uint8_t medium);
+    bool (*litres)(
+        const WmbusDecodeCtx* ctx,
+        bool decrypted,
+        char* scratch,
+        size_t cap,
+        uint32_t* litres);
+} WmbusDriverApi;
+extern const WmbusDriverApi wmbus_engine_api;
+
+/* The registry: a pack's own drivers (`packs/pack.h`), or all of them in the
+ * host tests (`registry.c`). Walk it from index 0 to
+ * `wmbus_engine_registry_len - 1`. */
 extern const WmbusDriver* const wmbus_engine_registry[];
 extern const size_t wmbus_engine_registry_len;

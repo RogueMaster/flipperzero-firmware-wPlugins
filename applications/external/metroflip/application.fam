@@ -3,7 +3,7 @@ App(
     name="Metroflip",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="metroflip",
-    sources=["*.c*", "!plugins"],
+    sources=["*.c*", "!plugins", "!calypso"],
     stack_size=4 * 1024,
     fap_icon="icon.png",
     fap_icon_assets="images",
@@ -43,7 +43,16 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="calypso_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/calypso.c"],
+    sources=[
+        "scenes/plugins/calypso.c",
+        "api/calypso/calypso_util.c",
+        "api/calypso/cards/intercode.c",
+        "api/calypso/cards/opus.c",
+        "api/calypso/cards/ravkav.c",
+        "api/calypso/transit/navigo.c",
+        "api/calypso/transit/opus.c",
+        "api/calypso/transit/ravkav.c",
+    ],
     fal_embedded=True,
 )
 

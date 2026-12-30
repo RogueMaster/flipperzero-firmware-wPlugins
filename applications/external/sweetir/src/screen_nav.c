@@ -2,6 +2,8 @@
 #include "screen_nav.h"
 #include "ui_helpers.h"
 
+#include <string.h>
+
 #define NAV_BTN_Y_OFFSET 4
 
 typedef struct {
@@ -10,88 +12,112 @@ typedef struct {
     int8_t down;
     int8_t left;
     int8_t right;
+    uint8_t jiggle_phase; /* Neighbours differ by 1 to keep them from colliding */
+    bool repeats; /* Holding OK keeps sending */
 } NavButtonMeta;
 
 static const NavButtonMeta nav_buttons[NavBtnCount] = {
-    [NavBtnUp] = {"Up", NavBtnUp, NavBtnOk, NavBtnLeft, NavBtnRight},
-    [NavBtnLeft] = {"Left", NavBtnUp, NavBtnMenu, NavBtnLeft, NavBtnOk},
-    [NavBtnOk] = {"Ok", NavBtnUp, NavBtnDown, NavBtnLeft, NavBtnRight},
-    [NavBtnRight] = {"Right", NavBtnUp, NavBtnSource, NavBtnOk, NavBtnRight},
-    [NavBtnDown] = {"Down", NavBtnOk, NavBtnBack, NavBtnMenu, NavBtnSource},
-    [NavBtnMenu] = {"Menu", NavBtnLeft, NavBtnMenu, NavBtnMenu, NavBtnBack},
-    [NavBtnBack] = {"Back", NavBtnDown, NavBtnBack, NavBtnMenu, NavBtnSource},
-    [NavBtnSource] = {"Input", NavBtnRight, NavBtnSource, NavBtnBack, NavBtnSource},
+    [NavBtnUp] = {"Up", NavBtnUp, NavBtnOk, NavBtnLeft, NavBtnRight, 1, true},
+    [NavBtnLeft] = {"Left", NavBtnUp, NavBtnMenu, NavBtnLeft, NavBtnOk, 1, true},
+    [NavBtnOk] = {"Ok", NavBtnUp, NavBtnDown, NavBtnLeft, NavBtnRight, 2, false},
+    [NavBtnRight] = {"Right", NavBtnUp, NavBtnSource, NavBtnOk, NavBtnRight, 3, true},
+    [NavBtnDown] = {"Down", NavBtnOk, NavBtnBack, NavBtnMenu, NavBtnSource, 3, true},
+    [NavBtnMenu] = {"Menu", NavBtnLeft, NavBtnMenu, NavBtnMenu, NavBtnBack, 3, false},
+    [NavBtnBack] = {"Back", NavBtnDown, NavBtnBack, NavBtnMenu, NavBtnSource, 4, false},
+    [NavBtnSource] = {"Input", NavBtnRight, NavBtnSource, NavBtnBack, NavBtnSource, 5, false},
 };
+
+bool screen_nav_uses_signal(const char* name) {
+    for(size_t i = 0; i < NavBtnCount; i++) {
+        if(strcmp(nav_buttons[i].label, name) == 0) return true;
+    }
+    return false;
+}
+
+static UiOffset nav_button_offset(const SweetIrState* state, NavButton btn) {
+    UiOffset offset = {0, 0};
+    if(state->edit_mode) offset = ui_jiggle_offset(nav_buttons[btn].jiggle_phase);
+    offset.y += NAV_BTN_Y_OFFSET;
+    return offset;
+}
 
 void screen_nav_draw(Canvas* canvas, const SweetIrState* state) {
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(canvas, 32, 13, AlignCenter, AlignBottom, ir_storage_get_name());
+    char remote_name[16];
+    ir_storage_get_name(remote_name, sizeof(remote_name));
+    canvas_draw_str_aligned(canvas, 32, 13, AlignCenter, AlignBottom, remote_name);
 
-    const int32_t oy = NAV_BTN_Y_OFFSET;
-
+    UiOffset o = nav_button_offset(state, NavBtnUp);
     bool sel = (state->nav_selected == NavBtnUp);
     bool prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 23, 20 + oy, 18, 18, sel, prs);
-    ui_draw_arrow_icon(canvas, 32, 29 + oy + (prs ? 1 : 0), '^');
+    ui_draw_rbutton_bg(canvas, 23 + o.x, 20 + o.y, 18, 18, sel, prs);
+    ui_draw_arrow_icon(canvas, 32 + o.x, 29 + o.y + (prs ? 1 : 0), '^');
     if(!ir_storage_has_button(nav_buttons[NavBtnUp].label)) {
-        ui_draw_unassigned_dot(canvas, 37, 34 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 37 + o.x, 34 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnLeft);
     sel = (state->nav_selected == NavBtnLeft);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 2, 41 + oy, 18, 18, sel, prs);
-    ui_draw_arrow_icon(canvas, 10, 50 + oy + (prs ? 1 : 0), '<');
+    ui_draw_rbutton_bg(canvas, 2 + o.x, 41 + o.y, 18, 18, sel, prs);
+    ui_draw_arrow_icon(canvas, 10 + o.x, 50 + o.y + (prs ? 1 : 0), '<');
     if(!ir_storage_has_button(nav_buttons[NavBtnLeft].label)) {
-        ui_draw_unassigned_dot(canvas, 16, 55 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 16 + o.x, 55 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnOk);
     sel = (state->nav_selected == NavBtnOk);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 23, 41 + oy, 18, 18, sel, prs);
-    ui_draw_tiny_str_centered(canvas, 32, 48 + oy + (prs ? 1 : 0), "OK");
+    ui_draw_rbutton_bg(canvas, 23 + o.x, 41 + o.y, 18, 18, sel, prs);
+    ui_draw_tiny_str_centered(canvas, 32 + o.x, 48 + o.y + (prs ? 1 : 0), "OK");
     if(!ir_storage_has_button(nav_buttons[NavBtnOk].label)) {
-        ui_draw_unassigned_dot(canvas, 37, 55 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 37 + o.x, 55 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnRight);
     sel = (state->nav_selected == NavBtnRight);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 44, 41 + oy, 18, 18, sel, prs);
-    ui_draw_arrow_icon(canvas, 53, 50 + oy + (prs ? 1 : 0), '>');
+    ui_draw_rbutton_bg(canvas, 44 + o.x, 41 + o.y, 18, 18, sel, prs);
+    ui_draw_arrow_icon(canvas, 53 + o.x, 50 + o.y + (prs ? 1 : 0), '>');
     if(!ir_storage_has_button(nav_buttons[NavBtnRight].label)) {
-        ui_draw_unassigned_dot(canvas, 58, 55 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 58 + o.x, 55 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnDown);
     sel = (state->nav_selected == NavBtnDown);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 23, 62 + oy, 18, 18, sel, prs);
-    ui_draw_arrow_icon(canvas, 32, 71 + oy + (prs ? 1 : 0), 'v');
+    ui_draw_rbutton_bg(canvas, 23 + o.x, 62 + o.y, 18, 18, sel, prs);
+    ui_draw_arrow_icon(canvas, 32 + o.x, 71 + o.y + (prs ? 1 : 0), 'v');
     if(!ir_storage_has_button(nav_buttons[NavBtnDown].label)) {
-        ui_draw_unassigned_dot(canvas, 37, 76 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 37 + o.x, 76 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnMenu);
     sel = (state->nav_selected == NavBtnMenu);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 2, 86 + oy, 18, 18, sel, prs);
-    ui_draw_hamburger_icon(canvas, 11, 95 + oy + (prs ? 1 : 0));
+    ui_draw_rbutton_bg(canvas, 2 + o.x, 86 + o.y, 18, 18, sel, prs);
+    ui_draw_hamburger_icon(canvas, 11 + o.x, 95 + o.y + (prs ? 1 : 0));
     if(!ir_storage_has_button(nav_buttons[NavBtnMenu].label)) {
-        ui_draw_unassigned_dot(canvas, 16, 100 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 16 + o.x, 100 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnBack);
     sel = (state->nav_selected == NavBtnBack);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 23, 86 + oy, 18, 18, sel, prs);
-    ui_draw_return_icon(canvas, 32, 95 + oy + (prs ? 1 : 0));
+    ui_draw_rbutton_bg(canvas, 23 + o.x, 86 + o.y, 18, 18, sel, prs);
+    ui_draw_return_icon(canvas, 32 + o.x, 95 + o.y + (prs ? 1 : 0));
     if(!ir_storage_has_button(nav_buttons[NavBtnBack].label)) {
-        ui_draw_unassigned_dot(canvas, 37, 100 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 37 + o.x, 100 + o.y + (prs ? 1 : 0), sel);
     }
 
+    o = nav_button_offset(state, NavBtnSource);
     sel = (state->nav_selected == NavBtnSource);
     prs = sel && state->ok_pressed;
-    ui_draw_rbutton_bg(canvas, 44, 86 + oy, 18, 18, sel, prs);
-    ui_draw_source_icon(canvas, 53, 95 + oy + (prs ? 1 : 0));
+    ui_draw_rbutton_bg(canvas, 44 + o.x, 86 + o.y, 18, 18, sel, prs);
+    ui_draw_source_icon(canvas, 53 + o.x, 95 + o.y + (prs ? 1 : 0));
     if(!ir_storage_has_button(nav_buttons[NavBtnSource].label)) {
-        ui_draw_unassigned_dot(canvas, 58, 100 + oy + (prs ? 1 : 0), sel);
+        ui_draw_unassigned_dot(canvas, 58 + o.x, 100 + o.y + (prs ? 1 : 0), sel);
     }
 
     canvas_set_color(canvas, ColorBlack);
@@ -102,13 +128,14 @@ void screen_nav_draw(Canvas* canvas, const SweetIrState* state) {
 void screen_nav_input(SweetIrState* state, InputKey key, InputType type) {
     const NavButtonMeta* meta = &nav_buttons[state->nav_selected];
 
-    if(type == InputTypeLong) {
-        if(key == InputKeyOk) {
+    if(key == InputKeyOk && type != InputTypeShort) {
+        if(meta->repeats && !state->edit_mode) {
             state->pending_ir_button = meta->label;
-            state->pending_ir_force_learn = true;
+            state->pending_ir_force_learn = false;
         }
         return;
     }
+    if(type == InputTypeLong) return;
 
     switch(key) {
     case InputKeyUp:
@@ -124,9 +151,8 @@ void screen_nav_input(SweetIrState* state, InputKey key, InputType type) {
         state->nav_selected = (NavButton)meta->right;
         break;
     case InputKeyOk:
-        if(type != InputTypeShort) break;
         state->pending_ir_button = meta->label;
-        state->pending_ir_force_learn = false;
+        state->pending_ir_force_learn = state->edit_mode;
         break;
     case InputKeyBack:
         state->screen = ScreenMain;

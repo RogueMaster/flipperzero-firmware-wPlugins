@@ -75,6 +75,7 @@ static size_t decode_rfmtx1(const WmbusDecodeCtx* ctx, char* out, size_t cap) {
             total += mul * (unsigned long)bcd2bin(dec[i]);
             mul *= 100;
         }
+        wmbus_engine_note_litres((uint32_t)total);
         pos += (size_t)snprintf(
             out + pos, cap - pos, "Total  %lu.%03lu m3\n", total / 1000, total % 1000);
 

@@ -195,6 +195,4 @@ void metroflip_plugin_manager_alloc(Metroflip* app);
 
 #define epoch 852073200
 
-void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time);
-
 int binary_to_decimal(const char binary[]);

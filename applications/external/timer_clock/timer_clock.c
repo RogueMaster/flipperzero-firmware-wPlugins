@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 typedef enum {
     TimerModeCountdown = 0,
@@ -49,6 +50,72 @@ static const NotificationSequence sequence_lead_start_beep = {
     &message_vibro_off,
     NULL,
 };
+
+// 3x5 bitmap glyphs (MSB = leftmost column in top 3 bits of each row byte)
+static const uint8_t font3x5_digits[10][5] = {
+    {0xE0, 0xA0, 0xA0, 0xA0, 0xE0}, // 0
+    {0x40, 0xC0, 0x40, 0x40, 0xE0}, // 1
+    {0xE0, 0x20, 0xE0, 0x80, 0xE0}, // 2
+    {0xE0, 0x20, 0x60, 0x20, 0xE0}, // 3
+    {0xA0, 0xA0, 0xE0, 0x20, 0x20}, // 4
+    {0xE0, 0x80, 0xE0, 0x20, 0xE0}, // 5
+    {0xE0, 0x80, 0xE0, 0xA0, 0xE0}, // 6
+    {0xE0, 0x20, 0x40, 0x40, 0x40}, // 7
+    {0xE0, 0xA0, 0xE0, 0xA0, 0xE0}, // 8
+    {0xE0, 0xA0, 0xE0, 0x20, 0xE0}, // 9
+};
+
+static uint8_t scaled_timer_width(const char* text, uint8_t scale) {
+    uint8_t total = 0;
+    size_t len = strlen(text);
+    for(size_t i = 0; i < len; i++) {
+        char c = text[i];
+        uint8_t adv = (c == ':') ? (2U * scale) : (4U * scale);
+        total += adv;
+    }
+    if(len > 0) {
+        total -= scale; // trim trailing inter-character gap
+    }
+    return total;
+}
+
+static void draw_scaled_timer(Canvas* canvas, const char* text, uint8_t scale) {
+    const uint8_t glyph_h = 5U * scale;
+    uint8_t width = scaled_timer_width(text, scale);
+    int16_t x = (int16_t)((128U - width) / 2U);
+    int16_t y = (int16_t)((64U - glyph_h) / 2U);
+    if(x < 0) x = 0;
+    if(y < 0) y = 0;
+
+    canvas_set_color(canvas, ColorBlack);
+
+    for(size_t i = 0; text[i] != '\0'; i++) {
+        char c = text[i];
+        if(c == ':') {
+            canvas_draw_box(canvas, x, y + scale, scale, scale);
+            canvas_draw_box(canvas, x, y + (3U * scale), scale, scale);
+            x += (int16_t)(2U * scale);
+            continue;
+        }
+        if(c >= '0' && c <= '9') {
+            const uint8_t* rows = font3x5_digits[c - '0'];
+            for(uint8_t r = 0; r < 5U; r++) {
+                uint8_t bits = rows[r];
+                for(uint8_t col = 0; col < 3U; col++) {
+                    if(bits & (0x80U >> col)) {
+                        canvas_draw_box(
+                            canvas,
+                            x + (int16_t)(col * scale),
+                            y + (int16_t)(r * scale),
+                            scale,
+                            scale);
+                    }
+                }
+            }
+            x += (int16_t)(4U * scale);
+        }
+    }
+}
 
 static void draw_editable_segment(
     Canvas* canvas,
@@ -152,18 +219,21 @@ static void timer_clock_draw_callback(Canvas* canvas, void* ctx) {
     uint8_t h = 0, m = 0, s = 0;
     timer_clock_split_hms(display_sec, &h, &m, &s);
 
-    // Full-screen focus mode while running: timer digits only, centered vertically.
+    // Full-screen focus mode while running: scaled 3x5 bitmap digits fill the 128x64 screen.
     if(app->running) {
-        canvas_set_font(canvas, FontBigNumbers);
         char time_buf[16];
+        uint8_t scale = 6;
         if(app->in_lead) {
             snprintf(time_buf, sizeof(time_buf), "%02u", s);
+            scale = 8;
         } else if(h > 0) {
             snprintf(time_buf, sizeof(time_buf), "%u:%02u:%02u", h, m, s);
+            scale = 4;
         } else {
             snprintf(time_buf, sizeof(time_buf), "%02u:%02u", m, s);
+            scale = 6;
         }
-        canvas_draw_str_aligned(canvas, 64, 32, AlignCenter, AlignCenter, time_buf);
+        draw_scaled_timer(canvas, time_buf, scale);
         return;
     }
 

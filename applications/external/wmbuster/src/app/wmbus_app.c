@@ -10,10 +10,12 @@
 #include "wmbus_app_i.h"
 #include "../radio/wmbus_worker.h"
 #include "key_store.h"
+#include "driver_packs.h"
 #include "telegram.h"
 #include "meters_db.h"
 #include "meter_kinds.h"
 #include "logger.h"
+#include "history_log.h"
 #include "../ui/scan_canvas.h"
 #include "../ui/detail_canvas.h"
 #include "../ui/about_canvas.h"
@@ -23,7 +25,6 @@
 #include <furi_hal_resources.h>
 
 #include "../protocol/wmbus_link.h"
-#include "../protocol/wmbus_app_layer.h"
 #include "../protocol/wmbus_compact.h"
 #include "../protocol/wmbus_manuf.h"
 #include "../protocol/wmbus_medium.h"
@@ -53,12 +54,22 @@ void wmbus_view_key_entry_exit(void*);
  * sparkline, when new telegrams have arrived (the detail screen on every
  * tick, for its countdown). Pull-based to avoid
  * dispatcher-queue contention from the worker. Also writes SD log lines that
- * have waited long enough, on every screen. */
+ * have waited long enough and the day's telegrams for the history, on every
+ * screen. */
 extern void wmbus_view_meters_refresh(WmbusApp* app);
 extern void wmbus_view_detail_refresh(WmbusApp* app);
+extern void wmbus_view_meters_log_changed(WmbusApp* app);
+extern void wmbus_view_settings_log_changed(WmbusApp* app);
 static void on_tick_event(void* ctx) {
     WmbusApp* app = ctx;
     wmbus_log_tick();
+    history_log_tick(app);
+    if(wmbus_log_problem() != app->shown_log_problem) {
+        if(app->on_meters_view)
+            wmbus_view_meters_log_changed(app);
+        else if(app->rare_view == WmbusViewSettings)
+            wmbus_view_settings_log_changed(app);
+    }
     if(!app->on_meters_view && !app->on_detail_view) return;
     /* The detail screen refreshes on every tick: the finder countdown and
      * the Info page's "late" move on without a packet. */
@@ -131,10 +142,14 @@ static void result_popup_show(WmbusApp* app, const char* title) {
  * reboots the Flipper when it finds nothing. */
 #define OPEN_HEAP_MARGIN 1536
 
+bool wmbus_heap_has_split(size_t need, size_t block) {
+    return memmgr_get_free_heap() >= need + OPEN_HEAP_MARGIN &&
+           memmgr_heap_get_max_free_block() >= block;
+}
+
 /* All of `need` fits the largest block, so it fits however it is split. */
 bool wmbus_heap_has(size_t need) {
-    return memmgr_get_free_heap() >= need + OPEN_HEAP_MARGIN &&
-           memmgr_heap_get_max_free_block() >= need;
+    return wmbus_heap_has_split(need, need);
 }
 
 bool wmbus_heap_make_room(WmbusApp* app, size_t need) {
@@ -275,10 +290,20 @@ static void export_enter(void* ctx) {
         title = k_no_memory;
         snprintf(s_popup_text, sizeof(s_popup_text), "%s", k_no_memory_hint);
     } else {
-        int n = wmbus_meters_export(app, name, sizeof(name));
+        int no_driver = 0;
+        int n = wmbus_meters_export(app, name, sizeof(name), &no_driver);
         if(n < 0) {
             title = "SD card error";
             snprintf(s_popup_text, sizeof(s_popup_text), "Export failed");
+        } else if(no_driver) {
+            title = "Exported";
+            snprintf(
+                s_popup_text,
+                sizeof(s_popup_text),
+                "%d meter%s, %d without\nreading: no driver",
+                n,
+                n == 1 ? "" : "s",
+                no_driver);
         } else {
             title = "Exported";
             snprintf(
@@ -337,7 +362,8 @@ static void clear_dialog_free(WmbusApp* app) {
 
 /* Drop every meter from the table and meters.csv, also those that are only
  * in the file because the heap was short. Pins (favourites.csv)
- * stay, so a pinned meter is pinned again when it is next heard. */
+ * stay, so a pinned meter is pinned again when it is next heard. The water history
+ * goes too, also of meters that are not listed. */
 static void clear_meters(WmbusApp* app) {
     /* The radio may still run from Scan and would refill the list at once;
      * Scan starts it again. */
@@ -347,9 +373,10 @@ static void clear_meters(WmbusApp* app) {
     furi_mutex_acquire(app->lock, FuriWaitForever);
     size_t count = app->meters.count + saved_only;
     meter_table_clear(&app->meters);
-    app->total_telegrams = 0;
     app->selected = -1;
     furi_mutex_release(app->lock);
+
+    const bool history_gone = history_log_clear(app);
 
     const char* title = "Cleared";
     if(counted)
@@ -364,6 +391,9 @@ static void clear_meters(WmbusApp* app) {
     if(!wmbus_meters_clear(app->storage)) {
         title = "SD card error";
         snprintf(s_popup_text, sizeof(s_popup_text), "Saved list not deleted");
+    } else if(!history_gone) {
+        title = "SD card error";
+        snprintf(s_popup_text, sizeof(s_popup_text), "History not deleted");
     }
     result_popup_show(app, title);
     vibrate_once(app);
@@ -377,7 +407,8 @@ static void clear_enter(void* ctx) {
     static const MeterTable k_empty = {0};
     size_t saved_only = 0;
     /* Not counted for lack of memory: there may be some, so ask. */
-    if(count == 0 && wmbus_meters_saved_only(app, &k_empty, &saved_only) && saved_only == 0) {
+    if(count == 0 && !history_log_exists(app) &&
+       wmbus_meters_saved_only(app, &k_empty, &saved_only) && saved_only == 0) {
         /* Nothing is deleted here: a meter heard since the count was read
          * must not go without the question. */
         s_popup_text[0] = 0;
@@ -393,7 +424,12 @@ static void clear_enter(void* ctx) {
     DialogEx* d = app->clear_dialog = dialog_ex_alloc();
     dialog_ex_set_header(d, "Clear meters?", 64, 12, AlignCenter, AlignCenter);
     dialog_ex_set_text(
-        d, "The list will be deleted.\nPins stay.", 64, 32, AlignCenter, AlignCenter);
+        d,
+        "The list and the water\nhistory will be deleted.\nPins stay.",
+        64,
+        32,
+        AlignCenter,
+        AlignCenter);
     dialog_ex_set_left_button_text(d, "Cancel");
     dialog_ex_set_right_button_text(d, "Clear");
     dialog_ex_set_context(d, app);
@@ -532,6 +568,13 @@ static bool on_back_event(void* ctx) {
 
 /* ------------- App lifecycle ------------- */
 
+static bool key_lookup(void* ctx, uint16_t m, uint32_t id, uint8_t key[16]);
+
+/* What keys a telegram is opened with: none while auto-decrypt is off. */
+static WmbusKeyLookup telegram_keys(const WmbusApp* app) {
+    return app->settings.auto_decrypt ? key_lookup : NULL;
+}
+
 WmbusApp* wmbus_app_alloc(void) {
     WmbusApp* app = malloc(sizeof(WmbusApp));
     memset(app, 0, sizeof(*app));
@@ -572,6 +615,8 @@ WmbusApp* wmbus_app_alloc(void) {
      * views taken out. The worker and the Scan and Detail screens come
      * later: wmbus_app_pending_heap sets their share aside. */
     wmbus_meters_load(app);
+    for(size_t i = 0; i < app->meters.count; i++)
+        wmbus_telegram_restore_inner(app->meters.rows[i], telegram_keys(app), app);
     return app;
 }
 
@@ -580,7 +625,7 @@ void wmbus_app_free(WmbusApp* app) {
     /* Make sure the LED is off and the radio is parked before we free
      * anything — leaving the cyan blink on after exit was a visible bug. */
     wmbus_scanning_stop(app);
-    meters_db_enc_text_free(app);
+    driver_packs_close();
 
     /* Closed from outside while they were open. */
     clear_dialog_free(app);
@@ -599,6 +644,8 @@ void wmbus_app_free(WmbusApp* app) {
 
     /* The files last, as a save needs heap that the screens held. The worker
      * is gone, so the table is ours without the lock. */
+    for(int i = 0; i < WMBUS_FAVOURITES_MAX && history_log_tick(app); i++) {
+    }
     wmbus_log_free();
     if(app->settings_unsaved) wmbus_settings_save(app->storage, &app->settings);
     if(app->favourites_unsaved) wmbus_favourites_save(app->storage, &app->favourites);
@@ -668,6 +715,10 @@ static bool key_lookup(void* ctx, uint16_t m, uint32_t id, uint8_t key[16]) {
     return app->key_store && key_store_lookup(app->key_store, m, id, key);
 }
 
+void wmbus_app_open_telegram(WmbusApp* app, WmbusLinkFrame* link, WmbusTelegram* tg) {
+    wmbus_telegram_open(link, telegram_keys(app), app, &app->compact, tg);
+}
+
 void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* fr, size_t len, int8_t rssi) {
     if(!fr || len < 10 || len > WMBUS_MAX_FRAME) return;
 
@@ -676,30 +727,19 @@ void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* fr, size_t len, int8_t 
 
     furi_mutex_acquire(app->lock, FuriWaitForever);
 
-    /* First, as it tells whether the telegram is encrypted: a TPL inside an
-     * ELL is only seen once that is opened. */
+    /* No driver here: they are only in memory while a page shows a meter. But
+     * whether the telegram is encrypted and the key fits is for the list, and a
+     * TPL inside an ELL is only seen once that is opened. */
     WmbusTelegram tg;
-    wmbus_telegram_decode(
-        &link,
-        app->settings.auto_decrypt ? key_lookup : NULL,
-        app,
-        &app->compact,
-        app->last_text,
-        sizeof(app->last_text),
-        &tg);
-
-    /* Under the lock, as the GUI thread reads it. Goes up even when the
-     * meters table is full; only Clear meters sets it back to 0. */
-    app->total_telegrams++;
+    wmbus_app_open_telegram(app, &link, &tg);
 
     /* The SD log is written after the lock is released (an SD write can
      * take 100 ms and would otherwise stall the GUI). It needs no copies:
-     * `fr` and `link` are this call's, and last_text is only ever touched
-     * here, on the worker thread. */
+     * `fr` and `link` are this call's. */
     bool log_request = app->settings.logging;
 
     /* Update meter row. There is none when the heap is too short for the
-     * first one; the telegram is still counted, logged and announced. */
+     * first one; the telegram is still logged and announced. */
     WmbusMeter* mt = meters_db_upsert(app, link.M, link.id);
     if(!mt) goto row_done;
     mt->rssi = rssi;
@@ -707,56 +747,30 @@ void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* fr, size_t len, int8_t 
     /* Transmit interval: a value restored from meters.csv stays until
      * this session has seen enough gaps to learn its own. */
     const MeterKind kind = tg.encrypted ? MeterKindEncrypted : MeterKindClear;
+    if(kind == MeterKindEncrypted) mt->enc_count++;
     meter_gaps_push(&mt->gaps[kind], furi_get_tick());
     uint32_t interval = meter_interval_estimate(&mt->gaps[kind]);
     if(interval) mt->interval_s[kind] = interval;
     mt->last_rtc = furi_hal_rtc_get_timestamp();
 
-    if(kind == MeterKindEncrypted) {
-        mt->enc = (MeterEncrypted){
-            .heard = true,
-            .decrypted_ok = tg.dec_ok,
-            .have_key = tg.key_found,
-            .has_status = link.has_tpl_status,
-            .status = link.tpl_status,
-            .mode = link.enc_mode,
-            .version = link.version,
-            .medium = link.medium,
-            .ci = link.ci,
-            .drv = tg.drv,
-        };
+    /* The two telegrams of a meter that sends both may differ here (Techem):
+     * the one in clear names the meter. */
+    if(kind == MeterKindClear || !meter_has_clear(mt)) {
+        mt->version = link.version;
+        mt->medium = link.medium;
+        mt->inner_medium = tg.has_inner ? tg.inner.medium : 0;
     }
 
-    /* Some meters send the same ID in two telegrams, one in clear and one
-     * encrypted: the row shows one of them, and a decrypted text that is
-     * not in the row is kept beside it. */
-    if(!meter_takes_row(mt, kind, tg.dec_ok, app->last_text)) {
-        if(tg.dec_ok) meters_db_enc_text_put(app, link.M, link.id, app->last_text);
-        goto row_done;
+    /* As received, for the page that shows it later. */
+    if(kind == MeterKindClear || meter_note_encrypted(mt, tg.dec_ok, tg.key_found)) {
+        meter_table_set_frame(mt, kind, meters_db_spare(app, 0), fr, len);
+        history_log_mark(app, mt, kind);
     }
-    if(kind == MeterKindClear && mt->encrypted && mt->decrypted_ok)
-        meters_db_enc_text_put(app, link.M, link.id, meter_text(mt));
-
-    mt->version = link.version;
-    mt->medium = link.medium;
-    mt->inner_medium = tg.has_inner ? tg.inner.medium : 0;
-    mt->drv = tg.drv;
-    mt->encrypted = (kind == MeterKindEncrypted);
-    mt->have_key = tg.key_found;
-    mt->decrypted_ok = tg.dec_ok;
-
-    /* Snapshot APDU + decoded text into the matching meter row so the
-     * Detail view always shows data for the meter the user picked, not
-     * whichever meter happened to transmit most recently. */
-    mt->ci = tg.ci;
-    mt->has_status = link.has_tpl_status;
-    mt->status = link.tpl_status;
-    meter_table_set_data(mt, meters_db_spare(app, 0), tg.data, tg.len, app->last_text);
 
 row_done:
     furi_mutex_release(app->lock);
 
-    if(log_request) wmbus_log_telegram(fr, len, rssi, &link, app->last_text);
+    if(log_request) wmbus_log_telegram(fr, len, rssi, &link);
 
     /* Bump the GUI sequence counter so the tick handler redraws. */
     app->telegram_seq++;

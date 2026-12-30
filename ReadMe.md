@@ -387,7 +387,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - LF RFID: [Document why GProxII data is inverted on EM4305 (By mishamyte)](https://github.com/DarkFlippers/unleashed-firmware/pull/1448)
 - Updater: [Update the default installation icon (By pr3)](https://github.com/DarkFlippers/unleashed-firmware/commit/fafb71e)
 - Updated: [TPMS Editor v4.5.5 display and memory fixes (By teiksef & Unleashed)](https://github.com/xMasterX/all-the-plugins/commit/80363f5)
-- Updated: [wM-Buster v1.15.2 (By navysuntum)](https://github.com/navysuntum/wmbuster)
 - Added: [Agent Bridge v1.0 (By nikheal25)](https://github.com/nikheal25/flipper-agent-bridge) `Req: Host companion`
 - Added: [Brightwake v1.0 (By Dusk Engineering)](https://github.com/flipperdevices/flipper-application-catalog/pull/1538)
 - Added: [CEPT Guide v1.5 (By adoeller)](https://github.com/flipperdevices/flipper-application-catalog/pull/1540)
@@ -426,6 +425,15 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Mitzi Astro v0.1 (By fgreil)](https://github.com/flipperdevices/flipper-application-catalog/pull/878)
 - Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
 - Updated: [UHF RFID v2.1 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
+- System: [Keep SRAM2 writable](https://github.com/flipperdevices/flipperzero-firmware/pull/4563) and [use unsigned keys in the FAP loader cache (By istitov)](https://github.com/flipperdevices/flipperzero-firmware/pull/4564)
+- System: [Fix GCC warnings in JavaScript and RPC storage](https://github.com/flipperdevices/flipperzero-firmware/pull/4565) and [match service startup hook signatures (By istitov)](https://github.com/flipperdevices/flipperzero-firmware/pull/4566)
+- Updated: [Metroflip fixes a crash opening saved Navigo cards and loads Calypso on demand (By zinongli)](https://github.com/luu176/Metroflip/pull/111)
+- Updated: [Rainbow LED v0.7 offers 15 modes, saved settings and vibration controls (By Floppa_King_Really)](https://github.com/flipperdevices/flipper-application-catalog/pull/1489)
+- Updated: [Part 107 Flashcards v1.5 fixes overlapping footer text (By LordMoldy)](https://github.com/flipperdevices/flipper-application-catalog/pull/1518)
+- Updated: [Sweet IR v0.9 recovers interrupted saves and reduces memory use (By SweetPalma)](https://github.com/sweetpalma/sweetir/commit/4a470993b22d5b3512f1b28ed834f3155c7ab944)
+- Updated: [Timer Clock v1.0 enlarges the running timer digits (By GreyhoundPicking)](https://github.com/dasander87/timer_clock/commit/b534ba1c6cc07ac96679f34cd7c8eb162c9472e6)
+- Updated: [Claude Viewer v1.2 adds a Linux Bluetooth pairing shortcut to the desktop helper (By tommfr38)](https://github.com/tommfr38/claude-viewer/commit/35714976460318f66daa373ebcfe7f7723258e5c)
+- Updated: [wM-Buster v2.2 (By navysuntum)](https://github.com/navysuntum/wmbuster)
 
 <a name="release"></a>
 
@@ -1008,7 +1016,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipBoard Simon v1.10 (By jamisonderek)](https://github.com/jamisonderek/flipboard) - FlipBoard memory game | `GPIO/FlipBoard` |
 | [FlipCrypt v0.7 (By TAxelAnderson)](https://github.com/TAxelAnderson/FlipCrypt) - Ciphers, hashes and encoding | `Tools` |
 | [FlipDeck v3.0 (By ismail-oe)](https://github.com/ismail-oe/flipdeck) - Programmable USB macro pad | `USB` |
-| [FlipDeFlock v0.98 (By ReconGrunt)](https://github.com/ReconGrunt/FlipDeFlock) - Surveillance radio detection `Req: ESP32` | `GPIO/ESP32` |
+| [FlipDeFlock v0.99 (By ReconGrunt)](https://github.com/ReconGrunt/FlipDeFlock) - Surveillance radio detection `Req: ESP32` | `GPIO/ESP32` |
 | [FlipDownloader v1.3.5 (By jblanked)](https://github.com/jblanked/FlipStore) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [Flipfetch v0.1 (By alexroses47)](https://github.com/alexroses47/flipper-flipfetch) - Device information dashboard | `Tools` |
 | [FlipFlash v1.0 (By Mushi0)](https://github.com/Mushi0/FlippFlash) - Text-based study flashcards | `Tools` |
@@ -1393,7 +1401,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Radiation Sensor v1.0 (By sionyx)](https://github.com/sionyx/flipper_radsens) `Req: RadSens` | `GPIO/Sensors` |
 | [Radio Scanner v0.3 (By RocketGod)](https://github.com/RocketGod-Git/Flipper-Zero-Radio-Scanner) | `Sub-GHz` |
 | [RadioSol418 v1.0 (By jmaxxz)](https://github.com/jmaxxz/RadioSol418) - 418 MHz OOK lighting tool | `Sub-GHz` |
-| [Rainbow LED v0.3 (By Floppa_King_Really)](https://github.com/FloppaKing356/flipper-rainbow-led) - RGB effects for the built-in status LED | `Tools` |
+| [Rainbow LED v0.7 (By Floppa_King_Really)](https://github.com/FloppaKing356/flipper-rainbow-led) - RGB effects for the built-in status LED | `Tools` |
 | [Ray Hunter Client v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) `Req: ESP32` | `GPIO/ESP32` |
 | [RC2014 ColecoVision (By ezod)](https://github.com/ezod/flipperzero-rc2014-coleco) | `GPIO` |
 | [RCWL-516 Motion Sensor (By ahmedafe1)](https://github.com/ahmedafe1/rcwl_0516-Flipperzero) | `GPIO/Sensors` |
@@ -1622,7 +1630,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [WildBoar Lab v1.0.2 (By WildBoar-Lab)](https://github.com/WildBoar-Lab/WildBoar-Lab) | `Sub-GHz` |
 | [WildBoar Link v1.0 (By WildBoar Lab)](https://github.com/WildBoar-Lab/WildBoar-Link) `Req: ESP32-S3 with WildBoar Link firmware` | `GPIO/ESP32` |
 | [Wire Tester v1.1 (By unixispower)](https://gitlab.com/unixispower/flipper-wire-tester) | `GPIO` |
-| [wM-Buster v1.15.2 (By navysuntum)](https://github.com/navysuntum/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
+| [wM-Buster v2.2 (By navysuntum)](https://github.com/navysuntum/wmbuster) - Wireless utility meter reader | `Sub-GHz` |
 | [WMBus Decoder v1.0 (By maresmar)](https://github.com/maresmar/wmbus-decoder) | `Sub-GHz` |
 | [WoL Flipper v1.1 (By keetsta)](https://github.com/keetsta/wol-flipper) `Req: ESP32` | `GPIO/ESP32` |
 | [WS2812B LED Tester v1.9 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio/ws2812b_tester) `Req: WS2812B LEDs` | `GPIO` |

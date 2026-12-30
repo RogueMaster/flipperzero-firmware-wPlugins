@@ -1,8 +1,8 @@
 /* Detail canvas — one meter on three pages of the 128x64 monochrome canvas.
  *
  * Info page (live: follows every packet)
- *   y =  0..10   inverted title bar: pin mark when pinned, id (bold),
- *                badge ENC/DEC/BAD right
+ *   y =  0..10   inverted title bar: pin mark when pinned, id left, badge
+ *                ENC/DEC/BAD right
  *   y = 13..49   one field per line, FontSecondary, nothing shares a line
  *                with another field, so nothing has to be cut:
  *                model (omitted when no driver claims the meter), medium,
@@ -14,9 +14,11 @@
  * Data page (live: rows and APDU follow every packet, keeping the scroll
  *            position and the raw toggle)
  *   y =  0..10   inverted title bar: id left, packet count right
- *   y = 12..51   4 rows of 10 px: label in FontPrimary (bold) on the left,
- *                value in FontSecondary on the right, truncated with a
- *                trailing "." instead of overlapping the label. A row
+ *   y = 12..51   4 lines of 10 px: label in FontPrimary (bold) on the left,
+ *                value in FontSecondary on the right. A label that does not
+ *                fit beside its value is drawn in FontSecondary, and if that
+ *                is too wide as well, the value goes to the next line
+ *                (row_layout.h). Up/Down scroll by lines. A row
  *                with an empty label is a narrative line drawn full width.
  *                OK toggles a hex dump of the latest APDU, 8 bytes a row.
  *                On a locked meter (ENC / BAD) OK opens key entry
@@ -28,6 +30,15 @@
  * encrypted: the state of the encrypted telegram or its decrypted values,
  * drawn like the Data page
  *   y = 52..63   footer: [< Data], [OK Key] until it is decrypted, [RSSI >]
+ *
+ * History page, only for a pinned water meter with History on (Config)
+ *   y =  0..10   inverted title bar: id left, "30 days" right
+ *   y = 14..36   a bar for each day up to yesterday, the average per day in
+ *                height; one empty frame over days without a reading between
+ *                them, dots where nothing is known or the reading fell
+ *   y = 38..39   mark under the chosen day, Up is older, Down newer
+ *   y = 42..51   its date and litres
+ *   y = 52..63   footer: [< Data] or [< Encr], [RSSI >]
  *
  * Signal page (live)
  *   y =  0..10   inverted title bar: id left, latest dBm right
@@ -43,7 +54,7 @@
  *                ("next 1:20", "due", "late 0:40")
  *   y = 33..62   RSSI sparkline across the width, taller than on Signal
  *
- * Left/Right step through Info / Data / Signal, Left on the Info page
+ * Left/Right step through the pages that there are, Left on the Info page
  * leaves the screen through the leave callback (as Back does), OK on the
  * Info page fires the pin callback (pin / unpin the meter), Up/Down
  * scroll the Data page, OK on a locked meter's Data page fires the key
@@ -54,6 +65,7 @@
 #include "detail_canvas.h"
 #include "../app/wmbus_app_i.h"
 #include "../app/meter_interval.h"
+#include "row_layout.h"
 
 #include <gui/canvas.h>
 #include <gui/elements.h>
@@ -79,6 +91,10 @@
 #define FINDER_SPARK_TOP    33
 #define FINDER_SPARK_BASE_Y 62
 #define FINDER_SPARK_H      (FINDER_SPARK_BASE_Y - FINDER_SPARK_TOP + 1)
+/* History page: 30 bars like those of the sparkline. */
+#define HIST_LEFT           5
+#define HIST_BASE_Y         36
+#define HIST_H              23
 #define SPARK_BAR_W         3
 #define SPARK_STEP          (SPARK_BAR_W + 1)
 #define GAP                 4 /* px between side-by-side text */
@@ -88,6 +104,7 @@ enum {
     PageInfo = 0,
     PageData,
     PageEnc,
+    PageHist,
     PageSignal,
     PageFinder
 };
@@ -109,14 +126,20 @@ typedef struct {
     uint8_t page;
     DetailRow rows[DETAIL_MAX_ROWS];
     size_t row_count;
-    size_t scroll;
+    size_t lines; /* on screen, as the last drawing found   */
+    size_t scroll; /* in lines                               */
     bool has_enc; /* the Encrypted page exists              */
     bool enc_locked; /* not decrypted: OK is Key there         */
     DetailRow enc_rows[DETAIL_ENC_ROWS];
     size_t enc_count;
+    size_t enc_lines;
     size_t enc_scroll;
+    bool has_hist; /* the History page exists                */
+    uint8_t hist_ago; /* the chosen day, 0 = none               */
+    const char* hist_text; /* instead of the bars                    */
+    WaterHistory hist;
     /* Raw mode: cached APDU + cursor for OK-toggled hex dump. */
-    uint8_t apdu[WMBUS_APDU_MAX];
+    uint8_t apdu[DETAIL_RAW_MAX];
     size_t apdu_len;
     bool raw_view;
     size_t raw_scroll; /* row index into the dump grid             */
@@ -148,7 +171,28 @@ struct DetailCanvas {
     void* finder_ctx;
     DetailCanvasKeyCb key_cb;
     void* key_ctx;
+    DetailCanvasHistoryCb hist_cb;
+    void* hist_ctx;
 };
+
+static bool has_page(const DetailModel* m, uint8_t page) {
+    return (page != PageEnc || m->has_enc) && (page != PageHist || m->has_hist);
+}
+
+/* What the footer calls the page that Right or Left leads to. */
+static const char* neighbour(const DetailModel* m, int step) {
+    static const char* const name[] = {
+        [PageInfo] = "Info",
+        [PageData] = "Data",
+        [PageEnc] = "Encr",
+        [PageHist] = "Hist",
+        [PageSignal] = "RSSI"};
+    uint8_t page = m->page;
+    do
+        page = (uint8_t)(page + step);
+    while(!has_page(m, page));
+    return name[page];
+}
 
 /* ---------- Drawing ---------- */
 
@@ -214,11 +258,10 @@ static void
     }
 }
 
-/* Inverted title bar shared by the detail pages. `bold_id` picks FontPrimary
- * for the id (Info page); `right` is drawn right-aligned. Leaves FontSecondary
- * set: elements_button_* draw in the current font, and every footer must be
- * regular. */
-static void draw_title(Canvas* c, const char* id, bool bold_id, bool pinned, const char* right) {
+/* Inverted title bar shared by the detail pages; `right` is drawn
+ * right-aligned. Leaves FontSecondary set: elements_button_* draw in the
+ * current font, and every footer must be regular. */
+static void draw_title(Canvas* c, const char* id, bool pinned, const char* right) {
     canvas_set_color(c, ColorBlack);
     canvas_draw_box(c, 0, 0, 128, TITLE_H);
     canvas_set_color(c, ColorWhite);
@@ -235,14 +278,12 @@ static void draw_title(Canvas* c, const char* id, bool bold_id, bool pinned, con
         canvas_draw_line(c, 3, 5, 3, 7);
         id_x = 7;
     }
-    canvas_set_font(c, bold_id ? FontPrimary : FontSecondary);
     draw_fit(c, id_x, 9, id, right_x - GAP - id_x);
     canvas_set_color(c, ColorBlack);
-    canvas_set_font(c, FontSecondary);
 }
 
 static void draw_info(Canvas* c, const DetailModel* m) {
-    draw_title(c, m->id_line, true, m->pinned, m->badge);
+    draw_title(c, m->id_line, m->pinned, m->badge);
     elements_button_left(c, "Scan");
     if(m->telegram_count) elements_button_center(c, m->pinned ? "Unpin" : "Pin");
     elements_button_right(c, "Data");
@@ -317,8 +358,8 @@ static void format_next(const DetailModel* m, char* out, size_t cap) {
 static void draw_signal(Canvas* c, const DetailModel* m) {
     char dbm[12];
     format_dbm(m, dbm, sizeof(dbm));
-    draw_title(c, m->id_line, false, m->pinned, m->telegram_count ? dbm : "");
-    elements_button_left(c, m->has_enc ? "Encr" : "Data");
+    draw_title(c, m->id_line, m->pinned, m->telegram_count ? dbm : "");
+    elements_button_left(c, neighbour(m, -1));
     if(m->telegram_count) elements_button_center(c, "Find");
 
     if(m->telegram_count == 0) {
@@ -351,7 +392,7 @@ static void draw_signal(Canvas* c, const DetailModel* m) {
 static void draw_finder(Canvas* c, const DetailModel* m) {
     char pkt[16];
     format_pkt(m, pkt, sizeof(pkt));
-    draw_title(c, m->id_line, false, m->pinned, pkt);
+    draw_title(c, m->id_line, m->pinned, pkt);
 
     /* FontBigNumbers may lack a '-' glyph: the sign is a drawn bar. */
     int rssi = m->rssi;
@@ -400,60 +441,66 @@ static int row_baseline(size_t visible_idx) {
     return DETAIL_LIST_TOP + (int)visible_idx * DETAIL_ROW_H + DETAIL_ROW_H - 2;
 }
 
-static void draw_rows(Canvas* c, const DetailRow* rows, size_t row_count, size_t scroll) {
+static int row_width(void* ctx, bool bold, const char* s) {
+    Canvas* c = ctx;
+    canvas_set_font(c, bold ? FontPrimary : FontSecondary);
+    return canvas_string_width(c, s);
+}
+
+/* The fonts' widths are known only here, so this is where the rows become
+ * lines: `lines` is set for the keys, and `scroll` limited to them, as new rows
+ * may take fewer. */
+static void
+    draw_rows(Canvas* c, const DetailRow* rows, size_t row_count, size_t* lines, size_t* scroll) {
     if(row_count == 0) {
+        *lines = *scroll = 0;
         canvas_set_font(c, FontSecondary);
         canvas_draw_str_aligned(c, 64, 32, AlignCenter, AlignCenter, "(no data yet)");
         return;
     }
 
-    size_t end = scroll + DETAIL_VISIBLE;
-    if(end > row_count) end = row_count;
-
-    size_t scroll_positions = detail_scroll_positions(row_count);
-    bool has_scrollbar = scroll_positions > 1;
-    int right_edge = has_scrollbar ? 122 : 126;
-
-    for(size_t i = scroll; i < end; i++) {
-        int y = row_baseline(i - scroll);
-        const DetailRow* r = &rows[i];
-
-        /* Narrative row: when the parser yielded an empty label, the
-         * source line was a single-column note. Render it full width in
-         * the secondary font so it doesn't pretend to be a label/value
-         * pair. */
-        if(r->label[0] == 0) {
-            canvas_set_font(c, FontSecondary);
-            draw_fit(c, 2, y, r->value, right_edge - 2);
-            continue;
-        }
-
-        /* Label in bold, left-aligned. Cap at 56 px so values always
-         * have a clean column to the right. */
-        canvas_set_font(c, FontPrimary);
-        char lbl[12];
-        strncpy(lbl, r->label, sizeof(lbl) - 1);
-        lbl[sizeof(lbl) - 1] = 0;
-        fit_with_ellipsis(c, lbl, 56);
-        canvas_draw_str(c, 2, y, lbl);
-        int label_w = canvas_string_width(c, lbl);
-
-        /* Value in secondary font, right-aligned, truncated to fit the
-         * remaining gutter so it can never bleed into the label. */
-        canvas_set_font(c, FontSecondary);
-        char val[24];
-        strncpy(val, r->value, sizeof(val) - 1);
-        val[sizeof(val) - 1] = 0;
-        int max_val_w = right_edge - (2 + label_w + 4);
-        if(max_val_w < 8) max_val_w = 8;
-        fit_with_ellipsis(c, val, max_val_w);
-        int vw = canvas_string_width(c, val);
-        canvas_draw_str(c, right_edge - vw, y, val);
+    /* The scrollbar takes 4 px, which may move a value to a line of its own. */
+    int right_edge = 126;
+    *lines = row_lines(rows, row_count, right_edge - 2, row_width, c);
+    const bool has_scrollbar = *lines > DETAIL_VISIBLE;
+    if(has_scrollbar) {
+        right_edge = 122;
+        *lines = row_lines(rows, row_count, right_edge - 2, row_width, c);
     }
+    if(*scroll > detail_scroll_max(*lines)) *scroll = detail_scroll_max(*lines);
+
+    const size_t end = *scroll + DETAIL_VISIBLE;
+    size_t line = 0;
+    for(size_t i = 0; i < row_count && line < end; i++, line++) {
+        const DetailRow r = row_shown(&rows[i]);
+        const RowStyle style = row_style(&r, right_edge - 2, row_width, c);
+
+        if(style != RowNote && line >= *scroll) {
+            canvas_set_font(c, style == RowThin ? FontSecondary : FontPrimary);
+            canvas_draw_str(c, 2, row_baseline(line - *scroll), r.label);
+        }
+        if(style == RowSplit) line++;
+        if(line < *scroll || line >= end) continue;
+
+        const int y = row_baseline(line - *scroll);
+        const int value_w = row_width(c, false, r.value);
+        /* A note, or a text wider than the screen, starts at the left. */
+        if(style == RowNote || value_w > right_edge - 2)
+            draw_fit(c, 2, y, r.value, right_edge - 2);
+        else
+            canvas_draw_str(c, right_edge - value_w, y, r.value);
+    }
+    /* For the footer: the last line may be a bold label without its value. */
+    canvas_set_font(c, FontSecondary);
 
     if(has_scrollbar) {
         elements_scrollbar_pos(
-            c, 127, DETAIL_LIST_TOP, FOOTER_TOP - DETAIL_LIST_TOP, scroll, scroll_positions);
+            c,
+            127,
+            DETAIL_LIST_TOP,
+            FOOTER_TOP - DETAIL_LIST_TOP,
+            *scroll,
+            detail_scroll_positions(*lines));
     }
 }
 
@@ -490,40 +537,88 @@ static void draw_raw(Canvas* c, const DetailModel* m) {
     }
 }
 
-static void draw_data(Canvas* c, const DetailModel* m) {
+static void draw_data(Canvas* c, DetailModel* m) {
     char pkt[16];
     format_pkt(m, pkt, sizeof(pkt));
-    draw_title(c, m->id_line, false, m->pinned, m->telegram_count ? pkt : "");
+    draw_title(c, m->id_line, m->pinned, m->telegram_count ? pkt : "");
 
     if(m->raw_view)
         draw_raw(c, m);
     else
-        draw_rows(c, m->rows, m->row_count, m->scroll);
+        draw_rows(c, m->rows, m->row_count, &m->lines, &m->scroll);
 
     elements_button_left(c, "Info");
     if(m->locked)
         elements_button_center(c, "Key");
     else if(m->apdu_len > 0)
         elements_button_center(c, m->raw_view ? "Fields" : "Raw");
-    elements_button_right(c, m->has_enc ? "Encr" : "RSSI");
+    elements_button_right(c, neighbour(m, 1));
 }
 
-static void draw_enc(Canvas* c, const DetailModel* m) {
-    draw_title(c, m->id_line, false, m->pinned, m->enc_locked ? "encrypted" : "decrypted");
-    draw_rows(c, m->enc_rows, m->enc_count, m->enc_scroll);
+static void draw_enc(Canvas* c, DetailModel* m) {
+    draw_title(c, m->id_line, m->pinned, m->enc_locked ? "encrypted" : "decrypted");
+    draw_rows(c, m->enc_rows, m->enc_count, &m->enc_lines, &m->enc_scroll);
     elements_button_left(c, "Data");
     if(m->enc_locked) elements_button_center(c, "Key");
-    elements_button_right(c, "RSSI");
+    elements_button_right(c, neighbour(m, 1));
+}
+
+/* Left edge of the bar of the day `ago`; yesterday is at the right. */
+static int hist_x(unsigned ago) {
+    return HIST_LEFT + (int)(WATER_HISTORY_DAYS - ago) * SPARK_STEP;
+}
+
+static void draw_history(Canvas* c, const DetailModel* m) {
+    draw_title(c, m->id_line, m->pinned, "30 days");
+    elements_button_left(c, neighbour(m, -1));
+    elements_button_right(c, neighbour(m, 1));
+    if(m->hist_text) {
+        canvas_draw_str_aligned(c, 64, 32, AlignCenter, AlignCenter, m->hist_text);
+        return;
+    }
+
+    const WaterHistory* h = &m->hist;
+    for(unsigned ago = WATER_HISTORY_DAYS; ago > 0; ago--) {
+        const int x = hist_x(ago);
+        WaterSpan s;
+        if(!water_history_span(h, ago, &s) || s.fell) {
+            canvas_draw_dot(c, x + 1, HIST_BASE_Y);
+            continue;
+        }
+        const int px = (int)water_history_height(h, &s, HIST_H);
+        const int w = hist_x(s.last) + SPARK_BAR_W - x;
+        if(px == 0) /* no consumption: a line on the ground */
+            canvas_draw_line(c, x, HIST_BASE_Y, x + w - 1, HIST_BASE_Y);
+        else if(s.first == s.last || px < 3)
+            canvas_draw_box(c, x, HIST_BASE_Y - px + 1, w, px);
+        else
+            canvas_draw_frame(c, x, HIST_BASE_Y - px + 1, w, px);
+        ago = s.last;
+    }
+
+    WaterSpan s;
+    if(!water_history_span(h, m->hist_ago, &s)) return;
+    const int mid = (hist_x(s.first) + hist_x(s.last) + SPARK_BAR_W - 1) / 2;
+    canvas_draw_dot(c, mid, HIST_BASE_Y + 2);
+    canvas_draw_line(c, mid - 1, HIST_BASE_Y + 3, mid + 1, HIST_BASE_Y + 3);
+    char dates[20], amount[16];
+    water_history_dates(h, &s, dates, sizeof(dates));
+    water_history_amount(&s, amount, sizeof(amount));
+    canvas_draw_str(c, 2, 50, dates);
+    canvas_set_font(c, s.fell ? FontSecondary : FontPrimary);
+    canvas_draw_str(c, 126 - (int)canvas_string_width(c, amount), 50, amount);
 }
 
 static void detail_view_draw(Canvas* c, void* m_) {
-    const DetailModel* m = ((const DetailModelRef*)m_)->m;
+    DetailModel* m = ((const DetailModelRef*)m_)->m;
     canvas_clear(c);
     if(!m) return;
     if(m->page == PageData)
         draw_data(c, m);
     else if(m->page == PageEnc)
         draw_enc(c, m);
+    else if(m->page == PageHist)
+        draw_history(c, m);
     else if(m->page == PageSignal)
         draw_signal(c, m);
     else if(m->page == PageFinder)
@@ -560,10 +655,12 @@ static bool detail_view_input(InputEvent* ev, void* ctx) {
     bool key = false;
     bool need = false;
     bool finder_on = false, finder_off = false;
+    bool history = false;
     bool consumed = true;
     with_model(
         dc,
         {
+            const uint8_t page = m->page;
             if(m->page == PageFinder) {
                 /* OK or Back close the finder; every other key is ignored. */
                 if((ev->key == InputKeyOk || ev->key == InputKeyBack) &&
@@ -574,13 +671,15 @@ static bool detail_view_input(InputEvent* ev, void* ctx) {
             } else if(ev->key == InputKeyBack) {
                 consumed = false; /* leave via the navigation callback */
             } else if(ev->key == InputKeyRight && m->page < PageSignal) {
-                m->page++;
+                do
+                    m->page++;
+                while(!has_page(m, m->page));
                 need = true;
-                if(m->page == PageEnc && !m->has_enc) m->page++;
             } else if(ev->key == InputKeyLeft && m->page > PageInfo) {
-                m->page--;
+                do
+                    m->page--;
+                while(!has_page(m, m->page));
                 need = true;
-                if(m->page == PageEnc && !m->has_enc) m->page--;
             } else if(ev->key == InputKeyLeft && ev->type == InputTypeShort) {
                 leave = true; /* Info page: back to the meter list */
             } else if(m->page == PageInfo) {
@@ -601,18 +700,31 @@ static bool detail_view_input(InputEvent* ev, void* ctx) {
                 } else if(m->raw_view) {
                     need = step_scroll(&m->raw_scroll, raw_rows(m), ev->key);
                 } else {
-                    need = step_scroll(&m->scroll, m->row_count, ev->key);
+                    need = step_scroll(&m->scroll, m->lines, ev->key);
                 }
             } else if(m->page == PageEnc) {
                 if(ev->key == InputKeyOk)
                     key = m->enc_locked && ev->type == InputTypeShort;
                 else
-                    need = step_scroll(&m->enc_scroll, m->enc_count, ev->key);
+                    need = step_scroll(&m->enc_scroll, m->enc_lines, ev->key);
+            } else if(m->page == PageHist) {
+                if(!m->hist_text && (ev->key == InputKeyUp || ev->key == InputKeyDown)) {
+                    unsigned ago =
+                        water_history_step(&m->hist, m->hist_ago, ev->key == InputKeyUp);
+                    if(ago) {
+                        m->hist_ago = (uint8_t)ago;
+                        need = true;
+                    }
+                }
             } else if(m->page == PageSignal) {
                 if(ev->key == InputKeyOk && ev->type == InputTypeShort && m->telegram_count) {
                     m->page = PageFinder;
                     finder_on = need = true;
                 }
+            }
+            if(m->page == PageHist && page != PageHist) {
+                m->hist_text = "Reading...";
+                history = true;
             }
         },
         need);
@@ -621,6 +733,7 @@ static bool detail_view_input(InputEvent* ev, void* ctx) {
         if(dc->leave_cb) dc->leave_cb(dc->leave_ctx);
         return consumed;
     }
+    if(history && dc->hist_cb) dc->hist_cb(dc->hist_ctx);
     if(pin && dc->pin_cb) dc->pin_cb(dc->pin_ctx);
     if(key && dc->key_cb) dc->key_cb(dc->key_ctx);
     if((finder_on || finder_off) && dc->finder_cb) dc->finder_cb(dc->finder_ctx, finder_on);
@@ -697,6 +810,34 @@ void detail_canvas_set_key_callback(DetailCanvas* dc, DetailCanvasKeyCb cb, void
     dc->key_ctx = ctx;
 }
 
+void detail_canvas_set_history_callback(DetailCanvas* dc, DetailCanvasHistoryCb cb, void* ctx) {
+    dc->hist_cb = cb;
+    dc->hist_ctx = ctx;
+}
+
+void detail_canvas_set_history_page(DetailCanvas* dc, bool present) {
+    with_model(
+        dc,
+        {
+            m->has_hist = present;
+            if(!present && m->page == PageHist) m->page = PageData;
+        },
+        true);
+}
+
+void detail_canvas_set_history(DetailCanvas* dc, const WaterHistory* h, const char* text) {
+    with_model(
+        dc,
+        {
+            m->hist_text = text;
+            if(!text) {
+                m->hist = *h;
+                m->hist_ago = (uint8_t)water_history_step(h, 0, true);
+            }
+        },
+        true);
+}
+
 void detail_canvas_set_pinned(DetailCanvas* dc, bool pinned) {
     with_model(dc, { m->pinned = pinned; }, true);
 }
@@ -706,12 +847,20 @@ static void copy_str(char* dst, size_t cap, const char* src) {
     dst[cap - 1] = 0;
 }
 
+void detail_canvas_set_identity(DetailCanvas* dc, const char* model, const char* type_line) {
+    with_model(
+        dc,
+        {
+            copy_str(m->model, sizeof(m->model), model);
+            copy_str(m->type_line, sizeof(m->type_line), type_line);
+        },
+        true);
+}
+
 void detail_canvas_set_header(
     DetailCanvas* dc,
     const char* id_line,
-    const char* model,
     const char* medium,
-    const char* type_line,
     int8_t rssi,
     uint32_t pkt,
     const char* badge,
@@ -720,9 +869,7 @@ void detail_canvas_set_header(
         dc,
         {
             copy_str(m->id_line, sizeof(m->id_line), id_line);
-            copy_str(m->model, sizeof(m->model), model);
             copy_str(m->medium, sizeof(m->medium), medium);
-            copy_str(m->type_line, sizeof(m->type_line), type_line);
             copy_str(m->badge, sizeof(m->badge), badge);
             m->rssi = rssi;
             m->telegram_count = pkt;
@@ -816,11 +963,9 @@ void detail_canvas_update_data(
             if(len) memcpy(m->apdu, apdu, len);
             m->apdu_len = len;
             if(len == 0) m->raw_view = false;
-            /* A shorter text or frame must not leave the view scrolled
-             * past its end. */
-            size_t max = detail_scroll_max(m->row_count);
-            if(m->scroll > max) m->scroll = max;
-            max = detail_scroll_max(raw_rows(m));
+            /* A shorter frame must not leave the view scrolled past its
+             * end; draw_rows sees to the rows. */
+            size_t max = detail_scroll_max(raw_rows(m));
             if(m->raw_scroll > max) m->raw_scroll = max;
         },
         true);
@@ -842,9 +987,19 @@ void detail_canvas_set_encrypted(
             for(size_t i = 0; i < n; i++)
                 m->enc_rows[i] = rows[i];
             m->enc_count = n;
-            size_t max = detail_scroll_max(n);
-            if(m->enc_scroll > max) m->enc_scroll = max;
             if(!present && m->page == PageEnc) m->page = PageData;
+        },
+        true);
+}
+
+void detail_canvas_set_encrypted_value(DetailCanvas* dc, const char* label, const char* value) {
+    with_model(
+        dc,
+        {
+            for(size_t i = 0; i < m->enc_count; i++) {
+                if(strcmp(m->enc_rows[i].label, label)) continue;
+                copy_str(m->enc_rows[i].value, sizeof(m->enc_rows[i].value), value);
+            }
         },
         true);
 }

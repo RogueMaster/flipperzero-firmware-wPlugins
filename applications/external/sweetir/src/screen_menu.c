@@ -4,6 +4,7 @@
 static const char* menu_labels[MenuBtnCount] = {
     [MenuBtnNew] = "NEW",
     [MenuBtnLoad] = "LOAD",
+    [MenuBtnEdit] = "EDIT",
     [MenuBtnAbout] = "ABOUT",
     [MenuBtnExit] = "EXIT",
 };
@@ -14,12 +15,12 @@ void screen_menu_draw(Canvas* canvas, const SweetIrState* state) {
     canvas_draw_str_aligned(canvas, 32, 13, AlignCenter, AlignBottom, "SweetIR");
 
     for(int i = 0; i < MenuBtnCount; i++) {
-        int32_t y = 22 + i * 23;
+        int32_t y = 22 + i * 18;
         bool sel = (state->menu_selected == (MenuButton)i);
         bool prs = sel && state->ok_pressed;
 
-        ui_draw_rbutton_bg(canvas, 4, y, 56, 18, sel, prs);
-        ui_draw_tiny_str_centered(canvas, 32, y + 7 + (prs ? 1 : 0), menu_labels[i]);
+        ui_draw_rbutton_bg(canvas, 4, y, 56, 15, sel, prs);
+        ui_draw_tiny_str_centered(canvas, 32, y + 5 + (prs ? 1 : 0), menu_labels[i]);
     }
 
     canvas_set_color(canvas, ColorBlack);
@@ -46,6 +47,11 @@ void screen_menu_input(SweetIrState* state, InputKey key, InputType type) {
             state->ok_pressed = false;
         } else if(state->menu_selected == MenuBtnLoad) {
             state->pending_menu_action = MenuActionLoad;
+            state->ok_pressed = false;
+        } else if(state->menu_selected == MenuBtnEdit) {
+            state->screen = ScreenMain;
+            state->main_selected = MainBtnPower;
+            state->edit_mode = true;
             state->ok_pressed = false;
         } else if(state->menu_selected == MenuBtnAbout) {
             state->screen = ScreenAbout;

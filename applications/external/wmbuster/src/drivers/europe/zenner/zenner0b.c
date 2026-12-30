@@ -39,6 +39,7 @@ static size_t decode_zenner0b(const WmbusDecodeCtx* ctx, char* out, size_t cap) 
     unsigned long total_l = total / 256 + (total % 256 >= 128);
     unsigned long target_l = target / 256 + (target % 256 >= 128);
 
+    wmbus_engine_note_litres((uint32_t)total_l);
     pos += (size_t)snprintf(
         out + pos,
         cap - pos,

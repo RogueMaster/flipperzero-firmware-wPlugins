@@ -10,18 +10,18 @@ void wmbus_favourites_clear(WmbusFavourites* f) {
     memset(f, 0, sizeof(*f));
 }
 
-static int find(const WmbusFavourites* f, uint16_t m, uint32_t id) {
+int wmbus_favourites_find(const WmbusFavourites* f, uint16_t m, uint32_t id) {
     for(size_t i = 0; i < f->n; i++)
         if(f->m[i] == m && f->id[i] == id) return (int)i;
     return -1;
 }
 
 bool wmbus_favourites_contains(const WmbusFavourites* f, uint16_t m, uint32_t id) {
-    return find(f, m, id) >= 0;
+    return wmbus_favourites_find(f, m, id) >= 0;
 }
 
 static bool add(WmbusFavourites* f, uint16_t m, uint32_t id) {
-    if(find(f, m, id) >= 0) return true;
+    if(wmbus_favourites_find(f, m, id) >= 0) return true;
     if(f->n >= WMBUS_FAVOURITES_MAX) return false;
     f->m[f->n] = m;
     f->id[f->n] = id;
@@ -30,7 +30,7 @@ static bool add(WmbusFavourites* f, uint16_t m, uint32_t id) {
 }
 
 bool wmbus_favourites_toggle(WmbusFavourites* f, uint16_t m, uint32_t id) {
-    int i = find(f, m, id);
+    int i = wmbus_favourites_find(f, m, id);
     if(i < 0) return add(f, m, id);
     /* Keep the file order of the others: shift down. */
     for(size_t k = (size_t)i; k + 1 < f->n; k++) {

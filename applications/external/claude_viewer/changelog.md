@@ -1,7 +1,7 @@
 v1.2:
 about page: press Left in the app
 the helper asks at the start whether to connect with USB or Bluetooth
-on Linux, the helper can pair the Flipper as a backup if the settings fail: --pair
+on Linux, the helper can pair the Flipper as a backup if the settings fail: press p
 on Windows, the helper pairs the Flipper itself and asks for the code
 on Windows, the helper finds the Flipper again after its Bluetooth was off
 Bluetooth is tested on macOS, Linux and Windows

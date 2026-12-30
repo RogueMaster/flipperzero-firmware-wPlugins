@@ -7,11 +7,86 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-30
+
+### Added
+- BMeters Hydroclima heat cost allocator version 0x33: obfuscated telegrams, the
+  usual ones, show their readings instead of `no readings`.
+- BMeters Hydrodigit version 0x17: the alarms in the status byte have names
+  (`burst`, `leak`, `overflow`, `backflow`, `reverse install`) instead of
+  `TEMP ERR`, `ALARM` and `MFCT xx`, in telegrams without an extended link layer.
+
+### Changed
+- **History** in Scan → Config moved up, right after **Sort by**.
+- The meter's ID in the title of the Info page is in the regular font, as on the
+  other pages.
+
+### Fixed
+- BMeters Hydroclima version 0x34: wrong readings in some buildings (6435.3
+  instead of 42.1). A telegram that does not pass a check now shows `no readings`.
+
+## [2.1.0] — 2026-12-30
+
+### Added
+- **Water history.** With **Scan → Config → History** on, a pinned water meter has
+  a page with bars of its daily consumption for the last 30 days. The app keeps
+  the first telegram of each day on the SD card, encrypted ones as they came. Off
+  by default. **Clear meters** deletes the history too.
+- Scan and Config show when **Log to SD** can't be written: `SD error` for the
+  card (missing, full or write-protected), `No RAM` for too little memory. The
+  text stands between the footer buttons of Scan and in place of `On` in Config,
+  and goes once a write works again. Until now the log just had gaps.
+- BMeters Hydroclima heat cost allocator version 0x33: current and previous
+  consumption and average temperatures, from unobfuscated telegrams only.
+  Obfuscated ones, the more common in public captures, show `no readings`.
+- ADD Grup water meters (`ADX`): valve state, alarms and remaining battery life
+  beside the readings.
+- The Lansen LAN-WMBUS-O-P outdoor pulse counter is named `Lansen pulse`; its
+  readings were shown before too.
+
+### Changed
+- The SD log goes on in a new file when the current one reaches 1 MB:
+  `session_<date>.log`, then `session_<date>_p2.log`, `_p3.log` and so on. The
+  two lines of a telegram are always in the same file.
+
+## [2.0.0] — 2026-12-29
+
+A new major version because some files changed in a way that older versions and
+your own scripts may not follow: the saved meter list (`meters.csv`) can't be read
+by 1.15.2, the SD log has no `TXT` lines any more, and in **Export CSV** the
+reading can be empty. Keys, pins and settings stay as they are.
+
+### Changed
+- **The drivers are loaded only while a meter's page is open.** They are packs
+  inside the `.fap`, which the firmware unpacks to the SD card on the first start.
+  With 32 meters 52 KB stay free on Scan instead of 15 KB, so a full list no
+  longer brings the Flipper down when qFlipper or lab.flipper.net connects, and
+  Scan opens while they are connected. The first start takes 4 seconds longer;
+  Unleashed 093 and later show a progress bar meanwhile.
+- Scan shows the packets heard from each meter instead of its reading: encrypted
+  ones after the lock, those in clear after a mark of text lines, in thousands
+  from 1000 on (`1k`). The total is gone from the header.
+- A meter's page decodes the last telegram that was kept, so a key takes effect
+  at once and not with the next packet, and more rows fit: up to 27 instead of
+  about 10. The BMeters RFM-AMB, for example, shows all its humidity values, and
+  meters that keep monthly readings show more months.
+- The Data and Encrypted pages no longer cut dates with a time and long labels:
+  `ExtTempMin` and `ExtTempMax` both read `ExtTemp.`. A label takes the room its
+  value leaves, in the thin font if needed, and a value that still does not fit,
+  such as an `EnhancedID` of 18 digits, stands on the next line. `DateTime` is
+  now `Time` there, and its seconds are not shown.
+- **Export CSV** writes its rows grouped by make. The reading stays empty when a
+  telegram can't be read, instead of a status text such as `wait full frame`.
+- **Log to SD** writes the telegrams (`RAW` and `JSON` lines) without the decoded
+  text (`TXT`).
+- `meters.csv` keeps telegrams instead of texts. The saved list is taken over,
+  but a meter shows its readings again only once it is heard. Versions up to
+  1.15.2 can't read the new file and start with an empty list.
+
 ### Added
 - Apator 162, 172 and 08 water meters show their total. They showed an empty
   page or a hex dump. The 162 also shows its date and time, days in operation
-  and the last months, as many as fit (about 8); **Log to SD** has all it sends,
-  up to 13. The 08 was called a gas meter.
+  and the last months, up to 13. The 08 was called a gas meter.
 - Compact telegrams of Kamstrup MULTICAL 303 meters that count in GJ and of
   flowIQ 2200 (version 0x1D) show their readings at once. They showed
   `wait full frame` until a full telegram came.
@@ -32,6 +107,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   open with it. They showed only date, time and error flags.
 - BMeters Hydrodigit (versions 0x13 and 0x15): a fraud date in October,
   November or December is shown. The row was missing.
+- A meter whose current total is 0, such as a new one or a heat cost allocator at
+  the start of the season, shows that 0 on the Data page and in **Export CSV**. The
+  row was missing, and a stored value or a temperature came first.
+- Techem FHKV heat cost allocators (type 0x80) are called `HCA` on Scan and
+  `Heat cost allocator` on the Info page and in **Export CSV**. They were called
+  electricity meters.
+- A stored value that a meter marks as not available is no longer shown as a
+  reading such as `-2147483648000 Wh`.
+- The supplier information of a meter is shown whole, as `Supplier`. The last
+  letter of `SupplierInfo` stood in front of its value.
+- Techem Vario heat meters: the total in GJ (`TotGJ`) could be 0.01 too low.
+- A meter behind a radio module keeps its type on Scan (`Wat`, `HotW`) when the
+  app is opened again. The make of the module stood there until the meter was
+  heard.
 
 ## [1.15.2] — 2026-12-27
 
@@ -659,7 +748,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - SD logging of raw + parsed telegrams for offline analysis.
 - Custom canvas views for the meter list and per-meter detail page.
 
-[Unreleased]: https://github.com/navysuntum/wmbuster/compare/v1.15.2...HEAD
+[Unreleased]: https://github.com/navysuntum/wmbuster/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/navysuntum/wmbuster/compare/v2.1.0...v2.2.0
+[2.1.0]: https://github.com/navysuntum/wmbuster/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/navysuntum/wmbuster/compare/v1.15.2...v2.0.0
 [1.15.2]: https://github.com/navysuntum/wmbuster/compare/v1.15.1...v1.15.2
 [1.15.1]: https://github.com/navysuntum/wmbuster/compare/v1.15.0...v1.15.1
 [1.15.0]: https://github.com/navysuntum/wmbuster/compare/v1.14.0...v1.15.0

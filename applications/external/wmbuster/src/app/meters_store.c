@@ -1,7 +1,6 @@
 /* meters.csv codec and CSV export rows. The format is in meters_store.h. */
 
 #include "meters_store.h"
-#include "text_rows.h"
 #include "../protocol/wmbus_manuf.h"
 #include "../protocol/wmbus_medium.h"
 
@@ -9,10 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FLAG_ENCRYPTED 0x01
+#define FLAG_ENCRYPTED 0x01 /* up to version 2 */
 #define FLAG_DECRYPTED 0x02
 #define FLAG_HAVE_KEY  0x04
-#define FLAG_ENC_HEARD 0x08
+#define FLAG_ENC_HEARD 0x08 /* up to version 2 */
 
 /* Bounded writer: once it runs out of room, `ok` stays false. */
 typedef struct {
@@ -35,19 +34,11 @@ static void puts_raw(Out* o, const char* s) {
         put(o, *s++);
 }
 
-static void puts_escaped(Out* o, const char* s) {
-    for(; *s; s++) {
-        if(*s == '\\') {
-            put(o, '\\');
-            put(o, '\\');
-        } else if(*s == '\n') {
-            put(o, '\\');
-            put(o, 'n');
-        } else if(*s == ',') {
-            put(o, '\\');
-            put(o, ',');
-        } else
-            put(o, *s);
+static void puts_hex(Out* o, const uint8_t* p, size_t n) {
+    static const char digits[] = "0123456789ABCDEF";
+    for(size_t i = 0; i < n; i++) {
+        put(o, digits[p[i] >> 4]);
+        put(o, digits[p[i] & 0x0F]);
     }
 }
 
@@ -65,35 +56,28 @@ size_t wmbus_meter_format(const WmbusMeter* m, char* buf, size_t n) {
     Out o = {buf, n, 0, true};
     char mfr[4];
     wmbus_manuf_decode(m->manuf, mfr);
-    unsigned flags = (m->encrypted ? FLAG_ENCRYPTED : 0) | (m->decrypted_ok ? FLAG_DECRYPTED : 0) |
-                     (m->have_key ? FLAG_HAVE_KEY : 0) | (m->enc.heard ? FLAG_ENC_HEARD : 0);
-    char head[96];
+    unsigned flags = (m->decrypted_ok ? FLAG_DECRYPTED : 0) | (m->have_key ? FLAG_HAVE_KEY : 0);
+    char head[112];
     snprintf(
         head,
         sizeof(head),
-        "%s,%08lX,%02X,%02X,%d,%lu,%02X,%02X,%lu,%lu,",
+        "%s,%08lX,%02X,%02X,%d,%lu,%lu,%02X,%lu,%lu,%lu,",
         mfr,
         (unsigned long)m->id,
         m->version,
         m->medium,
         (int)m->rssi,
         (unsigned long)m->telegram_count,
-        m->ci,
+        (unsigned long)m->enc_count,
         flags,
-        (unsigned long)wmbus_meter_interval(m),
+        (unsigned long)m->interval_s[MeterKindClear],
+        (unsigned long)m->interval_s[MeterKindEncrypted],
         (unsigned long)m->last_rtc);
     puts_raw(&o, head);
-    for(size_t i = 0; i < m->apdu_len; i++) {
-        char hx[3];
-        snprintf(hx, sizeof(hx), "%02X", meter_apdu(m)[i]);
-        puts_raw(&o, hx);
-    }
+    const MeterFrame* f = m->frames;
+    puts_hex(&o, f[MeterKindClear].data, f[MeterKindClear].len);
     put(&o, ',');
-    char value[WMBUS_VALUE_LEN];
-    wmbus_text_summary(meter_text(m), value, sizeof(value));
-    puts_escaped(&o, value);
-    put(&o, ',');
-    puts_escaped(&o, meter_text(m));
+    puts_hex(&o, f[MeterKindEncrypted].data, f[MeterKindEncrypted].len);
     put(&o, '\n');
     return finish(&o);
 }
@@ -105,35 +89,34 @@ static int hex_nyb(char c) {
     return -1;
 }
 
-/* Read the next field of [*p, end) up to an unescaped comma (or the end
- * when `last`). Escapes are decoded into out (capacity cap, NUL-terminated).
- * Fails on a missing comma, a bad escape or a field longer than cap - 1. */
-static bool field(const char** p, const char* end, char* out, size_t cap, bool last) {
+/* Read the next field of [*p, end) up to a comma into out (capacity cap,
+ * NUL-terminated). Fails on a missing comma or a field longer than cap - 1. */
+static bool field(const char** p, const char* end, char* out, size_t cap) {
     size_t k = 0;
     const char* s = *p;
     while(s < end && *s != ',') {
-        char c = *s++;
-        if(c == '\\') {
-            if(s >= end) return false;
-            char e = *s++;
-            if(e == 'n')
-                c = '\n';
-            else if(e == '\\' || e == ',')
-                c = e;
-            else
-                return false;
-        }
         if(k + 1 >= cap) return false;
-        out[k++] = c;
+        out[k++] = *s++;
     }
     out[k] = 0;
-    if(last) {
-        if(s != end) return false;
-    } else {
-        if(s >= end) return false;
-        s++; /* skip the comma */
+    if(s >= end) return false;
+    *p = s + 1; /* skip the comma */
+    return true;
+}
+
+/* A telegram in hex, up to a comma, or to the end when `last`. */
+static bool frame_field(const char** p, const char* end, MeterFrame* f, bool last) {
+    const char* s = *p;
+    size_t n = 0;
+    while(s < end && *s != ',') {
+        int a = hex_nyb(s[0]), b = s + 1 < end ? hex_nyb(s[1]) : -1;
+        if(a < 0 || b < 0 || n >= f->cap) return false;
+        f->data[n++] = (uint8_t)((a << 4) | b);
+        s += 2;
     }
-    *p = s;
+    if(last ? s != end : s >= end) return false;
+    f->len = (uint16_t)n;
+    *p = last ? s : s + 1;
     return true;
 }
 
@@ -183,8 +166,31 @@ unsigned wmbus_meters_header_version(const char* line, size_t len) {
     return v ? v : 1;
 }
 
+/* The fields after `count` in a file of version 1 or 2, as far as they say
+ * something that is still kept. */
+static bool parse_old(const char* p, const char* end, unsigned version, WmbusMeter* out) {
+    char f[16];
+    unsigned long hv;
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 2, &hv)) return false; /* ci */
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 2, &hv)) return false;
+    /* The files did not count the kinds apart: all of them for a meter that
+     * showed as encrypted, at least one for a meter with both. */
+    const bool encrypted = hv & FLAG_ENCRYPTED;
+    if(encrypted) {
+        out->enc_count = out->telegram_count;
+        out->decrypted_ok = (hv & FLAG_DECRYPTED) != 0;
+        out->have_key = (hv & FLAG_HAVE_KEY) != 0;
+    } else if((hv & FLAG_ENC_HEARD) && out->telegram_count > 1) {
+        out->enc_count = 1;
+    }
+    if(version < 2) return true;
+    return field(&p, end, f, sizeof(f)) &&
+           parse_u32(f, &out->interval_s[encrypted ? MeterKindEncrypted : MeterKindClear]) &&
+           field(&p, end, f, sizeof(f)) && parse_u32(f, &out->last_rtc);
+}
+
 bool wmbus_meter_parse(const char* line, size_t len, unsigned version, WmbusMeterCopy* copy) {
-    if(!line || !copy || version < 1 || version > 2) return false;
+    if(!line || !copy || version < 1 || version > WMBUS_METERS_VERSION) return false;
     while(len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n'))
         len--;
     const char* p = line;
@@ -196,57 +202,31 @@ bool wmbus_meter_parse(const char* line, size_t len, unsigned version, WmbusMete
     unsigned long hv;
     long dv;
 
-    if(!field(&p, end, f, sizeof(f), false) || strlen(f) != 3) return false;
+    if(!field(&p, end, f, sizeof(f)) || strlen(f) != 3) return false;
     if(!wmbus_manuf_encode(f, &out->manuf)) return false;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_hex(f, 8, &hv)) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 8, &hv)) return false;
     out->id = (uint32_t)hv;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_hex(f, 2, &hv)) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 2, &hv)) return false;
     out->version = (uint8_t)hv;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_hex(f, 2, &hv)) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 2, &hv)) return false;
     out->medium = (uint8_t)hv;
-    out->drv = (WmbusDriverAddr){out->manuf, out->version, out->medium};
-    if(!field(&p, end, f, sizeof(f), false) || !parse_dec(f, -128, 127, &dv)) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_dec(f, -128, 127, &dv)) return false;
     out->rssi = (int8_t)dv;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_dec(f, 0, 2147483647L, &dv)) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_dec(f, 0, 2147483647L, &dv)) return false;
     out->telegram_count = (uint32_t)dv;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_hex(f, 2, &hv)) return false;
-    out->ci = (uint8_t)hv;
-    if(!field(&p, end, f, sizeof(f), false) || !parse_hex(f, 2, &hv)) return false;
-    out->encrypted = (hv & FLAG_ENCRYPTED) != 0;
+    out->restored = true;
+    if(version < 3) return parse_old(p, end, version, out);
+
+    if(!field(&p, end, f, sizeof(f)) || !parse_u32(f, &out->enc_count)) return false;
+    if(out->enc_count > out->telegram_count) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_hex(f, 2, &hv)) return false;
     out->decrypted_ok = (hv & FLAG_DECRYPTED) != 0;
     out->have_key = (hv & FLAG_HAVE_KEY) != 0;
-    /* Files written before the flag existed: a locked row says it too. */
-    out->enc.heard = out->encrypted || (hv & FLAG_ENC_HEARD) != 0;
-    if(out->encrypted) {
-        out->enc.decrypted_ok = out->decrypted_ok;
-        out->enc.have_key = out->have_key;
-    }
-    if(version >= 2) {
-        if(!field(&p, end, f, sizeof(f), false) ||
-           !parse_u32(f, &out->interval_s[out->encrypted ? MeterKindEncrypted : MeterKindClear]))
-            return false;
-        if(!field(&p, end, f, sizeof(f), false) || !parse_u32(f, &out->last_rtc)) return false;
-    }
-
-    char apdu_hex[WMBUS_APDU_MAX * 2 + 1];
-    if(!field(&p, end, apdu_hex, sizeof(apdu_hex), false)) return false;
-    size_t hl = strlen(apdu_hex);
-    if(hl % 2) return false;
-    for(size_t i = 0; i < hl / 2; i++) {
-        int a = hex_nyb(apdu_hex[2 * i]), b = hex_nyb(apdu_hex[2 * i + 1]);
-        if(a < 0 || b < 0) return false;
-        out->data[i] = (uint8_t)((a << 4) | b);
-    }
-    out->apdu_len = (uint8_t)(hl / 2);
-
-    /* The value is there for whoever reads the file; the text has it. */
-    char value[WMBUS_VALUE_LEN];
-    if(!field(&p, end, value, sizeof(value), false)) return false;
-    if(!field(&p, end, (char*)out->data + out->apdu_len, WMBUS_TEXT_MAX, true)) return false;
-
-    out->restored = true;
-    out->last_seen_tick = 0;
-    return true;
+    for(int k = 0; k < MeterKind_Count; k++)
+        if(!field(&p, end, f, sizeof(f)) || !parse_u32(f, &out->interval_s[k])) return false;
+    if(!field(&p, end, f, sizeof(f)) || !parse_u32(f, &out->last_rtc)) return false;
+    return frame_field(&p, end, &out->frames[MeterKindClear], false) &&
+           frame_field(&p, end, &out->frames[MeterKindEncrypted], true);
 }
 
 void wmbus_meters_reader_init(WmbusMetersReader* r, WmbusMetersReadFn read, void* ctx) {
@@ -291,8 +271,8 @@ bool wmbus_meters_reader_next(WmbusMetersReader* r, WmbusMeterCopy* out) {
 }
 
 uint32_t wmbus_meter_interval(const WmbusMeter* m) {
-    uint32_t s = m->interval_s[m->encrypted ? MeterKindEncrypted : MeterKindClear];
-    return s ? s : m->interval_s[m->encrypted ? MeterKindClear : MeterKindEncrypted];
+    uint32_t s = m->interval_s[MeterKindClear];
+    return s ? s : m->interval_s[MeterKindEncrypted];
 }
 
 const char* wmbus_meter_export_header(void) {
@@ -318,7 +298,7 @@ static void put_csv(Out* o, const char* s) {
     put(o, '"');
 }
 
-size_t wmbus_meter_export_row(const WmbusMeter* m, char* buf, size_t n) {
+size_t wmbus_meter_export_row(const WmbusMeter* m, const char* value, char* buf, size_t n) {
     if(!buf || n == 0) return 0;
     Out o = {buf, n, 0, true};
     char mfr[4];
@@ -338,11 +318,9 @@ size_t wmbus_meter_export_row(const WmbusMeter* m, char* buf, size_t n) {
         (int)m->rssi,
         (unsigned long)m->telegram_count,
         interval,
-        m->encrypted ? "yes" : "no",
-        m->decrypted_ok ? "yes" : "no");
+        meter_has_clear(m) ? "no" : "yes",
+        !meter_has_clear(m) && m->decrypted_ok ? "yes" : "no");
     puts_raw(&o, head);
-    char value[WMBUS_VALUE_LEN];
-    wmbus_text_summary(meter_text(m), value, sizeof(value));
     put_csv(&o, value);
     put(&o, '\n');
     return finish(&o);

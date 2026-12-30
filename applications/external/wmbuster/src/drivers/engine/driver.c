@@ -4,7 +4,7 @@
  * registry. We test each driver's MVT list in order; the first
  * triple match wins. Wildcards (0xFF in version or medium) match
  * anything. There is no priority ordering beyond registry order
- * — `src/drivers/engine/registry.c` is curated such that the most
+ * — `src/drivers/packs/registry_list.h` is curated such that the most
  * specific drivers come first and brand-wide fallbacks come last.
  *
  * Why no smarter matching? With ~250 entries a linear scan costs
@@ -192,8 +192,18 @@ size_t wmbus_engine_decode_ctx(const WmbusDecodeCtx* ctx, char* out, size_t cap)
         return fn->decode(
             ctx->manuf, ctx->version, ctx->medium, ctx->apdu, ctx->apdu_len, out, cap);
     }
-    /* No custom decode → render with title + OMS walker. */
-    size_t pos = wmbus_engine_render_oms(d->title, ctx->apdu, ctx->apdu_len, out, cap);
+    /* No custom decode → render with title + OMS walker. A driver that has
+     * rows to add (they are written here to see, then over) gets them after
+     * fewer of the walker's, so that they stay on the page. */
+    bool own = wmbus_engine_notes(
+        ctx->manuf, ctx->version, ctx->medium, ctx->apdu, ctx->apdu_len, out, cap);
+    size_t pos = wmbus_engine_render_oms_rows(
+        d->title,
+        ctx->apdu,
+        ctx->apdu_len,
+        out,
+        cap,
+        own ? WMBUS_APP_ROWS_BEFORE_OWN : WMBUS_APP_ROWS);
     if(pos < cap)
         pos += wmbus_engine_notes(
             ctx->manuf, ctx->version, ctx->medium, ctx->apdu, ctx->apdu_len, out + pos, cap - pos);
@@ -216,12 +226,38 @@ const char* wmbus_engine_status(
     uint16_t manuf,
     uint8_t version,
     uint8_t medium,
-    uint8_t status,
+    const WmbusStatusFlag* flag,
     char* out,
     size_t cap) {
-    if(!(status & 0xF0) || !cap) return NULL;
+    if(!flag->part || !cap) return NULL;
     const WmbusDriverFns* fn = wmbus_engine_find(manuf, version, medium)->fn;
-    return fn && fn->status ? fn->status(version, medium, status, out, cap) : NULL;
+    return fn && fn->status ? fn->status(version, medium, flag, out, cap) : NULL;
+}
+
+/* What the decoder that runs now has noted. */
+static uint32_t s_litres;
+static bool s_noted;
+
+void wmbus_engine_note_litres(uint32_t litres) {
+    s_litres = litres;
+    s_noted = true;
+}
+
+bool wmbus_engine_litres(
+    const WmbusDecodeCtx* ctx,
+    bool decrypted,
+    char* scratch,
+    size_t cap,
+    uint32_t* litres) {
+    s_noted = false;
+    if(decrypted)
+        wmbus_engine_notes(
+            ctx->manuf, ctx->version, ctx->medium, ctx->apdu, ctx->apdu_len, scratch, cap);
+    else
+        wmbus_engine_decode_ctx(ctx, scratch, cap);
+    *litres = s_litres;
+    return s_noted || ((decrypted || wmbus_ci_is_oms(ctx->ci)) &&
+                       wmbus_app_litres(ctx->apdu, ctx->apdu_len, litres));
 }
 
 const char* wmbus_engine_model_name(uint16_t manuf, uint8_t version, uint8_t medium) {
@@ -235,11 +271,21 @@ size_t wmbus_engine_render_oms(
     size_t apdu_len,
     char* out,
     size_t cap) {
+    return wmbus_engine_render_oms_rows(title, apdu, apdu_len, out, cap, WMBUS_APP_ROWS);
+}
+
+size_t wmbus_engine_render_oms_rows(
+    const char* title,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    char* out,
+    size_t cap,
+    uint8_t max_rows) {
     if(!out || cap == 0) return 0;
     size_t pos = (size_t)snprintf(out, cap, "%s\n", title ? title : "OMS payload");
     if(pos >= cap) return pos;
 
-    size_t walker = wmbus_app_render(apdu, apdu_len, out + pos, cap - pos);
+    size_t walker = wmbus_app_render_rows(apdu, apdu_len, out + pos, cap - pos, max_rows);
     pos += walker;
     if(walker > 0) return pos;
 
@@ -278,3 +324,13 @@ size_t wmbus_engine_render_oms(
     }
     return pos;
 }
+
+const WmbusDriverApi wmbus_engine_api = {
+    .ctx_init = wmbus_engine_ctx_init,
+    .decode_ctx = wmbus_engine_decode_ctx,
+    .render = wmbus_app_render_rows,
+    .notes = wmbus_engine_notes,
+    .status = wmbus_engine_status,
+    .model_name = wmbus_engine_model_name,
+    .litres = wmbus_engine_litres,
+};

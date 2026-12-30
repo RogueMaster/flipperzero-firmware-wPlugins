@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include "sweetir.h"
 
+/* Returns true if a button on this screen sends the signal. */
+bool screen_main_uses_signal(const char* name);
 void screen_main_draw(Canvas* canvas, const SweetIrState* state);
 
 /* Returns false if the app should exit. */

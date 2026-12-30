@@ -107,28 +107,23 @@ CalypsoApp* get_intercode_structure_env_holder() {
                 "HolderCountryAlpha", 24, "Pays du titulaire", CALYPSO_FINAL_TYPE_UNKNOWN),
             make_calypso_final_element(
                 "HolderCompany", 32, "Société du titulaire", CALYPSO_FINAL_TYPE_UNKNOWN),
-            make_calypso_bitmap_element(
+            make_calypso_repeater_element(
                 "HolderProfiles",
                 4,
-                (CalypsoElement[]){
-                    make_calypso_bitmap_element(
-                        "HolderProfileBitmap",
-                        3,
-                        (CalypsoElement[]){
-                            make_calypso_final_element(
-                                "HolderNetworkId", 24, "Réseau", CALYPSO_FINAL_TYPE_UNKNOWN),
-                            make_calypso_final_element(
-                                "HolderProfileNumber",
-                                8,
-                                "Numéro du statut",
-                                CALYPSO_FINAL_TYPE_NUMBER),
-                            make_calypso_final_element(
-                                "HolderProfileDate",
-                                14,
-                                "Date de fin de validité du statut",
-                                CALYPSO_FINAL_TYPE_DATE),
-                        }),
-                }),
+                make_calypso_bitmap_element(
+                    "HolderProfileBitmap",
+                    3,
+                    (CalypsoElement[]){
+                        make_calypso_final_element(
+                            "HolderNetworkId", 24, "Réseau", CALYPSO_FINAL_TYPE_UNKNOWN),
+                        make_calypso_final_element(
+                            "HolderProfileNumber", 8, "Numéro du statut", CALYPSO_FINAL_TYPE_NUMBER),
+                        make_calypso_final_element(
+                            "HolderProfileDate",
+                            14,
+                            "Date de fin de validité du statut",
+                            CALYPSO_FINAL_TYPE_DATE),
+                    })),
             make_calypso_bitmap_element(
                 "HolderData",
                 12,

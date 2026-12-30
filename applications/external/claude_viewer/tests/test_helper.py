@@ -70,6 +70,12 @@ assert make_file("pro", [("Week", 5, 100), ("5-hour", 0, 0)], None, 50, 3600) ==
     b"plan pro\nupdated 3650\nlimit Week 5 3700\nlimit 5-hour 0 0\nend\n"
 )
 assert b"\nspent 7.00 EUR\n" in make_file("max", both, (700, "EUR"), 50, 0)
+assert b"\nspent 10000000.00 IDR\n" in make_file(
+    "max", both, (1000000000, "IDR"), 50, 0
+)
+assert make_file("max", both, (10000000000, "IDR"), 50, 0) == make_file(
+    "max", both, None, 50, 0
+)
 assert [duration(s) for s in (5, 60, 16200, 594000)] == [
     "<1m",
     "1m",
@@ -292,34 +298,45 @@ assert not choice("") and not choice("1") and not choice("USB")
 assert choice("2") and choice(" BLE ") and choice("what", "bluetooth")
 
 
-# Pairing on Linux: asks for the settings first, and pairs by itself only after "p" or --pair.
-def pairing(states, answers, again=False):
-    states, answers, done = list(states), list(answers), []
-
-    async def is_paired():
-        return states.pop(0)
+# Pairing on Linux: a failure goes back to the live view, with a hint that fits in a small window.
+def pairing(error=None, was_off=False, paired=False):
+    """Returns whether it paired, and the Problem that the live view then shows."""
+    done, real, port = [], dict(vars(helper)), helper.Wireless()
+    port.not_paired = Problem("The Flipper is not paired")
 
     async def pair():
-        done.append("paired")
+        done.append(1)
+        if error:
+            raise error
 
-    real = helper.is_paired, helper.pair, helper.need_service
-    helper.is_paired, helper.pair, helper.need_service = is_paired, pair, lambda: None
-    helper.input = lambda _: answers.pop(0)
+    async def answer(value):
+        return value
+
+    helper.need_service = lambda: False
+    helper.is_off, helper.is_paired, helper.pair = (
+        lambda: answer(was_off),
+        lambda: answer(paired),
+        pair,
+    )
+    screen_of_test, sys.stdout = sys.stdout, open(os.devnull, "w", encoding="utf-8")
     try:
-        helper.prepare_pairing(again)
+        helper.pair_from_view(port)
     finally:
-        helper.is_paired, helper.pair, helper.need_service = real
-        del helper.input
-    assert not states and not answers
-    return bool(done)
+        sys.stdout.close()
+        sys.stdout = screen_of_test
+        vars(helper).update(real)
+    return bool(done), port.not_paired
 
 
-assert not pairing([True], [])
-assert not pairing([False, True], [""])  # paired in the settings
-assert pairing([False], ["P"]) and pairing([False, False], ["", "p"])
-assert pairing([], [], again=True)
-for hint in ("Come closer. To pair again, ", "Turn on its Bluetooth. If it is on, "):
-    assert len("  > " + hint + helper.LINUX_PAIR) <= 80
+assert pairing() == (True, None)
+assert pairing(was_off=True, paired=True)[0] is False  # Bluetooth was the only problem
+assert pairing(was_off=True) == (True, None)
+tried, shown = pairing(Problem("Pair: Authentication Failed"))
+assert tried and "Authentication Failed" in shown.text and 'press "p"' in shown.hint
+assert len("    > " + shown.hint) <= 80
+missing = Problem("No Flipper found over Bluetooth", "Turn on its Bluetooth")
+assert pairing(missing) == (True, missing)  # forgetting devices would not help
+assert len("    > Turn on its Bluetooth. " + helper.LINUX_PAIR) <= 80
 
 
 # Other systems never see the Linux part: no --pair, no questions about pairing.
@@ -332,7 +349,7 @@ def start(linux, *options, windows=False):
     system = sys.argv, sys.stdin, sys.stdout, sys.stderr
     helper.LINUX, helper.WINDOWS = linux, windows
     helper.need_bleak = lambda ask: did.append("bleak")
-    helper.prepare_pairing = lambda again: did.append(("pairing", again))
+    helper.pair_from_view = lambda port: did.append("pairing")
     helper.prepare_windows = lambda again: did.append(("windows", again))
     helper.Wireless = lambda: "air"
     helper.live = lambda port: did.append(port)
@@ -353,12 +370,51 @@ def start(linux, *options, windows=False):
     return did
 
 
-assert start(True, "--wireless") == ["bleak", ("pairing", False), "air"]
-assert start(True, "--pair") == ["bleak", ("pairing", True), "air"]
+assert start(True, "--wireless") == ["bleak", "air"]  # straight to the live view
+assert start(True, "--pair") == ["bleak", "pairing", "air"]
 assert start(False, "--wireless") == ["bleak", "air"]
 assert start(False, "--pair") == ["refused"]
 assert start(False, "--wireless", windows=True) == ["bleak", ("windows", False), "air"]
 assert start(False, "--pair", windows=True) == ["bleak", ("windows", True), "air"]
+
+
+# "p" in the live view: only on Linux, only over Bluetooth, and only while it fails.
+def pair_key(linux, port, problem):
+    real, helper.LINUX = helper.LINUX, linux
+    try:
+        return "p pair" in view(usage=usage, port=port, flipper_problem=problem)
+    finally:
+        helper.LINUX = real
+
+
+lost = Problem("No Flipper found over Bluetooth")
+assert pair_key(True, air, lost)
+assert not pair_key(False, air, lost)
+assert not pair_key(True, "x", lost) and not pair_key(True, air, None)
+air.not_paired = lost  # waits for the first pairing
+assert pair_key(True, air, None) and not pair_key(False, air, None)
+air.not_paired = None
+
+
+# After "p", the helper pairs and comes back to the live view.
+views, paired = [True, True, False], []
+real = dict(vars(helper))
+helper.LINUX = helper.WINDOWS = False
+helper.choose_wireless = lambda: False
+helper.termios = True
+helper.live = lambda port: views.pop(0)
+helper.pair_from_view = lambda port: paired.append(1)
+terminal = type(
+    "Terminal", (), {"isatty": lambda self: True, "write": lambda self, _: None}
+)()
+system = sys.argv, sys.stdin, sys.stdout
+sys.argv, sys.stdin, sys.stdout = ["helper.py"], terminal, terminal
+try:
+    helper.main()
+finally:
+    sys.argv, sys.stdin, sys.stdout = system
+    vars(helper).update(real)
+assert not views and len(paired) == 2
 
 
 # The worker: sends new numbers once, again after replugging, and keeps trying after a problem.
@@ -401,4 +457,20 @@ assert len(sent) == 4
 work = Worker("air")  # Bluetooth was chosen, so a plugged-in cable does not matter
 work.step()
 assert work.port == "air" and sent[-1][0] == "air"
+helper.requested = lambda _: None  # the Flipper cannot be reached
+port[0] = "busy"  # makes sending fail too
+work.next_poll = 0
+work.step()
+assert work.flipper_problem and not work.sent
+port[0] = "x"
+work.step()
+assert work.sent and not work.flipper_problem
+work = (
+    Worker()
+)  # over USB, a failed check only means that the port is busy for a moment
+work.step()
+count = len(sent)
+work.next_poll = 0
+work.step()
+assert len(sent) == count and work.sent and not work.flipper_problem
 print("ok")

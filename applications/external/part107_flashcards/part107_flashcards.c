@@ -1052,15 +1052,23 @@ static void __attribute__((noinline)) draw_menu(Canvas* canvas, AppState* app) {
 // ------------------------------------------------------------------
 // Card screen (v1.5 full-text scrolling): slim header, thin
 // progress line, and the question/answer in the big bold
-// FontPrimary, always - never shrunk, never cut off. Four
+// FontPrimary, always - never shrunk, never cut off. Three
 // lines fit the body; longer text (the longest answer in the
 // deck wraps to 5 lines) scrolls one line per Up/Down press
 // with a scrollbar and a "more" cue. Short Up/Down grades
 // Know/Miss when the card fits one screen; holding Up/Down
 // grades always (see input handling). Question = white
 // header, Answer = black header, so the flip is obvious.
+//
+// Footer spacing (catalog review fix): FontSecondary glyphs
+// span 9 px (7 px height + 2 px descender), so the two footer
+// hint lines need at least 9 px between their bottom edges -
+// at the old 57/63 spacing the Know/Miss line overlapped the
+// OK/Back line. The body now shows 3 lines (area y 13..42)
+// and the footer lines sit at y 54 and y 63, clear of the
+// body text and of each other.
 // ------------------------------------------------------------------
-#define CARD_VISIBLE_LINES 4
+#define CARD_VISIBLE_LINES 3
 
 static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     if(app->deck_len == 0) {
@@ -1109,7 +1117,7 @@ static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     // wrapped with room for every line - no truncation. The
     // wrapped count is stored so input handling knows whether
     // short Up/Down should scroll or grade.
-    canvas_draw_box(canvas, 0, 13, 3, 42);
+    canvas_draw_box(canvas, 0, 13, 3, 30);
     Wrapped* wrapped = &app->card_wrap; // heap buffer (v1.4)
     canvas_set_font(canvas, FontPrimary);
     wrap_text(canvas, text, 114, WRAP_MAX_LINES, wrapped);
@@ -1123,14 +1131,14 @@ static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
     }
     int32_t first_baseline;
     if(wrapped->count <= CARD_VISIBLE_LINES) {
-        // Fits: center the block in the body area (y 13..54).
+        // Fits: center the block in the body area (y 13..42).
         int32_t block_height = (wrapped->count - 1) * 10 + 8;
-        first_baseline = 13 + (42 - block_height) / 2 + 7;
+        first_baseline = 13 + (30 - block_height) / 2 + 7;
     } else {
-        first_baseline = 20; // scrolling: lines at 20/30/40/50
+        first_baseline = 20; // scrolling: lines at 20/30/40
     }
     draw_wrapped_window(canvas, wrapped, scroll, CARD_VISIBLE_LINES, 7, first_baseline, 10, false);
-    draw_scrollbar(canvas, 124, 13, 42, wrapped->count, CARD_VISIBLE_LINES, scroll);
+    draw_scrollbar(canvas, 124, 13, 30, wrapped->count, CARD_VISIBLE_LINES, scroll);
 
     // Footer hints, two compact lines. When the text scrolls,
     // line 1 shows the more-above/below cue and the hold-to-
@@ -1140,12 +1148,12 @@ static void __attribute__((noinline)) draw_card(Canvas* canvas, AppState* app) {
         const char* cue = scroll == 0                                   ? "v more" :
                           scroll + CARD_VISIBLE_LINES >= wrapped->count ? "^ more" :
                                                                           "^v more";
-        canvas_draw_str(canvas, 3, 57, cue);
-        canvas_draw_str_aligned(canvas, 125, 57, AlignRight, AlignBottom, "hold ^Know vMiss");
+        canvas_draw_str_aligned(canvas, 3, 54, AlignLeft, AlignBottom, cue);
+        canvas_draw_str_aligned(canvas, 125, 54, AlignRight, AlignBottom, "hold ^Know vMiss");
     } else {
-        canvas_draw_str_aligned(canvas, 64, 57, AlignCenter, AlignBottom, "^ Know    v Miss");
+        canvas_draw_str_aligned(canvas, 64, 54, AlignCenter, AlignBottom, "^ Know    v Miss");
     }
-    canvas_draw_str(canvas, 3, 63, "<Prev");
+    canvas_draw_str_aligned(canvas, 3, 63, AlignLeft, AlignBottom, "<Prev");
     canvas_draw_str_aligned(
         canvas, 64, 63, AlignCenter, AlignBottom, app->show_answer ? "OK: Back" : "OK: Flip");
     canvas_draw_str_aligned(canvas, 125, 63, AlignRight, AlignBottom, "Next>");
@@ -1157,9 +1165,9 @@ static void draw_flip_wipe(Canvas* canvas, AppState* app) {
     if(app->flip_frames == 0) return;
     int32_t cover = app->flip_frames * 30; // 120 -> 90 -> 60 -> 30 -> gone
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_box(canvas, 128 - cover, 13, cover, 38);
+    canvas_draw_box(canvas, 128 - cover, 13, cover, 30);
     canvas_set_color(canvas, ColorBlack);
-    canvas_draw_line(canvas, 128 - cover, 13, 128 - cover, 50);
+    canvas_draw_line(canvas, 128 - cover, 13, 128 - cover, 42);
 }
 
 // ------------------------------------------------------------------

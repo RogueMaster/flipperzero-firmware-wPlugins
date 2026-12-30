@@ -3,14 +3,13 @@
  * cursor/scroll state; we re-render row contents in place. */
 
 #include "../app/wmbus_app_i.h"
+#include "../app/logger.h"
 #include "../app/meter_order.h"
 #include "../protocol/wmbus_manuf.h"
 #include "../protocol/wmbus_medium.h"
-#include "../drivers/engine/driver.h"
 #include "../radio/wmbus_worker.h"
 #include "scan_canvas.h"
-#include "../app/text_rows.h"
-#include "../app/value_short.h"
+#include "../app/meter_kinds.h"
 #include <furi_hal_light.h>
 #include <furi_hal_resources.h>
 #include <stdio.h>
@@ -26,7 +25,6 @@
 static const char* medium_short(uint8_t med) {
     switch(med) {
     case 0x02:
-    case 0x80:
         return "El";
     case 0x03:
         return "Gas";
@@ -49,7 +47,9 @@ static const char* medium_short(uint8_t med) {
     case 0x17:
     case 0x72:
         return "Wat";
+    /* 0x80: Techem's FHKV (see wmbus_medium.c). */
     case 0x08:
+    case 0x80:
         return "HCA";
     case 0x0A:
     case 0x0B:
@@ -152,16 +152,10 @@ static size_t fill_rows(ScanRow* rows, void* ctx) {
         else
             wmbus_manuf_decode(m->manuf, rows[i].name);
         snprintf(rows[i].id, sizeof(rows[i].id), "%04X", (unsigned)(m->id & 0xFFFFu));
-        /* Distinguish ENC (no key) vs BAD (key wrong/decrypt failed)
-         * so the user can tell at a glance which meters need key
-         * fixes vs which ones are not yet keyed at all. */
-        if(m->encrypted && !m->decrypted_ok)
-            snprintf(rows[i].value, sizeof(rows[i].value), "%s", m->have_key ? "BAD" : "ENC");
-        else {
-            char value[WMBUS_VALUE_LEN];
-            wmbus_text_summary(meter_text(m), value, sizeof(value));
-            wmbus_value_short(value, rows[i].value, sizeof(rows[i].value));
-        }
+        /* No reading here: the driver that knows it is loaded only for the
+         * meter's page. */
+        meter_count_fmt(m->enc_count, rows[i].encrypted);
+        meter_count_fmt(m->telegram_count - m->enc_count, rows[i].clear);
     }
     return n;
 }
@@ -171,7 +165,6 @@ static void rebuild(WmbusApp* app) {
     if(furi_mutex_acquire(app->lock, 25) != FuriStatusOk) return;
     scan_canvas_fill_rows(app->scan_canvas, fill_rows, app);
     size_t total = app->meters.count;
-    uint32_t telegrams = app->total_telegrams;
     furi_mutex_release(app->lock);
 
     WmbusFilter filter = app->settings.filter; /* GUI thread only */
@@ -182,8 +175,13 @@ static void rebuild(WmbusApp* app) {
         app->scan_canvas,
         band,
         app->settings.show_brand,
-        telegrams,
         (filter == WmbusFilterMine && total > 0) ? "No pinned meters" : "Listening...");
+}
+
+/* Between the footer buttons while the SD log is not written. */
+void wmbus_view_meters_log_changed(WmbusApp* app) {
+    app->shown_log_problem = wmbus_log_problem();
+    scan_canvas_set_note(app->scan_canvas, app->shown_log_problem);
 }
 
 /* ---- Footer buttons ---- */
@@ -211,6 +209,7 @@ void wmbus_view_meters_enter(void* ctx) {
     }
     scan_canvas_set_tap_callback(app->scan_canvas, on_pick, app);
     scan_canvas_set_button_callback(app->scan_canvas, on_button, app);
+    wmbus_view_meters_log_changed(app);
     rebuild(app);
     view_dispatcher_switch_to_view(app->view_dispatcher, WmbusViewScan);
     wmbus_rare_view_close(app); /* back from Config */

@@ -9,5 +9,5 @@ App(
     fap_author="Humberto Balber Hernandez",
     fap_weburl="https://github.com/LordMoldy/part107-flashcards",
     fap_version="1.5",
-    fap_description="FAA Part 107 drone exam study: 206 verified flashcards, difficulty levels, shuffle, 10-question quiz, full 60-question practice test with timer and per-area score breakdown, missed-card review, animated drone splash, large readable text, question and answers on separate full screens, big scrolling menu, correct/wrong animations with vibration.",
+    fap_description="Study for the FAA Part 107 drone exam on your Flipper Zero: 206 flashcards with Know/Miss grading and missed-card review, a 10-question quiz, and a full 60-question practice test with timer and per-area score breakdown.",
 )

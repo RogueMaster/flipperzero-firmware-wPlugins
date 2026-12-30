@@ -52,16 +52,31 @@ static WmbusMeter* append(MeterTable* t) {
     return row;
 }
 
-/* Make the row's block hold `need` bytes, if there is memory for that. The
+/* Make the block hold `need` bytes, if there is memory for that. The
  * old block goes first: its content is about to be replaced. */
-static bool reserve_data(WmbusMeter* row, size_t spare, size_t need) {
-    if(need <= row->data_cap) return true;
+static bool reserve(MeterFrame* f, size_t spare, size_t need) {
+    if(need <= f->cap) return true;
     need = (need + 7) & ~(size_t)7; /* the heap rounds up to 8 anyway */
     if(spare < need + METER_TABLE_BLOCK_OVERHEAD) return false;
-    free(row->data);
-    row->data = malloc(need);
-    row->data_cap = (uint16_t)need;
+    free(f->data);
+    f->data = malloc(need);
+    f->cap = (uint16_t)need;
     return true;
+}
+
+/* What the telegrams of `m` take in blocks of their own. */
+static size_t frames_heap(const WmbusMeter* m) {
+    size_t n = 0;
+    for(int k = 0; k < MeterKind_Count; k++)
+        if(m->frames[k].len) n += ((m->frames[k].len + 7u) & ~7u) + METER_TABLE_BLOCK_OVERHEAD;
+    return n;
+}
+
+/* Give a row the meter `m` with its telegrams; `spare` has room for them. */
+static void take(WmbusMeter* row, size_t spare, const WmbusMeter* m) {
+    for(int k = 0; k < MeterKind_Count; k++)
+        reserve(&row->frames[k], spare, m->frames[k].len);
+    wmbus_meter_assign(row, m);
 }
 
 WmbusMeter* meter_table_insert(
@@ -74,32 +89,32 @@ WmbusMeter* meter_table_insert(
                           append(t) :
                           victim(t, pins, false);
     if(!row) return NULL;
-    /* The block of the meter that goes: given back if the new one is sure to
-     * get its own, else kept, as there may be no other. */
-    uint8_t* data = row->data;
-    uint16_t cap = row->data_cap;
-    if(data && spare >= WMBUS_METER_DATA_MAX + METER_TABLE_BLOCK_OVERHEAD) {
-        free(data);
-        data = NULL;
-        cap = 0;
+    /* The blocks of the meter that goes: given back if the new one is sure to
+     * get its own, else kept, as there may be no others. */
+    MeterFrame kept[MeterKind_Count];
+    memcpy(kept, row->frames, sizeof(kept));
+    if(spare >= WMBUS_FRAME_MAX + METER_TABLE_BLOCK_OVERHEAD) {
+        for(int k = 0; k < MeterKind_Count; k++) {
+            free(kept[k].data);
+            kept[k] = (MeterFrame){0};
+        }
     }
     memset(row, 0, sizeof(*row));
     row->manuf = m;
     row->id = id;
-    row->data = data;
-    row->data_cap = cap;
-    wmbus_meter_data_put(row, NULL, 0, "");
+    for(int k = 0; k < MeterKind_Count; k++)
+        row->frames[k] = (MeterFrame){.data = kept[k].data, .cap = kept[k].cap};
     return row;
 }
 
-void meter_table_set_data(
+void meter_table_set_frame(
     WmbusMeter* row,
+    MeterKind kind,
     size_t spare,
-    const uint8_t* apdu,
-    size_t apdu_len,
-    const char* text) {
-    reserve_data(row, spare, wmbus_meter_data_size(apdu ? apdu_len : 0, text));
-    wmbus_meter_data_put(row, apdu, apdu_len, text);
+    const uint8_t* data,
+    size_t len) {
+    reserve(&row->frames[kind], spare, len);
+    wmbus_meter_frame_put(&row->frames[kind], data, len);
 }
 
 void meter_table_load(
@@ -108,11 +123,9 @@ void meter_table_load(
     size_t spare,
     const WmbusMeter* loaded) {
     if(t->count >= WMBUS_MAX_METERS) return;
-    const size_t need = wmbus_meter_data_size(loaded->apdu_len, meter_text(loaded));
-    if(spare >= METER_ROW_MAX) {
-        WmbusMeter* row = append(t);
-        reserve_data(row, spare, need);
-        wmbus_meter_assign(row, loaded);
+    const size_t need = frames_heap(loaded);
+    if(spare >= METER_ROW_MAX && spare >= sizeof(WmbusMeter) + METER_TABLE_BLOCK_OVERHEAD + need) {
+        take(append(t), spare, loaded);
         return;
     }
     WmbusMeter* old = victim(t, pins, true);
@@ -120,12 +133,18 @@ void meter_table_load(
     bool old_pinned = wmbus_favourites_contains(pins, old->manuf, old->id);
     bool new_pinned = wmbus_favourites_contains(pins, loaded->manuf, loaded->id);
     bool above = new_pinned != old_pinned ? new_pinned : loaded->last_rtc > old->last_rtc;
-    if(above && reserve_data(old, spare, need)) wmbus_meter_assign(old, loaded);
+    if(!above) return;
+    /* Its own blocks will do, or there is room for new ones. */
+    bool fits = true;
+    for(int k = 0; k < MeterKind_Count; k++)
+        fits &= loaded->frames[k].len <= old->frames[k].cap;
+    if(fits || spare >= need) take(old, spare, loaded);
 }
 
 void meter_table_clear(MeterTable* t) {
     for(size_t i = 0; i < t->count; i++) {
-        free(t->rows[i]->data);
+        for(int k = 0; k < MeterKind_Count; k++)
+            free(t->rows[i]->frames[k].data);
         free(t->rows[i]);
         t->rows[i] = NULL;
     }

@@ -29,6 +29,7 @@ void wmbus_settings_defaults(WmbusSettings* s) {
     s->sound = true;
     s->vibration = true;
     s->scan_led = true;
+    s->history = false;
 }
 
 uint32_t wmbus_settings_freq_for_mode(WmbusMode m) {
@@ -50,7 +51,7 @@ size_t wmbus_settings_format(const WmbusSettings* s, char* buf, size_t n) {
         n,
         "# wM-Buster settings\n"
         "mode=%s\nfilter=%s\nsort=%s\nmodule=%s\ncolumn=%s\n"
-        "sound=%s\nvibration=%s\nled=%s\n",
+        "sound=%s\nvibration=%s\nled=%s\nhistory=%s\n",
         k_mode[s->mode],
         k_filter[s->filter],
         k_sort[s->sort],
@@ -58,7 +59,8 @@ size_t wmbus_settings_format(const WmbusSettings* s, char* buf, size_t n) {
         k_column[s->show_brand ? 1 : 0],
         k_onoff[s->sound ? 1 : 0],
         k_onoff[s->vibration ? 1 : 0],
-        k_onoff[s->scan_led ? 1 : 0]);
+        k_onoff[s->scan_led ? 1 : 0],
+        k_onoff[s->history ? 1 : 0]);
     if(w < 0 || (size_t)w >= n) {
         buf[0] = 0;
         return 0;
@@ -109,6 +111,8 @@ static void apply(const char* k, size_t klen, const char* v, size_t vlen, WmbusS
         if((i = lookup(v, vlen, k_onoff, 2)) >= 0) s->vibration = i == 1;
     } else if(eq(k, klen, "led")) {
         if((i = lookup(v, vlen, k_onoff, 2)) >= 0) s->scan_led = i == 1;
+    } else if(eq(k, klen, "history")) {
+        if((i = lookup(v, vlen, k_onoff, 2)) >= 0) s->history = i == 1;
     }
 }
 

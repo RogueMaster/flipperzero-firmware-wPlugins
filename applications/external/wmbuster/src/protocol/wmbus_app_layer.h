@@ -65,5 +65,23 @@ typedef void (*WmbusRecordCb)(const WmbusRecord* r, void* ctx);
  * successfully decoded (errors stop parsing but earlier records are kept). */
 size_t wmbus_app_parse(const uint8_t* apdu, size_t len, WmbusRecordCb cb, void* ctx);
 
-/* Convenience: render an entire APDU into a multi-line string buffer. */
+/* The meter's current volume in whole litres: the record the renderer shows as
+ * `Volume`, so not a stored one or one per tariff. False when there is none in
+ * cubic metres. */
+bool wmbus_app_litres(const uint8_t* apdu, size_t len, uint32_t* litres);
+
+/* The rows of the Data page less those kept for the status byte
+ * (DETAIL_MAX_ROWS - WMBUS_TPL_STATUS_PARTS). */
+#define WMBUS_APP_ROWS            27
+/* For a driver that writes rows of its own after these: they stay on the page. */
+#define WMBUS_APP_ROWS_BEFORE_OWN 12
+
+/* Convenience: render an entire APDU into a multi-line string buffer, at most
+ * WMBUS_APP_ROWS rows, whole ones only. */
 size_t wmbus_app_render(const uint8_t* apdu, size_t len, char* out, size_t out_size);
+size_t wmbus_app_render_rows(
+    const uint8_t* apdu,
+    size_t len,
+    char* out,
+    size_t out_size,
+    uint8_t max_rows);

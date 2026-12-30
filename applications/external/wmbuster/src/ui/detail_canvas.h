@@ -24,6 +24,7 @@
 #include <stdbool.h>
 
 #include "detail_row.h"
+#include "../app/water_history.h"
 
 typedef struct DetailCanvas DetailCanvas;
 
@@ -62,15 +63,34 @@ void detail_canvas_set_key_callback(DetailCanvas* dc, DetailCanvasKeyCb cb, void
 typedef void (*DetailCanvasFinderCb)(void* ctx, bool on);
 void detail_canvas_set_finder_callback(DetailCanvas* dc, DetailCanvasFinderCb cb, void* ctx);
 
+/* The History page, between Data (or Encrypted) and Signal: a bar for each of the
+ * last WATER_HISTORY_DAYS days, Up/Down pick one. `present` false takes the page
+ * away. Pushed live; keeps the rest. */
+void detail_canvas_set_history_page(DetailCanvas* dc, bool present);
+/* What it shows: the readings, or `text` (static) when that is not NULL. Selects
+ * the newest day. */
+void detail_canvas_set_history(DetailCanvas* dc, const WaterHistory* h, const char* text);
+/* Called each time the page is entered, with "Reading..." on it: the caller reads
+ * the card and calls detail_canvas_set_history. */
+typedef void (*DetailCanvasHistoryCb)(void* ctx);
+void detail_canvas_set_history_callback(DetailCanvas* dc, DetailCanvasHistoryCb cb, void* ctx);
+
 /* Whether the meter shown is pinned: a pin mark in the title bar and the
  * Info page's centre button. Does not change the page, scroll position or
  * raw toggle, so it can be pushed live. */
 void detail_canvas_set_pinned(DetailCanvas* dc, bool pinned);
 
+/* What the decoded telegram says about the meter, for the Info page. `model`
+ * may be empty when no driver claims it: the page then leads with the medium.
+ * `type_line` holds the routing bytes, e.g. "V=94 T=72 CI=A2". Can be pushed
+ * live, as the header. */
+void detail_canvas_set_identity(
+    DetailCanvas* dc,
+    const char* model, /* e.g. "Techem FHKV-4" */
+    const char* type_line);
+
 /* Meter identity, shown on the Info page and (id + packets) in the Data
- * page's title bar. `model` may be empty when no driver claims the meter;
- * the Info page then leads with `medium`. `type_line` holds the routing
- * bytes, e.g. "V=94 T=72 CI=A2". The `badge` string is drawn at the right
+ * page's title bar. The `badge` string is drawn at the right
  * of the title bar: "ENC" / "DEC" / "BAD", with a "+" when
  * the readings come in clear and this is the second telegram, or "". `locked` (encrypted and
  * not decrypted) turns the Data page's OK into [OK Key]. Does not change the page,
@@ -78,9 +98,7 @@ void detail_canvas_set_pinned(DetailCanvas* dc, bool pinned);
 void detail_canvas_set_header(
     DetailCanvas* dc,
     const char* id_line, /* e.g. "TCH 03776014"   */
-    const char* model, /* e.g. "Techem FHKV-4"  */
     const char* medium, /* e.g. "Heat cost alloc."*/
-    const char* type_line,
     int8_t rssi,
     uint32_t telegram_count,
     const char* badge,
@@ -98,8 +116,11 @@ void detail_canvas_set_timing(DetailCanvas* dc, uint32_t interval_s, uint32_t si
  * page, scroll position or raw toggle, so it can be pushed live. */
 void detail_canvas_set_rssi_history(DetailCanvas* dc, const int8_t* rssi, size_t n);
 
-/* The Data page: 15 decoded rows and the five TPL status flags. */
-#define DETAIL_MAX_ROWS 20
+/* The Data page: a year and a half of monthly values and the five TPL status
+ * flags beside the current ones. */
+#define DETAIL_MAX_ROWS 32
+/* The longest raw view. */
+#define DETAIL_RAW_MAX  256
 
 /* Label/value rows for the Data page. The caller filters out empty and
  * uninformative entries (see keep_row in view_detail.c). Resets the view
@@ -129,10 +150,13 @@ void detail_canvas_set_raw(DetailCanvas* dc, const uint8_t* apdu, size_t apdu_le
  * readings in clear and also an encrypted telegram. `present` false takes
  * the page away; `locked` gives it the [OK Key] button. Up to
  * DETAIL_ENC_ROWS rows are copied. Pushed live; keeps the scroll. */
-#define DETAIL_ENC_ROWS 15
+#define DETAIL_ENC_ROWS 24
 void detail_canvas_set_encrypted(
     DetailCanvas* dc,
     bool present,
     bool locked,
     const DetailRow* rows,
     size_t n);
+/* Replace the value of the row `label` there, if there is one: the time since
+ * the packet, which goes on without one. */
+void detail_canvas_set_encrypted_value(DetailCanvas* dc, const char* label, const char* value);

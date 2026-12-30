@@ -19,6 +19,8 @@ typedef struct {
 } WmbusFavourites;
 
 void wmbus_favourites_clear(WmbusFavourites* f);
+/* Its index in the set, or -1. */
+int wmbus_favourites_find(const WmbusFavourites* f, uint16_t m, uint32_t id);
 bool wmbus_favourites_contains(const WmbusFavourites* f, uint16_t m, uint32_t id);
 
 /* Pin if not pinned, unpin if pinned. Returns false (and changes nothing)

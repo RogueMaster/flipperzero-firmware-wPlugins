@@ -1,46 +1,32 @@
 #include "meter_kinds.h"
 
-#include <string.h>
+#include <stdio.h>
 
-bool wmbus_text_has_reading(const char* text) {
-    if(!text[0]) return false;
-    /* The texts without values: wmbus_app.c (ELL), driver.c (hex dumps) and
-     * wmbus_compact.c (wmbus_compact_render_fail). */
-    static const char* const no_reading[] = {
-        "Bad ELL frame",
-        "Status  proprietary",
-        "Status  no decoder",
-        "Status  wait full frame",
-        "Status  CRC mismatch",
-        "Status  malformed"};
-    for(size_t i = 0; i < sizeof(no_reading) / sizeof(no_reading[0]); i++)
-        if(strstr(text, no_reading[i])) return false;
+bool meter_note_encrypted(WmbusMeter* m, bool decrypted, bool key_found) {
+    m->have_key = key_found;
+    if(!decrypted && m->opened && m->frames[MeterKindEncrypted].len) return false;
+    m->decrypted_ok = m->opened = decrypted;
     return true;
 }
 
-static int rank(bool encrypted, bool decrypted, const char* text) {
-    if(encrypted && !decrypted) return 0;
-    if(!wmbus_text_has_reading(text)) return 1;
-    return encrypted ? 2 : 3;
-}
-
-bool meter_takes_row(const WmbusMeter* m, MeterKind kind, bool decrypted, const char* text) {
-    if(!meter_text(m)[0]) return true;
-    bool enc = kind == MeterKindEncrypted;
-    int now = rank(m->encrypted, m->decrypted_ok, meter_text(m));
-    int next = rank(enc, decrypted, text);
-    if(enc == m->encrypted) return next > 0 || now < 2;
-    return next >= now;
+void meter_count_fmt(uint32_t n, char out[METER_COUNT_LEN]) {
+    if(n > 99999) n = 99999;
+    if(n == 0)
+        out[0] = 0;
+    else if(n < 1000)
+        snprintf(out, METER_COUNT_LEN, "%u", (unsigned)n);
+    else
+        snprintf(out, METER_COUNT_LEN, "%uk", (unsigned)(n / 1000));
 }
 
 bool meter_has_both(const WmbusMeter* m) {
-    return m->enc.heard && !m->encrypted;
+    return m->enc_count && meter_has_clear(m);
 }
 
 MeterLock meter_lock(const WmbusMeter* m) {
-    if(!m->enc.heard) return MeterLockNone;
-    if(m->enc.decrypted_ok) return MeterLockOpen;
-    return m->enc.have_key ? MeterLockBad : MeterLockClosed;
+    if(!m->enc_count) return MeterLockNone;
+    if(m->decrypted_ok) return MeterLockOpen;
+    return m->have_key ? MeterLockBad : MeterLockClosed;
 }
 
 void meter_next_packet(

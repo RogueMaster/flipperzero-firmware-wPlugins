@@ -38,6 +38,7 @@ typedef enum {
 typedef enum {
     MenuBtnNew = 0,
     MenuBtnLoad,
+    MenuBtnEdit,
     MenuBtnAbout,
     MenuBtnExit,
     MenuBtnCount,
@@ -58,6 +59,7 @@ typedef struct {
     NavButton nav_selected;
     MenuButton menu_selected;
     bool ok_pressed;
+    bool edit_mode;
 
     const char* pending_ir_button;
     bool pending_ir_force_learn;

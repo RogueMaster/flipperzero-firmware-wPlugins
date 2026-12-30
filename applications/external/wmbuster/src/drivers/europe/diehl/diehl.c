@@ -134,8 +134,16 @@ static int hydrus_flag_str(uint8_t f, char* out, size_t cap) {
         hydrus_flag_name(f & 0x3F));
 }
 
-static const char*
-    hydrus_status(uint8_t version, uint8_t medium, uint8_t status, char* out, size_t cap) {
+static const char* hydrus_status(
+    uint8_t version,
+    uint8_t medium,
+    const WmbusStatusFlag* flag,
+    char* out,
+    size_t cap) {
+    const uint8_t status = flag->status;
+    /* The codes are in bits 7..5. Bit 4 alone may be one too; beside them it is
+     * part of theirs. */
+    if(!(flag->part & 0xE0) && (flag->part != 0x10 || (status & 0xE0))) return NULL;
     if(version == 0x70) {
         const char* f = hydrus13_flag(status);
         if(f) snprintf(out, cap, "%s", f);

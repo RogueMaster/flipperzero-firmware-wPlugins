@@ -48,6 +48,7 @@ static size_t decode_mk3a(
     unsigned y = (curr_date >> 9) & 0xFF;
 
     uint32_t total_raw = ((uint32_t)a[6] << 16) | ((uint32_t)a[5] << 8) | (uint32_t)a[4];
+    wmbus_engine_note_litres(total_raw * 100);
 
     pos += (size_t)snprintf(
         o + pos,
