@@ -1,0 +1,13 @@
+App(
+    appid="pokeuds_gift",
+    name="PokeUDS Gift",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="pokeuds_gift_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_category="GPIO/ESP32",
+    fap_author="IdontexistVX",
+    fap_weburl="https://github.com/IdontexistVX/pokeuds-gift",
+    fap_version="1.8",
+    fap_description="Sends Mystery Gifts to 3DS games through a Wi-Fi board",
+)

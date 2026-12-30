@@ -416,6 +416,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Nearby Files v1.8 adds companion GPS over RPC alongside UART GPS (By Stichoza)](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/nearby_files)
 - Added: [RPC GPS v3.0 (By ezod, xMasterX & apfxtech)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/gps_rpc)
 - Updated: [NFC Magic v2.5 (By gornekich)](https://github.com/flipperdevices/flipperzero-firmware/pull/1966)
+- Added: [PokeUDS Gift v1.8 (By IdontexistVX)](https://github.com/IdontexistVX/pokeuds-gift) `Req: ESP32-S2/BW16 with PokeUDS Gift firmware`
 
 <a name="release"></a>
 
@@ -1357,6 +1358,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [POCSAG TX v0.1 (By RenaudG)](https://github.com/renaudgweb/Pocsag_TX) - POCSAG encoder and transmitter | `Sub-GHz` |
 | [Pokemon Battle [GBC] v0.1 (By cycalo)](https://github.com/cycalo/Flipper-Zero-Game-Boy-Pokemon-Battle) `Req: Link Cable/Adaptor` | `GPIO` |
 | [Pokemon Trading v2.3 (By EstebanFuentealba & kbembedded)](https://github.com/EstebanFuentealba/Flipper-Zero-Game-Boy-Trading-Pokemons) `Req: Link Cable/Adaptor` | `GPIO` |
+| [PokeUDS Gift v1.8 (By IdontexistVX)](https://github.com/IdontexistVX/pokeuds-gift) - 3DS Mystery Gifts `Req: ESP32-S2/BW16 with PokeUDS Gift firmware` | `GPIO/ESP32` |
 | [Polk MagnifiMini Remote v1.0 (By varunyellina)](https://github.com/varunyellina/flipper-ir-remote-polkmagnifi) | `Infrared` |
 | [Pomodoro 2 v2.6.6 (By Th3Un1q3)](https://github.com/Th3Un1q3/flipp_pomodoro) | `Tools` |
 | [Pomodoro Timer v1.5 (By sbrin)](https://github.com/sbrin/flipperzero_pomodoro) | `Tools` |
