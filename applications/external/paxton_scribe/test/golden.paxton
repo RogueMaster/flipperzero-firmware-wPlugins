@@ -1,0 +1,9 @@
+Filetype: Flipper Paxton fob
+Version: 1
+Chip: Hitag2
+# For people: the app takes it from the pages
+Number: 69278870
+# UID, password, key, settings, then four pages of data
+Pages: CE 12 99 11 BD F5 E8 46 20 F0 4F 4E 06 F9 07 C2 B6 44 74 20 3C 3F 00 06 00 60 08 CA 96 00 00 10
+# 01 for each page that was read
+Known: 01 01 01 01 01 01 01 01
