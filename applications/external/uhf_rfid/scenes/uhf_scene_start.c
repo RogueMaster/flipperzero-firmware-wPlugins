@@ -4,6 +4,7 @@ enum SubmenuIndex {
     SubmenuIndexRead,
     SubmenuIndexReadMultiple,
     SubmenuIndexSaved,
+    SubmenuIndexCreate,
     SubmenuIndexSettings
 };
 
@@ -26,6 +27,8 @@ void uhf_scene_start_on_enter(void* ctx) {
         uhf_app);
     submenu_add_item(
         submenu, "Saved", SubmenuIndexSaved, uhf_scene_start_submenu_callback, uhf_app);
+    submenu_add_item(
+        submenu, "Create New", SubmenuIndexCreate, uhf_scene_start_submenu_callback, uhf_app);
     submenu_add_item(
         submenu, "Settings", SubmenuIndexSettings, uhf_scene_start_submenu_callback, uhf_app);
 
@@ -58,6 +61,14 @@ bool uhf_scene_start_on_event(void* ctx, SceneManagerEvent event) {
                 uhf_app->scene_manager, UHFSceneStart, SubmenuIndexSaved);
             scene_manager_next_scene(uhf_app->scene_manager, UHFSceneFileSelect);
             consumed = true;
+        } else if(event.event == SubmenuIndexCreate) {
+            scene_manager_set_scene_state(
+                uhf_app->scene_manager, UHFSceneStart, SubmenuIndexCreate);
+            UHFTag* uhf_tag = uhf_tag_alloc();
+            uhf_editor_make_blank(uhf_tag);
+            uhf_app->new_tag_unsaved = false;
+            uhf_tag_wrapper_set_tag(uhf_app->uhf_device->uhf_tag_wrapper, uhf_tag);
+            consumed = uhf_open_tag_menu_item(uhf_app, UHFTagMenuEdit);
         } else if(event.event == SubmenuIndexSettings) {
             scene_manager_set_scene_state(
                 uhf_app->scene_manager, UHFSceneStart, SubmenuIndexSettings);

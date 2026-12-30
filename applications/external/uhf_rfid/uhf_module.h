@@ -29,6 +29,7 @@ typedef enum {
     M100ChecksumFail,
     M100MemoryLocked, // Gen2 error 0x04: bank is locked
     M100AccessDenied, // module error 0x16: wrong access password
+    M100LowPower, // Gen2 error 0x0B: the tag needs more power for this
 } M100ResponseType;
 
 typedef enum {
@@ -41,9 +42,13 @@ typedef enum {
 typedef struct {
     M100ModuleInfo* info;
     WorkingRegion region;
+    bool region_known; // the module confirmed it
     uint16_t transmitting_power; // dBm
     uint16_t write_mask;
-    bool freq_hopping;
+    uint8_t query_q; // see m100_set_query_q
+    uint32_t access_pwd; // the one to use on the current tag, 0 for none
+    bool freq_hopping; // the user's choice
+    uint8_t channel; // see m100_set_channel
     UHFUart* uart;
 } M100Module;
 
@@ -72,20 +77,67 @@ bool m100_set_transmitting_power(M100Module* module, uint16_t power_dbm);
 bool m100_get_transmitting_power(M100Module* module);
 bool m100_set_freq_hopping(M100Module* module, bool hopping);
 
+#define M100_CHANNEL_HOPPING 0xFF
+#define M100_CHANNEL_UNKNOWN 0xFE // the module may or may not have got the last change
+/**
+ * Stay on one channel, or go back to hopping with M100_CHANNEL_HOPPING. The module takes any
+ * number, also one outside of the region's band, so it has to be below m100_channel_count.
+ */
+bool m100_set_channel(M100Module* module, uint8_t channel);
+/** Number of channels in the module's region. 0 if the module didn't confirm that one, so that
+ *  nothing is sent outside of its band. */
+uint8_t m100_channel_count(const M100Module* module);
+
+// Slot counts for m100_set_query_q: the module's own choice, good for finding many tags,
+// and one for talking to a single selected tag
+#define M100_QUERY_Q_INVENTORY 4
+#define M100_QUERY_Q_SELECTED  1
+#define M100_QUERY_Q_UNKNOWN   0xFF // the module may or may not have got the last change
+// Longest write the module takes in one command
+#define M100_WRITE_MAX_WORDS   32
+/**
+ * Set how many slots (2^q) a round has for tags to answer in. The module goes through all
+ * of them before it gives up on a tag, so fewer slots make failed commands much quicker.
+ * M100_QUERY_Q_SELECTED also makes only the selected tag answer, which reading and writing
+ * need. Inventories need M100_QUERY_Q_INVENTORY.
+ */
+bool m100_set_query_q(M100Module* module, uint8_t q);
+
 // gen2 cmds
-M100ResponseType m100_single_poll(M100Module* module, UHFTag* uhf_tag);
+M100ResponseType m100_single_poll(M100Module* module, UHFEpc* epc, int8_t* rssi);
 M100ResponseType m100_set_select(M100Module* module, UHFTag* uhf_tag);
+/** Whether selecting the first tag would select the other one, too. */
+bool m100_select_matches(const UHFEpc* selected, const UHFEpc* other);
 /** Read back the module's select mask (EPC filter) into mask. */
 M100ResponseType m100_get_select_param(M100Module* module, UHFEpc* mask);
+/**
+ * Read words from any address of the selected tag's memory. The data is only valid until
+ * the next command.
+ */
+M100ResponseType m100_read_words(
+    M100Module* module,
+    UHFTag* uhf_tag,
+    BankType bank,
+    uint16_t address,
+    uint16_t word_count,
+    const uint8_t** out,
+    size_t* out_size);
+/** Write one word of the selected tag's memory. */
+M100ResponseType m100_write_word(
+    M100Module* module,
+    UHFTag* uhf_tag,
+    BankType bank,
+    uint16_t address,
+    uint16_t value);
 M100ResponseType m100_read_label_data_storage(
     M100Module* module,
     UHFTag* uhf_tag,
     BankType bank,
-    uint32_t access_pwd,
     uint16_t word_count);
 
 /**
- * Write a bank of saved_tag onto the selected tag.
+ * Write a bank of saved_tag onto the selected tag, from word source_address on and at
+ * most M100_WRITE_MAX_WORDS at a time. The EPC bank is always written from the start.
  * word_limit caps how many words of the RFU bank are written (0 = all of it).
  */
 M100ResponseType m100_write_label_data_storage(
@@ -94,7 +146,6 @@ M100ResponseType m100_write_label_data_storage(
     UHFTag* selected_tag,
     BankType bank,
     uint16_t source_address,
-    uint32_t access_pwd,
     uint16_t word_limit);
 
 // multi-read (inventory)
@@ -109,6 +160,9 @@ M100ResponseType
     m100_multi_poll_next(M100Module* module, UHFEpc* epc, int8_t* rssi, uint32_t timeout_ms);
 /** Stop continuous polling and drop any frames still in flight. */
 bool m100_multi_poll_stop(M100Module* module);
+
+/** Kill the selected tag for good. Its kill password must not be 0. */
+M100ResponseType m100_kill(M100Module* module, UHFTag* uhf_tag, uint32_t kill_pwd);
 
 void m100_enable_write_mask(M100Module* module, WriteMask mask);
 void m100_disable_write_mask(M100Module* module, WriteMask mask);

@@ -270,8 +270,7 @@ static void
     const uint8_t box_y = 0U;
     const uint8_t box_w = 68U;
     const uint8_t box_h = 17U + 9U * action_count;
-    const bool pswrd_menu =
-        fliplock_pswrd_browser_selected_is_password(model);
+    const bool pswrd_menu = fliplock_pswrd_browser_selected_is_password(model);
     const bool create_menu = fliplock_pswrd_browser_selected_is_add(model);
 
     canvas_set_color(canvas, ColorWhite);
@@ -281,12 +280,7 @@ static void
 
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str_aligned(
-        canvas,
-        box_x + 33U,
-        box_y + 3U,
-        AlignCenter,
-        AlignTop,
-        create_menu ? "Create" : "Options");
+        canvas, box_x + 33U, box_y + 3U, AlignCenter, AlignTop, create_menu ? "Create" : "Options");
 
     canvas_draw_line(canvas, box_x + 1U, box_y + 12U, box_x + box_w - 2U, box_y + 12U);
 

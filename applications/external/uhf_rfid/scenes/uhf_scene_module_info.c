@@ -19,10 +19,9 @@ void uhf_scene_module_info_widget_callback(GuiButtonType result, InputType type,
 static void uhf_scene_module_info_show_detecting(UHFApp* uhf_app) {
     Widget* widget = uhf_app->widget;
     widget_reset(widget);
-    widget_add_string_element(
-        widget, 64, 24, AlignCenter, AlignCenter, FontPrimary, "Detecting module...");
-    widget_add_string_element(
-        widget, 64, 38, AlignCenter, AlignCenter, FontSecondary, "Back to exit");
+    widget_add_icon_element(widget, 0, 10, &I_DolphinWait_59x54);
+    widget_add_string_multiline_element(
+        widget, 68, 30, AlignLeft, AlignCenter, FontPrimary, "Detecting\nModule");
 }
 
 static void uhf_scene_module_info_start_verify(UHFApp* uhf_app) {
@@ -53,18 +52,10 @@ static void uhf_scene_module_info_show_missing(UHFApp* uhf_app) {
     Widget* widget = uhf_app->widget;
 
     widget_reset(widget);
-    widget_add_string_element(
-        widget, 64, 1, AlignCenter, AlignTop, FontPrimary, "No UHF Module Found");
-    widget_add_text_box_element(
-        widget,
-        0,
-        13,
-        128,
-        38,
-        AlignCenter,
-        AlignCenter,
-        "Check wiring and 5V.\nHelp: github.com/frux-c/uhf_rfid",
-        false);
+    widget_add_string_element(widget, 3, 3, AlignLeft, AlignTop, FontPrimary, "No Module");
+    widget_add_string_multiline_element(
+        widget, 3, 18, AlignLeft, AlignTop, FontSecondary, "Check wiring\nand 5V");
+    widget_add_icon_element(widget, 79, 0, &I_DolphinCry_49x54);
     widget_add_button_element(
         widget, GuiButtonTypeLeft, "Retry", uhf_scene_module_info_widget_callback, uhf_app);
     widget_add_button_element(

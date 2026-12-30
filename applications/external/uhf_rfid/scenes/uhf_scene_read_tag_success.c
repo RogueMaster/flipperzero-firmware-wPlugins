@@ -6,7 +6,7 @@
  *  ─────────────────────────
  *  E280 1160 6000 0209     ▲  (Up/Down scrolls long EPCs)
  *  1234 5678               ▼
- *  ◀ Retry    Save    More ▶
+ *  ◀ Retry    Save    More ▶   (Unlock instead of Retry if a bank needs a password)
  */
 
 void uhf_scene_read_card_success_widget_callback(GuiButtonType result, InputType type, void* ctx) {
@@ -26,16 +26,18 @@ void uhf_scene_read_tag_success_on_enter(void* ctx) {
 
     UHFTagChip chip;
     const char* title = uhf_tag_get_chip(uhf_tag, &chip) ? uhf_tag_chip_short_name(&chip) : NULL;
+    // nothing but the EPC got through; Retry may do better
+    if(!uhf_tag_get_tid_size(uhf_tag) && !uhf_tag_get_user_size(uhf_tag) &&
+       !uhf_tag_get_rfu_size(uhf_tag)) {
+        title = "EPC Only";
+    }
     widget_add_string_element(
         widget, 2, 1, AlignLeft, AlignTop, FontPrimary, title ? title : "Read Success");
     furi_string_printf(temp_str, "%u-bit", (unsigned)(uhf_tag_get_epc_size(uhf_tag) * 8));
     widget_add_string_element(
         widget, 126, 2, AlignRight, AlignTop, FontSecondary, furi_string_get_cstr(temp_str));
 
-    furi_string_reset(temp_str);
-    uhf_format_pc_crc(temp_str, uhf_tag);
-    widget_add_string_element(
-        widget, 2, 13, AlignLeft, AlignTop, FontKeyboard, furi_string_get_cstr(temp_str));
+    uhf_widget_add_pc_crc(widget, 13, uhf_tag);
     widget_add_line_element(widget, 0, 23, 127, 23);
 
     furi_string_reset(temp_str);
@@ -44,7 +46,11 @@ void uhf_scene_read_tag_success_on_enter(void* ctx) {
         widget, UHF_HEX_SCROLL_X, 26, UHF_HEX_SCROLL_WIDTH, 22, furi_string_get_cstr(temp_str));
 
     widget_add_button_element(
-        widget, GuiButtonTypeLeft, "Retry", uhf_scene_read_card_success_widget_callback, uhf_app);
+        widget,
+        GuiButtonTypeLeft,
+        uhf_app->worker->tag_locked ? "Unlock" : "Retry",
+        uhf_scene_read_card_success_widget_callback,
+        uhf_app);
     widget_add_button_element(
         widget, GuiButtonTypeCenter, "Save", uhf_scene_read_card_success_widget_callback, uhf_app);
     widget_add_button_element(
@@ -65,10 +71,20 @@ bool uhf_scene_read_tag_success_on_event(void* ctx, SceneManagerEvent event) {
                 UHFSceneReadMultiple :
                 UHFSceneStart);
     } else if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == GuiButtonTypeLeft) {
+        if(event.event == GuiButtonTypeLeft && uhf_app->worker->tag_locked) {
+            uhf_worker_set_target(
+                uhf_app->worker,
+                uhf_tag_get_epc_id(uhf_app->worker->uhf_tag_wrapper->uhf_tag),
+                false);
+            uhf_app->editor.target = UHFEditUsedPwd;
+            scene_manager_next_scene(uhf_app->scene_manager, UHFSceneEditBytes);
+            consumed = true;
+        } else if(event.event == GuiButtonTypeLeft) {
             // back to the read scene, which starts detecting again
             consumed = scene_manager_previous_scene(uhf_app->scene_manager);
         } else if(event.event == GuiButtonTypeCenter) {
+            scene_manager_set_scene_state(
+                uhf_app->scene_manager, UHFSceneSaveName, UHFSaveModeTag);
             scene_manager_next_scene(uhf_app->scene_manager, UHFSceneSaveName);
             consumed = true;
         } else if(event.event == GuiButtonTypeRight) {

@@ -260,7 +260,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - OFW: CLI: [Keep both USB ports when selecting USB-UART channel 1 (By jtpydk5gyh-alt)](https://github.com/flipperdevices/flipperzero-firmware/pull/4557)
 - Updated: [Super Sniffer Card v0.3 (By mishamyte)](https://github.com/DarkFlippers/super-sniffer-card)
 - Updated: [Varta v1.2 (By mishamyte)](https://github.com/DarkFlippers/varta)
-- Updated: [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 - Updated: [Tesla Mod v2.17.0b8 (By hypery11)](https://github.com/hypery11/flipper-tesla-fsd)
 - Main Menu: [Return directly to the open Apps list after exiting a launched app (By RogueMaster)](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/commit/9a96f5c5a2156a70af59b8e08194d536451b93f8)
 - Updated: [Remote Analyzer v1.0 (By xMasterX)](https://github.com/DarkFlippers/unleashed-firmware)
@@ -426,6 +425,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [ZeroFlasher360 v0.1 improves safe image publication (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
 - Added: [Mitzi Astro v0.1 (By fgreil)](https://github.com/flipperdevices/flipper-application-catalog/pull/878)
 - Updated: [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock)
+- Updated: [UHF RFID v2.1 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100`
 
 <a name="release"></a>
 
@@ -1558,7 +1558,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [UART Terminal v1.7 (By cool4uma)](https://github.com/cool4uma/UART_Terminal) | `GPIO` |
 | [UDECard v1.0.4 (By hahnworks)](https://github.com/hahnworks/UDECard) - Duisburg-Essen student card reader | `NFC` |
 | [UHF Expansion v1.9 (By mtoolstec)](https://github.com/mtoolstec/fz-uhf-expansion) | `GPIO` |
-| [UHF RFID v2.0 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
+| [UHF RFID v2.1 (By frux-c)](https://github.com/frux-c/uhf_rfid) `Req: M100 or QM100` | `GPIO` |
 | [UID Brute Smarter v1.2 (By fbettag)](https://github.com/fbettag/uid_brute_smarter) | `NFC` |
 | [UL-C Bruteforce v1.1 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
 | [UL-C Relay v1.0 (By noproto)](https://github.com/zc-public/breakme-resources/tree/main/flipper_apps) | `NFC` |
