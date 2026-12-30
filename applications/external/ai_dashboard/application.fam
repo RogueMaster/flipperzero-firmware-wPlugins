@@ -1,0 +1,14 @@
+App(
+    appid="ai_dashboard",
+    name="AI Radar",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ai_dashboard_app",
+    stack_size=8 * 1024,
+    fap_icon="radar_ai_10px.png",
+    fap_icon_assets="images",
+    fap_category="Tools",
+    fap_author="T-Damer",
+    fap_weburl="https://github.com/T-Damer/flipper-ai-dashboard",
+    fap_version="0.1",
+    fap_description="Track AI usage windows on Flipper Zero",
+)

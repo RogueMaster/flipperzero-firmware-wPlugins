@@ -1,0 +1,13 @@
+App(
+    appid="flappy_tag",
+    name="Flappy Tag",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flappy_tag_app",
+    stack_size=3 * 1024,
+    fap_icon="flappy_tag.png",
+    fap_category="Games",
+    fap_author="Nartiq",
+    fap_weburl="https://github.com/Nartiq/Flappy-Tag-FlipperZero-",
+    fap_version="1.0",
+    fap_description="Dodge pipes and unlock bird tags",
+)

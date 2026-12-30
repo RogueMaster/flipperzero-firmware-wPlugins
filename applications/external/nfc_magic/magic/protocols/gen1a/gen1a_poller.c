@@ -257,11 +257,15 @@ NfcCommand gen1a_poller_write_handler(Gen1aPoller* instance) {
                     break;
                 }
             }
-            error = gen1a_poller_write_block(
-                instance, instance->current_block, &mfc_data->block[instance->current_block]);
-            if(error != Gen1aPollerErrorNone) {
-                instance->state = Gen1aPollerStateFail;
-                break;
+            // A block the dump lacks is all zeros here, and a sector trailer of zeros has invalid access
+            // bits: writing it would take the sector away from every reader. Leave it alone.
+            if(mf_classic_is_block_read(mfc_data, instance->current_block)) {
+                error = gen1a_poller_write_block(
+                    instance, instance->current_block, &mfc_data->block[instance->current_block]);
+                if(error != Gen1aPollerErrorNone) {
+                    instance->state = Gen1aPollerStateFail;
+                    break;
+                }
             }
             instance->current_block++;
         } while(false);

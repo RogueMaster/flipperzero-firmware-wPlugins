@@ -51,6 +51,7 @@ NfcCommand nfc_magic_scene_wipe_gen2_poller_callback(Gen2PollerEvent event, void
     } else if(event.type == Gen2PollerEventTypePartial) {
         instance->gen2_partial_blocks_total = event.data->partial.blocks_total;
         instance->gen2_partial_failed_count = event.data->partial.failed_count;
+        instance->card_lost = event.data->partial.card_lost;
         memcpy(
             instance->gen2_partial_failed_bitmap,
             event.data->partial.failed_bitmap,
@@ -59,6 +60,8 @@ NfcCommand nfc_magic_scene_wipe_gen2_poller_callback(Gen2PollerEvent event, void
             instance->view_dispatcher, NfcMagicCustomEventWorkerPartial);
         command = NfcCommandStop;
     } else if(event.type == Gen2PollerEventTypeFail) {
+        instance->card_lost = event.data->fail.card_lost;
+        instance->gen2_card_changed = event.data->fail.card_changed;
         view_dispatcher_send_custom_event(
             instance->view_dispatcher, NfcMagicCustomEventWorkerFail);
         command = NfcCommandStop;
@@ -116,6 +119,9 @@ void nfc_magic_scene_wipe_on_enter(void* context) {
 
     nfc_magic_app_blink_start(instance);
 
+    instance->card_lost = false;
+    instance->gen2_card_changed = false;
+
     if(instance->protocol == NfcMagicProtocolGen1) {
         instance->gen1a_poller = gen1a_poller_alloc(instance->nfc);
         gen1a_poller_set_uid_len(instance->gen1a_poller, instance->gen1_uid_len);
@@ -163,10 +169,16 @@ bool nfc_magic_scene_wipe_on_event(void* context, SceneManagerEvent event) {
             // scene state is malloc'd, not zero-initialized, so without this the no-keys-specific
             // message could show on the first failure. Mirrors the NoKeys producer in dict_attack.
             scene_manager_set_scene_state(
-                instance->scene_manager, NfcMagicSceneWipeFail, NfcMagicWipeFailReasonGeneric);
+                instance->scene_manager,
+                NfcMagicSceneWipeFail,
+                instance->card_lost ? NfcMagicWipeFailReasonCardLost :
+                                      NfcMagicWipeFailReasonGeneric);
             scene_manager_next_scene(instance->scene_manager, NfcMagicSceneWipeFail);
             consumed = true;
         }
+    } else if(event.type == SceneManagerEventTypeBack) {
+        nfc_magic_app_switch_to_card_menu(instance);
+        consumed = true;
     }
 
     return consumed;

@@ -69,10 +69,13 @@ void nfc_magic_scene_gen2_write_check_on_enter(void* context) {
 
 bool nfc_magic_scene_gen2_write_check_on_event(void* context, SceneManagerEvent event) {
     NfcMagicApp* instance = context;
-    UNUSED(event);
-    UNUSED(context);
-    UNUSED(instance);
     bool consumed = false;
+
+    if(event.type == SceneManagerEventTypeBack) {
+        // The scene below is the key search, which would start over.
+        nfc_magic_app_switch_to_card_menu(instance);
+        consumed = true;
+    }
 
     return consumed;
 }

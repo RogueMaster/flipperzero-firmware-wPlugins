@@ -11,6 +11,7 @@ typedef struct {
     bool sound; /**< beep for a new train */
     bool vibro;
     bool log; /**< write received frames to the SD card */
+    bool english; /**< route and station names in English, not in Chinese */
 } LbjSettings;
 
 /** Read the saved settings; anything missing or out of range gets its default. */

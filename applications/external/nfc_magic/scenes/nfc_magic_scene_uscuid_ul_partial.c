@@ -18,7 +18,14 @@ void nfc_magic_scene_uscuid_ul_partial_on_enter(void* context) {
     // it's written last) -> still a qualified success.
     notification_message(instance->notifications, &sequence_success);
 
-    widget_add_string_element(widget, 64, 0, AlignCenter, AlignTop, FontPrimary, "Partial Write");
+    widget_add_string_element(
+        widget,
+        64,
+        0,
+        AlignCenter,
+        AlignTop,
+        FontPrimary,
+        instance->card_lost ? "Card Removed" : "Partial Write");
 
     FuriString* message = furi_string_alloc();
     furi_string_printf(

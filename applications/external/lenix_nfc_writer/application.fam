@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 LENIX Network Solutions e.U.
+# SPDX-License-Identifier: GPL-3.0-only
+
+App(
+    appid="lenix_nfc_writer",
+    name="LENIX NFC Data Writer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="lenix_nfc_writer_app",
+    targets=["f7"],
+    sources=["src/*.c", "src/gui/*.c", "src/storage/*.c", "src/nfc/*.c"],
+    stack_size=4 * 1024,
+    fap_icon="assets/app.png",
+    fap_icon_assets="assets",
+    fap_category="NFC",
+    fap_author="LENIX Network Solutions e.U.",
+    fap_weburl="https://github.com/LenixNetwork/lenix-flipper-nfc-writer",
+    fap_version="1.0.0",
+    fap_description="Compare, back up and write NXP ICODE SLIX-L data",
+)

@@ -60,6 +60,7 @@ typedef struct {
 
     LbjRadio* radio;
     LbjFont* font;
+    LbjNames* names;
     LbjLog* log;
     LbjTimetable* timetable;
     FuriMessageQueue* frames; /**< from the receiver thread to the app */
@@ -112,6 +113,7 @@ static const char* const lbj_profile_text[LbjRadioProfileCount] = {
 };
 
 static const char* const lbj_on_off_text[] = {"Off", "On"};
+static const char* const lbj_names_text[] = {"Chinese", "English"};
 
 static void lbj_app_show(LbjApp* app, LbjViewId view) {
     app->current_view = view;
@@ -133,12 +135,31 @@ static void lbj_app_find_ends(LbjApp* app, const LbjTrain* train) {
 
     detail->origin_cells = 0;
     detail->destination_cells = 0;
-    if((train->flags & LbjHasTrain) && (train->flags & LbjHasClass) && !train->number_unsure &&
-       lbj_timetable_find(app->timetable, train->train_class, train->number, &ends)) {
+    detail->origin_text[0] = '\0';
+    detail->destination_text[0] = '\0';
+    if(!(train->flags & LbjHasTrain) || !(train->flags & LbjHasClass) || train->number_unsure ||
+       !lbj_timetable_find(app->timetable, train->train_class, train->number, &ends)) {
+        return;
+    }
+    if(!app->settings.english ||
+       !lbj_names_get(app->names, ends.origin, LBJ_STATION_BYTES, detail->origin_text) ||
+       !lbj_names_get(app->names, ends.destination, LBJ_STATION_BYTES, detail->destination_text)) {
         detail->origin_cells =
             lbj_font_render_station(app->font, ends.origin, detail->origin_glyphs);
         detail->destination_cells =
             lbj_font_render_station(app->font, ends.destination, detail->destination_glyphs);
+    }
+}
+
+static void lbj_app_find_route(LbjApp* app, const LbjTrain* train) {
+    LbjDetailModel* detail = &app->detail;
+
+    detail->route_cells = 0;
+    detail->route_text[0] = '\0';
+    if(!(train->flags & LbjHasRoute)) return;
+    if(!app->settings.english ||
+       !lbj_names_get(app->names, train->route, LBJ_ROUTE_BYTES, detail->route_text)) {
+        detail->route_cells = lbj_font_render_route(app->font, train->route, detail->route_glyphs);
     }
 }
 
@@ -148,19 +169,14 @@ static void lbj_app_refresh_detail(LbjApp* app) {
     int index = lbj_store_find(&app->store, app->detail_id);
     if(index >= 0) {
         const LbjTrain* train = &app->store.trains[index];
-        /* Glyphs come from the SD card: fetch them only when the name changes */
+        /* Names come from the SD card: fetch them only when they change */
         bool route_changed = detail->train.id != train->id ||
                              ((detail->train.flags ^ train->flags) & LbjHasRoute) ||
                              memcmp(detail->train.route, train->route, LBJ_ROUTE_BYTES) != 0;
         bool train_changed = lbj_app_train_changed(&detail->train, train);
         detail->train = *train;
         detail->position = (uint8_t)(index + 1);
-        if(route_changed) {
-            detail->route_cells =
-                (train->flags & LbjHasRoute) ?
-                    lbj_font_render_route(app->font, train->route, detail->route_glyphs) :
-                    0;
-        }
+        if(route_changed) lbj_app_find_route(app, train);
         if(train_changed) lbj_app_find_ends(app, train);
     } else {
         /* Pushed out of the list by newer trains: keep showing what was known */
@@ -412,6 +428,12 @@ static void lbj_app_log_changed(VariableItem* item) {
     variable_item_set_current_value_text(item, lbj_on_off_text[app->settings.log]);
 }
 
+static void lbj_app_names_changed(VariableItem* item) {
+    LbjApp* app = variable_item_get_context(item);
+    app->settings.english = variable_item_get_current_value_index(item) != 0;
+    variable_item_set_current_value_text(item, lbj_names_text[app->settings.english]);
+}
+
 static void lbj_app_settings_enter(void* context, uint32_t index) {
     LbjApp* app = context;
     if(index == app->timetable_index) {
@@ -446,9 +468,13 @@ static void lbj_app_build_settings(LbjApp* app) {
     variable_item_set_current_value_index(item, app->settings.log);
     variable_item_set_current_value_text(item, lbj_on_off_text[app->settings.log]);
 
+    item = variable_item_list_add(list, "Names", 2, lbj_app_names_changed, app);
+    variable_item_set_current_value_index(item, app->settings.english);
+    variable_item_set_current_value_text(item, lbj_names_text[app->settings.english]);
+
     /* One value, so no arrows: OK opens its screen */
     app->timetable_item = variable_item_list_add(list, "Timetable", 1, NULL, app);
-    app->timetable_index = 5;
+    app->timetable_index = 6;
     variable_item_list_set_enter_callback(list, lbj_app_settings_enter, app);
 }
 
@@ -463,6 +489,7 @@ static LbjApp* lbj_app_alloc(void) {
     lbj_store_init(&app->store);
     lbj_settings_load(app->storage, &app->settings);
     app->font = lbj_font_alloc(app->storage);
+    app->names = lbj_names_alloc(app->storage);
     app->log = lbj_log_alloc(app->storage, app->font);
     app->timetable = lbj_timetable_alloc(app->storage);
     app->frames = furi_message_queue_alloc(LBJ_FRAME_QUEUE, sizeof(LbjFrame));
@@ -519,6 +546,7 @@ static void lbj_app_free(LbjApp* app) {
     furi_message_queue_free(app->frames);
     lbj_timetable_free(app->timetable);
     lbj_log_free(app->log);
+    lbj_names_free(app->names);
     lbj_font_free(app->font);
 
     furi_record_close(RECORD_NOTIFICATION);

@@ -114,6 +114,11 @@ int main(void) {
     expect("2^(-1)", "0.5");
     expect("sqrt(144)", "12");
     expect("sqrt(0)", "0");
+    expect("cbrt(64)", "4");
+    expect("cbrt(-8)", "-2");
+    expect("cbrt(0)", "0");
+    expect("cbrt(0.001)", "0.1");
+    expect("cbrt(64)+cbrt(-8)", "2");
     expect("abs(-3)", "3");
     expect("20%*150", "30");
     expect("sin(30)", "0.5");
@@ -198,12 +203,60 @@ int main(void) {
     assert(smd_decode("R2R", &sv) == CalcSyntax);
     assert(smd_decode("12345", &sv) == CalcSyntax);
     sci(SciQuadratic, 1, -5, 6, 3, "1", "3", "2");
+    sci(SciQuadraticDelta, 1, -5, 6, 1, "1", 0, 0);
+    sci(SciQuadraticDelta, 1, 0, 1, 1, "-4", 0, 0);
+    sci(SciQuadraticDelta, 1, 2, 1, 1, "0", 0, 0);
+    sci(SciQuadraticVertex, 1, -4, 3, 2, "2", "-1", 0);
+    sci(SciQuadraticVertex, -1, 4, -3, 2, "2", "1", 0);
+    sci(SciQuadraticAxis, 1, -4, 0, 1, "2", 0, 0);
+    double qargs[4] = {1, -4, 3, 2};
+    ScienceResult qr;
+    assert(
+        calc_science(SciQuadraticValue, qargs, &qr) == CalcOk && qr.count == 1 &&
+        qr.value[0] == -1);
+    qargs[3] = -2;
+    assert(calc_science(SciQuadraticValue, qargs, &qr) == CalcOk && qr.value[0] == 15);
+    qargs[0] = 0;
+    for(ScienceKind k = SciQuadraticDelta; k <= SciQuadraticValue; k++)
+        assert(calc_science(k, qargs, &qr) == CalcDomain);
     sci(SciQuadratic, 1, 0, 1, 1, "-4", 0, 0);
     sci(SciQuadratic, 1, 2, 1, 3, "0", "-1", "-1");
     sci(SciQuadratic, 1, 100000000, 1, 3, "1e+16", "-1e-8", "-100000000");
     sci(SciFactorial, 5, 0, 0, 1, "120", 0, 0);
     sci(SciPower, 2, 8, 0, 1, "256", 0, 0);
     sci(SciSqrt, 144, 0, 0, 1, "12", 0, 0);
+    sci(SciCbrt, -8, 0, 0, 1, "-2", 0, 0);
+    {
+        const double inputs[][3] = {
+            {24, -56, 0}, {9, -26, 0}, {6, -7, 0}, {-3, 2, 0}, {-7, 6, 0}, {0, 0, 0}, {3, 0, 0}};
+        const char* expected[][4] = {
+            {"1296", "64", "-8", "2"},
+            {"196", "27", "-1", "2"},
+            {"20.25", "8", "-1", "1"},
+            {"0", "-1", "-2", "1"},
+            {"-3.7037037", "-3", "1", "2"},
+            {"0", "0", "0", "0"},
+            {"1", "1", "-1", "0"}};
+        for(unsigned k = 0; k < sizeof(inputs) / sizeof(inputs[0]); k++) {
+            ScienceResult cr = {0};
+            assert(calc_science(SciCardano, inputs[k], &cr) == CalcOk);
+            assert(cr.count == 4);
+            for(unsigned i = 0; i < 4; i++) {
+                char out[CALC_OUT_CAP];
+                calc_format(cr.value[i], out);
+                if(strcmp(out, expected[k][i])) {
+                    fprintf(
+                        stderr,
+                        "Cardano case %u, slot %u got %s expected %s\n",
+                        k,
+                        i,
+                        out,
+                        expected[k][i]);
+                    assert(0);
+                }
+            }
+        }
+    }
     sci(SciSin, 30, 0, 0, 1, "0.5", 0, 0);
     sci(SciCos, 60, 0, 0, 1, "0.5", 0, 0);
     sci(SciTan, 45, 0, 0, 1, "1", 0, 0);
@@ -277,5 +330,96 @@ int main(void) {
     assert(!strcmp(cf, "4.7 nF"));
     assert(cap_decode("4R7", &pf) == CalcSyntax);
     assert(cap_decode("1001", &pf) == CalcSyntax);
-    puts("PASS 180 cases");
+    lab(28, 1000, 34.342, 20, "1111.11111");
+    lab(28, 1000, -34.342, 20, "909.090909");
+    lab(28, 1000, 0, -20, "1000");
+    lab(29, 100000000, 299.792458, 0, "100.00005");
+    lab(29, 100000000, -299.792458, 0, "-99.99995");
+    lab(29, 100000000, 0, 0, "0");
+    lab(30, 299792458, 0, 0, "1");
+    lab(31, 299792458, 0, 0, "0.25");
+    lab(32, 299792458, 0, 0, "0.5");
+    lab(33, 20, 0, 0, "343.42");
+    lab(33, -10, 0, 0, "325.24");
+    double bad[3] = {1000, 400, 20};
+    assert(lab_calculate(28, bad, &r) == CalcDomain);
+    bad[1] = -400;
+    assert(lab_calculate(28, bad, &r) == CalcDomain);
+    bad[1] = 0;
+    bad[2] = 100;
+    assert(lab_calculate(28, bad, &r) == CalcDomain);
+    bad[1] = 299792458;
+    assert(lab_calculate(29, bad, &r) == CalcDomain);
+    bad[1] = -299792458;
+    assert(lab_calculate(29, bad, &r) == CalcDomain);
+    bad[0] = 0;
+    assert(lab_calculate(30, bad, &r) == CalcDomain);
+    bad[0] = -51;
+    assert(lab_calculate(33, bad, &r) == CalcDomain);
+    assert(lab_signed_input(28, 1) && lab_signed_input(28, 2));
+    assert(lab_signed_input(29, 1) && lab_signed_input(33, 0));
+    assert(!lab_signed_input(0, 0) && !lab_signed_input(28, 0));
+    assert(lab_unit_kind("v+/- [m/s]") == LabUnitSpeed);
+    assert(lab_unit_count(LabUnitSpeed) == 2);
+    assert(lab_unit_scale(LabUnitSpeed, 1, 36) == 10);
+    double received = 0, shift = 0;
+    double d1[3] = {1000, 10, 20};
+    assert(lab_doppler_details(28, d1, &received, &shift) == CalcOk);
+    assert(received > 1029.99220 && received < 1029.99221);
+    assert(shift > 29.99220 && shift < 29.99221);
+    d1[1] = -10;
+    assert(lab_doppler_details(28, d1, &received, &shift) == CalcOk && shift < 0);
+    double d2[3] = {433000000, 100, 0};
+    assert(lab_doppler_details(29, d2, &received, &shift) == CalcOk);
+    assert(shift > 144.43327 && shift < 144.43329);
+    assert(received > 433000144.43327 && received < 433000144.43329);
+    d2[1] = -100;
+    assert(lab_doppler_details(29, d2, &received, &shift) == CalcOk && shift < 0);
+    assert(lab_doppler_details(0, d2, &received, &shift) == CalcSyntax);
+    lab(34, 418.6, 6, 60, "1");
+    lab(35, 418.6, 6, 1, "1");
+    lab(36, 6, 1, 60, "418.6");
+    lab(37, 1206, 60, 60, "1");
+    lab(38, 1206, 60, 1, "1");
+    lab(39, 100, 20, 0, "2000");
+    lab(40, 1000, 3600, 0, "1000");
+    lab(41, 25, 0, 0, "2000");
+    lab(42, 25, 80, 0, "2000");
+    lab(43, 0.25, 100, 20, "500");
+    lab(44, 1000, 1000, 3600, "1");
+    double ht[3] = {0, 100, 600};
+    assert(lab_calculate(34, ht, &r) == CalcOk && r == 0);
+    assert(lab_calculate(35, ht, &r) == CalcDomain);
+    ht[0] = 100;
+    ht[1] = 0;
+    assert(lab_calculate(34, ht, &r) == CalcDomain);
+    assert(lab_calculate(37, ht, &r) == CalcDomain);
+    assert(lab_calculate(44, ht, &r) == CalcDomain);
+    ht[1] = 100;
+    ht[2] = 0;
+    assert(lab_calculate(36, ht, &r) == CalcDomain);
+    ht[0] = -1;
+    assert(lab_calculate(39, ht, &r) == CalcDomain);
+    assert(lab_unit_kind("Time [s]") == LabUnitSeconds);
+    assert(lab_unit_scale(LabUnitSeconds, 1, 1) == 60);
+    assert(lab_unit_scale(LabUnitSeconds, 2, 1) == 3600);
+    lab(45, 0.8, 0, 0, "1.66666667");
+    lab(46, 3600, 0.8, 0, "6000");
+    lab(47, 6000, 0.8, 0, "3600");
+    lab(48, 10, 0.8, 0, "6");
+    lab(49, 1, 0.8, 0, "5.99170119e+16");
+    lab(45, 0, 0, 0, "1");
+    lab(49, 1, 0, 0, "0");
+    assert(lab_unit_kind("Speed [c]") == LabUnitBeta);
+    assert(lab_unit_scale(LabUnitBeta, 1, 299792458) == 1);
+    assert(lab_unit_scale(LabUnitBeta, 2, 299792.458) == 1);
+    double rel[3] = {1, 1, 0};
+    assert(lab_calculate(45, rel, &r) == CalcDomain);
+    assert(lab_calculate(49, rel, &r) == CalcDomain);
+    rel[0] = -0.1;
+    assert(lab_calculate(45, rel, &r) == CalcDomain);
+    rel[0] = 0;
+    rel[1] = 0.8;
+    assert(lab_calculate(49, rel, &r) == CalcDomain);
+    puts("PASS calculator regression, physics and 21 thermal/unit checks + relativity");
 }

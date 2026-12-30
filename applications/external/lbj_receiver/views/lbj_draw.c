@@ -192,22 +192,64 @@ static void lbj_draw_glyphs(
     canvas_set_bitmap_mode(canvas, false);
 }
 
+#define ENDS_ARROW_WIDTH 8
+
+/* To the right, y is its middle */
+static void lbj_draw_ends_arrow(Canvas* canvas, int32_t x, int32_t y) {
+    const int32_t tip = x + ENDS_ARROW_WIDTH - 2;
+    canvas_draw_line(canvas, x, y, tip, y);
+    canvas_draw_line(canvas, tip - 2, y - 2, tip, y);
+    canvas_draw_line(canvas, tip - 2, y + 2, tip, y);
+}
+
 /* Origin -> destination. Two names of the greatest length and the arrow fill the
  * width of the screen exactly */
 static void lbj_draw_ends(Canvas* canvas, int32_t y, const LbjDetailModel* model) {
-    const int32_t arrow = SCREEN_WIDTH - 2 * LBJ_STATION_CELLS * LBJ_GLYPH_SIZE;
+    const int32_t arrow = ENDS_ARROW_WIDTH;
     int32_t names = (model->origin_cells + model->destination_cells) * LBJ_GLYPH_SIZE;
     int32_t gap = (names + arrow + 4 <= SCREEN_WIDTH) ? 2 : 0;
 
     int32_t x = 0;
     lbj_draw_glyphs(canvas, x, y, model->origin_glyphs, model->origin_cells);
     x += model->origin_cells * LBJ_GLYPH_SIZE + gap;
-    int32_t middle = y + LBJ_GLYPH_SIZE / 2;
-    canvas_draw_line(canvas, x, middle, x + arrow - 2, middle);
-    canvas_draw_line(canvas, x + arrow - 4, middle - 2, x + arrow - 2, middle);
-    canvas_draw_line(canvas, x + arrow - 4, middle + 2, x + arrow - 2, middle);
+    lbj_draw_ends_arrow(canvas, x, y + LBJ_GLYPH_SIZE / 2);
     x += arrow + gap;
     lbj_draw_glyphs(canvas, x, y, model->destination_glyphs, model->destination_cells);
+}
+
+/* The same in English, on a second line if they do not fit on one. Returns the
+ * number of lines */
+static uint8_t lbj_draw_ends_text(Canvas* canvas, const LbjDetailModel* model) {
+    const int32_t gap = 3;
+    canvas_set_font(canvas, FontSecondary);
+    int32_t x = 1 + canvas_string_width(canvas, model->origin_text) + gap;
+    int32_t width = canvas_string_width(canvas, model->destination_text);
+    if(x + ENDS_ARROW_WIDTH + gap + width <= SCREEN_WIDTH) {
+        canvas_draw_str(canvas, 1, 24, model->origin_text);
+        lbj_draw_ends_arrow(canvas, x, 20);
+        canvas_draw_str(canvas, x + ENDS_ARROW_WIDTH + gap, 24, model->destination_text);
+        return 1;
+    }
+    canvas_draw_str(canvas, 1, 22, model->origin_text);
+    lbj_draw_ends_arrow(canvas, 1, 27);
+    canvas_draw_str(canvas, 1 + ENDS_ARROW_WIDTH + gap, 30, model->destination_text);
+    return 2;
+}
+
+/* Right aligned at the top, without its last words if there is no room for them */
+static void lbj_draw_route_text(Canvas* canvas, const char* route, int32_t room) {
+    char text[LBJ_ENGLISH_SIZE];
+    snprintf(text, sizeof(text), "%s", route);
+    canvas_set_font(canvas, FontSecondary);
+    while(text[0] && canvas_string_width(canvas, text) > room) {
+        char* space = strrchr(text, ' ');
+        if(space) {
+            *space = '\0';
+        } else {
+            text[strlen(text) - 1] = '\0';
+        }
+    }
+    lbj_draw_right(canvas, SCREEN_WIDTH - 1, 10, text);
 }
 
 void lbj_draw_detail(Canvas* canvas, const LbjDetailModel* model) {
@@ -225,19 +267,33 @@ void lbj_draw_detail(Canvas* canvas, const LbjDetailModel* model) {
     int32_t name_end = COLUMN_NAME + canvas_string_width(canvas, text);
 
     /* As much of the route name as there is room for next to the train */
+    int32_t room = SCREEN_WIDTH - name_end - 3;
     uint8_t cells = model->route_cells;
-    uint8_t room = (uint8_t)((SCREEN_WIDTH - name_end - 3) / LBJ_GLYPH_SIZE);
-    if(cells > room) cells = room;
+    if(cells > room / LBJ_GLYPH_SIZE) cells = (uint8_t)(room / LBJ_GLYPH_SIZE);
+    lbj_draw_route_text(canvas, model->route_text, room);
     lbj_draw_glyphs(canvas, SCREEN_WIDTH - cells * LBJ_GLYPH_SIZE, 0, model->route_glyphs, cells);
     canvas_draw_line(canvas, 0, 13, SCREEN_WIDTH - 1, 13);
 
     /* The ends of its run take one line of text, the two lines about reception
      * become one */
-    bool ends = model->origin_cells && model->destination_cells;
-    if(ends) lbj_draw_ends(canvas, 15, model);
-    const int32_t line1 = ends ? 35 : 23;
-    const int32_t line2 = ends ? 44 : 33;
-    const int32_t line3 = ends ? 53 : 43;
+    bool ends = true;
+    int32_t line1 = 35;
+    int32_t line2 = 44;
+    int32_t line3 = 53;
+    if(model->origin_text[0] && model->destination_text[0]) {
+        if(lbj_draw_ends_text(canvas, model) == 2) {
+            line1 = 39;
+            line2 = 47;
+            line3 = 55;
+        }
+    } else if(model->origin_cells && model->destination_cells) {
+        lbj_draw_ends(canvas, 15, model);
+    } else {
+        ends = false;
+        line1 = 23;
+        line2 = 33;
+        line3 = 43;
+    }
 
     canvas_set_font(canvas, FontSecondary);
 

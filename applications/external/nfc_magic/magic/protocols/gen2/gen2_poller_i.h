@@ -18,6 +18,10 @@ extern "C" {
 #define GEN2_POLLER_MAX_BUFFER_SIZE (64U)
 #define GEN2_POLLER_MAX_FWT         (150000U)
 
+// Failed activations in a row before a card that was already found counts as removed. Each costs a
+// little over 100 ms, so a card nudged for less than two seconds goes on where it was.
+#define GEN2_POLLER_MAX_ACTIVATION_ERRORS (20U)
+
 typedef enum {
     Gen2PollerStateIdle,
     Gen2PollerStateRequestMode,
@@ -50,6 +54,8 @@ typedef struct {
     bool need_halt_before_write;
     uint16_t failed_block_count; // wipe/clone: blocks that couldn't be written
     uint8_t failed_block_bitmap[GEN2_POLLER_BLOCK_BITMAP_SIZE]; // bit N = block N not written
+    bool card_lost; // the card was removed before every block was visited
+    bool card_changed; // at least one write landed, so the keys and access bits read before may be old
 } Gen2PollerWriteContext;
 
 typedef union {
@@ -68,6 +74,7 @@ struct Gen2Poller {
 
     Gen2PollerModeContext mode_ctx;
     Gen2PollerMode mode;
+    uint8_t activation_errors; // in a row; every activation that works clears it
 
     uint8_t new_uid[NFC_MAGIC_UID_MAX_LEN]; // Write UID mode only
     uint8_t new_uid_len;

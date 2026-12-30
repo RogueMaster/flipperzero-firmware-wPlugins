@@ -18,6 +18,15 @@ void nfc_magic_scene_gen2_wipe_partial_details_on_enter(void* context) {
     nfc_magic_partial_details_append_indices(
         message, instance->gen2_partial_failed_bitmap, instance->gen2_partial_blocks_total);
 
+    uint8_t missing[GEN2_POLLER_BLOCK_BITMAP_SIZE];
+    if(!instance->gen2_poller_is_wipe_mode &&
+       nfc_magic_app_get_missing_blocks(instance, missing) > 0) {
+        if(!furi_string_empty(message)) furi_string_cat_str(message, "\n");
+        furi_string_cat_str(message, "Not in the file:\n");
+        nfc_magic_partial_details_append_indices(
+            message, missing, instance->gen2_partial_blocks_total);
+    }
+
     widget_add_text_scroll_element(widget, 0, 13, 128, 51, furi_string_get_cstr(message));
     furi_string_free(message);
 

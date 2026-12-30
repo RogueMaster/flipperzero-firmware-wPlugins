@@ -6,6 +6,7 @@
 
 #include <gui/canvas.h>
 
+#include "../lbj_names.h"
 #include "../lbj_store.h"
 #include "../lbj_timetable.h"
 
@@ -51,6 +52,10 @@ typedef struct {
     uint8_t origin_glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES];
     uint8_t destination_cells;
     uint8_t destination_glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES];
+    /* In English these take the place of the glyphs, and the cells are 0 */
+    char route_text[LBJ_ENGLISH_SIZE];
+    char origin_text[LBJ_ENGLISH_SIZE];
+    char destination_text[LBJ_ENGLISH_SIZE];
     uint32_t now;
 } LbjDetailModel;
 

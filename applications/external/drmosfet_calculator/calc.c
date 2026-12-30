@@ -536,7 +536,7 @@ static CalcStatus cardano(double p, double q, ScienceResult* result) {
     return CalcOk;
 }
 
-CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* result) {
+CalcStatus calc_science(ScienceKind kind, const double* args, ScienceResult* result) {
     if(!args || !result || kind >= SciCount) return CalcSyntax;
     result->count = 0;
     Parser p = {0, CalcOk, 0};
@@ -563,6 +563,31 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* r
         }
         result->count = 3;
         return CalcOk;
+    }
+    case SciQuadraticDelta:
+    case SciQuadraticVertex:
+    case SciQuadraticAxis:
+    case SciQuadraticValue: {
+        if(x == 0) return CalcDomain;
+        if(kind == SciQuadraticDelta)
+            v = y * y - 4 * x * z;
+        else if(kind == SciQuadraticValue) {
+            double t = args[3];
+            if(!(t <= MAX_VALUE && t >= -MAX_VALUE)) return CalcRange;
+            v = (x * t + y) * t + z;
+        } else {
+            double pvertex = (-y / x) / 2;
+            if(kind == SciQuadraticAxis)
+                v = pvertex;
+            else {
+                result->value[0] = checked(&p, pvertex);
+                result->value[1] = checked(&p, z + (y / 2) * pvertex);
+                if(p.error != CalcOk) return p.error;
+                result->count = 2;
+                return CalcOk;
+            }
+        }
+        break;
     }
     case SciCardano:
         return cardano(x, y, result);

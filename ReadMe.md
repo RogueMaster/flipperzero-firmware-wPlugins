@@ -32,6 +32,15 @@ This software is for experimental purposes only and is not meant for any illegal
 - Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-30 02:03 EST`
 - Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-30 02:03 EST`
 - Updated: [KyberWrite v0.20 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming
+- Added [Flappy Tag v1.0 (By Nartiq)](https://github.com/Nartiq/Flappy-Tag-FlipperZero-)
+- Added [LENIX NFC Data Writer v1.0.0 (By LENIX Network Solutions e.U.)](https://github.com/LenixNetwork/lenix-flipper-nfc-writer)
+- Added [AI Radar v0.1 (By T-Damer)](https://github.com/T-Damer/flipper-ai-dashboard)
+- Added [Sub-GHz Editor v1.1 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-subghz-editor)
+- Updated [Dr.MosFET Calc v3.3 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) with SD study assets, large integers, quadratic functions and relativity
+- Updated [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver/pull/4) with English and Chinese route and station names
+- Updated [NFC Magic v2.5 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328) to report card removal, return to the card menu on Back and skip missing blocks during writes
+- Updated [IR Remote v1.1 (By Red_Neb)](https://github.com/Next-Flip/Momentum-Apps/pull/83) to hide unassigned buttons
+- Corrected the [GPIO 7-Segment Output](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) app version to 1.3
 
 <a name="release"></a>
 
@@ -225,6 +234,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Fighter Jet v0.1.1 (By Erbonator3000)](https://github.com/Erbonator3000/flipper-fighter-jet) | `Games` |
 | [Five Nights at Flippers v1.3 (By sillygir1)](https://github.com/sillygir1/flipperzero-fnaf) | `Games` |
 | [Flappy Bird v1.5 (By DroomOne)](https://github.com/DroomOne/flipperzero-firmware/tree/dev/applications/flappy_bird) | `Games` |
+| [Flappy Tag v1.0 (By Nartiq)](https://github.com/Nartiq/Flappy-Tag-FlipperZero-) - Dodge pipes and unlock tags | `Games` |
 | [Flight Assault v0.4 (By evillero)](https://github.com/evillero/flight_assault) | `Games` |
 | [Flipcraft v2.8 (By apfxtech)](https://github.com/apfxtech/Flipcraft) | `Games` |
 | [Flipper Hero v1.4 (By mentoster)](https://github.com/mentoster/Flipper-hero) | `Games` |
@@ -394,6 +404,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Agent Bridge v1.0 (By nikheal25)](https://github.com/nikheal25/flipper-agent-bridge) - Monitor AI agent sessions over Bluetooth `Req: Host companion` | `Tools` |
 | [Agentic Remote USB/BT v0.28 (By Wet-wr-Labs)](https://github.com/Wet-wr-Labs/claupper) | `Bluetooth`, `USB` |
 | [AI Composer v1.0 (By TheProductAgency)](https://github.com/TheProductAgency/flipper-ai-composer) - Generates original melodies | `Media` |
+| [AI Radar v0.1 (By T-Damer)](https://github.com/T-Damer/flipper-ai-dashboard) - AI usage dashboard `Req: Companion bridge or usage.txt` | `Tools` |
 | [Air Level v1.0 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/vgm/air_level) - Motion-sensor spirit level `Req: Video Game Module By Flipper Devices` | `Tools` |
 | [AirRounds v0.4 (By pavelzaitsau)](https://github.com/pavelzaitsau/airrounds) - Passive Wi-Fi diagnostics `Req: ESP32-S2 WiFi DevBoard with AirRounds Firmware` | `GPIO/ESP32` |
 | [Air Stats v1.0 (By thevan4)](https://github.com/thevan4/flipper-air-stats) `Req: Compatible CO₂ or climate sensor` [Supported sensors](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/applications/external/air_stats/README.md) | `GPIO` |
@@ -549,7 +560,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Distance Sensor v1.2 (By privet971)](https://github.com/privet971/FlipperZeroApps/tree/main/usping) `Req: Parallax (3 wires) SKU 28015` | `GPIO/Sensors` |
 | [Doc Viewer Lite v0.1 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/docviewlite) | `Tools` |
 | [Dooya Remote v1.2 (By Lechnio)](https://github.com/Lechnio/Dooya-Remote) | `Sub-GHz` |
-| [Dr.MosFET Calc v2.5 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) - Scientific and electronics calculator | `Tools` |
+| [Dr.MosFET Calc v3.3 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) - Scientific and electronics calculator | `Tools` |
 | [DrMosfetCan v1.1 (By Dr Mosfet)](https://github.com/kamylwnb/DrMosfetCan) - GVRET USB-CAN bridge `Req: MCP2515 with 16 MHz oscillator and CAN transceiver` | `GPIO` |
 | [DroidBeacon v0.1 (By spandox2)](https://github.com/spandox2/droidbeacon) - Droid Depot beacon emulator | `Bluetooth` |
 | [DropDetect Live v0.1 (By TheRealLuro)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) `Req: ICM42688P IMU` | `Tools` |
@@ -793,12 +804,13 @@ This software is for experimental purposes only and is not meant for any illegal
 | [LaserCat v1.1 (By DroWez)](https://github.com/DroWez/LaserCat) - External laser pointer control | `GPIO` |
 | [Lasko 2519 Timer v1.0 (By LN4CY)](https://github.com/LN4CY/lasko-2519-timer) | `Infrared` |
 | [LD2410 Human Detector v1.0 (By sistemasorp)](https://github.com/sistemasorp/flipper-ld2410_human_detector) `Req: HLK-LD2410 radar module` | `GPIO` |
-| [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver) - Receive-only China Railway LBJ train approach warnings | `Sub-GHz` |
+| [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver) - Receive-only China Railway LBJ warnings with English or Chinese names | `Sub-GHz` |
 | [LED Blinker v1.0 (By Cupprum)](https://github.com/Cupprum/Blinker) | `Tools` |
 | [LED Pulsator (By leedave)](https://github.com/leedave/Leeds-Flipper-Zero-Applications) | `Tools` |
 | [LED Remote v1.0 (By AugustinKrb)](https://github.com/AugustinKrb/flipper-led-remote) | `Infrared` |
 | [LED Ring & Matrix Studio v0.1 (By xfwluna)](https://github.com/xfwluna/led_ring_matrix_studio) `Req: WS2812B / SK6812 NeoPixel` | `GPIO` |
 | [LEGO Dimensions Toy Pad v0.5 (By SegerEnd)](https://github.com/SegerEnd/Flipper-Zero-LD-Toypad-Emulator) | `USB` |
+| [LENIX NFC Data Writer v1.0.0 (By LENIX Network Solutions e.U.)](https://github.com/LenixNetwork/lenix-flipper-nfc-writer) - Back up, compare and write ICODE SLIX-L data | `NFC` |
 | [Letter Beacon v1.0 (By nmrr)](https://github.com/nmrr/flipperzero-rfidbeacon) - RFID/NFC Morse code beacon | `RFID` |
 | [LG AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [LGT ISP (SWD) v0.7 (By mkrasem / SimonE)](https://github.com/mkrasem/flipper_lgt_isp) `Req: LGT8F328P` | `GPIO` |
@@ -1093,6 +1105,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Sub Analyzer v1.0 (By RocketGod)](https://github.com/RocketGod-git/Flipper-Zero-SUB-Analyzer) | `Sub-GHz` |
 | [Sub Duplicate Finder v1.3.2 (By Endika)](https://github.com/Endika/flipper-sub-dup) | `Sub-GHz` |
 | [Sub-GHz Bruteforcer v4.3 (By Ganapati/xMasterX/derskythe)](https://github.com/derskythe/flipperzero-subbrute/tree/master) | `Sub-GHz` |
+| [Sub-GHz Editor v1.1 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-subghz-editor) - Edit saved frequencies and keys | `Sub-GHz` |
 | [Sub-GHz Jammer Detect v1.0 (By barkandbite)](https://github.com/barkandbite/flipper_suite) | `Sub-GHz` |
 | [Sub-GHz Keystore Decryptor v1.1 (By Lechnio)](https://github.com/Lechnio/KeeLoq-Keystore-Decryptor) | `Sub-GHz` |
 | [Sub-GHz Playlist Creator v0.2 (By coolerUA)](https://github.com/coolerUA/Sub-Ghz-Playlist-Creator) | `Sub-GHz` |

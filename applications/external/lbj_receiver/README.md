@@ -41,11 +41,12 @@ and good codewords), which tell a dead receiver from a quiet line.
 | Left | settings |
 | Back | leave the app |
 
-**Details** – train and route name (in Chinese), direction, speed, kilometre
+**Details** – train and route name, direction, speed, kilometre
 mark, locomotive type and road number, position in degrees, signal strength,
 how often and since when the train was heard. Up / Down step through the trains,
 Back returns to the list. For a passenger train found in the timetable a line
-with its origin and destination (in Chinese) is added; see [Timetable](#timetable).
+with its origin and destination is added; see [Timetable](#timetable). The names
+are in Chinese or English, as set; see [Names in English](#names-in-english).
 
 **Settings**
 
@@ -56,6 +57,7 @@ with its origin and destination (in Chinese) is added; see [Timetable](#timetabl
 | Sound | on / off | one beep for a new down train, two for an up train |
 | Vibro | on / off | |
 | Log to SD | on / off | |
+| Names | Chinese (default), English | route and station names on the details screen; the log always has the Chinese route name |
 | Timetable | date of the data | OK shows the QR code of the page that updates it |
 
 A new train lights the display and blinks green; every further message blinks
@@ -84,6 +86,17 @@ The table is made by `tools/make_timetable.py` from an open dataset;
 `tools/extra_trains.csv` adds the numbers that dataset lacks, looked up on 12306
 at the end of December 2026. The page is in `web/`;
 `tools/publish_page.sh` builds its table and publishes both on GitHub Pages.
+
+## Names in English
+
+With Names set to English the stations read `Beijing West` or `Harbin`, the
+routes `Jingcheng Line` or `Chongqing Hub`. `tools/names_en.csv` lists every end
+station of the timetable: pinyin as 12306 spells it, the direction in English,
+and the usual English spelling where there is one (Urumqi, Lhasa). Anything not
+on the list, which is nearly every route, is spelled in pinyin character by
+character; a character with several readings can come out wrong there, and one
+that was not received shows as `?`. To correct a name, change the list and run
+`tools/make_names.py`.
 
 ## Log
 
@@ -133,7 +146,7 @@ made from Fusion Pixel Font with `tools/make_font.py`.
   transmissions, bit errors up to what the code can repair, lost codewords,
   cut-off transmissions; an hour of pure noise must give no train.
 - `make -C test render` draws the screens with the firmware's fonts into
-  `test/build/screens/*.png` and runs the font file, timetable and log code. The layout
+  `test/build/screens/*.png` and runs the font file, names, timetable and log code. The layout
   of every screen was checked by eye in these pictures.
 - `sync_test.mjs` runs the companion page's connection code against a pretended
   Flipper over USB and Bluetooth, with the official message definitions.
@@ -155,9 +168,10 @@ made from Fusion Pixel Font with `tools/make_font.py`.
   class letter (C, D and one V); 18 of these are in the timetable of those days.
   The V train shows that locomotives send the letters of the renumbering of
   November 2026.
-- Not tested yet: the timetable screen and lookup on the device, whether
-  locomotives also send the numbers of the second renumbering of 28 December
-  2026, and the companion page with a real Flipper.
+- Version 0.2 runs on the device, so far without a signal to receive.
+- Not tested yet: names in English on the device, 0.2 beside a railway line, whether locomotives also send the
+  numbers of the second renumbering of 28 December 2026, and the companion page
+  with a real Flipper.
 - Not tested: the 102 and 270 kHz bandwidths, the frequency trim, an external
   CC1101 module, and how far the reception reaches with a clear view of the
   line.
@@ -178,7 +192,8 @@ left by some.
 
 Sources: `protocol/pocsag.c` (bit recovery, sync, BCH(31,21) with two-bit
 repair), `protocol/lbj.c` (messages), `lbj_store.c` (train list), `lbj_radio.c`
-(CC1101), `lbj_timetable.c` (origin and destination), `views/` (screens).
+(CC1101), `lbj_timetable.c` (origin and destination), `lbj_names.c` (names in English),
+`views/` (screens).
 
 ## Licence and credits
 
@@ -199,6 +214,8 @@ GPL-3.0, see `LICENSE`.
 - Route and station names are drawn with
   [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font), SIL Open
   Font License 1.1 (`files/gb2312_12.OFL.txt`).
+- The pinyin in `files/names_en.bin` comes from
+  [pypinyin](https://github.com/mozillazg/python-pinyin) (MIT).
 
 Radio rules differ between countries; check what applies to you before
 listening to railway channels.

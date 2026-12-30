@@ -89,6 +89,16 @@ void nfc_magic_scene_wrong_card_on_enter(void* context) {
             widget, 1, 17, AlignLeft, AlignTop, FontSecondary, furi_string_get_cstr(message));
 
         furi_string_free(message);
+    } else if(!instance->write_uid_mode && nfc_magic_app_is_source_empty(instance)) {
+        widget_add_string_element(widget, 1, 4, AlignLeft, AlignTop, FontPrimary, "Empty File");
+        widget_add_string_multiline_element(
+            widget,
+            1,
+            17,
+            AlignLeft,
+            AlignTop,
+            FontSecondary,
+            "This file has only a UID,\nno blocks. There is\nnothing to write.");
     } else {
         widget_add_icon_element(widget, 73, 17, &I_DolphinCommon_56x48);
         widget_add_string_element(

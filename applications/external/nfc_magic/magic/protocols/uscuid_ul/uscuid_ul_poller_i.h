@@ -88,6 +88,8 @@ struct UscuidUlPoller {
     // and its bit set here, never aborts (reported as a Partial result).
     uint16_t failed_count;
     uint8_t failed_bitmap[USCUID_UL_FAILED_BITMAP_SIZE];
+    uint8_t activation_errors; // direct engine: in a row; every activation that works clears it
+    bool card_lost;
 
     // Optional PWD-AUTH (direct engine only). authed clears on each (re-)activation so we
     // re-auth after a reset; auth_ever_ok gates the no-retry rule (a wrong initial password

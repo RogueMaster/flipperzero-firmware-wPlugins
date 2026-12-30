@@ -90,7 +90,8 @@ static bool readback_matches(KyberApp* app) {
     uint8_t expected[5];
     if(!kyber_em4100_id(kyber_crystal_addr5(crystal), crystal->addr6, expected)) return false;
 
-    size_t id_size = protocol_dict_get_data_size(app->protocol_dict, (size_t)app->detected_protocol);
+    size_t id_size =
+        protocol_dict_get_data_size(app->protocol_dict, (size_t)app->detected_protocol);
     if(id_size < 5) return false;
 
     uint8_t id[5];
@@ -103,7 +104,8 @@ static bool readback_matches(KyberApp* app) {
 
 // Runs on the worker thread. The read mode is still active here, so this
 // only records the protocol and wakes the GUI thread.
-static void write_read_callback(LFRFIDWorkerReadResult result, ProtocolId protocol, void* context) {
+static void
+    write_read_callback(LFRFIDWorkerReadResult result, ProtocolId protocol, void* context) {
     furi_assert(context);
     KyberApp* app = context;
     if(result != LFRFIDWorkerReadDone) return;
@@ -121,8 +123,8 @@ static void start_listen(KyberApp* app) {
 }
 
 static FuriTimer* write_timer(KyberApp* app) {
-    return (FuriTimer*)(uintptr_t)scene_manager_get_scene_state(
-        app->scene_manager, KyberSceneWriting);
+    return (
+        FuriTimer*)(uintptr_t)scene_manager_get_scene_state(app->scene_manager, KyberSceneWriting);
 }
 
 // One shot, so the status line is on screen before em4305_write blocks the

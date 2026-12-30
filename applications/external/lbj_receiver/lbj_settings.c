@@ -18,6 +18,7 @@ void lbj_settings_load(Storage* storage, LbjSettings* settings) {
         .sound = true,
         .vibro = true,
         .log = true,
+        .english = false,
     };
 
     FlipperFormat* file = flipper_format_file_alloc(storage);
@@ -42,6 +43,7 @@ void lbj_settings_load(Storage* storage, LbjSettings* settings) {
         flipper_format_read_bool(file, "Sound", &settings->sound, 1);
         flipper_format_read_bool(file, "Vibro", &settings->vibro, 1);
         flipper_format_read_bool(file, "Log", &settings->log, 1);
+        flipper_format_read_bool(file, "English", &settings->english, 1);
     } while(false);
     furi_string_free(file_type);
     flipper_format_free(file);
@@ -60,6 +62,7 @@ bool lbj_settings_save(Storage* storage, const LbjSettings* settings) {
         if(!flipper_format_write_bool(file, "Sound", &settings->sound, 1)) break;
         if(!flipper_format_write_bool(file, "Vibro", &settings->vibro, 1)) break;
         if(!flipper_format_write_bool(file, "Log", &settings->log, 1)) break;
+        if(!flipper_format_write_bool(file, "English", &settings->english, 1)) break;
         ok = true;
     } while(false);
     flipper_format_free(file);

@@ -32,6 +32,8 @@ void nfc_magic_scene_write_fail_on_enter(void* context) {
         text = "No found key\nmay write\nblock 0";
     } else if(reason == NfcMagicWriteFailReasonUidWrongCard) {
         text = "Not the card\nthat was\nscanned";
+    } else if(reason == NfcMagicWriteFailReasonCardLost) {
+        text = "Card removed.\nNothing was\nwritten";
     }
     widget_add_string_multiline_element(widget, 0, 13, AlignLeft, AlignTop, FontSecondary, text);
 
@@ -50,13 +52,14 @@ bool nfc_magic_scene_write_fail_on_event(void* context, SceneManagerEvent event)
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == GuiButtonTypeLeft) {
-            consumed = scene_manager_previous_scene(instance->scene_manager);
+            consumed = nfc_magic_app_retry(instance);
         } else if(event.event == GuiButtonTypeRight) {
             consumed = scene_manager_search_and_switch_to_previous_scene(
                 instance->scene_manager, NfcMagicSceneStart);
         }
     } else if(event.type == SceneManagerEventTypeBack) {
-        consumed = scene_manager_previous_scene(instance->scene_manager);
+        nfc_magic_app_switch_to_card_menu(instance);
+        consumed = true;
     }
     return consumed;
 }

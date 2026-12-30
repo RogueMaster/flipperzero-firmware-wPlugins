@@ -78,6 +78,7 @@ typedef struct {
 typedef struct {
     uint16_t pages_written; // pages successfully written before the failure
     uint16_t pages_total; // pages that were to be written
+    bool card_lost; // the card was removed
 } UscuidUlPollerEventDataFail;
 
 // Soft-failure result: some pages were written and one or more were not. failed_bitmap lists the
@@ -89,6 +90,7 @@ typedef struct {
     uint16_t pages_total; // pages that were to be written
     uint16_t failed_count; // number of pages that didn't take
     uint8_t failed_bitmap[USCUID_UL_FAILED_BITMAP_SIZE]; // bit N set = page N failed
+    bool card_lost; // the card was removed; the pages it never got to are counted as failed
 } UscuidUlPollerEventDataPartial;
 
 typedef union {

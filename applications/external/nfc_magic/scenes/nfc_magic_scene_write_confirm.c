@@ -22,9 +22,9 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
     const bool iso15693_write_uid = iso15693 &&
                                     instance->iso15693_mode == NfcMagicIso15693ModeWriteUid;
 
-    // ISO15693 Write UID is the one variant whose body is computed rather than constant. The widget
-    // takes a copy of the string it is given, so this is freed before the view switch.
-    FuriString* uid_str = furi_string_alloc();
+    // For the two variants whose body is computed rather than constant. The widget takes a copy of the
+    // string it is given, so this is freed before the view switch.
+    FuriString* body = furi_string_alloc();
 
     const char* title = instance->uscuid_ul_is_wipe_mode ? "Wipe card?" : "Risky operation";
     const char* confirm_label = "Continue";
@@ -36,12 +36,12 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
         // so show the UID compactly (two 4-byte groups) on one line. Keep the whole box to 3 short
         // lines (UID + 2 warning): a 4th line gets squashed into the ~38px the buttons leave below
         // the title.
-        iso15693_info_cat_uid(uid_str, instance->iso15693_target_uid, Iso15693UidFormatGrouped);
-        furi_string_cat_str(uid_str, "\nOnly magic ISO15693\ntags accept this.");
+        iso15693_info_cat_uid(body, instance->iso15693_target_uid, Iso15693UidFormatGrouped);
+        furi_string_cat_str(body, "\nOnly magic ISO15693\ntags accept this.");
         title = "Write UID?";
         confirm_label = "Write";
         text_height = 38;
-        text = furi_string_get_cstr(uid_str);
+        text = furi_string_get_cstr(body);
     } else if(iso15693_wipe) {
         // "Every" is literal: 56/57/62/63 are cleared too, because on a gen2 card they are ordinary
         // user data and sparing them would leave data behind on the common card. On gen1 those same
@@ -79,6 +79,14 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
             "Zeroes every block, including\ngen1 magic 56/57/62/63.\nThis can \e#brick\e# a gen3 card!";
     } else if(instance->uscuid_ul_is_wipe_mode) {
         text = "Blank factory dump: config &\npassword cleared, UID zeroed.";
+    } else if(nfc_magic_app_get_missing_blocks(instance, NULL) > 0) {
+        furi_string_printf(
+            body,
+            "The file has no data for\n%u blocks. They keep what\nthe card has now.",
+            nfc_magic_app_get_missing_blocks(instance, NULL));
+        title = "Incomplete file";
+        text_height = 38;
+        text = furi_string_get_cstr(body);
     } else {
         text =
             "Writing to this card will change manufacturer block. On some cards it may not be rewritten";
@@ -95,7 +103,7 @@ void nfc_magic_scene_write_confirm_on_enter(void* context) {
     widget_add_button_element(
         widget, GuiButtonTypeLeft, "Back", nfc_magic_scene_write_confirm_widget_callback, instance);
 
-    furi_string_free(uid_str);
+    furi_string_free(body);
 
     // Setup and start worker
     view_dispatcher_switch_to_view(instance->view_dispatcher, NfcMagicAppViewWidget);

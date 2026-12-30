@@ -9,6 +9,11 @@
 #define TAG                               "USCUID_UL_POLLER"
 #define USCUID_UL_POLLER_THREAD_FLAG_DONE (1U << 0)
 
+// Failed activations in a row before a card that was already found counts as removed. A failed page
+// resets the card on purpose, to revive a tag that went mute after a NAK, and such a tag activates
+// again within a try or two, which clears the count. Each costs a little over 100 ms.
+#define USCUID_UL_POLLER_MAX_ACTIVATION_ERRORS (20U)
+
 typedef NfcCommand (*UscuidUlPollerStateHandler)(UscuidUlPoller* instance);
 
 // Backdoor wakeups, probed in order; whichever ACKs is recorded.
@@ -388,6 +393,19 @@ static NfcCommand uscuid_ul_poller_request_data_handler(UscuidUlPoller* instance
     return command;
 }
 
+// Ends the run early: every page not attempted yet counts as failed, so the report's
+// written + failed_count == pages_total.
+static void uscuid_ul_poller_give_up(UscuidUlPoller* instance) {
+    for(; instance->write_index < instance->pages_total; instance->write_index++) {
+        const uint8_t page = uscuid_ul_poller_page_for_index(
+            instance->mode, instance->write_index, instance->pages_total);
+        instance->failed_bitmap[page >> 3] |= (uint8_t)(1u << (page & 7u));
+        instance->failed_count++;
+    }
+    instance->state = (instance->written > 0) ? UscuidUlPollerStatePartial :
+                                                UscuidUlPollerStateFail;
+}
+
 static NfcCommand uscuid_ul_poller_write_handler(UscuidUlPoller* instance) {
     if(instance->write_index >= instance->pages_total) {
         if(instance->failed_count == 0) {
@@ -417,19 +435,9 @@ static NfcCommand uscuid_ul_poller_write_handler(UscuidUlPoller* instance) {
             return NfcCommandContinue;
         } else {
             // A re-auth with the already-accepted password failed (transient RF glitch). Don't
-            // loop; finalize with whatever already landed. Count the not-yet-attempted pages as
-            // failed too, so the Partial report's written + failed_count == pages_total.
+            // loop; finalize with whatever already landed.
             FURI_LOG_E(TAG, "Re-auth failed (err %d, written %u)", auth_error, instance->written);
-            for(uint16_t i = instance->write_index; i < instance->pages_total; i++) {
-                uint8_t p =
-                    uscuid_ul_poller_page_for_index(instance->mode, i, instance->pages_total);
-                if(!(instance->failed_bitmap[p >> 3] & (uint8_t)(1u << (p & 7u)))) {
-                    instance->failed_bitmap[p >> 3] |= (uint8_t)(1u << (p & 7u));
-                    instance->failed_count++;
-                }
-            }
-            instance->state = (instance->written > 0) ? UscuidUlPollerStatePartial :
-                                                        UscuidUlPollerStateFail;
+            uscuid_ul_poller_give_up(instance);
             return NfcCommandContinue;
         }
     }
@@ -477,6 +485,7 @@ static NfcCommand uscuid_ul_poller_partial_handler(UscuidUlPoller* instance) {
     instance->event_data.partial.pages_written = instance->written;
     instance->event_data.partial.pages_total = instance->pages_total;
     instance->event_data.partial.failed_count = instance->failed_count;
+    instance->event_data.partial.card_lost = instance->card_lost;
     memcpy(
         instance->event_data.partial.failed_bitmap,
         instance->failed_bitmap,
@@ -497,6 +506,7 @@ static NfcCommand uscuid_ul_poller_fail_handler(UscuidUlPoller* instance) {
     instance->event.type = UscuidUlPollerEventTypeFail;
     instance->event_data.fail.pages_written = instance->written;
     instance->event_data.fail.pages_total = instance->pages_total;
+    instance->event_data.fail.card_lost = instance->card_lost;
     NfcCommand command = instance->callback(instance->event, instance->context);
     instance->state = UscuidUlPollerStateIdle;
     return command;
@@ -530,6 +540,33 @@ static NfcCommand uscuid_ul_poller_run(NfcEvent event, void* context) {
     return command;
 }
 
+// Direct engine only: the backdoor one polls whether or not a card is there, so its writes fail by
+// themselves. Here a card removed mid-run fails one page, asks for a reset and never activates again.
+static NfcCommand uscuid_ul_poller_activation_error(UscuidUlPoller* instance) {
+    switch(instance->state) {
+    case UscuidUlPollerStateWrite:
+        // With every page attempted, the handler below only picks the outcome.
+        if(instance->write_index < instance->pages_total) {
+            if(++instance->activation_errors < USCUID_UL_POLLER_MAX_ACTIVATION_ERRORS) break;
+            FURI_LOG_E(TAG, "Card removed before page index %u", instance->write_index);
+            instance->card_lost = true;
+            uscuid_ul_poller_give_up(instance);
+        }
+        return uscuid_ul_poller_state_handlers[instance->state](instance);
+    case UscuidUlPollerStateSuccess:
+    case UscuidUlPollerStatePartial:
+    case UscuidUlPollerStateFail:
+    case UscuidUlPollerStateAuthFailed:
+        // Only the report is left, and that needs no card.
+        return uscuid_ul_poller_state_handlers[instance->state](instance);
+    default:
+        // Idle waits for the first card for as long as it takes.
+        break;
+    }
+
+    return NfcCommandContinue;
+}
+
 // Direct-engine run loop: driven by the iso3 poller, which handles normal activation.
 static NfcCommand uscuid_ul_poller_iso3_run(NfcGenericEvent event, void* context) {
     furi_assert(context);
@@ -542,7 +579,10 @@ static NfcCommand uscuid_ul_poller_iso3_run(NfcGenericEvent event, void* context
     NfcCommand command = NfcCommandContinue;
 
     if(iso3_event->type == Iso14443_3aPollerEventTypeReady) {
+        instance->activation_errors = 0;
         command = uscuid_ul_poller_state_handlers[instance->state](instance);
+    } else if(iso3_event->type == Iso14443_3aPollerEventTypeError) {
+        command = uscuid_ul_poller_activation_error(instance);
     }
 
     if(instance->session_state == UscuidUlPollerSessionStateStopRequest) {
@@ -562,6 +602,8 @@ void uscuid_ul_poller_start(
     instance->callback = callback;
     instance->context = context;
     instance->state = UscuidUlPollerStateIdle;
+    instance->activation_errors = 0;
+    instance->card_lost = false;
     instance->session_state = UscuidUlPollerSessionStateStarted;
 
     if(uscuid_ul_is_direct(instance)) {

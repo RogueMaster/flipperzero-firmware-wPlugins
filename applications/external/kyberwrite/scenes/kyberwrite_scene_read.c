@@ -8,14 +8,13 @@
 // notification_message() on Flipper is synchronous for LED messages,
 // but keeping them static is safest.
 
-static NotificationMessage s_msg_r = { .type = NotificationMessageTypeLedRed };
-static NotificationMessage s_msg_g = { .type = NotificationMessageTypeLedGreen };
-static NotificationMessage s_msg_b = { .type = NotificationMessageTypeLedBlue };
+static NotificationMessage s_msg_r = {.type = NotificationMessageTypeLedRed};
+static NotificationMessage s_msg_g = {.type = NotificationMessageTypeLedGreen};
+static NotificationMessage s_msg_b = {.type = NotificationMessageTypeLedBlue};
 // message_do_not_reset prevents the notification service from zeroing all
 // LED channels after the sequence finishes.
-static const NotificationMessage* s_rgb_seq[] = {
-    &s_msg_r, &s_msg_g, &s_msg_b, &message_do_not_reset, NULL
-};
+static const NotificationMessage* s_rgb_seq[] =
+    {&s_msg_r, &s_msg_g, &s_msg_b, &message_do_not_reset, NULL};
 
 static void set_rgb_led(KyberApp* app, uint8_t r, uint8_t g, uint8_t b) {
     s_msg_r.data.led.value = r;
@@ -63,7 +62,8 @@ static void kyber_split_name(
 
     const char* open = strchr(name, '(');
     size_t color_len = open ? (size_t)(open - name) : strlen(name);
-    while(color_len > 0 && name[color_len - 1] == ' ') color_len--;
+    while(color_len > 0 && name[color_len - 1] == ' ')
+        color_len--;
     if(color_len >= color_size) color_len = color_size - 1;
     memcpy(color, name, color_len);
     color[color_len] = '\0';
@@ -416,7 +416,8 @@ static bool kyber_demod_em4100(uint32_t* addr6) {
             half_count = 0;
         }
         uint8_t level = s_pulses[pulse].high ? 1 : 0;
-        for(uint8_t h = 0; h < n; h++) s_halves[half_count++] = level;
+        for(uint8_t h = 0; h < n; h++)
+            s_halves[half_count++] = level;
     }
     return kyber_em4100_halves(half_count, addr6);
 }
@@ -431,13 +432,13 @@ static void kyber_capture_reset(void) {
 
 // Proxmark waits this long after SendForward, inside the 586 us pause,
 // and only then samples. 6000 samples at the 125 kHz carrier is 48 ms.
-#define KYBER_REPLY_WAIT_US  250
-#define KYBER_LISTEN_MS      80
-#define KYBER_RETRY_GAP_MS   5
+#define KYBER_REPLY_WAIT_US 250
+#define KYBER_LISTEN_MS     80
+#define KYBER_RETRY_GAP_MS  5
 // One EM4100 frame is about 32 ms. This covers a frame that starts mid-listen.
-#define KYBER_BROADCAST_MS 60
+#define KYBER_BROADCAST_MS  60
 // Silence this many broadcasts in a row means the crystal left the field.
-#define KYBER_SILENT_LIMIT 16
+#define KYBER_SILENT_LIMIT  16
 
 // Cleared when the read scene is left, so a listen on the worker thread
 // can end without waiting out the whole window.
@@ -498,8 +499,10 @@ static void kyber_count_shape(uint16_t* real, uint16_t* tiny) {
     uint16_t total = s_pulse_count;
     for(uint16_t i = 0; i < total; i++) {
         uint16_t us = s_pulses[i].us;
-        if(us >= 160 && us <= 1400) real_n++;
-        else if(us < 160) tiny_n++;
+        if(us >= 160 && us <= 1400)
+            real_n++;
+        else if(us < 160)
+            tiny_n++;
     }
     *real = real_n;
     *tiny = tiny_n;
@@ -747,10 +750,12 @@ static void kyber_copy_str(char* out, size_t size, const char* text) {
 static void kyber_label_line(char* out, size_t size, const char* prefix, const char* voice) {
     kyber_copy_str(out, size, prefix);
     size_t n = 0;
-    while(out[n]) n++;
+    while(out[n])
+        n++;
     size_t i = 0;
     if(!voice) voice = "";
-    while(voice[i] && (n + 1) < size) out[n++] = voice[i++];
+    while(voice[i] && (n + 1) < size)
+        out[n++] = voice[i++];
     out[n] = '\0';
 }
 
@@ -804,8 +809,10 @@ static void show_live(KyberApp* app) {
     show_line(app->read_widget, 34, s1_font, s1_line);
     show_line(app->read_widget, 52, s2_font, s2_line);
 
-    if(color_index >= 0) set_crystal_led(app, color_index);
-    else clear_led(app);
+    if(color_index >= 0)
+        set_crystal_led(app, color_index);
+    else
+        clear_led(app);
 }
 
 static void show_rejected(KyberApp* app) {
@@ -831,7 +838,8 @@ static LFRFIDWriteRequest s_live_request;
 static void kyber_wait_worker_idle(KyberApp* app) {
     s_read_alive = false;
     lfrfid_worker_stop(app->rfid_worker);
-    for(uint8_t i = 0; i < 100 && s_live_busy; i++) furi_delay_ms(10);
+    for(uint8_t i = 0; i < 100 && s_live_busy; i++)
+        furi_delay_ms(10);
     furi_delay_ms(30);
 }
 
@@ -847,8 +855,7 @@ static void read_callback(LFRFIDWorkerReadResult result, ProtocolId protocol, vo
 
         memset(&s_live_request, 0, sizeof(s_live_request));
         s_live_request.write_type = LFRFIDWriteTypeEM4305;
-        if(protocol_dict_get_write_data(
-               app->protocol_dict, (size_t)protocol, &s_live_request)) {
+        if(protocol_dict_get_write_data(app->protocol_dict, (size_t)protocol, &s_live_request)) {
             KyberLiveView view;
             kyber_view_clear(&view);
             view.present = true;

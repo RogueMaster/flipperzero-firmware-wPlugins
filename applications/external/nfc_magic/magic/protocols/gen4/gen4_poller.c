@@ -339,7 +339,12 @@ static NfcCommand gen4_poller_write_mf_classic(Gen4Poller* instance) {
                 break;
             }
         }
-        if(instance->current_block < instance->total_blocks) {
+        if(instance->current_block < instance->total_blocks &&
+           !mf_classic_is_block_read(mfc_data, instance->current_block)) {
+            // A block the dump lacks is all zeros here, and a sector trailer of zeros has invalid
+            // access bits: writing it would take the sector away from every reader. Leave it alone.
+            FURI_LOG_D(TAG, "Block %d not in the dump, skipping", instance->current_block);
+        } else if(instance->current_block < instance->total_blocks) {
             FURI_LOG_D(TAG, "Writing block %d", instance->current_block);
             Gen4PollerError error = gen4_poller_write_block(
                 instance,
