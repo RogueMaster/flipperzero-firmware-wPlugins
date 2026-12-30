@@ -32,15 +32,16 @@ This software is for experimental purposes only and is not meant for any illegal
 - Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-30 02:03 EST`
 - Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-30 02:03 EST`
 - Updated: [KyberWrite v0.20 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming
-- Added [Flappy Tag v1.0 (By Nartiq)](https://github.com/Nartiq/Flappy-Tag-FlipperZero-)
-- Added [LENIX NFC Data Writer v1.0.0 (By LENIX Network Solutions e.U.)](https://github.com/LenixNetwork/lenix-flipper-nfc-writer)
-- Added [AI Radar v0.1 (By T-Damer)](https://github.com/T-Damer/flipper-ai-dashboard)
-- Added [Sub-GHz Editor v1.1 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-subghz-editor)
-- Updated [Dr.MosFET Calc v3.3 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) with SD study assets, large integers, quadratic functions and relativity
-- Updated [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver/pull/4) with English and Chinese route and station names
-- Updated [IR Remote v1.1 (By Red_Neb)](https://github.com/Next-Flip/Momentum-Apps/pull/83) to hide unassigned buttons
+- Added: [Flappy Tag v1.0 (By Nartiq)](https://github.com/Nartiq/Flappy-Tag-FlipperZero-)
+- Added: [LENIX NFC Data Writer v1.0.0 (By LENIX Network Solutions e.U.)](https://github.com/LenixNetwork/lenix-flipper-nfc-writer)
+- Added: [AI Radar v0.1 (By T-Damer)](https://github.com/T-Damer/flipper-ai-dashboard)
+- Added: [Sub-GHz Editor v1.1 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-subghz-editor)
+- Updated: [Dr.MosFET Calc v3.3 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) with SD study assets, large integers, quadratic functions and relativity
+- Updated: [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver/pull/4) with English and Chinese route and station names
+- Updated: [IR Remote v1.1 (By Red_Neb)](https://github.com/Next-Flip/Momentum-Apps/pull/83) to hide unassigned buttons
 - Corrected the [GPIO 7-Segment Output](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio) app version to 1.3
-- Updated [NFC Magic v2.6 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328)
+- Updated: [NFC Magic v2.6 (By mishamyte)](https://github.com/xMasterX/all-the-plugins/pull/328)
+- Updated: [Zero Buster v1.1 (By DonJulve)](https://github.com/DonJulve/Zero_Buster)
 
 <a name="release"></a>
 

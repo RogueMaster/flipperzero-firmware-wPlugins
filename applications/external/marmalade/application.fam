@@ -4,7 +4,6 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="marmalade_app",
     stack_size=2 * 1024,
-    fap_icon_assets="assets",
     fap_icon="icons/marmalade_icon.png",
     fap_category="Sub-GHz",
     fap_author="RocketGod-git",
