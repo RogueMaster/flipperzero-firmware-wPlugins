@@ -1,0 +1,15 @@
+App(
+    appid="sd_health",
+    name="SD Card Health",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sd_health_app",
+    stack_size=6 * 1024,
+    fap_icon="sd_health.png",
+    fap_icon_assets="images",
+    sources=["*.c", "lib/qrcodegen/*.c"],
+    fap_category="Tools",
+    fap_author="NoFussIT",
+    fap_weburl="https://github.com/NoFussIT/sd_health",
+    fap_version="1.0",
+    fap_description="Check your SD card: fake test, space, broken apps, speed, health score and history. Share by QR or NFC.",
+)

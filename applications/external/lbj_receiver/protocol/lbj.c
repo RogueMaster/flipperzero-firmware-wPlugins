@@ -87,7 +87,8 @@ static void lbj_parse_train(const uint8_t* info, LbjFrame* frame) {
 
     for(uint8_t i = 0; i < INFO_TRAIN_LEN + 1; i++) {
         uint8_t nibble = info[INFO_TRAIN + i];
-        if(i == INFO_TRAIN_EXTRA && nibble > 9) break; /* the usual space, or not received */
+        /* The usual space, not received, or damage: a shorter number needs no sixth digit */
+        if(i == INFO_TRAIN_EXTRA && (nibble > 9 || len < INFO_TRAIN_LEN)) break;
         if(nibble <= 9) {
             if(ended) { /* digits, a gap, more digits: not a train number */
                 frame->train_lost = true;

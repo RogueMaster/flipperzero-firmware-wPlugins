@@ -1,6 +1,6 @@
 /**
- * Chinese text for route names: glyphs and Unicode values of GB2312 characters,
- * read from the font file that is installed with the app (tools/make_font.py).
+ * Chinese text for route and station names: glyphs and Unicode values of GB2312
+ * characters, read from the font file that is installed with the app (tools/make_font.py).
  */
 #pragma once
 
@@ -26,6 +26,12 @@ uint8_t lbj_font_render_route(
     LbjFont* font,
     const uint8_t* route,
     uint8_t glyphs[LBJ_ROUTE_CELLS][LBJ_GLYPH_BYTES]);
+
+/** The same for a station name of the timetable. */
+uint8_t lbj_font_render_station(
+    LbjFont* font,
+    const uint8_t* station,
+    uint8_t glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES]);
 
 /**
  * Route name as UTF-8 with the padding removed. Characters the font file does

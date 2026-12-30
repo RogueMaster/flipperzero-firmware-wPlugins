@@ -1,0 +1,15 @@
+App(
+    appid="meshdetective",
+    name="Mesh Detective",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="meshdetective_app",
+    targets=["f7"],
+    stack_size=6 * 1024,
+    fap_icon="icon.png",
+    sources=["*.c", "!test_*.c"],
+    fap_category="Sub-GHz",
+    fap_author="d00binger",
+    fap_weburl="https://github.com/d00binger/mesh-detective",
+    fap_version="0.7",
+    fap_description="Receive-only MeshCore monitor for a bare Flipper Zero",
+)

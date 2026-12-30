@@ -81,20 +81,16 @@ const char* zf_capture_finish(
         storage_file_free(guard);
     }
     if(!marked) return "Cannot mark capture.\nKeep the stage file.";
-#ifdef FW_ORIGIN_Official
-    /* OFW has no exclusive rename. Verify both files before dropping the stage. */
-    if(!nand_publish_file(s, stage, final, expected, progress, ctx))
-        return "Copy stopped.\nCheck SD files.\nDo not program.";
-#else
-    /* Same-directory, no-clobber rename. No console receipt is generated. */
-    if(storage_common_stat(s, final, NULL) != FSE_NOT_EXIST ||
-       storage_common_rename_safe(s, stage, final) != FSE_OK ||
-       storage_common_stat(s, stage, NULL) != FSE_NOT_EXIST ||
-       storage_common_stat(s, final, NULL) != FSE_OK)
+#if NAND_PUB_HAS_EXCLUSIVE_RENAME
+    if(!nand_pub_rename_exclusive(s, stage, final))
         return "Check SD filenames.\nVerify before use.";
     if(!nand_publish_hash(s, final, actual, &size, progress, ctx) || size != bytes ||
        memcmp(actual, expected, 32))
         return "BIN not verified.\nDo not program it.";
+#else
+    /* Verify both files before dropping the stage. */
+    if(!nand_publish_file(s, stage, final, expected, progress, ctx))
+        return "Copy stopped.\nCheck SD files.\nDo not program.";
 #endif
     if(storage_common_remove(s, marker) != FSE_OK ||
        storage_common_stat(s, marker, NULL) != FSE_NOT_EXIST)

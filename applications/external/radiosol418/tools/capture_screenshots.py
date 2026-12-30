@@ -66,11 +66,11 @@ def dec_varint(buf: bytearray, pos: int):
 
 
 def detect_port() -> str:
-    candidates = sorted(
-        glob.glob("/dev/cu.usbmodemflip_*") + glob.glob("/dev/ttyACM*")
-    )
+    candidates = sorted(glob.glob("/dev/cu.usbmodemflip_*") + glob.glob("/dev/ttyACM*"))
     if not candidates:
-        raise RuntimeError("No Flipper Zero serial port found (/dev/cu.usbmodemflip_* or /dev/ttyACM*)")
+        raise RuntimeError(
+            "No Flipper Zero serial port found (/dev/cu.usbmodemflip_* or /dev/ttyACM*)"
+        )
     return candidates[0]
 
 
@@ -132,7 +132,11 @@ def save_png(frame: bytes, path: Path, scale: int = 4) -> None:
 
     def chunk(ctype: bytes, data: bytes) -> bytes:
         c = ctype + data
-        return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+        return (
+            struct.pack(">I", len(data))
+            + c
+            + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+        )
 
     ihdr = struct.pack(">IIBBBBB", sw, sh, 8, 2, 0, 0, 0)
     png = (
@@ -200,7 +204,9 @@ class FlipperSession:
         time.sleep(0.35)
         self.drain(0.2)
 
-    def pump_frames(self, wait: float = 0.35, stop_on_change_from: bytes = None) -> bytes:
+    def pump_frames(
+        self, wait: float = 0.35, stop_on_change_from: bytes = None
+    ) -> bytes:
         end = time.time() + wait
         while time.time() < end:
             r, _, _ = select.select([self.fd], [], [], 0.03)
@@ -228,12 +234,18 @@ class FlipperSession:
         for t, dt in ((TYPE_PRESS, 0.04), (TYPE_SHORT, 0.04), (TYPE_RELEASE, 0.06)):
             inner = b"\x08" + enc_varint(k) + b"\x10" + enc_varint(t)
             self._send_rpc(
-                b"\x08" + enc_varint(self._next_id()) + b"\xba\x01" + enc_varint(len(inner)) + inner
+                b"\x08"
+                + enc_varint(self._next_id())
+                + b"\xba\x01"
+                + enc_varint(len(inner))
+                + inner
             )
             time.sleep(dt)
         frame = self.pump_frames(0.65, stop_on_change_from=before)
         if expect_change and frame == before:
-            raise RuntimeError(f"Expected screen change after key={k}, but frame did not change")
+            raise RuntimeError(
+                f"Expected screen change after key={k}, but frame did not change"
+            )
         return frame
 
     def move_submenu(self, current_idx: int, target_idx: int) -> int:
@@ -243,7 +255,9 @@ class FlipperSession:
             self.key(step_key)
         return target_idx
 
-    def back_until_header(self, target_header: bytes, max_hops: int = 5, name: str = "anchor") -> None:
+    def back_until_header(
+        self, target_header: bytes, max_hops: int = 5, name: str = "anchor"
+    ) -> None:
         for _ in range(max_hops):
             if header_strip(self.last_frame) == target_header:
                 return
@@ -280,7 +294,9 @@ def capture_all(port: str, out_dir: Path, scale: int, rx_only: bool = False) -> 
         time.sleep(0.3)
         flp.drain(0.2)
 
-        launch_cmd = f"loader open {FAP_PATH} rx_only" if rx_only else f"loader open {FAP_PATH}"
+        launch_cmd = (
+            f"loader open {FAP_PATH} rx_only" if rx_only else f"loader open {FAP_PATH}"
+        )
         flp.cli(launch_cmd, 0.9)
         flp.start_rpc()
         in_rpc = True
@@ -389,12 +405,24 @@ def capture_all(port: str, out_dir: Path, scale: int, rx_only: bool = False) -> 
 
 def main() -> int:
     default_out = Path(__file__).resolve().parent.parent / "docs" / "screenshots"
-    parser = argparse.ArgumentParser(description="Capture RadioSol418 Flipper Zero screenshots")
-    parser.add_argument("--port", help="Flipper Zero serial port (auto-detected if omitted)")
+    parser = argparse.ArgumentParser(
+        description="Capture RadioSol418 Flipper Zero screenshots"
+    )
+    parser.add_argument(
+        "--port", help="Flipper Zero serial port (auto-detected if omitted)"
+    )
     parser.add_argument("--out", type=Path, default=None, help="Output directory")
-    parser.add_argument("--scale", type=int, default=4, help="Integer pixel scale factor (default: 4)")
-    parser.add_argument("--rx-only", action="store_true", help="Capture only RX-only catalog screenshots")
-    parser.add_argument("--full-only", action="store_true", help="Capture only full-mode screenshots")
+    parser.add_argument(
+        "--scale", type=int, default=4, help="Integer pixel scale factor (default: 4)"
+    )
+    parser.add_argument(
+        "--rx-only",
+        action="store_true",
+        help="Capture only RX-only catalog screenshots",
+    )
+    parser.add_argument(
+        "--full-only", action="store_true", help="Capture only full-mode screenshots"
+    )
     args = parser.parse_args()
 
     port = args.port or detect_port()

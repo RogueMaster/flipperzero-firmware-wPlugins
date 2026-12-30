@@ -37,6 +37,24 @@ static double root(double x) {
         v = (v + x / v) / 2;
     return v * scale;
 }
+static double cube_root(double x) {
+    if(x == 0) return 0;
+    bool neg = x < 0;
+    if(neg) x = -x;
+    double scale = 1;
+    while(x >= 8) {
+        x /= 8;
+        scale *= 2;
+    }
+    while(x < 1) {
+        x *= 8;
+        scale /= 2;
+    }
+    double v = 2;
+    for(unsigned i = 0; i < 10; i++)
+        v = (2 * v + x / (v * v)) / 3;
+    return neg ? -v * scale : v * scale;
+}
 static double natural_log(double x) {
     int e = 0;
     while(x >= 2) {
@@ -196,6 +214,7 @@ static double scientific_function(Parser* p) {
         }
         return checked(p, root(x));
     }
+    if(!strcmp(name, "cbrt")) return checked(p, cube_root(x));
     if(!strcmp(name, "abs")) return absolute(x);
     if(!strcmp(name, "ln") || !strcmp(name, "log")) {
         if(x <= 0) {
@@ -457,6 +476,66 @@ void calc_format(double v, char out[CALC_OUT_CAP]) {
     *q = 0;
 }
 
+/* x^3 + p*x + q = 0. For D<0 the real roots are bracketed
+   between the stationary points, after scaling by sqrt(-p/3). */
+static double cubic_bisect(double lo, double hi, double k) {
+    double flo = lo * (lo * lo - 3) + k;
+    for(unsigned i = 0; i < 64; i++) {
+        double mid = (lo + hi) / 2;
+        double fm = mid * (mid * mid - 3) + k;
+        if(fm == 0 || mid == lo || mid == hi) return mid;
+        if((fm < 0) == (flo < 0)) {
+            lo = mid;
+            flo = fm;
+        } else
+            hi = mid;
+    }
+    return (lo + hi) / 2;
+}
+static CalcStatus cardano(double p, double q, ScienceResult* result) {
+    double h = q / 2, t = p / 3;
+    double d = h * h + t * t * t;
+    if(!(d <= MAX_VALUE && d >= -MAX_VALUE)) return CalcRange;
+    /* Round away cancellation error only at a repeated root. */
+    double magnitude = h * h + absolute(t * t * t);
+    if(absolute(d) <= magnitude * DCONST(1e-14)) d = 0;
+    result->value[0] = d;
+    if(d < 0) {
+        double s = root(-t);
+        double k = ((q / s) / s) / s;
+        result->value[1] = s * cubic_bisect(-2, -1, k);
+        result->value[2] = s * cubic_bisect(-1, 1, k);
+        result->value[3] = s * cubic_bisect(1, 2, k);
+    } else if(d == 0) {
+        double u = cube_root(-h);
+        result->value[1] = -h; /* A = B */
+        result->value[2] = 2 * u;
+        result->value[3] = -u;
+    } else {
+        double sq = root(d);
+        double a = -h + sq, b = -h - sq;
+        double u, v;
+        /* Avoid cancellation using u*v = -p/3. */
+        if(absolute(a) >= absolute(b)) {
+            u = cube_root(a);
+            v = u != 0 ? -t / u : cube_root(b);
+            b = v * v * v;
+        } else {
+            v = cube_root(b);
+            u = v != 0 ? -t / v : cube_root(a);
+            a = u * u * u;
+        }
+        result->value[1] = a;
+        result->value[2] = b;
+        double denom = u * u - u * v + v * v;
+        result->value[3] = denom != 0 ? -q / denom : u + v;
+    }
+    for(unsigned i = 0; i < 4; i++)
+        if(!(result->value[i] <= MAX_VALUE && result->value[i] >= -MAX_VALUE)) return CalcRange;
+    result->count = 4;
+    return CalcOk;
+}
+
 CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* result) {
     if(!args || !result || kind >= SciCount) return CalcSyntax;
     result->count = 0;
@@ -485,6 +564,8 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* r
         result->count = 3;
         return CalcOk;
     }
+    case SciCardano:
+        return cardano(x, y, result);
     case SciLcm: {
         if(x <= 0 || y <= 0) return CalcDomain;
         if(x > 1000000 || y > 1000000) return CalcRange;
@@ -517,6 +598,9 @@ CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* r
     case SciSqrt:
         if(x < 0) return CalcDomain;
         v = root(x);
+        break;
+    case SciCbrt:
+        v = cube_root(x);
         break;
     case SciSin:
     case SciCos:

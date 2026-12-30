@@ -1,5 +1,5 @@
 /**
- * What the two screens look like. Only the canvas is used here, so the same
+ * What the screens look like. Only the canvas is used here, so the same
  * code draws on the Flipper and in the host renderer (test/render).
  */
 #pragma once
@@ -7,15 +7,17 @@
 #include <gui/canvas.h>
 
 #include "../lbj_store.h"
+#include "../lbj_timetable.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/** Route names are drawn with 12x12 glyphs, 2 bytes per row, XBM bit order */
-#define LBJ_GLYPH_SIZE  12
-#define LBJ_GLYPH_BYTES 24
-#define LBJ_ROUTE_CELLS LBJ_ROUTE_BYTES
+/** Route and station names are drawn with 12x12 glyphs, 2 bytes per row, XBM bit order */
+#define LBJ_GLYPH_SIZE    12
+#define LBJ_GLYPH_BYTES   24
+#define LBJ_ROUTE_CELLS   LBJ_ROUTE_BYTES
+#define LBJ_STATION_CELLS (LBJ_STATION_BYTES / 2)
 
 #define LBJ_MAIN_ROWS 4
 
@@ -45,11 +47,19 @@ typedef struct {
     uint8_t total;
     uint8_t route_cells;
     uint8_t route_glyphs[LBJ_ROUTE_CELLS][LBJ_GLYPH_BYTES];
+    uint8_t origin_cells; /**< both 0 when the train is not in the timetable */
+    uint8_t origin_glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES];
+    uint8_t destination_cells;
+    uint8_t destination_glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES];
     uint32_t now;
 } LbjDetailModel;
 
+/** 20261229 as 2026-12-29 */
+void lbj_format_date(char* text, size_t size, uint32_t date);
+
 void lbj_draw_main(Canvas* canvas, const LbjMainModel* model);
 void lbj_draw_detail(Canvas* canvas, const LbjDetailModel* model);
+void lbj_draw_sync(Canvas* canvas, const LbjTimetableInfo* info);
 
 #ifdef __cplusplus
 }

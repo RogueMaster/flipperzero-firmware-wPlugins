@@ -1,6 +1,21 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #pragma once
 #include <storage/storage.h>
+
+/* Some official builds omit FW_ORIGIN_Official. Momentum and RM provide this
+ * no-overwrite move. The standard rename can delete an existing destination. */
+#if defined(FW_ORIGIN_Momentum) || defined(FW_ORIGIN_RM)
+#define NAND_PUB_HAS_EXCLUSIVE_RENAME 1
+static inline bool nand_pub_rename_exclusive(Storage* s, const char* from, const char* to) {
+    return storage_common_stat(s, to, NULL) == FSE_NOT_EXIST &&
+           storage_common_rename_safe(s, from, to) == FSE_OK &&
+           storage_common_stat(s, from, NULL) == FSE_NOT_EXIST &&
+           storage_common_stat(s, to, NULL) == FSE_OK;
+}
+#else
+#define NAND_PUB_HAS_EXCLUSIVE_RENAME 0
+#endif
+
 /* Checked storage operations: consume status before another SDK call clears it. */
 bool nand_pub_open(File*, const char*, int, int);
 bool nand_pub_close(File*);

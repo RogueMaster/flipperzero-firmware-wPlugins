@@ -1,42 +1,58 @@
 #include "lab.h"
 #include <stddef.h>
 #include <string.h>
-#define PI  ((double)3.14159265358979323846L)
-#define MAX ((double)1e99L)
+#define PI          ((double)3.14159265358979323846L)
+#define MAX         ((double)1e99L)
+#define LIGHT_SPEED ((double)299792458.0L)
 const LabFormula lab_formulas[LAB_COUNT] = {
-    {"Ohm: U = R*I", {"R [ohm]", "I [mA]", 0}, "V", 2},
-    {"Ohm: I = U/R", {"U [V]", "R [ohm]", 0}, "mA", 2},
-    {"Ohm: R = U/I", {"U [V]", "I [mA]", 0}, "ohm", 2},
-    {"Power P = U*I", {"U [V]", "I [mA]", 0}, "W", 2},
+    {"Ohm: U = R*I", {"Resistance [ohm]", "Current [mA]", 0}, "V", 2},
+    {"Ohm: I = U/R", {"Voltage [V]", "Resistance [ohm]", 0}, "mA", 2},
+    {"Ohm: R = U/I", {"Voltage [V]", "Current [mA]", 0}, "ohm", 2},
+    {"Power P = U*I", {"Voltage [V]", "Current [mA]", 0}, "W", 2},
     {"Voltage divider", {"Vin [V]", "R1 [ohm]", "R2 [ohm]"}, "V", 3},
     {"LED resistor", {"Supply [V]", "LED Vf [V]", "LED I [mA]"}, "ohm", 3},
     {"LED resistor power", {"Supply [V]", "LED Vf [V]", "LED I [mA]"}, "W", 3},
-    {"RC time constant", {"R [ohm]", "C [uF]", 0}, "ms", 2},
-    {"RC cutoff freq", {"R [ohm]", "C [uF]", 0}, "Hz", 2},
+    {"RC time constant", {"Resistance [ohm]", "Cap [uF]", 0}, "ms", 2},
+    {"RC cutoff freq", {"Resistance [ohm]", "Cap [uF]", 0}, "Hz", 2},
     {"R parallel", {"R1 [ohm]", "R2 [ohm]", 0}, "ohm", 2},
     {"R series", {"R1 [ohm]", "R2 [ohm]", 0}, "ohm", 2},
-    {"Power P = U^2/R", {"U [V]", "R [ohm]", 0}, "W", 2},
-    {"Power P = I^2*R", {"I [mA]", "R [ohm]", 0}, "W", 2},
+    {"Power P = U^2/R", {"Voltage [V]", "Resistance [ohm]", 0}, "W", 2},
+    {"Power P = I^2*R", {"Current [mA]", "Resistance [ohm]", 0}, "W", 2},
     {"Divider: find R1", {"Vin [V]", "Vout [V]", "R2 [ohm]"}, "ohm", 3},
     {"Divider: find R2", {"Vin [V]", "Vout [V]", "R1 [ohm]"}, "ohm", 3},
     {"C parallel", {"C1 [uF]", "C2 [uF]", 0}, "uF", 2},
     {"C series", {"C1 [uF]", "C2 [uF]", 0}, "uF", 2},
-    {"Xc capacitor", {"f [Hz]", "C [uF]", 0}, "ohm", 2},
-    {"Xl inductor", {"f [Hz]", "L [mH]", 0}, "ohm", 2},
-    {"LC resonance", {"L [mH]", "C [uF]", 0}, "Hz", 2},
+    {"Xc capacitor", {"Freq [Hz]", "Cap [uF]", 0}, "ohm", 2},
+    {"Xl inductor", {"Freq [Hz]", "Coil [mH]", 0}, "ohm", 2},
+    {"LC resonance", {"Coil [mH]", "Cap [uF]", 0}, "Hz", 2},
     {"PWM duty", {"High [ms]", "Period [ms]", 0}, "%", 2},
     {"PWM average", {"High [V]", "Duty [%]", 0}, "V", 2},
     {"Frequency 1/T", {"Period [ms]", 0, 0}, "Hz", 1},
-    {"Cap energy", {"C [uF]", "U [V]", 0}, "mJ", 2},
-    {"Battery ideal time", {"Capacity [mAh]", "I [mA]", 0}, "h", 2},
+    {"Cap energy", {"Cap [uF]", "Voltage [V]", 0}, "mJ", 2},
+    {"Battery ideal time", {"Capacity [mAh]", "Current [mA]", 0}, "h", 2},
     {"Gain voltage dB", {"Vout [V]", "Vin [V]", 0}, "dB", 2},
     {"Gain power dB", {"Pout [W]", "Pin [W]", 0}, "dB", 2},
-    {"RLC critical R", {"L [mH]", "C [uF]", 0}, "ohm", 2},
+    {"RLC critical R", {"Coil [mH]", "Cap [uF]", 0}, "ohm", 2},
+    {"Doppler sound", {"Tone [Hz]", "Speed [m/s]", "Temp [C]"}, "Hz", 3},
+    {"Doppler radio", {"Carrier [Hz]", "Speed [m/s]", 0}, "Hz", 2},
+    {"EM wavelength", {"Freq [Hz]", 0, 0}, "m", 1},
+    {"Antenna lambda/4", {"Freq [Hz]", 0, 0}, "m", 1},
+    {"Antenna lambda/2", {"Freq [Hz]", 0, 0}, "m", 1},
+    {"Speed of sound", {"Temp [C]", 0, 0}, "m/s", 1},
 };
+// Positive radial speed means approach; negative means recession.
+bool lab_signed_input(unsigned id, unsigned field) {
+    return (id == 28 && (field == 1 || field == 2)) || (id == 29 && field == 1) ||
+           (id == 33 && field == 0);
+}
+static double sound_speed(double t) {
+    // Linear approximation for dry air, used only within -50..60 C.
+    return ((double)331.3L) + ((double)0.606L) * t;
+}
 CalcStatus lab_calculate(unsigned id, const double v[3], double* result) {
     if(id >= LAB_COUNT || !v || !result) return CalcSyntax;
     for(unsigned i = 0; i < lab_formulas[id].n; i++) {
-        if(!(v[i] >= 0 && v[i] <= MAX)) return CalcDomain;
+        if(!(v[i] >= (lab_signed_input(id, i) ? -MAX : 0) && v[i] <= MAX)) return CalcDomain;
     }
     double a = v[0], b = v[1], c = v[2], r = 0;
     switch(id) {
@@ -155,11 +171,58 @@ CalcStatus lab_calculate(unsigned id, const double v[3], double* result) {
         r = 2 * sr.value[0];
         break;
     }
+    case 28: {
+        if(a <= 0 || c < -50 || c > 60) return CalcDomain;
+        double speed = sound_speed(c);
+        if(b <= -speed || b >= speed) return CalcDomain;
+        // Stationary receiver, moving source, subsonic radial motion.
+        r = a * (speed / (speed - b));
+        break;
+    }
+    case 29: {
+        if(a <= 0 || b <= -LIGHT_SPEED || b >= LIGHT_SPEED) return CalcDomain;
+        // One-way longitudinal relativistic Doppler. Rationalized difference
+        // avoids subtracting two nearly equal frequencies at everyday speeds.
+        double beta = b / LIGHT_SPEED;
+        double q[3] = {(1 + beta) / (1 - beta), 0, 0};
+        ScienceResult sr = {0};
+        CalcStatus s = calc_science(SciSqrt, q, &sr);
+        if(s != CalcOk) return s;
+        r = a * (2 * beta / ((1 - beta) * (sr.value[0] + 1)));
+        break;
+    }
+    case 30:
+    case 31:
+    case 32:
+        if(a <= 0) return CalcDomain;
+        // Free-space wavelength; ideal element lengths, no end correction.
+        r = LIGHT_SPEED / a / (id == 31 ? 4 : id == 32 ? 2 : 1);
+        break;
+    case 33:
+        if(a < -50 || a > 60) return CalcDomain;
+        r = sound_speed(a);
+        break;
     default:
         return CalcSyntax;
     }
     if(!(r >= -MAX && r <= MAX)) return CalcRange;
     *result = r;
+    return CalcOk;
+}
+CalcStatus lab_doppler_details(unsigned id, const double v[3], double* received, double* shift) {
+    if((id != 28 && id != 29) || !v || !received || !shift) return CalcSyntax;
+    double value = 0;
+    CalcStatus s = lab_calculate(id, v, &value);
+    if(s != CalcOk) return s;
+    if(id == 28) {
+        double speed = sound_speed(v[2]);
+        *received = value;
+        *shift = v[0] * (v[1] / (speed - v[1]));
+    } else {
+        *shift = value;
+        *received = v[0] + value;
+    }
+    if(!(*received >= 0 && *received <= MAX && *shift >= -MAX && *shift <= MAX)) return CalcRange;
     return CalcOk;
 }
 static unsigned digit_value(char c) {
@@ -271,6 +334,7 @@ static const UnitSpec unit_specs[] = {
     {{"ms", "us", "s"}, {1, ((double)0.001L), 1000}, 3},
     {{"W", "mW", "uW"}, {1, ((double)0.001L), ((double)0.000001L)}, 3},
     {{"mAh", "Ah", 0}, {1, 1000, 0}, 2},
+    {{"m/s", "km/h", 0}, {1, ((double)1.0L / (double)3.6L), 0}, 2},
 };
 LabUnitKind lab_unit_kind(const char* label) {
     if(!label) return LabUnitNone;
@@ -283,17 +347,18 @@ LabUnitKind lab_unit_kind(const char* label) {
     if(strstr(label, "[ms]")) return LabUnitMillis;
     if(strstr(label, "[W]")) return LabUnitWatt;
     if(strstr(label, "[mAh]")) return LabUnitMilliampHour;
+    if(strstr(label, "[m/s]")) return LabUnitSpeed;
     return LabUnitNone;
 }
 unsigned lab_unit_count(LabUnitKind kind) {
-    return kind <= LabUnitMilliampHour ? unit_specs[kind].count : 1;
+    return kind <= LabUnitSpeed ? unit_specs[kind].count : 1;
 }
 const char* lab_unit_name(LabUnitKind kind, unsigned index) {
-    if(kind > LabUnitMilliampHour || index >= unit_specs[kind].count) return "";
+    if(kind > LabUnitSpeed || index >= unit_specs[kind].count) return "";
     return unit_specs[kind].names[index];
 }
 double lab_unit_scale(LabUnitKind kind, unsigned index, double value) {
-    if(kind > LabUnitMilliampHour || index >= unit_specs[kind].count) return value;
+    if(kind > LabUnitSpeed || index >= unit_specs[kind].count) return value;
     return value * unit_specs[kind].scale[index];
 }
 CalcStatus cap_decode(const char* code, double* pf) {

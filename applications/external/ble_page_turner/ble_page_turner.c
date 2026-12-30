@@ -111,14 +111,14 @@ static const char* const BTN_LABELS[BtnCount] = {
 };
 
 static const char* const KEY_NAMES[KeyActionCount] = {
-    [KeyNext] = "Next (PgDn)",
-    [KeyPrev] = "Prev (PgUp)",
-    [KeyRight] = "Arrow Right",
-    [KeyLeft] = "Arrow Left",
+    [KeyNext] = "PgDn",
+    [KeyPrev] = "PgUp",
+    [KeyRight] = "Right",
+    [KeyLeft] = "Left",
     [KeyVolUp] = "Vol+",
     [KeyVolDown] = "Vol-",
-    [KeyMediaNext] = "Media Next",
-    [KeyMediaPrev] = "Media Prev",
+    [KeyMediaNext] = "Track+",
+    [KeyMediaPrev] = "Track-",
     [KeyNone] = "Off",
 };
 
@@ -538,25 +538,25 @@ static void remote_draw(Canvas* canvas, void* model_ptr) {
     canvas_draw_xbm(canvas, 3, 14, 5, 9, GLYPH_BLUETOOTH);
     canvas_set_color(canvas, ColorBlack);
 
-    draw_battery(canvas, 12, 13, model->battery);
+    draw_battery(canvas, 14, 15, model->battery);
 
     canvas_set_font(canvas, FontPrimary);
     if(model->status == BptStatusReady) {
-        canvas_draw_str(canvas, 1, 38, "Connected");
+        canvas_draw_str(canvas, 1, 33, "Connected");
     } else if(model->status == BptStatusConnecting) {
-        canvas_draw_str(canvas, 1, 38, "Connecting");
+        canvas_draw_str(canvas, 1, 33, "Connecting");
     } else if(model->status == BptStatusWaiting) {
-        canvas_draw_str(canvas, 1, 38, "Waiting");
+        canvas_draw_str(canvas, 1, 33, "Waiting");
         canvas_set_font(canvas, FontSecondary);
-        if(!model->queued) canvas_draw_str(canvas, 2, 47, "for host");
+        if(!model->queued) canvas_draw_str(canvas, 2, 43, "for host");
     } else {
-        canvas_draw_str(canvas, 1, 38, "Not paired");
+        canvas_draw_str(canvas, 1, 33, "Not paired");
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 1, 47, "Pair on host");
+        canvas_draw_str(canvas, 1, 43, "Pair on host");
     }
     if(model->queued) {
         canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 1, 47, "Turn queued");
+        canvas_draw_str(canvas, 1, 43, "Turn queued");
     }
 
     canvas_set_font(canvas, FontSecondary);
@@ -567,7 +567,7 @@ static void remote_draw(Canvas* canvas, void* model_ptr) {
         "R:%s L:%s",
         KEY_SHORT[model->map[BtnRight]],
         KEY_SHORT[model->map[BtnLeft]]);
-    canvas_draw_str(canvas, 1, 56, buf);
+    canvas_draw_str(canvas, 1, 53, buf);
     snprintf(
         buf,
         sizeof(buf),

@@ -1410,7 +1410,7 @@ ZF_UI_CODE static void zf_capture_image(ZfApp* zf, const ZfCaptureTarget* target
     uint32_t sector = (target->config >> 28) == 0xc ? 512u : 528u;
     uint64_t bytes = (uint64_t)pages * sector;
     uint64_t space = bytes + (1u << 20);
-#ifdef FW_ORIGIN_Official
+#if !NAND_PUB_HAS_EXCLUSIVE_RENAME
     space += bytes; /* The staged and published files coexist during verification. */
 #endif
     if(!zf_preflight(zf, false, 6144, space)) return;

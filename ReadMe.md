@@ -419,6 +419,13 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [PokeUDS Gift v1.8 (By IdontexistVX)](https://github.com/IdontexistVX/pokeuds-gift) `Req: ESP32-S2/BW16 with PokeUDS Gift firmware`
 - Added: [RadioSol418 v1.0 (By jmaxxz)](https://github.com/jmaxxz/RadioSol418) - 418 MHz OOK lighting tool
 - Added: [Paxton Scribe v0.1 (By mishamyte)](https://github.com/DarkFlippers/paxton-scribe) - For Paxton Net2 and Switch2 fobs
+- Updated: [LBJ Receiver v0.2 adds timetable lookup and reception fixes (By shauntsung)](https://github.com/flipperdevices/flipper-application-catalog/pull/1556)
+- Updated: [Dr.MosFET Calc v2.5 adds Cardano and physics tools (By Dr.MosFET)](https://github.com/flipperdevices/flipper-application-catalog/pull/1554)
+- Added: [SD Card Health v1.0 (By NoFussIT)](https://github.com/flipperdevices/flipper-application-catalog/pull/1553)
+- Added: [Mesh Detective v0.7 (By d00binger)](https://github.com/flipperdevices/flipper-application-catalog/pull/1555)
+- Updated: [BLE Page Turner v0.1 improves display layout (By guidovicino)](https://github.com/flipperdevices/flipper-application-catalog/pull/1508)
+- Updated: [ZeroFlasher360 v0.1 improves safe image publication (By RaggedBlade)](https://github.com/flipperdevices/flipper-application-catalog/pull/1493)
+- Added: [Mitzi Astro v0.1 (By fgreil)](https://github.com/flipperdevices/flipper-application-catalog/pull/878)
 
 <a name="release"></a>
 
@@ -936,7 +943,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Distance Sensor v1.2 (By privet971)](https://github.com/privet971/FlipperZeroApps/tree/main/usping) `Req: Parallax (3 wires) SKU 28015` | `GPIO/Sensors` |
 | [Doc Viewer Lite v0.1 (By C0d3-5t3w)](https://github.com/C0d3-5t3w/docviewlite) | `Tools` |
 | [Dooya Remote v1.2 (By Lechnio)](https://github.com/Lechnio/Dooya-Remote) | `Sub-GHz` |
-| [Dr.MosFET Calc v2.2 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) - Scientific and electronics calculator | `Tools` |
+| [Dr.MosFET Calc v2.5 (By Dr.MosFET)](https://github.com/kamylwnb/drmosfet_calculator) - Scientific and electronics calculator | `Tools` |
 | [DrMosfetCan v1.1 (By Dr Mosfet)](https://github.com/kamylwnb/DrMosfetCan) - GVRET USB-CAN bridge `Req: MCP2515 with 16 MHz oscillator and CAN transceiver` | `GPIO` |
 | [DroidBeacon v0.1 (By spandox2)](https://github.com/spandox2/droidbeacon) - Droid Depot beacon emulator | `Bluetooth` |
 | [DropDetect Live v0.1 (By TheRealLuro)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) `Req: ICM42688P IMU` | `Tools` |
@@ -1180,7 +1187,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [LaserCat v1.1 (By DroWez)](https://github.com/DroWez/LaserCat) - External laser pointer control | `GPIO` |
 | [Lasko 2519 Timer v1.0 (By LN4CY)](https://github.com/LN4CY/lasko-2519-timer) | `Infrared` |
 | [LD2410 Human Detector v1.0 (By sistemasorp)](https://github.com/sistemasorp/flipper-ld2410_human_detector) `Req: HLK-LD2410 radar module` | `GPIO` |
-| [LBJ Receiver v0.1 (By shauntsung)](https://github.com/shauntsung/lbj_receiver) - Receive-only China Railway LBJ train approach warnings | `Sub-GHz` |
+| [LBJ Receiver v0.2 (By shauntsung)](https://github.com/shauntsung/lbj_receiver) - Receive-only China Railway LBJ train approach warnings | `Sub-GHz` |
 | [LED Blinker v1.0 (By Cupprum)](https://github.com/Cupprum/Blinker) | `Tools` |
 | [LED Pulsator (By leedave)](https://github.com/leedave/Leeds-Flipper-Zero-Applications) | `Tools` |
 | [LED Remote v1.0 (By AugustinKrb)](https://github.com/AugustinKrb/flipper-led-remote) | `Infrared` |
@@ -1218,6 +1225,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [MAX31855 (By skotopes)](https://github.com/skotopes/flipperzero_max31855) - Thermocouple temperature reader `Req: MAX31855 + thermocouple` | `GPIO/Sensors` |
 | [Mayan Decoder v1.1 (By RogerF5-Security)](https://github.com/RogerF5-Security/Mayan_decoder) - Decimal to Mayan numerals | `Tools` |
 | [MDC1200 v0.2.2beta (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-MDC1200-beta-testing-) - Radio signaling encoder/decoder | `Sub-GHz` |
+| [Mesh Detective v0.7 (By d00binger)](https://github.com/d00binger/mesh-detective) - Receive-only MeshCore monitor | `Sub-GHz` |
 | [Meshcore Config v0.1 (By hleserg)](https://github.com/hleserg/flipperMeshCoreConfig/tree/main) | `GPIO` |
 | [MeshTalk v1.0 (By MTools Tec)](https://github.com/mtoolstec/fz-meshtalk) - Meshtastic and MeshCore chat `Req: Compatible UART radio` | `GPIO` |
 | [Meshtastic v1.0 (By Garth Vander Houwen)](https://github.com/meshtastic/meshtastic-flipper) - Mesh messaging and maps `Req: Meshtastic radio` | `GPIO` |
@@ -1243,6 +1251,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Mitsubishi AC (New) v1.0 (By Str4ch)](https://github.com/Str4ch/flipperzero-mitsubishi-ac-remote-new-protocol) | `Infrared/AC` |
 | [MitsuHeavy AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [Mitsubishi AC Remote v1.0 (By achistyakov)](https://github.com/achistyakov/flipperzero-mitsubishi-ac-remote) | `Infrared/AC` |
+| [Mitzi Astro v0.1 (By fgreil)](https://github.com/fgreil/mitzi-astro) - Sunrise and sunset calculator | `Tools` |
 | [Mitzi Type Aid Demo v0.1 (By fgreil)](https://github.com/fgreil/mitzi-tyaid) - Assistive typing demo | `Tools` |
 | [MiZip Balance Editor v1.0 (By teohumeau)](https://github.com/teohumeau/MiZipBalanceEditor) | `NFC` |
 | [MODBUS v1.1.3.1 (By ElectronicCats)](https://github.com/ElectronicCats/flipper-rs485modbus) `Req: Modbus By ElectronicCats` | `GPIO` |
@@ -1419,6 +1428,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Samsung AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Samsung AC Remote v1.0 (By dappermint)](https://github.com/dappermint/samsung-ac-remote-flipper-app) | `Infrared/AC` |
 | [San Morse v1.0.1 (By sanjorgek)](https://github.com/sanjorgek/san-morse-flipper) - Morse code practice guide | `Tools` |
+| [SD Card Health v1.0 (By NoFussIT)](https://github.com/NoFussIT/sd_health) - SD card integrity and speed checks | `Tools` |
 | [SD Card Mounter v0.1 (By Aaronjamt)](https://github.com/aaronjamt/flipperzero-sd-mounter) | `USB` |
 | [SD Info v0.1 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/SD-Info-For-Flipper-Zero) | `Tools` |
 | [SD Probe v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-sdprobe) - SD card integrity tester | `Tools` |

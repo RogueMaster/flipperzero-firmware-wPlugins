@@ -15,10 +15,12 @@ const char* calc_error(CalcStatus status);
 
 typedef enum {
     SciQuadratic,
+    SciCardano,
     SciLcm,
     SciFactorial,
     SciPower,
     SciSqrt,
+    SciCbrt,
     SciSin,
     SciCos,
     SciTan,
@@ -32,7 +34,7 @@ typedef enum {
     SciCount
 } ScienceKind;
 typedef struct {
-    double value[3];
+    double value[4];
     unsigned count;
 } ScienceResult;
 CalcStatus calc_science(ScienceKind kind, const double args[3], ScienceResult* result);

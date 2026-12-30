@@ -14,8 +14,10 @@
 #include "lbj_radio.h"
 #include "lbj_settings.h"
 #include "lbj_store.h"
+#include "lbj_timetable.h"
 #include "views/lbj_view_detail.h"
 #include "views/lbj_view_main.h"
+#include "views/lbj_view_sync.h"
 
 #define LBJ_TICK_MS     250
 /* A frame is complete just after its transmission has ended, so its signal
@@ -23,17 +25,21 @@
 #define LBJ_RSSI_HOLD   8
 #define LBJ_RSSI_NONE   (-127)
 #define LBJ_FRAME_QUEUE 8
+/* Look for a new timetable this often while its screen is open */
+#define LBJ_SYNC_TICKS  4
 
 typedef enum {
     LbjViewIdMain,
     LbjViewIdDetail,
     LbjViewIdSettings,
+    LbjViewIdSync,
 } LbjViewId;
 
 typedef enum {
     LbjEventFrame,
     LbjEventOpenDetail,
     LbjEventOpenSettings,
+    LbjEventOpenSync,
     LbjEventDetailNewer,
     LbjEventDetailOlder,
 } LbjEvent;
@@ -46,12 +52,16 @@ typedef struct {
     ViewDispatcher* view_dispatcher;
     LbjViewMain* view_main;
     LbjViewDetail* view_detail;
+    LbjViewSync* view_sync;
     VariableItemList* settings_list;
+    VariableItem* timetable_item;
+    uint32_t timetable_index; /**< its place in the settings */
     LbjViewId current_view;
 
     LbjRadio* radio;
     LbjFont* font;
     LbjLog* log;
+    LbjTimetable* timetable;
     FuriMessageQueue* frames; /**< from the receiver thread to the app */
 
     LbjStore store;
@@ -65,6 +75,7 @@ typedef struct {
 
     uint32_t detail_id; /**< train on the detail screen */
     LbjDetailModel detail;
+    uint8_t sync_ticks;
 } LbjApp;
 
 static const NotificationSequence lbj_sequence_new_train = {
@@ -107,6 +118,30 @@ static void lbj_app_show(LbjApp* app, LbjViewId view) {
     view_dispatcher_switch_to_view(app->view_dispatcher, view);
 }
 
+/* What the timetable is searched for has changed */
+static bool lbj_app_train_changed(const LbjTrain* a, const LbjTrain* b) {
+    return a->id != b->id || ((a->flags ^ b->flags) & (LbjHasTrain | LbjHasClass)) ||
+           a->number_unsure != b->number_unsure || strcmp(a->number, b->number) != 0 ||
+           strcmp(a->train_class, b->train_class) != 0;
+}
+
+/* Origin and destination, for a number that is certain and has its class letter:
+ * without the letter it may be any of several trains */
+static void lbj_app_find_ends(LbjApp* app, const LbjTrain* train) {
+    LbjDetailModel* detail = &app->detail;
+    LbjTrainEnds ends;
+
+    detail->origin_cells = 0;
+    detail->destination_cells = 0;
+    if((train->flags & LbjHasTrain) && (train->flags & LbjHasClass) && !train->number_unsure &&
+       lbj_timetable_find(app->timetable, train->train_class, train->number, &ends)) {
+        detail->origin_cells =
+            lbj_font_render_station(app->font, ends.origin, detail->origin_glyphs);
+        detail->destination_cells =
+            lbj_font_render_station(app->font, ends.destination, detail->destination_glyphs);
+    }
+}
+
 static void lbj_app_refresh_detail(LbjApp* app) {
     LbjDetailModel* detail = &app->detail;
 
@@ -117,6 +152,7 @@ static void lbj_app_refresh_detail(LbjApp* app) {
         bool route_changed = detail->train.id != train->id ||
                              ((detail->train.flags ^ train->flags) & LbjHasRoute) ||
                              memcmp(detail->train.route, train->route, LBJ_ROUTE_BYTES) != 0;
+        bool train_changed = lbj_app_train_changed(&detail->train, train);
         detail->train = *train;
         detail->position = (uint8_t)(index + 1);
         if(route_changed) {
@@ -125,6 +161,7 @@ static void lbj_app_refresh_detail(LbjApp* app) {
                     lbj_font_render_route(app->font, train->route, detail->route_glyphs) :
                     0;
         }
+        if(train_changed) lbj_app_find_ends(app, train);
     } else {
         /* Pushed out of the list by newer trains: keep showing what was known */
         detail->position = 0;
@@ -222,8 +259,23 @@ static void lbj_app_open_detail(LbjApp* app) {
 
     app->detail_id = id;
     memset(&app->detail, 0, sizeof(app->detail));
+    lbj_timetable_rescan(app->timetable);
     lbj_app_refresh_detail(app);
     lbj_app_show(app, LbjViewIdDetail);
+}
+
+static void lbj_app_refresh_sync(LbjApp* app) {
+    lbj_timetable_rescan(app->timetable);
+    const LbjTimetableInfo* info = lbj_timetable_get_info(app->timetable);
+    lbj_view_sync_update(app->view_sync, info);
+
+    char text[12];
+    if(info->date) {
+        lbj_format_date(text, sizeof(text), info->date);
+    } else {
+        snprintf(text, sizeof(text), "none");
+    }
+    variable_item_set_current_value_text(app->timetable_item, text);
 }
 
 static void lbj_app_detail_step(LbjApp* app, bool older) {
@@ -254,6 +306,10 @@ static bool lbj_app_custom_event_callback(void* context, uint32_t event) {
     case LbjEventOpenSettings:
         lbj_app_show(app, LbjViewIdSettings);
         return true;
+    case LbjEventOpenSync:
+        lbj_app_refresh_sync(app);
+        lbj_app_show(app, LbjViewIdSync);
+        return true;
     case LbjEventDetailNewer:
         lbj_app_detail_step(app, false);
         return true;
@@ -265,11 +321,17 @@ static bool lbj_app_custom_event_callback(void* context, uint32_t event) {
     }
 }
 
-/* Back: from the list it leaves the app, from anywhere else it returns to the list */
+/* Back: from the list it leaves the app, from the timetable it returns to the
+ * settings, from anywhere else to the list */
 static bool lbj_app_navigation_callback(void* context) {
     LbjApp* app = context;
 
     if(app->current_view == LbjViewIdMain) return false;
+
+    if(app->current_view == LbjViewIdSync) {
+        lbj_app_show(app, LbjViewIdSettings);
+        return true;
+    }
 
     if(app->current_view == LbjViewIdSettings) {
         lbj_settings_save(app->storage, &app->settings);
@@ -291,6 +353,11 @@ static void lbj_app_tick_callback(void* context) {
     app->rssi_index = (app->rssi_index + 1) % LBJ_RSSI_HOLD;
 
     lbj_app_refresh(app);
+
+    if(app->current_view == LbjViewIdSync && ++app->sync_ticks >= LBJ_SYNC_TICKS) {
+        app->sync_ticks = 0;
+        lbj_app_refresh_sync(app);
+    }
 }
 
 static void lbj_app_main_callback(LbjViewMainEvent event, void* context) {
@@ -345,6 +412,13 @@ static void lbj_app_log_changed(VariableItem* item) {
     variable_item_set_current_value_text(item, lbj_on_off_text[app->settings.log]);
 }
 
+static void lbj_app_settings_enter(void* context, uint32_t index) {
+    LbjApp* app = context;
+    if(index == app->timetable_index) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, LbjEventOpenSync);
+    }
+}
+
 static void lbj_app_build_settings(LbjApp* app) {
     VariableItemList* list = app->settings_list;
     VariableItem* item;
@@ -371,6 +445,11 @@ static void lbj_app_build_settings(LbjApp* app) {
     item = variable_item_list_add(list, "Log to SD", 2, lbj_app_log_changed, app);
     variable_item_set_current_value_index(item, app->settings.log);
     variable_item_set_current_value_text(item, lbj_on_off_text[app->settings.log]);
+
+    /* One value, so no arrows: OK opens its screen */
+    app->timetable_item = variable_item_list_add(list, "Timetable", 1, NULL, app);
+    app->timetable_index = 5;
+    variable_item_list_set_enter_callback(list, lbj_app_settings_enter, app);
 }
 
 static LbjApp* lbj_app_alloc(void) {
@@ -385,6 +464,7 @@ static LbjApp* lbj_app_alloc(void) {
     lbj_settings_load(app->storage, &app->settings);
     app->font = lbj_font_alloc(app->storage);
     app->log = lbj_log_alloc(app->storage, app->font);
+    app->timetable = lbj_timetable_alloc(app->storage);
     app->frames = furi_message_queue_alloc(LBJ_FRAME_QUEUE, sizeof(LbjFrame));
 
     app->view_dispatcher = view_dispatcher_alloc();
@@ -410,6 +490,11 @@ static LbjApp* lbj_app_alloc(void) {
     view_dispatcher_add_view(
         app->view_dispatcher, LbjViewIdSettings, variable_item_list_get_view(app->settings_list));
 
+    app->view_sync = lbj_view_sync_alloc();
+    view_dispatcher_add_view(
+        app->view_dispatcher, LbjViewIdSync, lbj_view_sync_get_view(app->view_sync));
+    lbj_app_refresh_sync(app);
+
     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
 
     app->radio = lbj_radio_alloc(lbj_app_frame_callback, app);
@@ -421,15 +506,18 @@ static void lbj_app_free(LbjApp* app) {
     /* The radio first: nothing may call back into what is freed below */
     lbj_radio_free(app->radio);
 
+    view_dispatcher_remove_view(app->view_dispatcher, LbjViewIdSync);
     view_dispatcher_remove_view(app->view_dispatcher, LbjViewIdSettings);
     view_dispatcher_remove_view(app->view_dispatcher, LbjViewIdDetail);
     view_dispatcher_remove_view(app->view_dispatcher, LbjViewIdMain);
+    lbj_view_sync_free(app->view_sync);
     variable_item_list_free(app->settings_list);
     lbj_view_detail_free(app->view_detail);
     lbj_view_main_free(app->view_main);
     view_dispatcher_free(app->view_dispatcher);
 
     furi_message_queue_free(app->frames);
+    lbj_timetable_free(app->timetable);
     lbj_log_free(app->log);
     lbj_font_free(app->font);
 

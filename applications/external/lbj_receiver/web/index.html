@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LBJ Receiver timetable</title>
+<style>
+:root { color-scheme: light dark; --accent: #d9650a; --line: #8884; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+.card { border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+button, a.button { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: .5rem; padding: .65rem 1.1rem; text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+a { color: var(--accent); }
+progress { width: 100%; accent-color: var(--accent); }
+#message { margin: .75rem 0 0; }
+#message:empty { display: none; }
+#message.bad { color: #c62828; }
+#message.good { color: #2e7d32; }
+li { margin: .3rem 0; }
+footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>LBJ Receiver timetable</h1>
+<p>Puts the newest list of origins and destinations on your Flipper Zero, for the
+<a href="https://lab.flipper.net/apps/lbj_receiver">LBJ Receiver</a> app.</p>
+
+<div class="card">
+  <div id="about">Loading the timetable…</div>
+  <div class="buttons" id="buttons">
+    <button id="bluetooth" hidden disabled>Sync over Bluetooth</button>
+    <button id="usb" hidden disabled>Sync over USB</button>
+  </div>
+  <progress id="progress" max="1" value="0" hidden></progress>
+  <p id="message" role="status"></p>
+  <p id="unsupported" hidden>This browser cannot talk to a Flipper. Use the steps below, or open
+  this page in Chrome on a computer or an Android phone.</p>
+</div>
+
+<p id="hint-bluetooth" hidden>For Bluetooth, switch it on in the Flipper under Settings → Bluetooth
+and close the Flipper mobile app: only one of them can be connected.</p>
+
+<h2>With the Flipper mobile app (iPhone, Android)</h2>
+<ol>
+  <li><a class="download" href="timetable.bin" download="timetable.bin">Download timetable.bin</a>.</li>
+  <li>Start LBJ Receiver on the Flipper once if you never have: that creates its folder.</li>
+  <li>In the Flipper app connect the Flipper and open Options → File Manager.</li>
+  <li>Go to SD card → apps_data → lbj_receiver.</li>
+  <li>Import the downloaded file there. A name like "timetable 2.bin" is fine: the app uses the
+  newest one.</li>
+</ol>
+<p>In LBJ Receiver, Settings → Timetable shows the date of the timetable in use.</p>
+
+<footer>
+Timetable data: <a href="https://github.com/wensimehrp/chinese-railway-gtfs">chinese-railway-gtfs</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reduced to the first and last
+station of each train; trains missing there were looked up on 12306. Not a travel planner, and no warranty. Nothing is sent anywhere: the file goes
+from this page straight to your Flipper.
+<a href="https://github.com/shauntsung/lbj_receiver">Source code</a>
+</footer>
+
+<script type="module">
+import {connectBluetooth, connectUsb, installTimetable} from "./flipper.js";
+
+const $ = (id) => document.getElementById(id);
+const buttons = [$("bluetooth"), $("usb")];
+let about;
+let table;
+
+function say(text, kind = "") {
+    $("message").textContent = text;
+    $("message").className = kind;
+}
+
+async function load() {
+    about = await (await fetch("timetable.json", {cache: "no-cache"})).json();
+    /* The sum in the address keeps an old copy in the cache from being used */
+    const answer = await fetch(`timetable.bin?${about.md5}`);
+    table = new Uint8Array(await answer.arrayBuffer());
+    if(!answer.ok || table.length !== about.size) throw new Error("incomplete");
+    const date = String(about.date).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3");
+    $("about").textContent = `Timetable of ${date}, ${about.trains.toLocaleString("en")} trains`;
+    for(const button of buttons) button.disabled = false;
+}
+
+async function sync(connect) {
+    let flipper;
+    for(const button of buttons) button.disabled = true;
+    say("Connecting…");
+    try {
+        flipper = await connect();
+        $("progress").hidden = false;
+        say("Copying… keep the Flipper close and this page open.");
+        await installTimetable(flipper, table, about.md5, (part) => ($("progress").value = part));
+        say("Done. The app uses the new timetable from now on.", "good");
+    } catch(error) {
+        if(error.name === "NotFoundError") {
+            say("No Flipper chosen.");
+        } else {
+            say(error.message, "bad");
+        }
+    } finally {
+        await flipper?.close().catch(() => {});
+        $("progress").hidden = true;
+        $("progress").value = 0;
+        for(const button of buttons) button.disabled = false;
+    }
+}
+
+const usb = "serial" in navigator;
+const bluetooth = "bluetooth" in navigator;
+$("usb").hidden = !usb;
+$("bluetooth").hidden = $("hint-bluetooth").hidden = !bluetooth;
+$("unsupported").hidden = usb || bluetooth;
+$("buttons").hidden = !usb && !bluetooth;
+$("usb").onclick = () => sync(() => connectUsb());
+$("bluetooth").onclick = () => sync(() => connectBluetooth());
+
+load().catch(() => ($("about").textContent = "The timetable could not be loaded. Reload the page to try again."));
+</script>
+</body>
+</html>

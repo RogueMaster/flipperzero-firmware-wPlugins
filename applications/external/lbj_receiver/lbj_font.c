@@ -105,36 +105,39 @@ static void lbj_font_missing_glyph(uint8_t* glyph) {
     }
 }
 
-static uint8_t lbj_font_route_length(const uint8_t* route) {
-    uint8_t length = LBJ_ROUTE_BYTES;
-    while(length > 0 && (route[length - 1] == ' ' || route[length - 1] == 0x00))
+/* Without the spaces or zeros it is padded with */
+static uint8_t lbj_font_text_length(const uint8_t* text, uint8_t length) {
+    while(length > 0 && (text[length - 1] == ' ' || text[length - 1] == 0x00))
         length--;
     return length;
 }
 
-uint8_t lbj_font_render_route(
+/* One cell per character: never more cells than bytes of text */
+static uint8_t lbj_font_render(
     LbjFont* font,
-    const uint8_t* route,
-    uint8_t glyphs[LBJ_ROUTE_CELLS][LBJ_GLYPH_BYTES]) {
+    const uint8_t* text,
+    uint8_t length,
+    uint8_t (*glyphs)[LBJ_GLYPH_BYTES],
+    uint8_t max_cells) {
     furi_check(font);
     if(!font->loaded) return 0;
 
-    uint8_t length = lbj_font_route_length(route);
+    length = lbj_font_text_length(text, length);
     uint8_t cells = 0;
-    for(uint8_t i = 0; i < length; cells++) {
+    for(uint8_t i = 0; i < length && cells < max_cells; cells++) {
         uint8_t* glyph = glyphs[cells];
         bool found;
-        if(route[i] < 0x80) {
-            if(route[i] <= ' ') {
+        if(text[i] < 0x80) {
+            if(text[i] <= ' ') {
                 memset(glyph, 0, LBJ_GLYPH_BYTES);
                 found = true;
             } else {
                 found = lbj_font_glyph(
-                    font, FONT_ASCII_LEAD, route[i] + FONT_ASCII_TRAIL_OFFSET, glyph);
+                    font, FONT_ASCII_LEAD, text[i] + FONT_ASCII_TRAIL_OFFSET, glyph);
             }
             i += 1;
         } else {
-            found = (i + 1 < length) && lbj_font_glyph(font, route[i], route[i + 1], glyph);
+            found = (i + 1 < length) && lbj_font_glyph(font, text[i], text[i + 1], glyph);
             i += 2;
         }
         if(!found) lbj_font_missing_glyph(glyph);
@@ -143,11 +146,25 @@ uint8_t lbj_font_render_route(
     return cells;
 }
 
+uint8_t lbj_font_render_route(
+    LbjFont* font,
+    const uint8_t* route,
+    uint8_t glyphs[LBJ_ROUTE_CELLS][LBJ_GLYPH_BYTES]) {
+    return lbj_font_render(font, route, LBJ_ROUTE_BYTES, glyphs, LBJ_ROUTE_CELLS);
+}
+
+uint8_t lbj_font_render_station(
+    LbjFont* font,
+    const uint8_t* station,
+    uint8_t glyphs[LBJ_STATION_CELLS][LBJ_GLYPH_BYTES]) {
+    return lbj_font_render(font, station, LBJ_STATION_BYTES, glyphs, LBJ_STATION_CELLS);
+}
+
 void lbj_font_route_utf8(LbjFont* font, const uint8_t* route, FuriString* text) {
     furi_check(font);
     furi_string_reset(text);
 
-    uint8_t length = lbj_font_route_length(route);
+    uint8_t length = lbj_font_text_length(route, LBJ_ROUTE_BYTES);
     for(uint8_t i = 0; i < length;) {
         if(route[i] < 0x80) {
             furi_string_push_back(text, (route[i] < ' ') ? ' ' : (char)route[i]);

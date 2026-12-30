@@ -2,8 +2,9 @@
 #include "calc.h"
 #include <stdbool.h>
 #include <stdint.h>
-#define LAB_COUNT 28
-#define BASE_CAP  65
+#define LAB_ELECTRONICS_COUNT 28
+#define LAB_COUNT             34
+#define BASE_CAP              65
 typedef struct {
     const char* title;
     const char* inputs[3];
@@ -12,6 +13,8 @@ typedef struct {
 } LabFormula;
 extern const LabFormula lab_formulas[LAB_COUNT];
 CalcStatus lab_calculate(unsigned id, const double v[3], double* result);
+bool lab_signed_input(unsigned id, unsigned field);
+CalcStatus lab_doppler_details(unsigned id, const double v[3], double* received, double* shift);
 bool base_parse(const char* text, unsigned base, uint64_t* value);
 void base_format(uint64_t value, unsigned base, char out[BASE_CAP]);
 
@@ -28,7 +31,8 @@ typedef enum {
     LabUnitMillihenry,
     LabUnitMillis,
     LabUnitWatt,
-    LabUnitMilliampHour
+    LabUnitMilliampHour,
+    LabUnitSpeed
 } LabUnitKind;
 LabUnitKind lab_unit_kind(const char* label);
 unsigned lab_unit_count(LabUnitKind kind);

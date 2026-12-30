@@ -1,0 +1,17 @@
+App(
+    appid="mitzi_astro",
+    name="Mitzi Astro",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="astro_main",
+    cdefines=["APP_ID_CARD"],
+    stack_size=1 * 1024,
+    sources=["astro.c"],
+    resources="resources",
+    fap_icon_assets="images",
+    fap_icon="images/icon_10x10.png",
+    fap_category="Tools",
+    fap_author="fgreil",
+    fap_weburl="https://github.com/fgreil/mitzi-astro",
+    fap_version="0.1",
+    fap_description="Simple astronomical calculations like sunrise and sunset",
+)

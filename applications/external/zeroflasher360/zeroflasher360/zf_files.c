@@ -132,9 +132,13 @@ const char* zf_rename_backup(
     if(!image_size(s, old, bytes) || !same_receipt(s, old, receipt))
         return "Backup changed.\nReopen the file.";
 
-#ifdef FW_ORIGIN_Official
-    /* OFW rename can overwrite a destination. Copy exclusively, verify both
-     * images, then verify both receipts before retiring the old pair. */
+#if NAND_PUB_HAS_EXCLUSIVE_RENAME
+    (void)progress;
+    (void)ctx;
+    if(!zf_save_receipt(s, dest, receipt)) return "Receipt save failed.\nImage not moved.";
+    bool moved = nand_pub_rename_exclusive(s, old, dest);
+#else
+    /* Copy exclusively, verify both images and both receipts, then retire the old pair. */
     uint64_t total, available;
     if(storage_common_fs_info(s, "/ext", &total, &available) != FSE_OK ||
        available < (uint64_t)bytes + (1u << 20))
@@ -143,16 +147,10 @@ const char* zf_rename_backup(
        !image_size(s, dest, bytes) || !zf_save_receipt(s, dest, receipt) ||
        !same_receipt(s, old, receipt) || !image_size(s, old, bytes))
         return "Copy stopped.\nKeep the original.\nCheck both names.";
-    FS_Error moved = storage_common_remove(s, old);
-#else
-    (void)progress;
-    (void)ctx;
-    /* Momentum moves the file in place without overwriting a destination. */
-    if(!zf_save_receipt(s, dest, receipt)) return "Receipt save failed.\nImage not moved.";
-    FS_Error moved = storage_common_rename_safe(s, old, dest);
+    bool moved = storage_common_remove(s, old) == FSE_OK &&
+                 storage_common_stat(s, old, NULL) == FSE_NOT_EXIST;
 #endif
-    if(moved != FSE_OK || storage_common_stat(s, old, NULL) != FSE_NOT_EXIST ||
-       !image_size(s, dest, bytes) || !same_receipt(s, dest, receipt) ||
+    if(!moved || !image_size(s, dest, bytes) || !same_receipt(s, dest, receipt) ||
        !same_receipt(s, old, receipt))
         return "Check both names.\nKeep all files.";
     snprintf(sidecar, sizeof(sidecar), "%s.verified", old);
