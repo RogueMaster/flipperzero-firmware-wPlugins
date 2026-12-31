@@ -30,6 +30,7 @@
 #define PURSE_SIZE     31
 #define PAYMENT_SIZE   14
 #define PAYMENT_TIME   26 // a payment with 33 bytes has a time
+#define FIRST_YEAR     2004 // of T-Money
 #define TAP_SIZE       52
 #define TAP_TIME       11
 #define NO_SHORT_TIME  0xFBF000
@@ -162,14 +163,13 @@ static Clock get_clock(const uint8_t* tap) {
     return ClockStandard;
 }
 
-// The year of issue is the first one that a tap can have, so 4 bits are enough. It is 0 if unknown
-static bool get_tap_time(const uint8_t* tap, uint16_t issued, Tap* result) {
+// Of a short time, only the last 4 bits of the year are right
+static bool get_tap_time(const uint8_t* tap, uint16_t first_year, Tap* result) {
     Clock clock = get_clock(tap);
     DateTime* time = &result->time;
     result->has_seconds = clock != ClockShort;
     if(clock != ClockShort && chip_get_date(&tap[TAP_TIME], true, time)) {
-        uint16_t first = issued ? issued : 2004; // the first cards
-        if(time->year >= first && (time->year < first + 16 || !issued)) return true;
+        if(time->year >= first_year && time->year < 2100) return true;
     }
     if(clock == ClockStandard) {
         uint64_t bits = bit_lib_bytes_to_num_be(&tap[TAP_TIME], 5) >> 7;
@@ -181,12 +181,12 @@ static bool get_tap_time(const uint8_t* tap, uint16_t issued, Tap* result) {
             .minute = bits >> 6 & 0x3F,
             .second = bits & 0x3F,
         };
-    } else if(clock == ClockShort && issued) {
+    } else if(clock == ClockShort) {
         // There is a time for the entry and one for the exit
         uint32_t bits = bit_lib_bytes_to_num_be(&tap[tap[2] & 1 ? TAP_TIME + 3 : TAP_TIME], 3);
         if(bits == NO_SHORT_TIME) return false;
         *time = (DateTime){
-            .year = issued + ((bits >> 20) - issued) % 16,
+            .year = 2000 + (bits >> 20),
             .month = bits >> 16 & 0x0F,
             .day = bits >> 11 & 0x1F,
             .hour = bits >> 6 & 0x1F,
@@ -199,12 +199,29 @@ static bool get_tap_time(const uint8_t* tap, uint16_t issued, Tap* result) {
            time->minute <= 59 && time->second <= 59;
 }
 
+// The year of the newest payment, or 0 if none of them has a time
+static uint16_t get_last_payment_year(const char* answers, const ChipApplication* application) {
+    uint8_t payment[CHIP_ANSWER_SIZE];
+    uint16_t last = 0;
+    DateTime time;
+    for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
+        int size = chip_get_answer(answers, &application->commands[CommandPayments], i, payment);
+        if(size < PAYMENT_SIZE) break;
+        if(size >= PAYMENT_TIME + 7 && chip_get_date(&payment[PAYMENT_TIME], true, &time)) {
+            last = MAX(last, time.year);
+        }
+    }
+    return last;
+}
+
 // Get the times of all the taps. Returns how many there are
 static uint8_t get_taps(
     const char* answers,
     const ChipApplication* application,
-    uint16_t issued,
+    uint16_t issued, // the year, or 0 if it is unknown
     Tap taps[MAX_RECORDS]) {
+    uint16_t first = issued ? issued : FIRST_YEAR;
+    uint16_t last = get_last_payment_year(answers, application);
     uint8_t tap[CHIP_ANSWER_SIZE];
     uint8_t count = 0;
     while(count < MAX_RECORDS &&
@@ -212,9 +229,23 @@ static uint8_t get_taps(
               TAP_SIZE) {
         Tap* result = &taps[count++];
         *result = (Tap){0};
-        if(!get_tap_time(tap, issued, result)) result->time.year = 0;
+        if(!get_tap_time(tap, first, result)) result->time.year = 0;
+        if(result->has_seconds) last = MAX(last, result->time.year);
         // An empty record
         if(!result->time.year && !bit_lib_bytes_to_num_be(&tap[5], 6)) result->is_shown = true;
+    }
+
+    // The years of the short times: not much after everything else on the card, but not before the
+    // card was issued
+    for(uint8_t i = 0; i < count; i++) {
+        uint16_t* year = &taps[i].time.year;
+        if(taps[i].has_seconds || !*year) continue;
+        if(last) {
+            *year = last + 1 - (uint16_t)(last + 1 - *year) % 16;
+            if(*year < first) *year += 16;
+        } else {
+            *year = issued ? issued + (uint16_t)(*year - issued) % 16 : 0; // it could be any
+        }
     }
     return count;
 }
