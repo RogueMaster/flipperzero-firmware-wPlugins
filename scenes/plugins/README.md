@@ -72,4 +72,7 @@ Then add its name to `metroflip_scene_supported.c`, the README and the changelog
 - `app->card_type` must not point to the memory of the plugin
 - A plugin can only use the functions of the firmware and those in `api/metroflip/metroflip_api_table_i.h`. If one is
   missing, the build only warns, and the plugin does not start on the device
+- Momentum and Unleashed do not have all functions of the official firmware, and the names of some are different. If
+  the main app needs one that is missing, it does not start at all. `targets/f7/api_symbols.csv` in the sources of a
+  firmware lists what it has: look there before you use a function that is new to Metroflip
 - Nobody wants to show the name on their card to others: the app only says if a card is personal

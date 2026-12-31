@@ -6,7 +6,6 @@
 #include <toolbox/stream/stream.h>
 #include <toolbox/stream/buffered_file_stream.h>
 #include <nfc/protocols/iso14443_4a/iso14443_4a_poller.h>
-#include <nfc/protocols/mf_desfire/mf_desfire_poller.h>
 
 #define DESFIRE_CARDS_PATH APP_ASSETS_PATH("desfire/cards.txt")
 
@@ -85,10 +84,12 @@ const char* desfire_type(const MfDesfireData* data) {
     return card_name;
 }
 
+#define DESFIRE_SELECT           0x5A
 #define DESFIRE_READ_RECORDS     0xBB
+#define DESFIRE_ADDITIONAL_FRAME 0xAF // the command and the status for the next part of an answer
 #define DESFIRE_FREE_ACCESS      0x0E // no key needed
 #define DESFIRE_MAX_RECORDS_SIZE 4096
-#define DESFIRE_FRAME_SIZE       64
+#define DESFIRE_FRAME_SIZE       256
 
 static bool desfire_is_free(const MfDesfireFileSettings* settings) {
     for(uint32_t i = 0; i < settings->access_rights_len; i++) {
@@ -165,60 +166,96 @@ void desfire_remove_unfinished(MfDesfireData* data) {
     }
 }
 
+/* The answer to a command, and its status. The firmware has functions for this, but their names are not
+ * the same in all firmwares, and an app that needs a missing one does not start at all.
+ *
+ * The command is overwritten. Returns false if there is no answer */
+static bool desfire_send(
+    Iso14443_4aPoller* poller,
+    BitBuffer* command,
+    BitBuffer* frame,
+    BitBuffer* answer,
+    uint8_t* status) {
+    bit_buffer_reset(answer);
+    do {
+        bit_buffer_reset(frame);
+        if(iso14443_4a_poller_send_block(poller, command, frame) != Iso14443_4aErrorNone) {
+            return false;
+        }
+        const size_t size = bit_buffer_get_size_bytes(frame);
+        if(!size) return false;
+        *status = bit_buffer_get_byte(frame, 0);
+
+        // More than what was asked for, there is something wrong
+        const size_t free_size =
+            bit_buffer_get_capacity_bytes(answer) - bit_buffer_get_size_bytes(answer);
+        if(size - 1 > free_size) return false;
+        bit_buffer_append_right(answer, frame, 1);
+
+        bit_buffer_reset(command);
+        bit_buffer_append_byte(command, DESFIRE_ADDITIONAL_FRAME);
+    } while(*status == DESFIRE_ADDITIONAL_FRAME);
+    return true;
+}
+
 // Returns false if the card was moved away
-static bool desfire_read_records(MfDesfirePoller* poller, MfDesfireData* data) {
+static bool desfire_read_records(Iso14443_4aPoller* poller, MfDesfireData* data) {
     BitBuffer* command = bit_buffer_alloc(8);
-    MfDesfireError error = MfDesfireErrorNone;
+    BitBuffer* frame = bit_buffer_alloc(DESFIRE_FRAME_SIZE);
+    bool is_there = true;
 
     uint32_t apps = simple_array_get_count(data->applications);
-    for(uint32_t i = 0; i < apps; i++) {
+    for(uint32_t i = 0; i < apps && is_there; i++) {
         MfDesfireApplication* app = simple_array_get(data->applications, i);
         bool is_selected = false;
-        for(uint32_t j = 0; j < simple_array_get_count(app->file_data); j++) {
+        for(uint32_t j = 0; j < simple_array_get_count(app->file_data) && is_there; j++) {
             const MfDesfireFileSettings* settings = simple_array_cget(app->file_settings, j);
             const uint32_t size = settings->record.size * settings->record.cur;
             if(!desfire_is_missing(app, j) || !size || size > DESFIRE_MAX_RECORDS_SIZE) continue;
 
+            BitBuffer* records = bit_buffer_alloc(size);
+            uint8_t status = 0;
             if(!is_selected) {
-                error = mf_desfire_poller_select_application(
-                    poller, simple_array_cget(data->application_ids, i));
-                if(error != MfDesfireErrorNone) break;
-                is_selected = true;
+                const MfDesfireApplicationId* id = simple_array_cget(data->application_ids, i);
+                bit_buffer_reset(command);
+                bit_buffer_append_byte(command, DESFIRE_SELECT);
+                bit_buffer_append_bytes(command, id->data, sizeof(id->data));
+                is_there = desfire_send(poller, command, frame, records, &status);
+                is_selected = is_there && !status;
             }
-
-            // Up to the newest record, and all of them
-            const uint8_t offset_and_count[2 * 3] = {0};
-            bit_buffer_reset(command);
-            bit_buffer_append_byte(command, DESFIRE_READ_RECORDS);
-            bit_buffer_append_byte(
-                command, *(const MfDesfireFileId*)simple_array_cget(app->file_ids, j));
-            bit_buffer_append_bytes(command, offset_and_count, sizeof(offset_and_count));
-
-            BitBuffer* records = bit_buffer_alloc(size + DESFIRE_FRAME_SIZE);
-            error = mf_desfire_send_chunks(poller, command, records);
-            if(error == MfDesfireErrorNone && bit_buffer_get_size_bytes(records) == size) {
-                MfDesfireFileData* file = simple_array_get(app->file_data, j);
-                simple_array_init(file->data, size);
-                bit_buffer_write_bytes(records, simple_array_get_data(file->data), size);
+            if(is_selected) {
+                // Up to the newest record, and all of them
+                const uint8_t offset_and_count[2 * 3] = {0};
+                bit_buffer_reset(command);
+                bit_buffer_append_byte(command, DESFIRE_READ_RECORDS);
+                bit_buffer_append_byte(
+                    command, *(const MfDesfireFileId*)simple_array_cget(app->file_ids, j));
+                bit_buffer_append_bytes(command, offset_and_count, sizeof(offset_and_count));
+                is_there = desfire_send(poller, command, frame, records, &status);
+                if(is_there && !status && bit_buffer_get_size_bytes(records) == size) {
+                    MfDesfireFileData* file = simple_array_get(app->file_data, j);
+                    simple_array_init(file->data, size);
+                    bit_buffer_write_bytes(records, simple_array_get_data(file->data), size);
+                }
             }
             bit_buffer_free(records);
-            if(error == MfDesfireErrorNotPresent || error == MfDesfireErrorTimeout) break;
+            if(!is_selected) break;
         }
-        if(error == MfDesfireErrorNotPresent || error == MfDesfireErrorTimeout) break;
     }
 
+    bit_buffer_free(frame);
     bit_buffer_free(command);
-    return error != MfDesfireErrorNotPresent && error != MfDesfireErrorTimeout;
+    return is_there;
 }
 
-static NfcCommand desfire_records_callback(NfcGenericEventEx event, void* context) {
+static NfcCommand desfire_records_callback(NfcGenericEvent event, void* context) {
     Metroflip* app = context;
-    const Iso14443_4aPollerEvent* card_event = event.parent_event_data;
+    const Iso14443_4aPollerEvent* card_event = event.event_data;
     MfDesfireData* data =
         (MfDesfireData*)nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);
 
     bool success = card_event->type == Iso14443_4aPollerEventTypeReady &&
-                   desfire_read_records(event.poller, data);
+                   desfire_read_records(event.instance, data);
     view_dispatcher_send_custom_event(
         app->view_dispatcher,
         success ? MetroflipCustomEventPollerSuccess : MetroflipCustomEventCardLost);
@@ -234,8 +271,8 @@ bool desfire_start_reading_records(Metroflip* app) {
                 simple_array_cget(desfire_app->file_settings, j);
             if(!desfire_is_missing(desfire_app, j) || !settings->record.cur) continue;
 
-            app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfDesfire);
-            nfc_poller_start_ex(app->poller, desfire_records_callback, app);
+            app->poller = nfc_poller_alloc(app->nfc, NfcProtocolIso14443_4a);
+            nfc_poller_start(app->poller, desfire_records_callback, app);
             return true;
         }
     }
