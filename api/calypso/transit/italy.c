@@ -29,8 +29,9 @@ static void italy_add_ticket(FuriString* text, const char* list, int tariff) {
 #define VENEZIA_TICKETS APP_ASSETS_PATH("venezia/tickets.txt")
 
 static void venezia_show_card(const CalypsoTicketing* card, FuriString* text) {
-    furi_string_cat_printf(
-        text, "Number: %lu\nCountry: Italy\n", calypso_get_bits(card->icc, 9 * 8, 32));
+    uint32_t number = calypso_get_bits(card->icc, 9 * 8, 32);
+    if(number) furi_string_cat_printf(text, "Number: %lu\n", number);
+    furi_string_cat(text, "Country: Italy\n");
 
     uint32_t profile = calypso_get_bits(card->environment, 63, 8);
     if(profile == 117) {

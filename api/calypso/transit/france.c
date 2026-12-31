@@ -89,11 +89,9 @@ static void france_show_card(const CalypsoTicketing* card, FuriString* text) {
 
     if(network == 0x502) {
         // 10 digits, as printed on the card
-        furi_string_cat(text, "Number: ");
-        for(size_t i = 1; i <= 10; i++) {
-            furi_string_cat_printf(text, "%lX", calypso_get_bits(card->icc, 20 * 8 + i * 4, 4));
-        }
-        furi_string_cat(text, "\n");
+        uint32_t start = calypso_get_bits(card->icc, 20 * 8 + 4, 8);
+        uint32_t end = calypso_get_bits(card->icc, 21 * 8 + 4, 32);
+        if(start || end) furi_string_cat_printf(text, "Number: %02lX%08lX\n", start, end);
     } else {
         uint32_t number = calypso_get_bits(card->icc, 16 * 8, 32);
         if(number == 0) number = calypso_get_bits(card->icc, 0, 32);

@@ -8,8 +8,9 @@
 
 static void mexico_show_card(const CalypsoTicketing* card, FuriString* text) {
     purse_add_balance(text, card, MEXICO_CURRENCY);
-    furi_string_cat_printf(
-        text, "Number: %08lX\nCountry: Mexico\n", calypso_get_bits(card->icc, 128, 32));
+    uint32_t number = calypso_get_bits(card->icc, 128, 32);
+    if(number) furi_string_cat_printf(text, "Number: %08lX\n", number);
+    furi_string_cat(text, "Country: Mexico\n");
     ticketing_add_day(text, "Issued on", calypso_get_bits(card->environment, 64, 16));
     ticketing_add_day(text, "Valid until", calypso_get_bits(card->environment, 80, 16));
 }

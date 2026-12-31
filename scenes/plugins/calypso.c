@@ -29,6 +29,8 @@ static const uint8_t calypso_navigo_aid_select[] = {
 // The standard names of the ticketing application, for the cards that know none of the above
 static const char* const calypso_application_names[] = {"1TIC.ICA", "3MTR.ICA"};
 
+#define CALYPSO_NAME_LENGTH 8
+
 typedef enum {
     CalypsoFileIcc = 0x0002, // Serial number of the card
     CalypsoFileMobibEvents = 0x0017, // Only read by its short number, there is no other
@@ -47,6 +49,7 @@ typedef enum {
     CalypsoFileSpecialEvents = 0x2040,
     CalypsoFileContractList = 0x2050,
     CalypsoFileCounters = 0x2069,
+    CalypsoFileMaster = 0x3F00, // The directory at the top of the card
 } CalypsoFile;
 
 typedef enum {
@@ -144,23 +147,34 @@ static uint8_t calypso_short_number(CalypsoFile file) {
         return 0x1D;
     case CalypsoFileContractList:
         return 0x1E;
+    case CalypsoFilePurseTopup:
+        return 0x14;
+    case CalypsoFilePursePayments:
+        return 0x15;
     default:
         return file; // CalypsoFileIcc and CalypsoFileMobibEvents
     }
 }
 
-/* The logs of the purse are never read by a short number: a card may have one, and still refuse it */
-static bool calypso_uses_short_number(const CalypsoReader* reader, CalypsoFile file) {
-    return reader->short_numbers && file >> 8 != CalypsoFilePurse >> 8;
-}
-
 static CalypsoStatus calypso_select(CalypsoReader* reader, CalypsoFile file) {
     // In a saved file, the records are found by their name
-    if(!reader->poller || calypso_uses_short_number(reader, file)) return CalypsoStatusOk;
+    if(!reader->poller || reader->short_numbers) return CalypsoStatusOk;
 
     const uint8_t command[] = {
         reader->class_byte, 0xA4, reader->select_mode, 0x00, 0x02, file >> 8, file & 0xFF, 0x00};
     return calypso_command(reader, command, sizeof(command));
+}
+
+/* Select an application by its name, from wherever the card is */
+static CalypsoStatus calypso_select_name(CalypsoReader* reader, const char* name) {
+    uint8_t command[5 + CALYPSO_NAME_LENGTH + 1] = {0x00, 0xA4, 0x04, 0x00, CALYPSO_NAME_LENGTH};
+    memcpy(&command[5], name, CALYPSO_NAME_LENGTH);
+    CalypsoStatus status = calypso_command(reader, command, sizeof(command));
+    if(status == CalypsoStatusMissing) {
+        // The last byte asks for an answer, not all cards allow that
+        status = calypso_command(reader, command, sizeof(command) - 1);
+    }
+    return status;
 }
 
 /* Read a record of the selected file. Live reads are added to the data to save */
@@ -178,7 +192,7 @@ static CalypsoStatus calypso_read(CalypsoReader* reader, CalypsoFile file, uint8
     }
 
     // 4: the number is the one of a record
-    uint8_t mode = calypso_uses_short_number(reader, file) ? calypso_short_number(file) << 3 | 4 : 4;
+    uint8_t mode = reader->short_numbers ? calypso_short_number(file) << 3 | 4 : 4;
     const uint8_t command[] = {reader->class_byte, 0xB2, number, mode, CALYPSO_RECORD_SIZE};
     CalypsoStatus status = calypso_command(reader, command, sizeof(command));
     if(status != CalypsoStatusOk) return status;
@@ -438,10 +452,10 @@ static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriS
 
     if(!decoder) {
         purse_add_balance(text, ticketing, "");
+        if(card->card_number) furi_string_cat_printf(text, "Number: %u\n", card->card_number);
         furi_string_cat_printf(
             text,
-            "Number: %u\nCountry: %s\nNetwork: %d\n",
-            card->card_number,
+            "Country: %s\nNetwork: %d\n",
             get_country_string(card->country_num),
             card->network_num);
         calypso_add_page(view, "Card Info", text);
@@ -627,6 +641,62 @@ static size_t calypso_read_records(
     return count;
 }
 
+/* The ways to a directory that is not the one of the tickets. A card may know only one of them */
+typedef enum {
+    CalypsoWayFromHere,
+    CalypsoWayFromTop,
+    CalypsoWayByName, // the one of the application, whose files are then read by their short numbers
+    CalypsoWayNum,
+} CalypsoWay;
+
+/* Returns false if the files can not be there */
+static bool calypso_go_to(CalypsoReader* reader, CalypsoFile directory, CalypsoWay way) {
+    reader->short_numbers = false;
+    switch(way) {
+    case CalypsoWayFromHere:
+        // Not all cards find the directory, but they may still find its files
+        return calypso_select(reader, directory) != CalypsoStatusLost;
+    case CalypsoWayFromTop:
+        return directory != CalypsoFileMaster &&
+               calypso_select(reader, CalypsoFileMaster) == CalypsoStatusOk &&
+               calypso_select(reader, directory) == CalypsoStatusOk;
+    default:
+        if(calypso_select_name(
+               reader, directory == CalypsoFileMaster ? "3MTR.ICA" : "0ETP.ICA") !=
+           CalypsoStatusOk) {
+            return false;
+        }
+        reader->class_byte = 0x00;
+        reader->short_numbers = true;
+        return true;
+    }
+}
+
+/* Read what is in another directory: the logs of the purse, or the serial number */
+static void calypso_read_elsewhere(
+    CalypsoReader* reader,
+    CalypsoFile directory,
+    CalypsoTicketing* data) {
+    size_t count = 0;
+    for(CalypsoWay way = 0; way < CalypsoWayNum && count == 0 && !reader->is_lost; way++) {
+        if(!calypso_go_to(reader, directory, way)) continue;
+
+        CalypsoStatus status = CalypsoStatusOk;
+        if(directory == CalypsoFilePurse) {
+            count = calypso_read_records(reader, CalypsoFilePurseTopup, &data->topup, 1, &status);
+            count += calypso_read_records(
+                reader,
+                CalypsoFilePursePayments,
+                data->payments,
+                TICKETING_PAYMENT_COUNT,
+                &status);
+        } else {
+            count = calypso_read_records(reader, CalypsoFileIcc, &data->icc, 1, &status);
+        }
+        if(!reader->poller) break; // a saved file has it or not
+    }
+}
+
 /* All other networks: read all the ticketing files as they are. They are decoded when they are shown,
  * and a saved file has everything that is needed to write a parser later. Only a card that is gone
  * stops this, files and records may be missing. */
@@ -683,16 +753,12 @@ static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) 
         TICKETING_SPECIAL_EVENT_COUNT,
         &status);
 
-    // The purse has a directory of its own. It is not found on all cards, but its files may be
-    if((!decoder || decoder->currency) && status != CalypsoStatusLost &&
-       calypso_select(reader, CalypsoFilePurse) != CalypsoStatusLost) {
-        calypso_read_records(reader, CalypsoFilePurseTopup, &data->topup, 1, &status);
-        calypso_read_records(
-            reader,
-            CalypsoFilePursePayments,
-            data->payments,
-            TICKETING_PAYMENT_COUNT,
-            &status);
+    if(!decoder || decoder->currency) calypso_read_elsewhere(reader, CalypsoFilePurse, data);
+
+    // A card that was selected by its name does not have the serial number next to the tickets
+    if(reader->poller && calypso_is_empty(data->icc)) {
+        calypso_read_elsewhere(reader, CalypsoFileMaster, data);
+        card->card_number = calypso_get_bits(data->icc, 128, 32);
     }
 }
 
@@ -795,9 +861,7 @@ static CalypsoStatus calypso_read_named(CalypsoReader* reader, CalypsoContext* c
     for(size_t i = 0;
         i < COUNT_OF(calypso_application_names) && status == CalypsoStatusMissing;
         i++) {
-        uint8_t command[5 + 8] = {0x00, 0xA4, 0x04, 0x00, 8};
-        memcpy(&command[5], calypso_application_names[i], 8);
-        status = calypso_command(reader, command, sizeof(command));
+        status = calypso_select_name(reader, calypso_application_names[i]);
         if(status != CalypsoStatusOk) continue;
 
         reader->class_byte = 0x00;
