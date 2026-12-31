@@ -476,6 +476,22 @@ void metroflip_card_view_show(Metroflip* app) {
     view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewCardView);
 }
 
+void metroflip_card_view_tick(Metroflip* app) {
+    /* Note: no view_get_model() check here - on a Locking model it would take
+       the model mutex and never release it (deadlock). */
+    if(app->card_view) {
+        with_view_model(
+            app->card_view,
+            MetroflipCardViewModel * m,
+            {
+                if(m->anim[0]) {
+                    m->anim_frame = (m->anim_frame + 1) % METROFLIP_CARD_VIEW_ANIM_FRAMES;
+                }
+            },
+            true);
+    }
+}
+
 void metroflip_card_view_free(Metroflip* app) {
     /* Reset the model (and free its page/field pools) but keep the view
        alive and registered. */

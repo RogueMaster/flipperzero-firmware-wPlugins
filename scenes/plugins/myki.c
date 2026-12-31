@@ -54,7 +54,9 @@ static bool myki_display_card_view(const MfDesfireData* data, Metroflip* app, bo
         return false;
 
     const MfDesfireFileData* file_data = mf_desfire_get_file_data(mf_app, &myki_file_id);
-    if(file_data == NULL) return false;
+    // The data is missing when the card does not let anyone read the file
+    if(file_data == NULL || simple_array_get_count(file_data->data) < sizeof(mykiFile))
+        return false;
 
     const mykiFile* myki_file = simple_array_cget_data(file_data->data);
 
@@ -140,8 +142,8 @@ static void myki_on_enter(Metroflip* app) {
 
     if(app->data_loaded) {
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             MfDesfireData* data = mf_desfire_alloc();
             mf_desfire_load(data, ff, 2);
 

@@ -583,8 +583,8 @@ static void intertic_on_enter(Metroflip* app) {
     if(app->data_loaded) {
         FURI_LOG_I(TAG, "Star loaded");
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             St25tbData* st25tb_data = st25tb_alloc();
             st25tb_load(st25tb_data, ff, 4);
 

@@ -47,20 +47,7 @@ bool metroflip_scene_unknown_on_event(void* context, SceneManagerEvent event) {
 
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == MetroflipCustomEventTick) {
-            /* Note: no view_get_model() here - on a Locking model it would
-               take the model mutex and never release it (deadlock). */
-            if(app->card_view) {
-                with_view_model(
-                    app->card_view,
-                    MetroflipCardViewModel * m,
-                    {
-                        if(m->anim[0]) {
-                            m->anim_frame =
-                                (m->anim_frame + 1) % METROFLIP_CARD_VIEW_ANIM_FRAMES;
-                        }
-                    },
-                    true);
-            }
+            metroflip_card_view_tick(app);
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {

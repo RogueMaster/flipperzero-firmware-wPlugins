@@ -43,8 +43,14 @@ static const SimpleCardCheck simple_checks[] = {
     {CARD_TYPE_METROMONEY, 0x9C616585E26D, 1, 1},
     {CARD_TYPE_SMARTRIDER, 0x2031D1E57A3B, 0, 1},
     {CARD_TYPE_CHARLIECARD, 0x5EC39B022F2B, 1, 1},
-    {CARD_TYPE_TWO_CITIES, 0x2aa05ed1856f, 4, 1},
 };
+
+// Two Cities: a Plantain and a Troika in one card. It takes both keys to recognise it, since
+// Plantain cards have the first one and Troika cards have the second one
+static bool two_cities_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
+    return verify_mfc_key(nfc, mfc_data, data_loaded, 0xe56ac127dd45, 4, 0) &&
+           verify_mfc_key(nfc, mfc_data, data_loaded, 0x2aa05ed1856f, 2, 0);
+}
 
 // Troika: same key, different sector for 1k vs 4k
 static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
@@ -198,6 +204,31 @@ static bool renfe_regular_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_lo
     return score >= 1;
 }
 
+static const struct {
+    const char* plugin;
+    const char* popup_text;
+} card_types[] = {
+    [CARD_TYPE_BIP] = {"bip", "Bip!\ndetected!"},
+    [CARD_TYPE_METROMONEY] = {"metromoney", "MetroMoney\ndetected!"},
+    [CARD_TYPE_CHARLIECARD] = {"charliecard", "CharlieCard\ndetected!"},
+    [CARD_TYPE_SMARTRIDER] = {"smartrider", "SmartRider\ndetected!"},
+    [CARD_TYPE_TROIKA] = {"troika", "Troika\ndetected!"},
+    [CARD_TYPE_GOCARD] = {"gocard", "Go Card\ndetected!"},
+    [CARD_TYPE_TWO_CITIES] = {"two_cities", "Two Cities\ndetected!"},
+    [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},
+    [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
+    [CARD_TYPE_SANTO_DOMINGO] = {"santo_domingo", "Santo Domingo\ndetected!"},
+    [CARD_TYPE_UNKNOWN] = {"unknown", "MIFARE Classic\nUnknown card"},
+};
+
+const char* card_type_get_plugin_name(CardType card_type) {
+    return card_types[card_type].plugin;
+}
+
+const char* card_type_get_popup_text(CardType card_type) {
+    return card_types[card_type].popup_text;
+}
+
 CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
     // Check simple key-based cards first
     for(size_t i = 0; i < COUNT_OF(simple_checks); i++) {
@@ -212,11 +243,13 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
         }
     }
 
+    if(two_cities_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TWO_CITIES;
     if(troika_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TROIKA;
     if(gocard_verify(mfc_data, data_loaded)) return CARD_TYPE_GOCARD;
     if(renfe_suma10_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_RENFE_SUM10;
-    if(renfe_regular_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_RENFE_REGULAR;
+    // Before RENFE Regular, which takes any saved card with a few keys of its own
     if(santo_domingo_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_SANTO_DOMINGO;
+    if(renfe_regular_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_RENFE_REGULAR;
 
     return CARD_TYPE_UNKNOWN;
 }

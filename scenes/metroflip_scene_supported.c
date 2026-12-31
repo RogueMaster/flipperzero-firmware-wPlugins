@@ -4,6 +4,40 @@
 
 #define TAG "Metroflip:Scene:SupportedCards"
 
+static const char* const supported_cards[] = {
+    /* Calypso */
+    "Navigo (Paris)",
+    "Opus (Montreal)",
+    "Rav-Kav (Israel)",
+    "BIP GTT (Turin)",
+
+    /* MIFARE Classic */
+    "Bip! (Santiago)",
+    "Charliecard (Boston)",
+    "MetroMoney (Tbilisi)",
+    "SmartRider (Perth)",
+    "Troika (Moscow)",
+    "RENFE Suma 10 (Spain)",
+    "RENFE Regular (Spain)",
+    "Santo Domingo (Dom. Rep.)",
+
+    /* MIFARE DESFire */
+    "Clipper (San Francisco)",
+    "ITSO (United Kingdom)",
+    "myki (Melbourne)",
+    "Nol (Dubai)",
+    "Opal (Sydney)",
+
+    /* FeliCa */
+    "Suica (Japan)",
+
+    /* Other */
+    "GoCard (Brisbane)",
+    "Intertic (France)",
+    "T-Mobilitat (Catalonia)",
+    "TRT (Tianjin)",
+};
+
 static void metroflip_scene_supported_submenu_callback(void* context, uint32_t index) {
     UNUSED(context);
     UNUSED(index);
@@ -17,59 +51,10 @@ void metroflip_scene_supported_on_enter(void* context) {
 
     submenu_set_header(submenu, "Supported Cards");
 
-    /* Calypso */
-    submenu_add_item(
-        submenu, "Navigo (Paris)", 0, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Opus (Montreal)", 1, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Rav-Kav (Israel)", 2, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "BIP GTT (Turin)", 20, metroflip_scene_supported_submenu_callback, app);
-
-    /* MIFARE Classic */
-    submenu_add_item(
-        submenu, "Bip! (Santiago)", 3, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Charliecard (Boston)", 4, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "MetroMoney (Tbilisi)", 5, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "SmartRider (Perth)", 6, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Troika (Moscow)", 7, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "RENFE Suma 10 (Spain)", 8, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "RENFE Regular (Spain)", 9, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Santo Domingo (Dom. Rep.)", 21, metroflip_scene_supported_submenu_callback, app);
-
-    /* MIFARE DESFire */
-    submenu_add_item(
-        submenu, "Clipper (San Francisco)", 10, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "ITSO (United Kingdom)", 11, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "myki (Melbourne)", 12, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Nol (Dubai)", 13, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Opal (Sydney)", 14, metroflip_scene_supported_submenu_callback, app);
-
-    /* FeliCa */
-    submenu_add_item(
-        submenu, "Suica (Japan)", 15, metroflip_scene_supported_submenu_callback, app);
-
-    /* Other */
-    submenu_add_item(
-        submenu, "GoCard (Brisbane)", 16, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "Intertic (France)", 17, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "T-Mobilitat (Catalonia)", 18, metroflip_scene_supported_submenu_callback, app);
-    submenu_add_item(
-        submenu, "TRT (Tianjin)", 19, metroflip_scene_supported_submenu_callback, app);
+    for(size_t i = 0; i < COUNT_OF(supported_cards); i++) {
+        submenu_add_item(
+            submenu, supported_cards[i], i, metroflip_scene_supported_submenu_callback, app);
+    }
 
     view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewSubmenu);
 }

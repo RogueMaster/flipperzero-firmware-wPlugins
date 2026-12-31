@@ -189,8 +189,8 @@ static void gocard_on_enter(Metroflip* app) {
 
     if(app->data_loaded) {
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             MfClassicData* mfc_data = mf_classic_alloc();
             mf_classic_load(mfc_data, ff, 2);
 

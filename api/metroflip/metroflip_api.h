@@ -65,10 +65,6 @@ void handle_keyfile_case(
     FuriString* parsed_data,
     char card_type[]);
 
-extern uint8_t read_file[5];
-extern uint8_t apdu_success[2];
-extern uint8_t select_app[8];
-
 extern const Icon I_RFIDDolphinReceive_97x61;
 extern const Icon I_icon;
 extern const Icon I_DolphinDone_80x58;

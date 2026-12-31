@@ -16,6 +16,7 @@
 #include <ctype.h>
 #include "../../api/metroflip/metroflip_api.h"
 #include "../../metroflip_plugins.h"
+#include "renfe_stations.h"
 
 #define TAG "Metroflip:Scene:RenfeSum10"
 typedef struct {
@@ -24,33 +25,12 @@ typedef struct {
     int block_number;
 } HistoryEntry;
 
-// Station name cache structure
-#define MAX_STATION_NAME_LENGTH 20
-#define MAX_CACHED_STATIONS 50
-typedef struct {
-    uint16_t code;
-    char name[MAX_STATION_NAME_LENGTH];
-} StationEntry;
-
-typedef struct {
-    StationEntry stations[MAX_CACHED_STATIONS];
-    size_t count;
-    bool loaded;
-    char current_region[16];  // Reduced from 32
-} StationCache;
-
-// Global station cache - will be allocated dynamically
-static StationCache* station_cache = NULL;
-
 // Forward declarations for helper functions
 static bool renfe_sum10_is_history_entry(const uint8_t* block_data);
 static uint32_t renfe_sum10_extract_timestamp(const uint8_t* block_data);
 static void renfe_sum10_sort_history_entries(HistoryEntry* entries, int count);
 static const char* renfe_sum10_transaction_type_name(uint8_t transaction_type);
 static bool renfe_sum10_has_history_data(const MfClassicData* data);
-static bool renfe_sum10_load_station_file(const char* region);
-static const char* renfe_sum10_get_station_name_from_cache(uint16_t station_code);
-static void renfe_sum10_clear_station_cache(void);
 static const char* renfe_sum10_get_station_name_dynamic(uint16_t station_code);
 static bool renfe_sum10_is_travel_history_block(const uint8_t* block_data, int block_number);
 static bool renfe_sum10_is_default_station_code(uint16_t station_code);
@@ -390,174 +370,19 @@ static void renfe_sum10_sort_history_entries(HistoryEntry* entries, int count) {
     }
 }
 
-// Clear the station cache
-static void renfe_sum10_clear_station_cache(void) {
-    if(station_cache) {
-        station_cache->count = 0;
-        station_cache->loaded = false;
-        memset(station_cache->current_region, 0, sizeof(station_cache->current_region));
-        memset(station_cache->stations, 0, sizeof(station_cache->stations));
-    }
-}
-
-// Load station names from file (Valencia-specific files)
-static bool renfe_sum10_load_station_file(const char* region) {
-    if(!region) {
-        return false;
-    }
-    
-    // Allocate cache if not already allocated
-    if(!station_cache) {
-        station_cache = malloc(sizeof(StationCache));
-        if(!station_cache) {
-            return false;
-        }
-        memset(station_cache, 0, sizeof(StationCache));
-    }
-    
-    // Check if we already have this file loaded
-    if(station_cache->loaded && strcmp(station_cache->current_region, region) == 0) {
-        return true;
-    }
-    
-    // Clear existing cache
-    renfe_sum10_clear_station_cache();
-    
-    // Build file path
-    FuriString* file_path = furi_string_alloc();
-    furi_string_printf(file_path, "/ext/apps_assets/metroflip/renfe/stations/%s.txt", region);
-    
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    File* file = storage_file_alloc(storage);
-    
-    bool success = false;
-    if(storage_file_open(file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char line_buffer[64];
-        station_cache->count = 0;
-        
-        // Read file line by line using simple character reading
-        while(station_cache->count < MAX_CACHED_STATIONS) {
-            size_t line_pos = 0;
-            bool end_of_file = false;
-            
-            // Read line character by character
-            while(line_pos < sizeof(line_buffer) - 1) {
-                char c;
-                size_t bytes_read = storage_file_read(file, &c, 1);
-                if(bytes_read == 0) {
-                    // End of file
-                    end_of_file = true;
-                    break;
-                }
-                
-                if(c == '\n') {
-                    // End of line
-                    break;
-                }
-                
-                if(c != '\r') { // Skip carriage returns
-                    line_buffer[line_pos++] = c;
-                }
-            }
-            
-            if(end_of_file && line_pos == 0) {
-                // End of file with no more data
-                break;
-            }
-            
-            line_buffer[line_pos] = '\0';
-            
-            // Skip comments and empty lines
-            if(line_buffer[0] == '#' || line_buffer[0] == '\0' || strlen(line_buffer) < 3) {
-                if(end_of_file) break;
-                continue;
-            }
-            
-            // Parse format: 0xCODE,Station Name
-            char* comma = strchr(line_buffer, ',');
-            if(comma && station_cache->count < MAX_CACHED_STATIONS) {
-                *comma = '\0';
-                char* code_str = line_buffer;
-                char* name_str = comma + 1;
-                
-                // Parse hex code
-                uint16_t code = 0;
-                if(sscanf(code_str, "0x%hX", &code) == 1) {
-                    // Store in cache
-                    station_cache->stations[station_cache->count].code = code;
-                    strncpy(station_cache->stations[station_cache->count].name, name_str, MAX_STATION_NAME_LENGTH - 1);
-                    station_cache->stations[station_cache->count].name[MAX_STATION_NAME_LENGTH - 1] = '\0';
-                    station_cache->count++;
-                }
-            }
-            
-            if(end_of_file) break;
-        }
-        
-        if(station_cache->count > 0) {
-            strncpy(station_cache->current_region, region, sizeof(station_cache->current_region) - 1);
-            station_cache->current_region[sizeof(station_cache->current_region) - 1] = '\0';
-            station_cache->loaded = true;
-            success = true;
-        }
-        
-        storage_file_close(file);
-    }
-    
-    storage_file_free(file);
-    furi_record_close(RECORD_STORAGE);
-    furi_string_free(file_path);
-    
-    return success;
-}
-
-// Get station name from cache
-static const char* renfe_sum10_get_station_name_from_cache(uint16_t station_code) {
-    if(!station_cache || !station_cache->loaded) {
-        return "Unknown";
-    }
-    
-    for(size_t i = 0; i < station_cache->count; i++) {
-        if(station_cache->stations[i].code == station_code) {
-            return station_cache->stations[i].name;
-        }
-    }
-    
-    return "Unknown";
-}
-
-// Dynamic station name lookup 
+// Station name lookup. The name is only valid until the next lookup
 static const char* renfe_sum10_get_station_name_dynamic(uint16_t station_code) {
     // Handle special case
     if(station_code == 0x0000) {
         return "";
     }
-    
+
     // Always use Valencia since these cards are Valencia-specific
-    if(renfe_sum10_load_station_file("valencia")) {
-        const char* station_name = renfe_sum10_get_station_name_from_cache(station_code);
-        if(strcmp(station_name, "Unknown") != 0) {
-            return station_name;
-        }
+    static char station_name[20];
+    if(renfe_find_station("valencia", station_code, station_name, sizeof(station_name))) {
+        return station_name;
     }
-    
-    // Try Valencia fallback files
-    const char* fallback_files[] = {
-        "cercanias_valencia",
-        "metro_valencia", 
-        "tranvia_valencia",
-        NULL
-    };
-    
-    for(int i = 0; fallback_files[i] != NULL; i++) {
-        if(renfe_sum10_load_station_file(fallback_files[i])) {
-            const char* station_name = renfe_sum10_get_station_name_from_cache(station_code);
-            if(strcmp(station_name, "Unknown") != 0) {
-                return station_name;
-            }
-        }
-    }
-    
+
     return "Unknown";
 }
 
@@ -1244,8 +1069,8 @@ static void renfe_sum10_on_enter(Metroflip* app) {
         
         // Load from file (original behavior)
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             mfc_data = mf_classic_alloc();
             mf_classic_load(mfc_data, ff, 2);
             should_free_mfc_data = true;
@@ -1371,15 +1196,6 @@ static void renfe_sum10_on_exit(Metroflip* app) {
         nfc_poller_stop(app->poller);
         nfc_poller_free(app->poller);
         app->poller = NULL;
-    }
-
-    // Clear station cache to free memory
-    renfe_sum10_clear_station_cache();
-
-    // Free the dynamically allocated station cache
-    if(station_cache) {
-        free(station_cache);
-        station_cache = NULL;
     }
 }
 

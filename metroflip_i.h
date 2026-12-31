@@ -186,8 +186,6 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
     if(!(locked)) submenu_add_item(submenu, label, index, callback, callback_context)
 #endif
 
-char* bit_slice(const char* bit_representation, int start, int end);
-
 void metroflip_plugin_manager_alloc(Metroflip* app);
 
 ///////////////////////////////// Calypso / EN1545 /////////////////////////////////
@@ -195,5 +193,3 @@ void metroflip_plugin_manager_alloc(Metroflip* app);
 #define Metroflip_POLLER_MAX_BUFFER_SIZE 1024
 
 #define epoch 852073200
-
-int binary_to_decimal(const char binary[]);

@@ -28,7 +28,8 @@ static bool nol_display_card_view(const MfDesfireData* data, Metroflip* app, boo
         return false;
 
     const MfDesfireFileData* file_data = mf_desfire_get_file_data(mf_app, &nol_file_id);
-    if(file_data == NULL) return false;
+    // The data is missing when the card does not let anyone read the file
+    if(file_data == NULL || simple_array_get_count(file_data->data) < NOL_FILE_SIZE) return false;
 
     uint8_t* nol_file = simple_array_get_data(file_data->data);
     uint32_t nol_serial_number = bit_lib_get_bits_32(nol_file, 61, 32);
@@ -86,8 +87,8 @@ static void nol_on_enter(Metroflip* app) {
 
     if(app->data_loaded) {
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             MfDesfireData* data = mf_desfire_alloc();
             mf_desfire_load(data, ff, 2);
 

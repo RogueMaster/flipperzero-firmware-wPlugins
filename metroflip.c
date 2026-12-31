@@ -224,17 +224,6 @@ void byte_to_binary(uint8_t byte, char* bits) {
     bits[8] = '\0';
 }
 
-int binary_to_decimal(const char binary[]) {
-    int decimal = 0;
-    int length = strlen(binary);
-
-    for(int i = 0; i < length; i++) {
-        decimal = decimal * 2 + (binary[i] - '0');
-    }
-
-    return decimal;
-}
-
 void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time) {
     // helper to print datetimes
     FuriString* s = furi_string_alloc();
@@ -252,29 +241,12 @@ void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time) 
     furi_string_free(s);
 }
 
-// read file
-uint8_t read_file[5] = {0x94, 0xb2, 0x01, 0x04, 0x1D};
-//                                 ^^^
-//                                 |||
-//                                 FID
-
-// select app
-uint8_t select_app[8] = {0x94, 0xA4, 0x00, 0x00, 0x02, 0x20, 0x00, 0x00};
-//                                                    ^^^^^^^^^
-//                                                    |||||||||
-//                                                    AID: 20XX
-
-uint8_t apdu_success[2] = {0x90, 0x00};
-
-char* bit_slice(const char* bit_representation, int start, int end) {
-    static char bit_slice[32 * 8 + 1];
-    strncpy(bit_slice, bit_representation + start, end - start + 1);
-    bit_slice[end - start + 1] = '\0';
-    return bit_slice;
-}
-
 int bit_slice_to_dec(const char* bit_representation, int start, int end) {
-    return binary_to_decimal(bit_slice(bit_representation, start, end));
+    int decimal = 0;
+    for(int i = start; i <= end && bit_representation[i] != '\0'; i++) {
+        decimal = decimal * 2 + (bit_representation[i] - '0');
+    }
+    return decimal;
 }
 
 extern int32_t metroflip(void* p) {
@@ -297,6 +269,16 @@ extern int32_t metroflip(void* p) {
     view_dispatcher_run(app->view_dispatcher);
     metroflip_free(app);
     return 0;
+}
+
+static void copy_keyfile(File* from, File* to) {
+    size_t size = storage_file_size(from);
+    if(size == 0) return; // an empty allocation crashes
+
+    uint8_t* buffer = malloc(size);
+    storage_file_read(from, buffer, size);
+    storage_file_write(to, buffer, size);
+    free(buffer);
 }
 
 KeyfileManager manage_keyfiles(
@@ -336,8 +318,6 @@ KeyfileManager manage_keyfiles(
             FURI_LOG_I("TAG", "assets dont exist, prompting user to fix..");
             result = MISSING_KEYFILE;
         } else {
-            size_t dest_file_length = storage_file_size(dest);
-
             FURI_LOG_I(
                 "TAG", "assets exist, but cache doesnt, proceeding to copy assets to cache");
             storage_file_close(source);
@@ -347,15 +327,10 @@ KeyfileManager manage_keyfiles(
             storage_file_open(
                 dest, dest_path, FSAM_READ, FSOM_OPEN_EXISTING);
             FURI_LOG_I("TAG", "creating cache file at %s from %s", source_path, dest_path);
-            uint8_t* cloned_buffer = malloc(dest_file_length);
-            storage_file_read(dest, cloned_buffer, dest_file_length);
-            storage_file_write(source, cloned_buffer, dest_file_length);
-            free(cloned_buffer);
+            copy_keyfile(dest, source);
             result = SUCCESSFUL;
         }
     } else {
-        size_t source_file_length = storage_file_size(source);
-
         storage_file_close(source);
         mf_classic_key_cache_load(instance, uid, uid_len);
 
@@ -366,10 +341,7 @@ KeyfileManager manage_keyfiles(
             storage_file_open(dest, dest_path, FSAM_WRITE, FSOM_OPEN_ALWAYS);
             storage_file_open(source, source_path, FSAM_READ, FSOM_OPEN_EXISTING);
             FURI_LOG_I("TAG", "creating assets cache");
-            uint8_t* cloned_buffer = malloc(source_file_length);
-            storage_file_read(source, cloned_buffer, source_file_length);
-            storage_file_write(dest, cloned_buffer, source_file_length);
-            free(cloned_buffer);
+            copy_keyfile(source, dest);
             result = SUCCESSFUL;
         } else {
             FURI_LOG_I("TAG", "incomplete cache file, aborting.");

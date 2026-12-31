@@ -56,9 +56,9 @@ void metroflip_scene_parse_on_enter(void* context) {
 
     // Show loading status on popup
     Popup* popup = app->popup;
-    char status_msg[64];
-    snprintf(status_msg, sizeof(status_msg), "Loading\n%s\nplugin...", app->card_type);
-    popup_set_header(popup, status_msg, 68, 30, AlignLeft, AlignTop);
+    furi_string_printf(app->text_box_store, "Loading\n%s\nplugin...", app->card_type);
+    popup_set_header(
+        popup, furi_string_get_cstr(app->text_box_store), 68, 30, AlignLeft, AlignTop);
 
     metroflip_plugin_manager_alloc(app);
     char path[128];
@@ -111,21 +111,7 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
             scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
             return true;
         } else if(event.event == MetroflipCustomEventTick) {
-            /* Animate card view icon. Note: no view_get_model() check here -
-               on a Locking model it would take the model mutex and never
-               release it (deadlock). */
-            if(app->card_view) {
-                with_view_model(
-                    app->card_view,
-                    MetroflipCardViewModel * m,
-                    {
-                        if(m->anim[0]) {
-                            m->anim_frame =
-                                (m->anim_frame + 1) % METROFLIP_CARD_VIEW_ANIM_FRAMES;
-                        }
-                    },
-                    true);
-            }
+            metroflip_card_view_tick(app);
             return true;
         } else if(event.event == MetroflipCustomEventSaveRequest) {
             scene_manager_next_scene(app->scene_manager, MetroflipSceneSave);

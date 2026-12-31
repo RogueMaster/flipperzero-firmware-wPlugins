@@ -16,6 +16,7 @@
 #include <ctype.h>
 #include "../../api/metroflip/metroflip_api.h"
 #include "../../metroflip_plugins.h"
+#include "renfe_stations.h"
 
 #define TAG "Metroflip:Scene:RenfeRegular"
 
@@ -58,112 +59,16 @@ static bool renfe_decode_time(const uint8_t* data, uint16_t start, int* h, int* 
 }
 
 // ---------------------------------------------------------------------------
-// Station name cache
+// Station names
 // ---------------------------------------------------------------------------
 
-#define MAX_STATION_NAME_LENGTH 28
-#define MAX_CACHED_STATIONS 50
-
-typedef struct {
-    uint16_t code;
-    char name[MAX_STATION_NAME_LENGTH];
-} StationEntry;
-
-static struct {
-    StationEntry stations[MAX_CACHED_STATIONS];
-    size_t count;
-    bool loaded;
-    char current_region[16];
-} station_cache = {0};
-
-static void renfe_regular_clear_station_cache(void) {
-    station_cache.count = 0;
-    station_cache.loaded = false;
-    memset(station_cache.current_region, 0, sizeof(station_cache.current_region));
-    memset(station_cache.stations, 0, sizeof(station_cache.stations));
-}
-
-static bool renfe_regular_load_station_file(const char* region) {
-    if(!region) return false;
-    if(station_cache.loaded && strcmp(station_cache.current_region, region) == 0) return true;
-
-    renfe_regular_clear_station_cache();
-
-    FuriString* file_path = furi_string_alloc();
-    furi_string_printf(file_path, "/ext/apps_assets/metroflip/renfe/stations/%s.txt", region);
-
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    File* file = storage_file_alloc(storage);
-    bool success = false;
-
-    if(storage_file_open(file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char line_buffer[64];
-        while(station_cache.count < MAX_CACHED_STATIONS) {
-            size_t line_pos = 0;
-            bool end_of_file = false;
-            while(line_pos < sizeof(line_buffer) - 1) {
-                char c;
-                if(storage_file_read(file, &c, 1) == 0) {
-                    end_of_file = true;
-                    break;
-                }
-                if(c == '\n') break;
-                if(c != '\r') line_buffer[line_pos++] = c;
-            }
-            if(end_of_file && line_pos == 0) break;
-            line_buffer[line_pos] = '\0';
-            if(line_buffer[0] == '#' || line_buffer[0] == '\0' || strlen(line_buffer) < 3) {
-                if(end_of_file) break;
-                continue;
-            }
-            char* comma = strchr(line_buffer, ',');
-            if(comma) {
-                *comma = '\0';
-                uint16_t code = 0;
-                if(sscanf(line_buffer, "0x%hX", &code) == 1) {
-                    station_cache.stations[station_cache.count].code = code;
-                    strncpy(
-                        station_cache.stations[station_cache.count].name,
-                        comma + 1,
-                        MAX_STATION_NAME_LENGTH - 1);
-                    station_cache.stations[station_cache.count]
-                        .name[MAX_STATION_NAME_LENGTH - 1] = '\0';
-                    station_cache.count++;
-                }
-            }
-            if(end_of_file) break;
-        }
-        if(station_cache.count > 0) {
-            strncpy(
-                station_cache.current_region, region, sizeof(station_cache.current_region) - 1);
-            station_cache.current_region[sizeof(station_cache.current_region) - 1] = '\0';
-            station_cache.loaded = true;
-            success = true;
-        }
-        storage_file_close(file);
-    }
-
-    storage_file_free(file);
-    furi_record_close(RECORD_STORAGE);
-    furi_string_free(file_path);
-    return success;
-}
-
-static const char* renfe_regular_get_station_name(uint16_t station_code, const char* region) {
-    if(station_code == 0x0000 || station_code == 0xFFFF) return NULL;
-    if(region && renfe_regular_load_station_file(region)) {
-        for(size_t i = 0; i < station_cache.count; i++) {
-            if(station_cache.stations[i].code == station_code)
-                return station_cache.stations[i].name;
-        }
-    }
-    if(renfe_regular_load_station_file("general")) {
-        for(size_t i = 0; i < station_cache.count; i++) {
-            if(station_cache.stations[i].code == station_code)
-                return station_cache.stations[i].name;
-        }
-    }
-    return NULL;
+static bool renfe_regular_get_station_name(
+    uint16_t station_code,
+    const char* region,
+    char* name,
+    size_t name_size) {
+    return renfe_find_station(region, station_code, name, name_size) ||
+           renfe_find_station("general", station_code, name, name_size);
 }
 
 // ---------------------------------------------------------------------------
@@ -600,14 +505,10 @@ static bool
             // Station lookup (bytes 9-10 BE)
             uint16_t station_code = ((uint16_t)bd[9] << 8) | bd[10];
             if(station_code != 0x0000 && station_code != 0xFFFF) {
-                const char* sname = renfe_regular_get_station_name(station_code, region);
-                if(sname) {
-                    snprintf(val, sizeof(val), "%.23s", sname);
-                    metroflip_card_view_add_field(view, hp, "Station", val, false);
-                } else {
+                if(!renfe_regular_get_station_name(station_code, region, val, 24)) {
                     snprintf(val, sizeof(val), "0x%04X", station_code);
-                    metroflip_card_view_add_field(view, hp, "Station", val, false);
                 }
+                metroflip_card_view_add_field(view, hp, "Station", val, false);
             }
 
             // Fare detail (byte 7: 0x10 = standard fare)
@@ -683,8 +584,8 @@ static void renfe_regular_on_enter(Metroflip* app) {
         bool should_free = false;
 
         Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
+        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
+        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
             mfc_data = mf_classic_alloc();
             mf_classic_load(mfc_data, ff, 2);
             should_free = true;
@@ -776,7 +677,6 @@ static void renfe_regular_on_exit(Metroflip* app) {
     widget_reset(app->widget);
     popup_reset(app->popup);
     metroflip_app_blink_stop(app);
-    renfe_regular_clear_station_cache();
 }
 
 // ---------------------------------------------------------------------------

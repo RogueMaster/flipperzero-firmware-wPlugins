@@ -265,7 +265,8 @@ bool metroflip_scene_start_on_event(void* context, SceneManagerEvent event) {
                 { m->anim_frame = (m->anim_frame + 1) % MENU_ANIM_FRAMES; },
                 true);
             consumed = true;
-        } else {
+        } else if(event.event < MetroflipSceneNum) {
+            /* The rest are late events of the scene that was just left */
             scene_manager_set_scene_state(
                 app->scene_manager, MetroflipSceneStart, event.event);
             scene_manager_next_scene(app->scene_manager, event.event);

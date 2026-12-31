@@ -88,6 +88,9 @@ void metroflip_card_view_set_delete(View* view, bool show);
 // Switch the view dispatcher to display the card view
 void metroflip_card_view_show(Metroflip* app);
 
+// Show the next frame of the header icon - call on every tick event
+void metroflip_card_view_tick(Metroflip* app);
+
 // Reset card view model (keeps the view alive and registered)
 void metroflip_card_view_free(Metroflip* app);
 

@@ -35,21 +35,20 @@ void metroflip_scene_load_on_enter(void* context) {
     FuriString* file_path = furi_string_alloc_set(browser_options.base_path);
 
     if(dialog_file_browser_show(app->dialogs, file_path, file_path, &browser_options)) {
-        FlipperFormat* format = flipper_format_file_alloc(storage);
+        FlipperFormat* format = flipper_format_buffered_file_alloc(storage);
 
         do {
-            if(!flipper_format_file_open_existing(format, furi_string_get_cstr(file_path))) break;
+            if(!flipper_format_buffered_file_open_existing(
+                   format, furi_string_get_cstr(file_path)))
+                break;
 
-            bool read_device_type = false;
-            do {
-                read_device_type = flipper_format_read_string(format, "Device Type", device_type);
-                if(read_device_type) break;
-
-                flipper_format_file_close(format);
-                flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
-                // Reopen file because Flipper Format likes to clip stream if key was invalid first try
+            // Looking for a key that is not there leaves the file at its end, hence the rewinds
+            bool read_device_type =
+                flipper_format_read_string(format, "Device Type", device_type);
+            if(!read_device_type) {
+                flipper_format_rewind(format);
                 read_device_type = flipper_format_read_string(format, "Device type", device_type);
-            } while(0);
+            }
 
             if(!read_device_type) {
                 // Try to assume it's a Mifare Classic card and proceed
@@ -60,8 +59,7 @@ void metroflip_scene_load_on_enter(void* context) {
 
             if(!flipper_format_read_string(format, "Card Type", card_type_str)) {
                 // Try to detect card type dynamically
-                flipper_format_file_close(format);
-                flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
+                flipper_format_rewind(format);
 
                 if(strcmp(protocol_name, "Mifare Classic") == 0) {
                     MfClassicData* mfc_data = mf_classic_alloc();
@@ -76,42 +74,8 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->data_loaded = true;
                     app->is_desfire = false;
 
-                    switch(card_type) {
-                    case CARD_TYPE_METROMONEY:
-                        app->card_type = "metromoney";
-                        FURI_LOG_I(TAG, "Detected: Metromoney");
-                        break;
-                    case CARD_TYPE_CHARLIECARD:
-                        app->card_type = "charliecard";
-                        break;
-                    case CARD_TYPE_SMARTRIDER:
-                        app->card_type = "smartrider";
-                        break;
-                    case CARD_TYPE_TROIKA:
-                        app->card_type = "troika";
-                        break;
-                    case CARD_TYPE_RENFE_SUM10:
-                        app->card_type = "renfe_sum10";
-                        break;
-                    case CARD_TYPE_RENFE_REGULAR:
-                        app->card_type = "renfe_regular";
-                        FURI_LOG_I(TAG, "Detected: RENFE Regular");
-                        break;
-                    case CARD_TYPE_GOCARD:
-                        app->card_type = "gocard";
-                        break;
-                    case CARD_TYPE_TWO_CITIES:
-                        app->card_type = "two_cities";
-                        break;
-                    case CARD_TYPE_SANTO_DOMINGO:
-                        app->card_type = "santo_domingo";
-                        FURI_LOG_I(TAG, "Detected: Santo Domingo");
-                        break;
-                    case CARD_TYPE_UNKNOWN:
-                    default:
-                        app->card_type = "unknown";
-                        break;
-                    }
+                    app->card_type = card_type_get_plugin_name(card_type);
+                    FURI_LOG_I(TAG, "Detected: %s", app->card_type);
 
                 } else if(strcmp(protocol_name, "Mifare DESFire") == 0) {
                     MfDesfireData* data = mf_desfire_alloc();
@@ -149,9 +113,6 @@ void metroflip_scene_load_on_enter(void* context) {
                     strcmp(protocol_name, "Mifare Ultralight") == 0 ||
                     strcmp(protocol_name, "NTAG") == 0 ||
                     strcmp(protocol_name, "NTAG/Ultralight") == 0) {
-                    flipper_format_file_close(format);
-                    flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
-
                     MfUltralightData* ul_data = mf_ultralight_alloc();
                     if(mf_ultralight_load(ul_data, format, 2)) {
                         // Route to the same plugin live Ultralight scans use.
@@ -179,15 +140,13 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->is_desfire = false;
                     app->data_loaded = true;
                 } else if(strcmp(card_str, "renfe_sum10") == 0) {
-                    // For RENFE cards, we need to load the MFC data and set it up properly
-                    flipper_format_file_close(format);
-                    flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
+                    // The plugin loads the data by itself: only check that it can
+                    flipper_format_rewind(format);
 
                     MfClassicData* mfc_data = mf_classic_alloc();
-                    if(!mf_classic_load(mfc_data, format, 2)) {
-                        mf_classic_free(mfc_data);
-                        break;
-                    }
+                    bool loaded = mf_classic_load(mfc_data, format, 2);
+                    mf_classic_free(mfc_data);
+                    if(!loaded) break;
 
                     app->card_type = "renfe_sum10";
                     app->mfc_card_type = CARD_TYPE_RENFE_SUM10;
@@ -200,13 +159,11 @@ void metroflip_scene_load_on_enter(void* context) {
             }
 
             // Set file path
-            strncpy(app->file_path, furi_string_get_cstr(file_path), sizeof(app->file_path) - 1);
-            app->file_path[sizeof(app->file_path) - 1] = '\0';
-            strncpy(
+            strlcpy(app->file_path, furi_string_get_cstr(file_path), sizeof(app->file_path));
+            strlcpy(
                 app->delete_file_path,
                 furi_string_get_cstr(file_path),
-                sizeof(app->delete_file_path) - 1);
-            app->delete_file_path[sizeof(app->delete_file_path) - 1] = '\0';
+                sizeof(app->delete_file_path));
 
         } while(0);
 

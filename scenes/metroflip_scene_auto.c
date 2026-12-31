@@ -287,66 +287,20 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             if(proto == NfcProtocolMfClassic) {
                 popup_set_header(
                     popup, "MIFARE Classic\ndetected.\nReading keys...", 68, 30, AlignLeft, AlignTop);
-                MfClassicData* mfc_data = mf_classic_alloc();
                 app->data_loaded = false;
-                CardType card_type = determine_card_type(app->nfc, mfc_data, app->data_loaded);
-                mf_classic_free(mfc_data);
+                /* The keys are tried on the card itself, there is no data yet */
+                CardType card_type = determine_card_type(app->nfc, NULL, app->data_loaded);
                 app->mfc_card_type = card_type;
-                switch(card_type) {
-                case CARD_TYPE_METROMONEY:
-                    app->card_type = "metromoney";
-                    FURI_LOG_I(TAG, "Detected: Metromoney");
+                if(card_type != CARD_TYPE_UNKNOWN) {
+                    app->card_type = card_type_get_plugin_name(card_type);
                     popup_set_header(
-                        popup, "MetroMoney\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_CHARLIECARD:
-                    app->card_type = "charliecard";
-                    FURI_LOG_I(TAG, "Detected: CharlieCard");
-                    popup_set_header(
-                        popup, "CharlieCard\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_SMARTRIDER:
-                    app->card_type = "smartrider";
-                    FURI_LOG_I(TAG, "Detected: SmartRider");
-                    popup_set_header(
-                        popup, "SmartRider\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_TROIKA:
-                    app->card_type = "troika";
-                    FURI_LOG_I(TAG, "Detected: Troika");
-                    popup_set_header(
-                        popup, "Troika\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_RENFE_SUM10:
-                    app->card_type = "renfe_sum10";
-                    FURI_LOG_I(TAG, "Detected: RENFE Suma 10");
-                    popup_set_header(
-                        popup, "RENFE Suma 10\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_RENFE_REGULAR:
-                    app->card_type = "renfe_regular";
-                    FURI_LOG_I(TAG, "Detected: RENFE Regular");
-                    popup_set_header(
-                        popup, "RENFE Regular\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_SANTO_DOMINGO:
-                    app->card_type = "santo_domingo";
-                    FURI_LOG_I(TAG, "Detected: Santo Domingo");
-                    popup_set_header(
-                        popup, "Santo Domingo\ndetected!", 68, 30, AlignLeft, AlignTop);
-                    break;
-                case CARD_TYPE_UNKNOWN:
+                        popup, card_type_get_popup_text(card_type), 68, 30, AlignLeft, AlignTop);
+                } else {
                     app->card_type = "Unknown Card";
                     popup_set_header(
-                        popup, "MIFARE Classic\nUnknown card", 58, 31, AlignLeft, AlignTop);
-                    break;
-                default:
-                    app->card_type = "Unknown Card";
-                    FURI_LOG_I(TAG, "Detected: Unknown card type");
-                    popup_set_header(
-                        popup, "MIFARE Classic\nUnknown card", 58, 31, AlignLeft, AlignTop);
-                    break;
+                        popup, card_type_get_popup_text(card_type), 58, 31, AlignLeft, AlignTop);
                 }
+                FURI_LOG_I(TAG, "Detected: %s", app->card_type);
                 app->is_desfire = false;
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
                 consumed = true;

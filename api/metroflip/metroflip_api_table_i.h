@@ -29,9 +29,6 @@ static constexpr auto metroflip_api_table = sort(create_array_t<sym_entry>(
     API_METHOD(bit_slice_to_dec, int, (const char*, int, int)),
     API_METHOD(byte_to_binary, void, (uint8_t, char*)),
     API_METHOD(locale_format_datetime_cat, void, (FuriString*, const DateTime*, bool)),
-    API_VARIABLE(read_file, uint8_t[5]),
-    API_VARIABLE(apdu_success, uint8_t[2]),
-    API_VARIABLE(select_app, uint8_t[8]),
     API_METHOD(mf_classic_key_cache_load, bool, (MfClassicKeyCache*, const uint8_t*, size_t)),
     API_METHOD(
         mf_classic_key_cache_get_next_key,
