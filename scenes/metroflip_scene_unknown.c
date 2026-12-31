@@ -103,6 +103,7 @@ bool metroflip_scene_unknown_on_event(void* context, SceneManagerEvent event) {
 }
 
 void metroflip_scene_unknown_on_exit(void* context) {
-    UNUSED(context);
-    /* Card view cleanup is handled by parse scene's on_exit */
+    Metroflip* app = context;
+    // The next card needs the memory of these pages
+    metroflip_card_view_free(app);
 }
