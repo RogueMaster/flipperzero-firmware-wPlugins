@@ -33,12 +33,12 @@
 
 #define START_TIME 788918400 // 1.1.1995, dates and local times are counted from there
 
-#define COMMAND_SIZE   7
-#define VARIANTS_COUNT 3 // the cards want the size of the answer in different ways
-#define PURSE_SIZE     42 // without the last transaction, some cards may not have it
-#define RECORD_SIZE    16
+#define COMMAND_SIZE    7
+#define VARIANTS_COUNT  3 // the cards want the size of the answer in different ways
+#define PURSE_SIZE      42 // without the last transaction, some cards may not have it
+#define RECORD_SIZE     16
 #define RECORDS_AT_ONCE 7 // a longer answer may get lost
-#define MAX_RECORDS    30
+#define MAX_RECORDS     30
 
 enum {
     TypePurchase = 1,
@@ -148,7 +148,8 @@ static void cepas_add_place(View* view, uint8_t page, uint8_t type, const uint8_
     bool is_bus = type == TypeBus || type == TypeBusRefund;
     if(is_bus && size > 3 && (strncmp(place, "BUS", 3) == 0 || strncmp(place, "SVC", 3) == 0)) {
         const char* number = &place[3];
-        while(*number == ' ') number++;
+        while(*number == ' ')
+            number++;
         card_add(view, page, "Service", "%s", number);
         return;
     }
@@ -193,7 +194,6 @@ static bool cepas_is_empty(const uint8_t* record) {
 }
 
 static bool cepas_show(View* view, const char* answers, const ChipApplication* application) {
-    UNUSED(application);
     uint8_t command[COMMAND_SIZE];
     uint8_t data[CHIP_ANSWER_SIZE];
     int length = -1;
@@ -203,11 +203,12 @@ static bool cepas_show(View* view, const char* answers, const ChipApplication* a
     const uint8_t* n = &data[8];
     if(length < PURSE_SIZE || bit_lib_bytes_to_num_be(n, 8) == 0) return false;
 
+    const char* title = application->title;
     uint16_t issuer = (n[0] << 8 | n[1]) >> 4;
-    if(issuer == 0x100 || issuer == 0x800) metroflip_card_view_set_title(view, "EZ-Link");
-    if(issuer == 0x111) metroflip_card_view_set_title(view, "NETS FlashPay");
+    if(issuer == 0x100 || issuer == 0x800) title = "EZ-Link";
+    if(issuer == 0x111) title = "NETS FlashPay";
 
-    uint8_t page = metroflip_card_view_add_page(view, "Card Info");
+    uint8_t page = chip_add_card_page(view, title);
     card_add_money(view, page, "Balance", "S$", cepas_get_money(&data[2]));
     card_add(
         view,

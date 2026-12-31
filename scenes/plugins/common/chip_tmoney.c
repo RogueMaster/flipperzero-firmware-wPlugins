@@ -22,12 +22,12 @@
 
 #include <bit_lib.h>
 
-#define PURSE_TAG       0xB0
-#define PURSE_SIZE      31
-#define PAYMENT_SIZE    33 // up to its time
-#define MAX_RECORDS     20
-#define ISSUER_SNAPPER  0x02
-#define PAYMENT_TOP_UP  2
+#define PURSE_TAG      0xB0
+#define PURSE_SIZE     31
+#define PAYMENT_SIZE   33 // up to its time
+#define MAX_RECORDS    20
+#define ISSUER_SNAPPER 0x02
+#define PAYMENT_TOP_UP 2
 
 enum {
     CommandBalance,
@@ -113,9 +113,7 @@ static bool tmoney_show(View* view, const char* answers, const ChipApplication* 
 
     uint8_t issuer = purse[3];
     bool is_snapper = issuer == ISSUER_SNAPPER && !has_times(answers);
-    if(is_snapper) metroflip_card_view_set_title(view, "Snapper");
-
-    uint8_t page = metroflip_card_view_add_page(view, "Card Info");
+    uint8_t page = chip_add_card_page(view, is_snapper ? "Snapper" : application->title);
     add_amount(view, page, "Balance", balance, is_snapper);
     const uint8_t* n = &purse[4];
     card_add(

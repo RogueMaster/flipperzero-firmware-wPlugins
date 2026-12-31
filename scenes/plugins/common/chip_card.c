@@ -12,15 +12,20 @@
 #define CHIP_COMMAND_SIZE  32
 #define CHIP_FILE_MAX_SIZE 16384
 
+// How the answer to the name of an application begins
+#define SELECT_LINE "\nCommand 00 A4"
+
 struct ChipReader {
     NfcProtocol protocol; // ISO 14443-4, type A or B
     NfcGenericInstance* poller;
     BitBuffer* tx_buffer;
     BitBuffer* rx_buffer;
     FuriString* text;
+    size_t start; // of the application in the text
 };
 
 static bool chip_is_reading; // the poller of the app belongs to this plugin
+static bool chip_has_pages; // the view has a title already
 static ChipRetry chip_retry;
 
 /* ── Commands and answers as text ── */
@@ -51,13 +56,16 @@ int chip_find_answer(
     const uint8_t* command,
     size_t command_size,
     uint8_t data[CHIP_ANSWER_SIZE]) {
+    memset(data, 0, CHIP_ANSWER_SIZE);
     FuriString* text = furi_string_alloc();
     chip_cat_command(text, command, command_size);
     const char* answer = strstr(answers, furi_string_get_cstr(text));
+    if(answer && answer > answers) {
+        const char* end = strstr(&answers[1], SELECT_LINE);
+        if(end && end < answer) answer = NULL; // of another application
+    }
     if(answer) answer += furi_string_size(text);
     furi_string_free(text);
-
-    memset(data, 0, CHIP_ANSWER_SIZE);
     if(!answer) return -1;
 
     uint16_t status = 0;
@@ -93,6 +101,18 @@ int chip_get_description(
     return chip_find_answer(answers, command, size, data);
 }
 
+const char* chip_find_application(const char* answers, const ChipApplication* application) {
+    uint8_t data[CHIP_ANSWER_SIZE];
+    FuriString* text = furi_string_alloc();
+    chip_cat_command(text, data, chip_make_select(application, data));
+    const char* start = strstr(answers, furi_string_get_cstr(text));
+    while(start && chip_get_description(start, application, data) < 0) {
+        start = strstr(&start[1], furi_string_get_cstr(text)); // that one was refused
+    }
+    furi_string_free(text);
+    return start;
+}
+
 const uint8_t*
     chip_find_element(const uint8_t* description, int length, uint16_t tag, size_t size) {
     int i = 0;
@@ -109,13 +129,13 @@ const uint8_t*
     return NULL;
 }
 
-void chip_add_date(View* view, uint8_t page, const char* label, const uint8_t* digits, bool time) {
+bool chip_get_date(const uint8_t* digits, bool time, DateTime* date) {
     uint8_t values[7] = {0};
     for(size_t i = 0; i < (time ? 7 : 4); i++) {
-        if(digits[i] >> 4 > 9 || (digits[i] & 0x0F) > 9) return;
+        if(digits[i] >> 4 > 9 || (digits[i] & 0x0F) > 9) return false;
         values[i] = (digits[i] >> 4) * 10 + (digits[i] & 0x0F);
     }
-    const DateTime date = {
+    *date = (DateTime){
         .year = values[0] * 100 + values[1],
         .month = values[2],
         .day = values[3],
@@ -123,15 +143,26 @@ void chip_add_date(View* view, uint8_t page, const char* label, const uint8_t* d
         .minute = values[5],
         .second = values[6],
     };
-    if(date.month == 0 || date.month > 12 || date.day == 0 || date.day > 31) return;
-    if(date.hour > 23 || date.minute > 59) return;
-    card_add_date(view, page, label, &date, time);
+    return date->month > 0 && date->month <= 12 && date->day > 0 && date->day <= 31 &&
+           date->hour <= 23 && date->minute <= 59;
+}
+
+void chip_add_date(View* view, uint8_t page, const char* label, const uint8_t* digits, bool time) {
+    DateTime date;
+    if(chip_get_date(digits, time, &date)) card_add_date(view, page, label, &date, time);
+}
+
+uint8_t chip_add_card_page(View* view, const char* title) {
+    if(!chip_has_pages) metroflip_card_view_set_title(view, title);
+    uint8_t page = metroflip_card_view_add_page(view, chip_has_pages ? title : "Card Info");
+    chip_has_pages = true;
+    return page;
 }
 
 /* ── Reading the card, on the thread of the poller ── */
 
 const char* chip_get_answers(const ChipReader* reader) {
-    return furi_string_get_cstr(reader->text);
+    return &furi_string_get_cstr(reader->text)[reader->start];
 }
 
 ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size) {
@@ -156,16 +187,16 @@ ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size) {
     return is_ok ? ChipStatusOk : ChipStatusRefused;
 }
 
-/* Read all the data of an application. Refused if the card does not have it. Some cards accept any
- * name, they do not have it either when they refuse all of its commands. */
-static ChipStatus
-    chip_read_application(ChipReader* reader, const ChipApplication* application) {
+/* Read an application. Refused if the card does not have it. Some cards accept any name, they do
+ * not have it either when they refuse all of its commands, if it has some. */
+static ChipStatus chip_read_part(ChipReader* reader, const ChipApplication* application) {
     uint8_t select[CHIP_COMMAND_SIZE];
+    reader->start = furi_string_size(reader->text);
     ChipStatus status = chip_send(reader, select, chip_make_select(application, select));
     if(status != ChipStatusOk) return status;
     if(application->read) return application->read(reader);
 
-    ChipStatus result = ChipStatusRefused;
+    ChipStatus result = application->commands_count ? ChipStatusRefused : ChipStatusOk;
     for(size_t i = 0; i < application->commands_count; i++) {
         const ChipCommand* read = &application->commands[i];
         uint8_t command[sizeof(read->command)];
@@ -179,6 +210,15 @@ static ChipStatus
         } while(status == ChipStatusOk && number < read->records);
     }
     return result;
+}
+
+static ChipStatus chip_read_application(ChipReader* reader, const ChipApplication* application) {
+    ChipStatus status = chip_read_part(reader, application);
+    while(status == ChipStatusOk && application->next) {
+        application = application->next;
+        if(chip_read_part(reader, application) == ChipStatusLost) status = ChipStatusLost;
+    }
+    return status;
 }
 
 static bool chip_read_card(Metroflip* app, NfcGenericInstance* poller) {
@@ -200,8 +240,9 @@ static bool chip_read_card(Metroflip* app, NfcGenericInstance* poller) {
     }
 
     ChipStatus status = ChipStatusRefused;
-    for(size_t i = 0; status == ChipStatusRefused && chip_applications[i]; i++) {
+    for(size_t i = 0; status != ChipStatusLost && chip_applications[i]; i++) {
         status = chip_read_application(&reader, chip_applications[i]);
+        if(status == ChipStatusOk && !chip_applications[i]->has_more) break;
     }
 
     bit_buffer_free(reader.tx_buffer);
@@ -258,21 +299,19 @@ static void chip_load_file(Metroflip* app) {
 
 /* ── The plugin ── */
 
-static bool chip_show_application(View* view, const char* answers) {
-    uint8_t description[CHIP_ANSWER_SIZE];
+static bool chip_show_applications(View* view, const char* answers) {
+    chip_has_pages = false;
     for(size_t i = 0; chip_applications[i]; i++) {
         const ChipApplication* application = chip_applications[i];
-        if(!application->show) continue;
-        if(chip_get_description(answers, application, description) < 0) continue;
-        metroflip_card_view_set_title(view, application->title);
-        if(application->show(view, answers, application)) return true;
+        const char* start = application->show ? chip_find_application(answers, application) : NULL;
+        if(start) application->show(view, start, application);
     }
-    return false;
+    return chip_has_pages;
 }
 
 static void chip_show(Metroflip* app) {
     View* view = metroflip_card_view_alloc(app);
-    if(chip_show_application(view, furi_string_get_cstr(app->calypso_file_data))) {
+    if(chip_show_applications(view, furi_string_get_cstr(app->calypso_file_data))) {
         if(app->data_loaded) {
             metroflip_card_view_set_delete(view, true);
         } else {

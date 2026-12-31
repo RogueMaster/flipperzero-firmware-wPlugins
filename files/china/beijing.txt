@@ -1,0 +1,9 @@
+# Metro lines of Beijing with a name, the others have the number, from NFSee (MIT)
+18,Xijiao
+88,Daxing Airport
+93,Daxing
+94,Changping
+95,Fangshan
+96,Yizhuang
+97,Batong
+98,Capital Airport

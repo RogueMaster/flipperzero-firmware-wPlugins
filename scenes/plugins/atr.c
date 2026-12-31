@@ -52,11 +52,12 @@ static bool transcard_show(View* view, const char* answers, const ChipApplicatio
     }
     if(bit_lib_bytes_to_num_be(&data[2], 8) != number) return false;
 
-    uint8_t page = metroflip_card_view_add_page(view, "Card Info");
+    uint8_t page = chip_add_card_page(view, application->title);
     card_add(view, page, "Card Number", "%llu", number);
     card_add(view, page, "City", "Astana");
     if(chip_get_answer(answers, &transcard_commands[TranscardPurse], 0, data) >= 4) {
-        card_add(view, page, "Purse (untested)", "%lu", (uint32_t)bit_lib_bytes_to_num_be(data, 4));
+        card_add(
+            view, page, "Purse (untested)", "%lu", (uint32_t)bit_lib_bytes_to_num_be(data, 4));
     }
     return true;
 }
@@ -69,19 +70,25 @@ static const ChipApplication transcard_application = {
 };
 
 // The list of all the applications on many cards. It is a help for a parser when a card is unknown
-static const ChipApplication list_application = {CHIP_NAME("2PAY.SYS.DDF01")};
+static const ChipApplication list_application = {CHIP_NAME("2PAY.SYS.DDF01"), .has_more = true};
 
 const ChipApplication* const chip_applications[] = {
     &cepas_application, // before the others, it can be closed when another one is chosen
     &tmoney_application,
     &cashbee_application,
-    &tunion_application,
-    &city_union_application,
+    // The local Chinese cards before T-Union, some of their purses close when that is chosen
+    &lingnan_application,
     &shenzhen_application,
     &wuhan_application,
+    &tianfu_application,
+    &suzhou_application,
+    &macau_application,
+    &city_union_application,
+    &tunion_application,
+    &tunion_cash_application,
     &beijing_application,
-    &beijing_application_2,
     &transcard_application,
     &list_application,
+    &macau_start, // the last one, other names can be refused after it
     NULL,
 };

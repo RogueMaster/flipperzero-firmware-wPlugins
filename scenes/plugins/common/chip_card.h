@@ -23,7 +23,7 @@ typedef struct ChipReader ChipReader;
 // Send a command to the card, and keep it with its answer
 ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size);
 
-// All the commands and answers up to now
+// The commands and answers of this application up to now
 const char* chip_get_answers(const ChipReader* reader);
 
 typedef struct {
@@ -44,18 +44,29 @@ struct ChipApplication {
     const ChipCommand* commands;
     // Instead of the commands: read an application that needs more than a list
     ChipStatus (*read)(ChipReader* reader);
-    // Add the pages of the card. Returns false if it turns out to be another card. Not there for an
-    // application that is only read for the saved file
+    const ChipApplication* next; // the other part of its data is there, read it afterwards
+    bool has_more; // the card can have some of the next ones in the list too
+    // Add the pages of the card. The answers begin with this application. Returns false if it turns
+    // out to be another card. Not there for an application that is only read for the saved file
     bool (*show)(View* view, const char* answers, const ChipApplication* application);
 };
 
-#define CHIP_NAME(text) .name = text, .name_size = sizeof(text) - 1
+#define CHIP_NAME(text)     .name = text, .name_size = sizeof(text) - 1
 #define CHIP_COMMANDS(list) .commands = list, .commands_count = COUNT_OF(list)
 
 // Defined by the plugin: the applications to look for on a card. The last one is NULL
 extern const ChipApplication* const chip_applications[];
 
-/* Get what the card has answered to a command, filled up with zeros. The number is the one of the
+/* Add the first page of an application. The first application gives the view its title, the page of
+ * another one on the same card has the title in its header */
+uint8_t chip_add_card_page(View* view, const char* title);
+
+/* Find the answers of an application that the card has. They begin with the one to its name, and
+ * end where the next application begins. Returns NULL if there are none */
+const char* chip_find_application(const char* answers, const ChipApplication* application);
+
+/* The answers for the next functions are those of one application.
+ * Get what the card has answered to a command, filled up with zeros. The number is the one of the
  * record, or 0. Returns the size without the status, -1 if there is no answer or a refusal */
 int chip_get_answer(
     const char* answers,
@@ -81,5 +92,9 @@ int chip_get_description(
 const uint8_t*
     chip_find_element(const uint8_t* description, int length, uint16_t tag, size_t size);
 
-// Add a date (YYYYMMDD), or a date and a time (YYYYMMDDhhmmss), in decimal digits. Nothing if it is empty
+// Get a date (YYYYMMDD), or a date and a time (YYYYMMDDhhmmss), from decimal digits. Returns false
+// if it is none
+bool chip_get_date(const uint8_t* digits, bool time, DateTime* date);
+
+// Add such a date, nothing if it is none
 void chip_add_date(View* view, uint8_t page, const char* label, const uint8_t* digits, bool time);

@@ -1,0 +1,17 @@
+# Members of Lingnan Pass, from CardBal (BSD 3-Clause)
+1,Guangzhou
+17,Foshan
+48,Shanwei
+53,Jiangmen
+64,Zhaoqing
+72,Huizhou
+80,Zhanjiang
+82,Shaoguan
+83,Heyuan
+84,Yangjiang
+85,Qingyuan
+86,Maoming
+87,Meizhou
+89,Jieyang
+96,Yunfu
+97,Chaozhou
