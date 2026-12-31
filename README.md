@@ -119,7 +119,7 @@ How these cards store their data is known from other open source projects, mostl
 | **Bonobús** | 🇪🇸 Cádiz, Spain | MIFARE Classic, needs keys | Balance, last trips and top-ups | 🧪 |
 | **Carta Mobile**, also the paper ticket | 🇮🇹 Pisa, Italy | Calypso, MIFARE Ultralight | Tickets, last trips | 🧪 |
 | **Cashbee, K-Cash, MOIBA, NAMANE** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
-| **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
+| **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups, in Shanghai, Shenzhen and Hangzhou with the station | 🧪 |
 | **Clipper**, paper ticket | 🇺🇸 San Francisco, CA, USA | MIFARE Ultralight | Ticket, last rides | 🧪 |
 | **Envibus, KorriGo, OùRA, Pass Pass, TaM, Tisséo (Pastel), TransGironde** | 🇫🇷 Sophia Antipolis, Brittany, Grenoble, Lille, Montpellier, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
 | **Hafilat** | 🇦🇪 Abu Dhabi, UAE | MIFARE DESFire | Tickets, last trips | 🧪 |
