@@ -365,51 +365,9 @@ static uint16_t renfe_sum10_extract_zone_code(const uint8_t* block5_data) {
     return zone_code;
 }
 
-// Extract zone code specifically for MOBILIS 30 cards from different blocks
-static uint16_t renfe_sum10_extract_mobilis_zone_code(const MfClassicData* data) {
-    if(!data) return 0x0000;
-    
-    // Check Block 12 for MOBILIS 30 zone information
-    if(mf_classic_is_block_read(data, 12)) {
-        const uint8_t* block12 = data->block[12].data;
-        // Block 12: 81 F8 01 02 FF 2D 00 00 00 E0 8F 71 30 02 00 93
-        // Byte 3 (02) might be zone indicator
-        if(block12[3] >= 0x01 && block12[3] <= 0x06) {
-            return (uint16_t)(0x8100 + (block12[3] * 0x10));  // Convert to zone format
-        }
-        
-        // Check byte 11-12 for zone pattern: 30 02
-        if(block12[11] == 0x30 && block12[12] == 0x02) {
-            return 0x8200; // Zone 1 pattern
-        }
-    }
-    
-    // Check Block 10 for alternative zone information
-    if(mf_classic_is_block_read(data, 10)) {
-        const uint8_t* block10 = data->block[10].data;
-        // Block 10: 00 00 00 00 00 00 58 00 00 00 81 C4 9B B9 25 3B
-        // Byte 6 (58) could be zone related
-        if(block10[6] >= 0x50 && block10[6] <= 0x5F) {
-            return (uint16_t)(0x6000 + ((block10[6] - 0x50) * 0x200)); // Convert to zone A-F format
-        }
-    }
-    
-    // Check Block 1 for zone information (sometimes stored there in MOBILIS)
-    if(mf_classic_is_block_read(data, 1)) {
-        const uint8_t* block1 = data->block[1].data;
-        // Block 1: 00 00 00 00 00 02 42 20 00 00 00 00 00 00 00 05
-        // Byte 5 (02) might indicate zone
-        if(block1[5] >= 0x01 && block1[5] <= 0x06) {
-            return (uint16_t)(0x6C00 - (block1[5] - 1) * 0x200); // Zone A=6C00, B=6A00, etc.
-        }
-    }
-    
-    return 0x0000; // No zone found
-}
-
-// Get zone name from zone code (simplified for memory efficiency)
-static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
-    switch(zone_code & 0xFF00) {
+// The name of a zone or of a part of it, or NULL
+static const char* renfe_sum10_find_zone_name(uint16_t zone_code) {
+    switch(zone_code) {
         case 0x6C00: return "ABC";
         case 0x6200: case 0x6250: case 0x6270: return "B";
         case 0x6A00: case 0x6A10: case 0x6A50: return "C";
@@ -477,21 +435,29 @@ static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
         
         // Zonas especiales
         case 0x9100: case 0x9300: return "Centro";
-        case 0x9110: return "Periférico";
+        case 0x9110: return "Periferico";
         case 0x9310: return "Norte";
         case 0x0B00: return "M1";
         case 0x0B10: return "M2";
         
         // RENFE Especiales
-        case 0xF000: return "Cercanías Nacional";
+        case 0xF000: return "Cercanias Nacional";
         case 0xF100: return "AVE Nacional";
         case 0xF200: return "Media Distancia";
         case 0xF300: return "Larga Distancia";
         
         case 0xEC00: return "ABC";
         case 0x0000: return "N/A";
-        default: return "Unknown";
+        default: return NULL;
     }
+}
+
+// Get zone name from zone code
+static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
+    // The third digit is for the parts of some zones, the last one is not part of the name
+    const char* name = renfe_sum10_find_zone_name(zone_code & 0xFFF0);
+    if(!name) name = renfe_sum10_find_zone_name(zone_code & 0xFF00);
+    return name ? name : "Unknown";
 }
 
 // Map a history entry transaction type byte to its display name
@@ -784,24 +750,15 @@ static bool renfe_sum10_show(View* view, const NfcDeviceData* device_data) {
     /* Page: Zone & Trips */
     p = metroflip_card_view_add_page(view, "Zone & Trips");
 
-    // Zone
-    uint16_t zone_code = 0x0000;
-    const char* zone_name = "N/A";
-
-    if(strcmp(card_variant, "MOBILIS 30") == 0) {
-        zone_code = renfe_sum10_extract_mobilis_zone_code(data);
-        zone_name = renfe_sum10_get_zone_name(zone_code);
-    } else {
+    // Zone. It is not known where a MOBILIS 30 has it
+    if(strcmp(card_variant, "MOBILIS 30") != 0) {
+        const char* zone_name = "N/A";
         if(mf_classic_is_block_read(data, 5)) {
-            const uint8_t* block5 = data->block[5].data;
-            if(block5 != NULL) {
-                zone_code = renfe_sum10_extract_zone_code(block5);
-                zone_name = renfe_sum10_get_zone_name(zone_code);
-            }
+            uint16_t zone_code = renfe_sum10_extract_zone_code(data->block[5].data);
+            zone_name = renfe_sum10_get_zone_name(zone_code);
         }
+        metroflip_card_view_add_field(view, p, "Zone", zone_name, false);
     }
-    snprintf(val, sizeof(val), "%s", zone_name ? zone_name : "N/A");
-    metroflip_card_view_add_field(view, p, "Zone", val, false);
 
     // Trips
     if(mf_classic_is_block_read(data, 5)) {
