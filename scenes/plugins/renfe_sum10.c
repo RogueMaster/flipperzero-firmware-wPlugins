@@ -1041,7 +1041,7 @@ static bool renfe_sum10_display_card_view(const MfClassicData* data, Metroflip* 
     // Trips
     if(mf_classic_is_block_read(data, 5)) {
         const uint8_t* block5 = data->block[5].data;
-        if(block5 != NULL && block5[0] == 0x01 && block5[1] == 0x00 && block5[2] == 0x00 && block5[3] == 0x00) {
+        if(block5 != NULL && (block5[0] == 0x01 || block5[0] == 0x03) && block5[1] == 0x00 && block5[2] == 0x00 && block5[3] == 0x00) {
             int viajes = (int)block5[4];
             snprintf(val, sizeof(val), "%d", viajes);
             metroflip_card_view_add_field(view, p, "Trips", val, true);
