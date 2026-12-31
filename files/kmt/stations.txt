@@ -1,0 +1,78 @@
+0101,Bogor
+0102,Cilebut
+0103,Bojonggede
+0104,Citayam
+0105,Depok
+0106,Depok Baru
+0107,Pondok Cina
+0108,Univ. Indonesia
+0109,Univ. Pancasila
+0110,Lenteng Agung
+0111,Tanjung Barat
+0112,Pasar Minggu
+0113,Pasar Minggu Baru
+0114,Duren Kalibata
+0115,Cawang
+0116,Tebet
+0117,Manggarai
+0118,Cikini
+0119,Gondangdia
+0120,Juanda
+0121,Sawah Besar
+0122,Mangga Besar
+0123,Jayakarta
+0124,Jakarta Kota
+0125,Bekasi
+0126,Kranji
+0127,Cakung
+0128,Klender Baru
+0129,Buaran
+0130,Klender
+0131,Jatinegara
+0132,Pondok Jati
+0133,Kramat
+0134,Gang Sentiong
+0135,Pasar Senen
+0136,Kemayoran
+0137,Rajawali
+0138,Kampung Bandan
+0139,Tangerang
+0141,Poris
+0146,Duri
+0147,Karet
+0148,Sudirman
+0149,Tanah Abang
+0150,Palmerah
+0151,Kebayoran
+0152,Pondok Ranji
+0153,Jurang Mangu
+0154,Sudimara
+0155,Rawabuntu
+0156,Serpong
+0157,Cisauk
+0158,Cicayur
+0159,Parung Panjang
+0160,Cilejit
+0161,Daru
+0162,Tenjo
+0163,Tigaraksa
+0164,Maja
+0165,Citeras
+0166,Rangkasbitung
+0169,Tanah Tinggi
+0173,Angke
+0176,Bekasi Timur
+0178,Cikarang
+FF02,Batuceper
+FF04,Kalideres
+FF05,Rawa Buaya
+FF06,Bojong Indah
+FF07,Taman Kota
+FF08,Pesing
+FF09,Grogol
+FF13,Ancol
+FF14,Tanjung Priok
+0177,Tambun
+FF22,Cibitung
+FF23,Cibinong
+FF24,Nambo

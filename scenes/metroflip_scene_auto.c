@@ -11,6 +11,7 @@
 #include "keys.h"
 #include "desfire.h"
 #include <nfc/protocols/mf_desfire/mf_desfire_poller.h>
+#include <nfc/protocols/felica/felica_poller.h>
 #include <lib/nfc/protocols/mf_desfire/mf_desfire.h>
 #include <lib/nfc/protocols/iso14443_4a/iso14443_4a.h>
 #include <lib/nfc/protocols/iso14443_4a/iso14443_4a_poller.h>
@@ -164,6 +165,32 @@ static NfcCommand
     }
 
     return NfcCommandContinue;
+}
+
+/* Only the card of Jakarta has this purse. All others are left to the plugin for Japan's cards */
+static NfcCommand
+    metroflip_scene_detect_felica_poller_callback(NfcGenericEventEx event, void* context) {
+    Metroflip* app = context;
+    const NfcEvent* nfc_event = event.parent_event_data;
+    if(nfc_event->type != NfcEventTypePollerReady) return NfcCommandContinue;
+
+    app->card_type = "suica";
+    // The number of the chip has to be in the poller's own data, it is a part of each command
+    FelicaData* data = (FelicaData*)nfc_poller_get_data(app->poller);
+    const uint8_t block = 0;
+    FelicaPollerReadCommandResponse* response;
+    for(size_t i = 0; i < 3; i++) { // some cards may not answer to a service they do not have
+        if(felica_poller_activate(event.poller, data) != FelicaErrorNone) {
+            return NfcCommandContinue; // the card was moved
+        }
+        if(felica_poller_read_blocks(event.poller, 1, &block, 0x1017, &response) ==
+           FelicaErrorNone) {
+            if(response->SF1 == 0) app->card_type = "kmt";
+            break;
+        }
+    }
+    view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
+    return NfcCommandStop;
 }
 
 void metroflip_scene_detect_scan_callback(NfcScannerEvent event, void* context) {
@@ -331,8 +358,9 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             } else if(proto == NfcProtocolFelica) {
                 popup_set_header(
                     popup, "FeliCa card\ndetected!\nReading...", 68, 30, AlignLeft, AlignTop);
-                app->card_type = "suica";
-                scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
+                app->poller = nfc_poller_alloc(app->nfc, NfcProtocolFelica);
+                nfc_poller_start_ex(
+                    app->poller, metroflip_scene_detect_felica_poller_callback, app);
                 consumed = true;
             } else if(proto == NfcProtocolMfDesfire) {
                 popup_set_header(

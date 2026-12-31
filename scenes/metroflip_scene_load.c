@@ -11,6 +11,7 @@
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include "ultralight.h"
 #include <nfc/protocols/st25tb/st25tb.h>
+#include <nfc/protocols/felica/felica.h>
 #include <nfc/nfc_device.h>
 
 // The number of the chip is not a part of what the protocols load, but some cards have no other one
@@ -139,6 +140,16 @@ void metroflip_scene_load_on_enter(void* context) {
                         // So we let it fall through to the Japan Transit IC logic below
                         app->card_type = "suica";
                         app->data_loaded = true;
+                        if(flipper_format_read_string(format, "System 00", card_type_str) &&
+                           furi_string_start_with_str(card_type_str, "90B7")) {
+                            app->card_type = "kmt"; // the system of Jakarta's trains
+                            FelicaData* data = felica_alloc();
+                            flipper_format_rewind(format);
+                            felica_load(data, format, 4);
+                            nfc_device_set_data(app->nfc_device, NfcProtocolFelica, data);
+                            felica_free(data);
+                            break;
+                        }
                         load_suica_data(app, format, false);
                         FURI_LOG_I(TAG, "Detected: FeliCa (API 87.0+)");
                     } while(false);
