@@ -908,6 +908,13 @@ static Transaction* transactions_parse(const MfClassicData* data) {
         }
     }
 
+    // One of the next ones may be from the same minute
+    for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
+        const int next = (max_idx + 1) % CHARLIE_N_TRANSACTION_HISTORY;
+        if(!dt_eq(transactions[next].date, transactions[max_idx].date)) break;
+        max_idx = next;
+    }
+
     // Sort by rotating
     for(int r = 0; r < (max_idx + 1); r++) {
         // Store the first element

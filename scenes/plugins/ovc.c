@@ -21,6 +21,7 @@ enum {
     OvcTypeCheckOut = 2,
     OvcTypeTransfer = 6,
     OvcTypeBlocked = 7,
+    OvcTypeShown = 0xFF, // no type of the card: it was shown together with another record
 };
 
 typedef struct {
@@ -210,12 +211,16 @@ static void ovc_show_records(View* view, const MfClassicData* data) {
     unsigned int trips = 0;
     for(size_t i = 0; i < count; i++) {
         const OvcRecord* record = &records[i];
+        if(record->type == OvcTypeShown) continue;
         if(record->type == OvcTypeCheckIn) {
             ovc_show_trip(view, record, NULL, ++trips);
         } else if(record->type == OvcTypeCheckOut) {
-            bool has_start = i + 1 < count && ovc_is_same_trip(&records[i + 1], record);
-            ovc_show_trip(view, has_start ? &records[i + 1] : NULL, record, ++trips);
-            if(has_start) i++;
+            // The check-in is the one before. Something may have been bought in between
+            size_t start = i + 1;
+            while(start < count && records[start].type == OvcTypeSale) start++;
+            bool has_start = start < count && ovc_is_same_trip(&records[start], record);
+            ovc_show_trip(view, has_start ? &records[start] : NULL, record, ++trips);
+            if(has_start) records[start].type = OvcTypeShown;
         } else {
             const char* header = record->type == OvcTypeSale     ? "Purchase" :
                                  record->type == OvcTypeTransfer ? "Transfer" :
