@@ -142,23 +142,29 @@ static bool opal_show(View* view, const NfcDeviceData* device_data) {
     const uint8_t mode = is_manly ? 4 : opal->mode;
     const uint8_t usage = is_manly ? opal->usage - 3 : opal->usage;
 
-    metroflip_card_view_add_field(view, p, "Mode", opal_modes[mode > 4 ? 3 : mode], false);
+    // A new card has been nowhere yet
+    const bool is_new = opal->days == 0;
+    if(!is_new) {
+        metroflip_card_view_add_field(view, p, "Mode", opal_modes[mode > 4 ? 3 : mode], false);
+    }
 
     const char* usage_str = opal_usages[usage > 12 ? 13 : usage];
     if(usage_str) {
         metroflip_card_view_add_field(view, p, "Action", usage_str, false);
     }
 
-    DateTime ts;
-    opal_days_minutes_to_datetime(opal->days, opal->minutes, &ts);
-    FuriString* ds = furi_string_alloc();
-    locale_format_date(ds, &ts, locale_get_date_format(), "-");
-    FuriString* ts_str = furi_string_alloc();
-    locale_format_time(ts_str, &ts, locale_get_time_format(), false);
-    snprintf(val, sizeof(val), "%s %s", furi_string_get_cstr(ds), furi_string_get_cstr(ts_str));
-    furi_string_free(ds);
-    furi_string_free(ts_str);
-    metroflip_card_view_add_field(view, p, "When", val, false);
+    if(!is_new) {
+        DateTime ts;
+        opal_days_minutes_to_datetime(opal->days, opal->minutes, &ts);
+        FuriString* ds = furi_string_alloc();
+        locale_format_date(ds, &ts, locale_get_date_format(), "-");
+        FuriString* ts_str = furi_string_alloc();
+        locale_format_time(ts_str, &ts, locale_get_time_format(), false);
+        snprintf(val, sizeof(val), "%s %s", furi_string_get_cstr(ds), furi_string_get_cstr(ts_str));
+        furi_string_free(ds);
+        furi_string_free(ts_str);
+        metroflip_card_view_add_field(view, p, "When", val, false);
+    }
 
     snprintf(val, sizeof(val), "%u", opal->weekly_journeys);
     metroflip_card_view_add_field(view, p, "Wk Trips", val, false);
