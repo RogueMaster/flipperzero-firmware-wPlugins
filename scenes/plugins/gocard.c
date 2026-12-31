@@ -1,6 +1,6 @@
 /* Cards of the Nextfare system by Cubic: the go card of Brisbane and its relatives.
  *
- * What the records mean comes from Metrodroid (GPLv3+), by Michael Farrell and others:
+ * What the records mean comes from Metrodroid (GPLv3+), Copyright 2015-2019 Michael Farrell:
  * https://github.com/metrodroid/metrodroid/wiki/Cubic-Nextfare-MFC */
 #include "common/card_plugin.h"
 

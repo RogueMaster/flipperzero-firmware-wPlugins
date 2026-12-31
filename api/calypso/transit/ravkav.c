@@ -1,3 +1,6 @@
+/* What the contracts, the events and the counters mean comes from Cardpeek (GPLv3+), Copyright
+ * 2009-2013 Alain Pannetrat, with the Rav-Kav by Anthony Berkow, and from Metrodroid (GPLv3+),
+ * Copyright 2018 Google. */
 #include "ravkav_lists.h"
 #include "../../../metroflip_i.h"
 #include "../../metroflip/metroflip_api.h"

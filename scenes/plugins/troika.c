@@ -19,7 +19,7 @@
  * paper tickets have only one of them.
  *
  * Where its data is comes from the parser of the official firmware (GPLv3) and from Metrodroid
- * (GPLv3+), by Michael Farrell and Vladimir Serbinenko. */
+ * (GPLv3+), Copyright 2015-2016 Michael Farrell, 2018 Google. */
 typedef struct {
     const char* title;
     const uint8_t* data;

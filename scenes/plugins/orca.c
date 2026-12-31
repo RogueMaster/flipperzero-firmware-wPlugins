@@ -1,8 +1,7 @@
 /* ORCA, the card of the Seattle region, in its first version (MIFARE DESFire, until 2022). The data
  * of the present one can only be read with a key.
  *
- * Based on the ORCA code of Metrodroid (GPLv3+), Copyright 2014-2019 Eric Butler, Karl Koscher,
- * Sean CyberKitsune McClenaghan, Michael Farrell and Vladimir Serbinenko. */
+ * Based on Metrodroid (GPLv3+), Copyright 2011-2013 Eric Butler, 2018-2019 Michael Farrell. */
 #include "common/card_plugin.h"
 #include "common/card_file.h"
 #include "common/pacific_time.h"

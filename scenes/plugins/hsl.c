@@ -3,8 +3,9 @@
  * used in Tampere.
  *
  * Where the data is comes from the description that HSL published for developers
- * (https://github.com/HSLdevcom/hsl-card-java), and from Metrodroid (GPLv3+), by Vladimir
- * Serbinenko and others. The latter is also the source for the lines and for Tampere. */
+ * (https://github.com/HSLdevcom/hsl-card-java). What the lines are and how Tampere writes its
+ * tickets comes from Metrodroid (GPLv3+), Copyright 2013 Lauri Andler, 2018 Michael Farrell,
+ * 2019 Google. */
 #include "common/card_plugin.h"
 #include "common/card_file.h"
 

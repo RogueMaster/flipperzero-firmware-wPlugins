@@ -1,6 +1,7 @@
 /* Paper tickets of the Nextfare system by Cubic: Compass in Vancouver and Ventra in Chicago.
  *
- * What the data means comes from Metrodroid (GPLv3+), by Vladimir Serbinenko and others. */
+ * What the data means comes from Metrodroid (GPLv3+), Copyright 2018 Google, and from
+ * http://www.lenrek.net/experiments/compass-tickets/ */
 #include "common/card_plugin.h"
 
 #include <bit_lib.h>

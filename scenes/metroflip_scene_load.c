@@ -92,6 +92,15 @@ void metroflip_scene_load_on_enter(void* context) {
 
                 } else if(app->protocol == NfcProtocolMfDesfire) {
                     MfDesfireData* data = mf_desfire_alloc();
+                    // Some cards have no other number
+                    uint8_t uid[ISO14443_3A_MAX_UID_SIZE];
+                    uint32_t uid_len;
+                    if(flipper_format_get_value_count(format, "UID", &uid_len) &&
+                       uid_len <= sizeof(uid) &&
+                       flipper_format_read_hex(format, "UID", uid, uid_len)) {
+                        mf_desfire_set_uid(data, uid, uid_len);
+                    }
+                    flipper_format_rewind(format);
                     if(!mf_desfire_load(data, format, 2)) {
                         mf_desfire_free(data);
                         break;
