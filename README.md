@@ -160,6 +160,10 @@ Some MIFARE Classic cards have keys of their own. When Metroflip says "Keys need
 A file that the NFC app has saved can be opened too: copy it from `nfc` to `apps_data/metroflip` on the SD card, and choose
 "Saved" in the menu.
 
+## 🛠️ Add a card
+
+[scenes/plugins/README.md](scenes/plugins/README.md) explains how.
+
 ---
 
 # Credits
