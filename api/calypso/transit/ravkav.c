@@ -8,6 +8,9 @@
 #include "ravkav_i.h"
 
 #define ISRAEL_RAILWAYS 2
+#define EGGED           3
+
+#define TRANSFER 6 // a type of event
 
 const char* get_ravkav_issuer(int issuer) {
     for(size_t i = 0; i < COUNT_OF(RAVKAV_ISSUERS_LIST); i++) {
@@ -230,7 +233,7 @@ void show_ravkav_event_info(
         [3] = "Transit",
         [4] = "Prevalidation",
         [5] = "Inspection",
-        [6] = "Transfer",
+        [TRANSFER] = "Transfer", // nothing is paid for it, whatever the amount says
         [7] = "Station exit",
         [8] = "Other",
         [9] = "Contract cancelled",
@@ -274,7 +277,10 @@ void show_ravkav_event_info(
         }
     }
     if(event->route_number_available && event->route_number != 0) {
-        furi_string_cat_printf(parsed_data, "Route number: %d\n", event->route_number);
+        // Egged has something else in front of it
+        int route = event->service_provider == EGGED ? event->route_number % 1000 :
+                                                       event->route_number;
+        furi_string_cat_printf(parsed_data, "Route number: %d\n", route);
     }
     if(event->line_type > 0 && event->line_type < (int)COUNT_OF(line_types)) {
         furi_string_cat_printf(parsed_data, "Line type: %s\n", line_types[event->line_type]);
@@ -289,7 +295,7 @@ void show_ravkav_event_info(
         contract = &contracts[event->contract_id - 1];
         furi_string_cat_printf(parsed_data, "Contract: %d\n", event->contract_id);
     }
-    if(event->debit_amount_available && event->debit_amount != 0) {
+    if(event->debit_amount_available && event->debit_amount != 0 && event->type != TRANSFER) {
         // Without the contract, a small number can only be trips
         bool trips = (contract && contract->counter_use != RavKavCounterUnused) ?
                          contract->counter_use == RavKavCounterTrips :

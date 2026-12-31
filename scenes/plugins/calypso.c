@@ -101,6 +101,11 @@ static CalypsoStatus
     // 6A82: file not found, 6A83: record not found, 6982: security status not satisfied
     uint8_t sw1 = bit_buffer_get_byte(rx_buffer, length - 2);
     uint8_t sw2 = bit_buffer_get_byte(rx_buffer, length - 1);
+    if(sw1 == 0x6C && size == 5 && command[4] == CALYPSO_RECORD_SIZE && sw2 < command[4]) {
+        // The records of this file are shorter, and the card wants to be asked for that
+        const uint8_t again[] = {command[0], command[1], command[2], command[3], sw2};
+        return calypso_exchange(reader, again, sizeof(again));
+    }
     if(sw1 != 0x90 || sw2 != 0x00) {
         FURI_LOG_I(TAG, "Command %02X refused: %02X%02X", command[1], sw1, sw2);
         return CalypsoStatusMissing;
@@ -642,7 +647,7 @@ static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) 
     calypso_read_records(reader, CalypsoFileContractList, &data->contract_list, 1, &status);
     size_t count = calypso_read_records(
         reader, CalypsoFileContracts, data->contracts, TICKETING_CONTRACT_COUNT, &status);
-    if(card->country_num == 250) {
+    if(card->card_type != CALYPSO_CARD_MOBIB) {
         calypso_read_records(
             reader,
             CalypsoFileMoreContracts,
