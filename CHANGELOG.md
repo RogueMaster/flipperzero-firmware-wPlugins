@@ -79,8 +79,8 @@ made-up cards: please report how they work.
 
 - MIFARE DESFire files with records are read. The firmware can not do it, so the top-ups of Clipper and the trips and
   payments of ORCA, HSL and Waltti would be missing
-- MIFARE Classic cards are read with the keys that the NFC app has found on them (#106, #108). If some are missing,
-  the app names the card and explains how to get them
+- MIFARE Classic cards that were saved in the NFC app are read with the keys that it has found on them (#106, #108).
+  If some are missing, the app names the card and explains how to get them
 - Cards with 2 KB (MIFARE Plus) are read completely if their keys are known
 - Calypso: the purse and the number of the card are found on every kind of chip, also on those that only open their
   applications by name

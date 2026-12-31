@@ -170,7 +170,7 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
 
 /* Reads the MIFARE Classic card at the antenna. Its type is known from a few keys that are tried
  * first, or unknown. Many cards have keys that are all different, and can only be recognised by
- * their data. If the NFC app has read this one before, it left the keys on the SD card.
+ * their data. If this one was saved in the NFC app before, that has left the keys on the SD card.
  *
  * The start returns false if the card was moved away. Otherwise the firmware reads the card in the
  * background with app->poller, until MetroflipCustomEventPollerSuccess. Then stop the poller, and

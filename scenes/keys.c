@@ -263,7 +263,7 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
     return check_keys(nfc, mfc_data, data_loaded, last_checks, COUNT_OF(last_checks));
 }
 
-// Adds the keys of such a file, the NFC app writes one for each card that it reads
+// Adds the keys of such a file, the NFC app writes one for each card that is saved there
 static bool load_keys(const char* path, MfClassicDeviceKeys* keys) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FlipperFormat* file = flipper_format_buffered_file_alloc(storage);

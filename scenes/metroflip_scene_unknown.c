@@ -18,7 +18,7 @@ void metroflip_scene_unknown_on_enter(void* context) {
     FURI_LOG_I(TAG, "ct 2 %s", app->card_type ? app->card_type : "NULL");
 
     View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "Unsupported");
+    metroflip_card_view_set_title(view, app->keys_needed ? "Keys Needed" : "Unsupported");
     metroflip_card_view_set_icon(view, &I_Cross_10x10);
     metroflip_card_view_set_icon_animation(view, &I_Cross1_10x10, &I_Cross2_10x10, &I_Cross3_10x10);
 
@@ -47,9 +47,11 @@ void metroflip_scene_unknown_on_enter(void* context) {
     metroflip_card_view_add_field(view, p, "Status", status, true);
 
     if(app->keys_needed) {
-        uint8_t p1 = metroflip_card_view_add_page(view, "How To Read It");
+        // Without a header, so that all three can be seen at once. The NFC app only keeps the keys
+        // of a card when it is saved there
+        uint8_t p1 = metroflip_card_view_add_page(view, "");
         metroflip_card_view_add_field(view, p1, "", "1. Read it in the NFC app", false);
-        metroflip_card_view_add_field(view, p1, "", "2. Find all of its keys", false);
+        metroflip_card_view_add_field(view, p1, "", "2. Find all keys and save it", false);
         metroflip_card_view_add_field(view, p1, "", "3. Scan it here again", false);
         metroflip_card_view_add_field(view, p1, "Guide", "flipper.wiki/mifareclassic", false);
     }

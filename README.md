@@ -156,7 +156,8 @@ Some MIFARE Classic cards have keys of their own. When Metroflip says "Keys need
 
 1. Read the card with the NFC app of the Flipper Zero
 2. [Find all of its keys](https://flipper.wiki/mifareclassic/)
-3. Scan the card with Metroflip again: it uses the keys that the NFC app has found
+3. Save the card in the NFC app. It only keeps the keys of cards that are saved
+4. Scan the card with Metroflip again: it uses these keys
 
 A file that the NFC app has saved can be opened too: copy it from `nfc` to `apps_data/metroflip` on the SD card, and choose
 "Saved" in the menu.

@@ -53,7 +53,7 @@ of a DESFire card. A label has up to 19 characters, a value up to 31, and about 
 | **Card** | **What to do** |
 |---|---|
 | MIFARE Classic, all cards have the same keys | A new `CardType` before `CARD_TYPE_LAST_WITH_KEYS` in `scenes/keys.h`. In `scenes/keys.c`: one of its keys in `simple_checks`, the plugin in `card_types`. All keys go to `files/keys/<plugin>.keys`, in the format of the files there |
-| MIFARE Classic, each card has other keys | The app takes the keys that the NFC app has found. The plugin `classic` tries its cards on the data: a `ClassicCard` in `common/classic_example.c`, listed in `classic.c` |
+| MIFARE Classic, each card has other keys | The app takes the keys that the NFC app has found, it keeps them when the card is saved there. The plugin `classic` tries its cards on the data: a `ClassicCard` in `common/classic_example.c`, listed in `classic.c` |
 | MIFARE DESFire | One line in `files/desfire/cards.txt`: the id of the application, the plugin, and 0 (1 = known, but locked). If only the number can be read: a line in the table of `number.c` |
 | MIFARE Ultralight | `scenes/ultralight.c` |
 | Card with a processor (ISO 14443-4) | A `ChipApplication` with its commands and a function that shows the answers, listed in `atr.c`, see `common/chip_card.h` |
