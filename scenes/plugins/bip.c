@@ -141,18 +141,17 @@ static bool bip_show(View* view, const NfcDeviceData* device_data) {
     if(!bip_is_empty(window)) bip_add_time(view, page, "Trip Window End", window->data);
 
     if(mf_classic_is_block_read(data, BIP_HOLDER_ID_BLOCK)) {
+        // The number of the holder's identity card is never displayed
         uint32_t id = bit_lib_bytes_to_num_le(data->block[BIP_HOLDER_ID_BLOCK].data + 3, 4);
         card_add(view, page, "Type", id ? "Personal" : "Anonymous");
         if(id) {
-            page = metroflip_card_view_add_page(view, "Holder");
             // From the last letter to the first one
             const uint8_t* text = data->block[BIP_HOLDER_BLOCK].data;
             char name[15] = "";
             for(uint8_t i = 14, end = 0; i > 0; i--) {
                 if(text[i] >= ' ' && text[i] <= '~') name[end++] = text[i];
             }
-            if(name[0]) card_add(view, page, "Name", "%s", name);
-            card_add(view, page, "ID", "%lu", id);
+            if(name[0]) card_add(view, page, "Holder", "%s", name);
         }
     }
 
