@@ -22,8 +22,8 @@ static bool try_key(Nfc* nfc, uint8_t block, uint64_t number, MfClassicKeyType t
     bit_lib_num_to_bytes_be(number, COUNT_OF(key.data), key.data);
     MfClassicAuthContext auth_ctx;
     MfClassicError error = mf_classic_poller_sync_auth(nfc, block, &key, type, &auth_ctx);
-    if(error == MfClassicErrorNotPresent) {
-        // Once more, the card may just have missed it
+    if(error != MfClassicErrorNone) {
+        // Once more: a card that just missed something is as silent as one with another key
         error = mf_classic_poller_sync_auth(nfc, block, &key, type, &auth_ctx);
     }
     if(error == MfClassicErrorNotPresent) is_card_lost = true;
@@ -312,10 +312,17 @@ struct ClassicReader {
     char copy_path[48];
 };
 
-/* A card with 2 KB is one with 1 KB to the firmware, which would not read the other half of it. This
- * is true if there was something behind the last sector */
-static bool has_more_sectors(const MfClassicData* data) {
-    return (data->key_a_mask | data->key_b_mask) >> mf_classic_get_total_sectors_num(data->type);
+/* The firmware asks for one of the last blocks to tell the size of a card. One that has missed the
+ * question is too small then, and one with 2 KB has 1 KB. So look at what the card says itself, and
+ * whether there was something behind the last sector. There is no type for 2 KB, that becomes 4 KB */
+static MfClassicType get_real_type(const MfClassicData* data) {
+    MfClassicType type = data->type;
+    uint8_t sak = data->iso14443_3a_data->sak;
+    if(type == MfClassicTypeMini && sak != 0x09) type = MfClassicType1k;
+    if(type == MfClassicType1k && (sak == 0x18 || sak == 0x38)) type = MfClassicType4k;
+    while((data->key_a_mask | data->key_b_mask) >> mf_classic_get_total_sectors_num(type))
+        type++;
+    return type;
 }
 
 static bool classic_reader_has_key(const ClassicReader* reader, MfClassicKeyType type) {
@@ -355,8 +362,7 @@ static bool classic_reader_next(ClassicReader* reader, const MfClassicData* data
             reader->type = MfClassicKeyTypeA;
             if(++reader->tries < max_tries && !classic_reader_is_complete(reader, data)) continue;
 
-            if(reader->sector >= mf_classic_get_total_sectors_num(data->type) &&
-               !has_more_sectors(data)) {
+            if(reader->sector >= mf_classic_get_total_sectors_num(get_real_type(data))) {
                 return false;
             }
         }
@@ -482,9 +488,7 @@ void classic_reader_finish(Metroflip* app) {
 
     // The poller has been stopped and does not need it any more
     MfClassicData* data = (MfClassicData*)nfc_poller_get_data(app->poller);
-    // There is no type for 2 KB, so that becomes one with 4 KB
-    while(has_more_sectors(data))
-        data->type++;
+    data->type = get_real_type(data);
     app->keys_needed = !data->key_a_mask && !data->key_b_mask;
 
     if(!app->keys_needed && !reader->has_common_keys) {
