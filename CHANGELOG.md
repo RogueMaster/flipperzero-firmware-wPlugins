@@ -89,7 +89,7 @@ made-up cards: please report how they work.
 
 - Calypso plugin: 29.5 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 28.2 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 28.5 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 
