@@ -421,24 +421,23 @@ static void calypso_show_events(
 
 static void calypso_show_purse(
     const CalypsoTicketing* card,
-    const char* currency,
+    const CalypsoDecoder* decoder,
     View* view,
     FuriString* text) {
-    PurseEntry entry;
-    if(purse_get_topup(card, &entry)) {
-        ticketing_add_time(text, "Date", entry.minutes);
-        purse_add_money(text, "Amount", currency, entry.amount);
-        purse_add_money(text, "Balance", currency, entry.balance);
-        calypso_add_page(view, "Last Top-up", text);
-    }
-    for(size_t i = 0; i < TICKETING_PAYMENT_COUNT; i++) {
-        if(!purse_get_payment(card, i, &entry)) continue;
-        ticketing_add_time(text, "Date", entry.minutes);
-        // One that was cancelled gives the money back
-        purse_add_money(
-            text, entry.amount > 0 ? "Refund" : "Amount", currency, abs(entry.amount));
-        purse_add_money(text, "Balance", currency, entry.balance);
-        calypso_add_numbered_page(view, "Payment", i + 1, text);
+    for(size_t i = 0; i < TICKETING_PURSE_COUNT; i++) {
+        PurseEntry entry;
+        if(!purse_get_entry(card, i, &entry)) continue;
+        if(decoder) {
+            decoder->purse(card, i, &entry, text);
+        } else {
+            ticketing_add_time(text, "Date", entry.minutes);
+            purse_add_entry(text, i, &entry, "");
+        }
+        if(i == 0) {
+            calypso_add_page(view, "Last Top-up", text);
+        } else {
+            calypso_add_numbered_page(view, decoder ? decoder->payment : "Payment", i, text);
+        }
     }
 }
 
@@ -459,13 +458,13 @@ static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriS
             get_country_string(card->country_num),
             card->network_num);
         calypso_add_page(view, "Card Info", text);
-        calypso_show_purse(ticketing, "", view, text);
+        calypso_show_purse(ticketing, NULL, view, text);
         return;
     }
 
     decoder->card(ticketing, text);
     calypso_add_page(view, "Card Info", text);
-    if(decoder->currency) calypso_show_purse(ticketing, decoder->currency, view, text);
+    if(decoder->purse) calypso_show_purse(ticketing, decoder, view, text);
 
     for(size_t i = 0; decoder->contract && i < TICKETING_CONTRACT_COUNT; i++) {
         if(calypso_is_empty(ticketing->contracts[i])) continue;
@@ -474,7 +473,7 @@ static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriS
     }
     calypso_show_events(
         ticketing, decoder, view, "Event", ticketing->events, TICKETING_EVENT_COUNT, text);
-    if(decoder == &intercode_decoder) {
+    if(decoder->special_events) {
         calypso_show_events(
             ticketing,
             decoder,
@@ -753,7 +752,7 @@ static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) 
         TICKETING_SPECIAL_EVENT_COUNT,
         &status);
 
-    if(!decoder || decoder->currency) calypso_read_elsewhere(reader, CalypsoFilePurse, data);
+    if(!decoder || decoder->purse) calypso_read_elsewhere(reader, CalypsoFilePurse, data);
 
     // A card that was selected by its name does not have the serial number next to the tickets
     if(reader->poller && calypso_is_empty(data->icc)) {

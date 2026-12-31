@@ -7,6 +7,7 @@
 #define TICKETING_SPECIAL_EVENT_COUNT 4
 #define TICKETING_COUNTER_COUNT       4
 #define TICKETING_PAYMENT_COUNT       3
+#define TICKETING_PURSE_COUNT         (1 + TICKETING_PAYMENT_COUNT)
 
 /* The ticketing files of a card, as they are on it: some networks are only decoded when they are
  * shown. A record that is all zeros is empty, or the card does not have it */
@@ -25,23 +26,6 @@ struct CalypsoTicketing {
     uint8_t payments[TICKETING_PAYMENT_COUNT][CALYPSO_RECORD_SIZE];
 };
 
-/* How a network is shown. The functions append "Label: value" lines, a leading star highlights one.
- * They are not called for empty records. To support one more network, describe its records in a table
- * in cards/, write these functions and add the network to calypso_get_decoder() */
-typedef struct {
-    void (*card)(const CalypsoTicketing* card, FuriString* text);
-    void (*contract)(const CalypsoTicketing* card, size_t index, FuriString* text);
-    void (*event)(const CalypsoTicketing* card, const uint8_t* event, FuriString* text);
-    const char* currency; // of the purse. NULL: the cards of this network have none
-} CalypsoDecoder;
-
-extern const CalypsoDecoder intercode_decoder; // the networks of France, but Navigo
-extern const CalypsoDecoder mexico_decoder;
-extern const CalypsoDecoder mobib_decoder;
-extern const CalypsoDecoder pisa_decoder;
-extern const CalypsoDecoder venezia_decoder;
-extern const CalypsoDecoder viva_decoder;
-
 /* An entry of the purse. All Calypso cards that have a purse log the last top-up and the last payments
  * in the same way, whatever the network is */
 typedef struct {
@@ -51,9 +35,37 @@ typedef struct {
     uint16_t number;
 } PurseEntry;
 
-/* Returns false if there is no such entry. The payments start with the last one */
-bool purse_get_topup(const CalypsoTicketing* card, PurseEntry* entry);
-bool purse_get_payment(const CalypsoTicketing* card, size_t index, PurseEntry* entry);
+/* How a network is shown. The functions append "Label: value" lines, a leading star highlights one.
+ * They are not called for empty records. To support one more network, describe its records in a table
+ * in cards/, write these functions and add the network to calypso_get_decoder() */
+typedef struct {
+    void (*card)(const CalypsoTicketing* card, FuriString* text);
+    void (*contract)(const CalypsoTicketing* card, size_t index, FuriString* text);
+    void (*event)(const CalypsoTicketing* card, const uint8_t* event, FuriString* text);
+    bool special_events; // are written like the other events
+
+    // An entry of the purse, and what is paid with it. NULL: the cards of this network have no purse
+    void (*purse)(
+        const CalypsoTicketing* card,
+        size_t index,
+        const PurseEntry* entry,
+        FuriString* text);
+    const char* payment;
+} CalypsoDecoder;
+
+extern const CalypsoDecoder intercode_decoder; // the networks of France, but Navigo
+extern const CalypsoDecoder mexico_decoder;
+extern const CalypsoDecoder mobib_decoder;
+extern const CalypsoDecoder pisa_decoder;
+extern const CalypsoDecoder venezia_decoder;
+extern const CalypsoDecoder viva_decoder;
+
+/* The last top-up has the index 0, the payments follow, the last one first. Returns false if there is
+ * no such entry */
+bool purse_get_entry(const CalypsoTicketing* card, size_t index, PurseEntry* entry);
+
+/* The lines for the amount of an entry, and for the balance after it */
+void purse_add_entry(FuriString* text, size_t index, const PurseEntry* entry, const char* currency);
 
 /* A line for the money on the card, if it was ever used */
 void purse_add_balance(FuriString* text, const CalypsoTicketing* card, const char* currency);

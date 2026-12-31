@@ -247,4 +247,5 @@ const CalypsoDecoder intercode_decoder = {
     .card = france_show_card,
     .contract = france_show_contract,
     .event = france_show_event,
+    .special_events = true,
 };

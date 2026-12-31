@@ -107,7 +107,7 @@ How these cards store their data is known from other open source projects, mostl
 | **EZ-Link, NETS FlashPay** | 🇸🇬 Singapore | ISO 14443-4B (CEPAS) | Balance, last trips and top-ups | ✅ |
 | **HSL**, also the paper ticket | 🇫🇮 Helsinki, Finland | MIFARE DESFire, Ultralight | Balance, tickets, last trips | ✅ |
 | **MOBIB** | 🇧🇪 Brussels / Belgium | Calypso | Tickets, last trips | ✅ blank card only |
-| **Movilidad Integrada** | 🇲🇽 Mexico City, Mexico | Calypso | Balance, last top-up and payments | ✅ |
+| **Movilidad Integrada** | 🇲🇽 Mexico City, Mexico | Calypso | Balance, last top-up, last trips with the line | ✅ |
 | **ORCA** (first version) | 🇺🇸 Seattle, WA, USA | MIFARE DESFire | Balance, last trips and top-ups | ✅ |
 | **OV-chipkaart** | 🇳🇱 Netherlands | MIFARE Classic, needs keys | Balance, trips, top-ups, products | ✅ |
 | **T-Money** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations | ✅ |
