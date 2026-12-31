@@ -7,9 +7,10 @@ Metrodroid (see CREDITS.md). Those with a * were checked with the data of a real
 made-up cards: please report how they work.
 
 - Calypso: Movilidad Integrada (Mexico City)*, MOBIB (Belgium)*, Lisboa Viva, Venezia Unica, Carta Mobile
-  (Pisa), and those of Bordeaux, Brittany, Grenoble, Lille, Lyon, Montpellier, Nice, Orleans, Reims, Sophia
-  Antipolis, Strasbourg and Toulouse in France. Any other card with a purse shows its balance, last top-up and last
-  payments
+  (Pisa), and Envibus, KorriGo, OuRA, Pass Pass, TaM, Tisseo and TransGironde in France. Any other card with a
+  purse shows its balance, last top-up and last payments
+- Calypso cards of Lyon, Nice, Orleans, Reims, Strasbourg and Porto have a name now. It is from the list of the
+  Proxmark project, and was not checked with a card
 - MIFARE Classic: OV-chipkaart*, Gautrain (South Africa), Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK,
   SKPPK, Umarsh (ten cities), Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, the first Oyster
   cards, Bilhete Unico and the Bonobus of Cadiz
@@ -27,8 +28,8 @@ made-up cards: please report how they work.
 
 ## More data of the cards that were supported
 
-- Navigo: gate, device, mission and vehicle of special events too, and the names of more stations of the metro and the
-  RER
+- Navigo: gate, device, mission and vehicle of special events too, and the names of seven more stations in the list of
+  the metro
 - Rav-Kav: all contracts and events, the trips left, and the names of the stations and operators
 - go card: whole trips and top-ups with the names of the stations, and the travel pass
 - ITSO: tickets, passes, purse, prices, zones and the last trips, with the names of the railway stations. The
@@ -95,7 +96,7 @@ made-up cards: please report how they work.
 
 ## Memory
 
-- Calypso plugin: 30.7 KB of RAM instead of 54.8 KB, although it reads seventeen more networks. This should also end the
+- Calypso plugin: 30.7 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
 - Main app: 28.7 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card

@@ -133,25 +133,24 @@ static void cat_navigo_station(
     int group_id,
     int station_id,
     int station_sub_id) {
-    const char* network = transport_type == COMMUTER_TRAIN ? "train" :
-                          transport_type == TRAM           ? "tram" :
-                                                             NULL;
+    const char* network = NULL;
     char id[16];
     snprintf(id, sizeof(id), "%d,%d,", station_id, station_sub_id);
-    if(network && cat_navigo_station_name(out, network, group_id, id)) return;
 
-    // RATP counts its stations of the RER like those of the metro
-    if(transport_type == METRO || (transport_type == COMMUTER_TRAIN && station_sub_id == 0)) {
-        if(group_id == 29 && station_id == 0) {
-            furi_string_cat(out, "La Defense"); // in the list, 0 is the name of the whole sector
-            return;
-        }
+    if(transport_type == COMMUTER_TRAIN && group_id < 77 && station_id < 19) {
+        network = "train";
+    } else if(transport_type == TRAM) {
+        network = "tram";
+    } else if(transport_type == METRO && group_id < 32 && station_id < 16) {
+        network = "metro";
         snprintf(id, sizeof(id), "%d,", station_id);
-        if((station_id != 0 || transport_type == METRO) &&
-           cat_navigo_station_name(out, "metro", group_id, id)) {
+        if(group_id == 29 && station_id == 0) {
+            // In the list, 0 is the name of the whole sector. Only here there is a station with it
+            furi_string_cat(out, "La Defense");
             return;
         }
     }
+    if(network && cat_navigo_station_name(out, network, group_id, id)) return;
 
     furi_string_cat_printf(out, "%d", group_id);
     if(station_id != 0 || station_sub_id != 0 || transport_type == COMMUTER_TRAIN) {
