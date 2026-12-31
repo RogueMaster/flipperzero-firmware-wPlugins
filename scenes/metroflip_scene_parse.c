@@ -83,6 +83,15 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
     Metroflip* app = context;
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == MetroflipCustomEventWrongCard) {
+            if(strcmp(app->card_type, "calypso") == 0 && !app->data_loaded &&
+               furi_string_empty(app->calypso_file_data)) {
+                // Cards of type B are tried there first. This one may be known to the other plugin
+                // for cards with a processor
+                metroflip_scene_parse_on_exit(app);
+                app->card_type = "atr";
+                metroflip_scene_parse_on_enter(app);
+                return true;
+            }
             FURI_LOG_I(TAG, "Wrong card event received - switching to unknown scene");
             // The plugin has found out that it is not its card after all. A DESFire card is still
             // the one that its applications say, only the data can not be read

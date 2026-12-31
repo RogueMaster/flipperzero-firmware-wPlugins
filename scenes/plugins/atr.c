@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+#include "common/chip_cepas.h"
 #include "common/chip_china.h"
 #include "common/chip_tmoney.h"
 
@@ -71,6 +72,7 @@ static const ChipApplication transcard_application = {
 static const ChipApplication list_application = {CHIP_NAME("2PAY.SYS.DDF01")};
 
 const ChipApplication* const chip_applications[] = {
+    &cepas_application, // before the others, it can be closed when another one is chosen
     &tmoney_application,
     &cashbee_application,
     &tunion_application,

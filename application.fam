@@ -48,6 +48,7 @@ App(
     requires=["metroflip"],
     sources=[
         "scenes/plugins/calypso.c",
+        "scenes/plugins/common/chip_retry.c",
         "api/calypso/calypso_util.c",
         "api/calypso/cards/intercode.c",
         "api/calypso/cards/intercode_short.c",
@@ -222,6 +223,7 @@ App(
     sources=[
         "scenes/plugins/tmoney.c",
         "scenes/plugins/common/chip_card.c",
+        "scenes/plugins/common/chip_retry.c",
         "scenes/plugins/common/chip_tmoney.c",
         "scenes/plugins/common/card_fields.c",
     ],

@@ -12,6 +12,20 @@
 
 #define CHIP_ANSWER_SIZE 256
 
+typedef enum {
+    ChipStatusOk,
+    ChipStatusRefused,
+    ChipStatusLost, // no answer
+} ChipStatus;
+
+typedef struct ChipReader ChipReader;
+
+// Send a command to the card, and keep it with its answer
+ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size);
+
+// All the commands and answers up to now
+const char* chip_get_answers(const ChipReader* reader);
+
 typedef struct {
     uint8_t command[5]; // class, instruction, P1, P2 and the length of the answer
     // 0 for a single command. Otherwise it reads the records of a file: P1 is counted from 1 up to
@@ -25,8 +39,11 @@ struct ChipApplication {
     const char* title;
     const char* name; // for the card: any bytes
     uint8_t name_size;
+    bool is_file; // the name is the number of its folder
     uint8_t commands_count;
     const ChipCommand* commands;
+    // Instead of the commands: read an application that needs more than a list
+    ChipStatus (*read)(ChipReader* reader);
     // Add the pages of the card. Returns false if it turns out to be another card. Not there for an
     // application that is only read for the saved file
     bool (*show)(View* view, const char* answers, const ChipApplication* application);
@@ -44,6 +61,13 @@ int chip_get_answer(
     const char* answers,
     const ChipCommand* command,
     uint8_t number,
+    uint8_t data[CHIP_ANSWER_SIZE]);
+
+// The same for any other command
+int chip_find_answer(
+    const char* answers,
+    const uint8_t* command,
+    size_t command_size,
     uint8_t data[CHIP_ANSWER_SIZE]);
 
 // The same for the answer to the name of the application, which describes it

@@ -3,6 +3,7 @@
 #include "../../api/calypso/calypso_structure.h"
 #include "../../api/calypso/transit/ticketing.h"
 #include "../../metroflip_plugins.h"
+#include "common/chip_retry.h"
 
 #include <nfc/protocols/iso14443_4b/iso14443_4b_poller.h>
 
@@ -52,10 +53,7 @@ typedef enum {
     CalypsoStatusLost, // The card does not answer
 } CalypsoStatus;
 
-#define CALYPSO_MAX_ATTEMPTS 3
-
-static size_t calypso_position; // how much had been read when the card was lost
-static uint8_t calypso_attempts; // that have failed there
+static ChipRetry calypso_retry;
 
 /* Where the records come from: a card (live read), or a saved file (replay) */
 typedef struct {
@@ -793,15 +791,6 @@ static CalypsoStatus calypso_identify_card(CalypsoReader* reader, CalypsoContext
     return CalypsoStatusOk;
 }
 
-/* After a card was lost, it is read again from the start when it is back. But if it is lost at the
- * same place every time, it does not know a command. Then it is shown with what it has said. */
-static bool calypso_is_stuck(CalypsoReader* reader) {
-    size_t position = furi_string_size(reader->app->calypso_file_data);
-    calypso_attempts = position == calypso_position ? calypso_attempts + 1 : 1;
-    calypso_position = position;
-    return calypso_attempts >= CALYPSO_MAX_ATTEMPTS;
-}
-
 /* Run the full Calypso read/parse flow. In live mode (poller != NULL) APDUs
  * are exchanged with the card; in file-replay mode every send is skipped and
  * the records are read back from the saved file instead. On success the parsed
@@ -846,10 +835,11 @@ static enum MetroflipCustomEvent calypso_read_card(Metroflip* app, Iso14443_4bPo
     }
 
     enum MetroflipCustomEvent event = MetroflipCustomEventPollerSuccess;
-    if(status == CalypsoStatusMissing) {
+    if(reader.is_lost &&
+       !chip_is_stuck(&calypso_retry, furi_string_size(app->calypso_file_data))) {
+        event = MetroflipCustomEventPollerFail; // read it again
+    } else if(status != CalypsoStatusOk) {
         event = MetroflipCustomEventPollerFileNotFound;
-    } else if(status != CalypsoStatusOk || (reader.is_lost && !calypso_is_stuck(&reader))) {
-        event = MetroflipCustomEventPollerFail;
     }
     if(event == MetroflipCustomEventPollerSuccess) {
         app->calypso_context = card;
@@ -923,7 +913,7 @@ static void calypso_on_enter(Metroflip* app) {
         popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
         view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
 
-        calypso_attempts = 0;
+        calypso_retry = (ChipRetry){0};
         calypso_start_poller(app);
     }
 }

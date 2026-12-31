@@ -33,5 +33,13 @@ void card_add_station(
     const char* list,
     uint32_t number);
 
+// The same for a list with a text instead of the number
+void card_add_name(
+    View* view,
+    uint8_t page,
+    const char* label,
+    const char* list,
+    const char* id);
+
 // The last digit of a card number, from the other ones. Spaces do not count
 uint8_t card_luhn_digit(const char* number);

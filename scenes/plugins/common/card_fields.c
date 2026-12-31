@@ -55,6 +55,18 @@ void card_add_station(
     const char* label,
     const char* list,
     uint32_t number) {
+    char id[11];
+    snprintf(id, sizeof(id), "%lu", number);
+    card_add_name(view, page, label, list, id);
+}
+
+void card_add_name(
+    View* view,
+    uint8_t page,
+    const char* label,
+    const char* list,
+    const char* id) {
+    size_t size = strlen(id);
     Storage* storage = furi_record_open(RECORD_STORAGE);
     Stream* stream = buffered_file_stream_alloc(storage);
     FuriString* line = furi_string_alloc();
@@ -62,14 +74,16 @@ void card_add_station(
 
     if(buffered_file_stream_open(stream, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
         while(!found && stream_read_line(stream, line)) {
-            char* name;
-            if(strtoul(furi_string_get_cstr(line), &name, 10) != number || *name != ',') continue;
-            found = true;
-            furi_string_right(line, name + 1 - furi_string_get_cstr(line));
-            furi_string_trim(line);
+            const char* text = furi_string_get_cstr(line);
+            found = strncmp(text, id, size) == 0 && text[size] == ',';
         }
     }
-    if(!found) furi_string_printf(line, "%lu", number);
+    if(found) {
+        furi_string_right(line, size + 1);
+        furi_string_trim(line);
+    } else {
+        furi_string_set(line, id);
+    }
     metroflip_card_view_add_field(view, page, label, furi_string_get_cstr(line), false);
 
     furi_string_free(line);

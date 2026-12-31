@@ -1,7 +1,9 @@
 #include "chip_card.h"
+#include "chip_retry.h"
 
 #include <dolphin/dolphin.h>
 #include <nfc/protocols/iso14443_4a/iso14443_4a_poller.h>
+#include <nfc/protocols/iso14443_4b/iso14443_4b_poller.h>
 #include <storage/storage.h>
 #include <toolbox/hex.h>
 
@@ -9,24 +11,17 @@
 
 #define CHIP_COMMAND_SIZE  32
 #define CHIP_FILE_MAX_SIZE 16384
-#define CHIP_MAX_ATTEMPTS  5
 
-typedef enum {
-    ChipStatusOk,
-    ChipStatusRefused,
-    ChipStatusLost, // no answer
-} ChipStatus;
-
-typedef struct {
-    Iso14443_4aPoller* poller;
+struct ChipReader {
+    NfcProtocol protocol; // ISO 14443-4, type A or B
+    NfcGenericInstance* poller;
     BitBuffer* tx_buffer;
     BitBuffer* rx_buffer;
     FuriString* text;
-} ChipReader;
+};
 
 static bool chip_is_reading; // the poller of the app belongs to this plugin
-static size_t chip_position; // where the last attempt has failed
-static uint8_t chip_attempts; // that have failed there
+static ChipRetry chip_retry;
 
 /* ── Commands and answers as text ── */
 
@@ -43,14 +38,15 @@ static void chip_cat_command(FuriString* text, const uint8_t* command, size_t si
 }
 
 static size_t chip_make_select(const ChipApplication* application, uint8_t* command) {
-    const uint8_t start[] = {0x00, 0xA4, 0x04, 0x00, application->name_size};
+    const uint8_t start[] = {
+        0x00, 0xA4, application->is_file ? 0x00 : 0x04, 0x00, application->name_size};
     memcpy(command, start, sizeof(start));
     memcpy(&command[sizeof(start)], application->name, application->name_size);
     command[sizeof(start) + application->name_size] = 0x00;
     return sizeof(start) + application->name_size + 1;
 }
 
-static int chip_find_answer(
+int chip_find_answer(
     const char* answers,
     const uint8_t* command,
     size_t command_size,
@@ -134,14 +130,21 @@ void chip_add_date(View* view, uint8_t page, const char* label, const uint8_t* d
 
 /* ── Reading the card, on the thread of the poller ── */
 
-static ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size) {
+const char* chip_get_answers(const ChipReader* reader) {
+    return furi_string_get_cstr(reader->text);
+}
+
+ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size) {
     bit_buffer_copy_bytes(reader->tx_buffer, command, size);
     bit_buffer_reset(reader->rx_buffer);
-    Iso14443_4aError error =
-        iso14443_4a_poller_send_block(reader->poller, reader->tx_buffer, reader->rx_buffer);
+    int error = reader->protocol == NfcProtocolIso14443_4b ?
+                    (int)iso14443_4b_poller_send_block(
+                        reader->poller, reader->tx_buffer, reader->rx_buffer) :
+                    (int)iso14443_4a_poller_send_block(
+                        reader->poller, reader->tx_buffer, reader->rx_buffer);
 
     size_t length = bit_buffer_get_size_bytes(reader->rx_buffer);
-    if(error != Iso14443_4aErrorNone || length < 2) {
+    if(error != 0 || length < 2) {
         FURI_LOG_E(TAG, "Command %02X: error %d, %zu bytes", command[1], error, length);
         return ChipStatusLost;
     }
@@ -160,6 +163,7 @@ static ChipStatus
     uint8_t select[CHIP_COMMAND_SIZE];
     ChipStatus status = chip_send(reader, select, chip_make_select(application, select));
     if(status != ChipStatusOk) return status;
+    if(application->read) return application->read(reader);
 
     ChipStatus result = ChipStatusRefused;
     for(size_t i = 0; i < application->commands_count; i++) {
@@ -177,17 +181,20 @@ static ChipStatus
     return result;
 }
 
-static bool chip_read_card(Metroflip* app, Iso14443_4aPoller* poller) {
+static bool chip_read_card(Metroflip* app, NfcGenericInstance* poller) {
     ChipReader reader = {
+        .protocol = app->protocol,
         .poller = poller,
         .tx_buffer = bit_buffer_alloc(CHIP_COMMAND_SIZE),
         .rx_buffer = bit_buffer_alloc(CHIP_ANSWER_SIZE + 2),
         .text = app->calypso_file_data,
     };
-    const char* protocol = nfc_device_get_protocol_name(NfcProtocolIso14443_4a);
     furi_string_printf(
-        reader.text, "Version: 1\nDevice Type: %s\nCard Type: %s", protocol, app->card_type);
-    if(app->hist_bytes_count) {
+        reader.text,
+        "Version: 1\nDevice Type: %s\nCard Type: %s",
+        nfc_device_get_protocol_name(app->protocol),
+        app->card_type);
+    if(app->protocol == NfcProtocolIso14443_4a && app->hist_bytes_count) {
         furi_string_cat(reader.text, "\nHistorical Bytes:");
         chip_cat_bytes(reader.text, app->hist_bytes, app->hist_bytes_count);
     }
@@ -204,8 +211,13 @@ static bool chip_read_card(Metroflip* app, Iso14443_4aPoller* poller) {
 
 static NfcCommand chip_poller_callback(NfcGenericEvent event, void* context) {
     Metroflip* app = context;
-    const Iso14443_4aPollerEvent* poller_event = event.event_data;
-    if(poller_event->type != Iso14443_4aPollerEventTypeReady) return NfcCommandContinue;
+    if(event.protocol == NfcProtocolIso14443_4b) {
+        const Iso14443_4bPollerEvent* poller_event = event.event_data;
+        if(poller_event->type != Iso14443_4bPollerEventTypeReady) return NfcCommandContinue;
+    } else {
+        const Iso14443_4aPollerEvent* poller_event = event.event_data;
+        if(poller_event->type != Iso14443_4aPollerEventTypeReady) return NfcCommandContinue;
+    }
 
     // The rest is done by the main thread
     bool success = chip_read_card(app, event.instance);
@@ -216,7 +228,7 @@ static NfcCommand chip_poller_callback(NfcGenericEvent event, void* context) {
 }
 
 static void chip_start_reading(Metroflip* app) {
-    app->poller = nfc_poller_alloc(app->nfc, NfcProtocolIso14443_4a);
+    app->poller = nfc_poller_alloc(app->nfc, app->protocol);
     nfc_poller_start(app->poller, chip_poller_callback, app);
     chip_is_reading = true;
 }
@@ -286,7 +298,7 @@ static void chip_on_enter(Metroflip* app) {
     popup_set_icon(app->popup, 0, 3, &I_RFIDDolphinReceive_97x61);
     popup_set_header(app->popup, "Apply\n card to\nthe back", 68, 30, AlignLeft, AlignTop);
     view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-    chip_attempts = 0;
+    chip_retry = (ChipRetry){0};
     chip_start_reading(app);
     metroflip_app_blink_start(app);
 }
@@ -296,11 +308,7 @@ static bool chip_on_event(Metroflip* app, SceneManagerEvent event) {
 
     if(event.event == MetroflipCustomEventPollerFail) {
         chip_stop_reading(app);
-        // The card was moved. But if it stops at the same command every time, it does not know it
-        size_t position = furi_string_size(app->calypso_file_data);
-        chip_attempts = position == chip_position ? chip_attempts + 1 : 1;
-        chip_position = position;
-        if(chip_attempts < CHIP_MAX_ATTEMPTS) {
+        if(!chip_is_stuck(&chip_retry, furi_string_size(app->calypso_file_data))) {
             popup_set_header(
                 app->popup, "Read failed.\nHold card\nsteady...", 68, 30, AlignLeft, AlignTop);
             chip_start_reading(app);
