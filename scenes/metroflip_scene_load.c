@@ -13,6 +13,17 @@
 #include <nfc/protocols/st25tb/st25tb.h>
 #include <nfc/nfc_device.h>
 
+// The number of the chip is not a part of what the protocols load, but some cards have no other one
+static void load_uid(NfcDevice* device, FlipperFormat* format) {
+    uint8_t uid[ISO14443_3A_MAX_UID_SIZE];
+    uint32_t uid_len;
+    flipper_format_rewind(format);
+    if(flipper_format_get_value_count(format, "UID", &uid_len) && uid_len <= sizeof(uid) &&
+       flipper_format_read_hex(format, "UID", uid, uid_len)) {
+        nfc_device_set_uid(device, uid, uid_len);
+    }
+}
+
 void metroflip_scene_load_on_enter(void* context) {
     Metroflip* app = (Metroflip*)context;
 
@@ -85,6 +96,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     CardType card_type = determine_card_type(app->nfc, mfc_data, true);
                     nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
                     mf_classic_free(mfc_data);
+                    load_uid(app->nfc_device, format);
                     app->mfc_card_type = card_type;
                     app->data_loaded = true;
 
@@ -93,15 +105,6 @@ void metroflip_scene_load_on_enter(void* context) {
 
                 } else if(app->protocol == NfcProtocolMfDesfire) {
                     MfDesfireData* data = mf_desfire_alloc();
-                    // Some cards have no other number
-                    uint8_t uid[ISO14443_3A_MAX_UID_SIZE];
-                    uint32_t uid_len;
-                    if(flipper_format_get_value_count(format, "UID", &uid_len) &&
-                       uid_len <= sizeof(uid) &&
-                       flipper_format_read_hex(format, "UID", uid, uid_len)) {
-                        mf_desfire_set_uid(data, uid, uid_len);
-                    }
-                    flipper_format_rewind(format);
                     if(!mf_desfire_load(data, format, 2)) {
                         mf_desfire_free(data);
                         break;
@@ -114,6 +117,7 @@ void metroflip_scene_load_on_enter(void* context) {
 
                     nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, data);
                     mf_desfire_free(data);
+                    load_uid(app->nfc_device, format);
                 } else if(app->protocol == NfcProtocolFelica) {
                     do {
                         uint32_t data_format_version = 0;
@@ -133,6 +137,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     st25tb_load(st25tb_data, format, 4);
                     nfc_device_set_data(app->nfc_device, NfcProtocolSt25tb, st25tb_data);
                     st25tb_free(st25tb_data);
+                    load_uid(app->nfc_device, format);
                     app->card_type = "intertic";
                     app->data_loaded = true;
                 } else if(app->protocol == NfcProtocolMfUltralight) {
@@ -141,6 +146,7 @@ void metroflip_scene_load_on_enter(void* context) {
                         app->card_type = ultralight_type(ul_data);
                         app->data_loaded = true;
                         nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, ul_data);
+                        load_uid(app->nfc_device, format);
                         FURI_LOG_I(TAG, "Loaded: Ultralight card");
                     }
                     mf_ultralight_free(ul_data);
@@ -168,6 +174,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
                     mf_classic_free(mfc_data);
                     if(!loaded) break;
+                    load_uid(app->nfc_device, format);
 
                     app->card_type = "renfe_sum10";
                     app->mfc_card_type = CARD_TYPE_RENFE_SUM10;
