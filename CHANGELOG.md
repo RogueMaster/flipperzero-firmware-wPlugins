@@ -1,3 +1,80 @@
+## Unreleased
+
+## New cards
+
+More than 60 cards, all read without internet. Their formats come from other open source projects, mostly
+Metrodroid (see CREDITS.md). Those with a * were checked with the data of a real card, the others only with
+made-up cards: please report how they work.
+
+- Calypso: Movilidad Integrada (Mexico City)*, MOBIB (Belgium)*, Lisboa Viva, Venezia Unica, Carta Mobile
+  (Pisa), and Envibus, KorriGo, OuRA, Pass Pass, TaM, Tisseo and TransGironde in France. Any other card with a
+  purse shows its balance, last top-up and last payments
+- MIFARE Classic: OV-chipkaart*, Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK, SKPPK, Umarsh (ten
+  cities), Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, the first Oyster cards, Bilhete
+  Unico and the Bonobus of Cadiz
+- MIFARE DESFire: HSL (Helsinki)*, Waltti (39 regions of Finland), the first ORCA cards (Seattle)*, metroCARD
+  (Adelaide) and Hafilat (Abu Dhabi)
+- MIFARE DESFire, only the number: Istanbulkart, AT HOP, PRESTO, Hop Fastpass*, HOLO*, Nortic, and the cards of
+  Vancouver, Atlanta, Miami and Philadelphia
+- FeliCa: Kartu Multi Trip (#96) and MRT Jakarta
+- Cards with a processor: China T-Union* with the names of 5,500 metro stations, City Union (Shanghai and
+  others), Beijing, Shenzhen, Wuhan, Suzhou, Chengdu, Lingnan Pass, Macau Pass, EZ-Link* and NETS FlashPay*,
+  Cashbee, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of Astana's Transcard* (#107)
+- Paper tickets: Compass (#84)*, Ventra*, HSL*, Moscow*, Clipper, Venice and Pisa. The one of Atlanta is
+  recognised, but its data is not understood (#100)
+
+## More data of the cards that were supported
+
+- Navigo: gate, device, mission and vehicle of special events too
+- Rav-Kav: all contracts and events, the trips left, and the names of the stations and operators
+- go card: whole trips and top-ups with the names of the stations, and the travel pass
+- ITSO: tickets, passes, purse, prices, zones and the last trips, with the names of the railway stations. The
+  name, number and birthday of the holder stay hidden
+- T-Money: last trips with entry, exit, station or stop, distance and fare, last top-ups, number, type, issuer
+  and dates. It can be saved now
+- Clipper: top-ups, kind of transport, letters of the vehicles, expiry date, and the local time
+- CharlieCard: second number (the one with an A). SmartRider: whole trips with start, end, fare and zones, names of
+  the train stations, issue date, concession and autoload. Bip!: metro or bus, personal or anonymous
+- Troika: name of the ticket, last top-up, and the dates of the layouts 8, C, D, E2 and E4
+- Two Cities: all of the card is read, both halves have the same data as a Troika and a Podorozhnik
+
+## Fixes
+
+- Navigo: the zones were mirrored, a pass for the zones 2-3 was shown as 3-4 and one for 4-5 as 1-2
+- ITSO: about one card in ten had a wrong number and expiry date
+- SmartRider: the balance was often the older one of two, and "Total Cost" was not the price of the card
+- CharlieCard: a balance below zero had no sign, and unused parts of the history were shown as transactions of 2003
+- Metromoney: a balance below one lari was shown as 42949671 GEL
+- Bip!: top-ups of more than 16,383 pesos were wrong, and empty records were shown as $0 on 00.00.0000
+- Troika: some balances were a hundred times too high
+- Opal: a card that was never used had a trip in 1980. Navigo and Opus: no more dates like 00.00.0000
+- Saved cards: the number of the chip was missing, so CharlieCard had the number 5-0, Metromoney 0, and Intertic and
+  Santo Domingo no number
+- RENFE Regular: the region was guessed from the price and is gone
+- Calypso: after "Card lost" the card is read again, it did nothing until Back was pressed
+- Navigo, Opus and Rav-Kav: some fields came out blank or wrong, like the dates and the tickets left of Navigo
+  contracts, the sales agent of Opus and the times of Rav-Kav
+- Saved Bip! and Two Cities cards were shown as unknown, and saved Santo Domingo cards as RENFE Regular
+- No crash any more with ITSO, myki, Opal and nol cards that could not be read completely, with empty key files, and
+  when a card answers after the scan was left
+
+## Reading cards
+
+- MIFARE Classic cards are read with the keys that the NFC app has found on them (#106, #108). If some are missing,
+  the app names the card and explains how to get them
+- Cards with 2 KB (MIFARE Plus) are read completely
+- A card that is moved during the scan is scanned again, it is no longer "unsupported"
+- Unknown cards with a processor can be saved with all their answers, to attach them to an issue
+- The page for unsupported cards shows the protocol, and the applications of a DESFire card
+
+## Memory
+
+- Calypso plugin: 29.5 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
+  crash with Opus cards (#74)
+- Main app: 25.6 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Every card is read only once, and saved cards are opened with far fewer reads of the SD card
+- Most plugins only show the data now, what they had in common is in scenes/plugins/common
+
 ## v2.1-beta
 
 ## Santo Domingo Parser (Dominican Republic)

@@ -1,48 +1,41 @@
 #include "../metroflip_i.h"
 #include <dolphin/dolphin.h>
 #include "../api/metroflip/metroflip_api.h"
+#include <toolbox/stream/stream.h>
+#include <toolbox/stream/buffered_file_stream.h>
 
 #define TAG "Metroflip:Scene:Credits"
 
-static const char credits_text[] =
-    "\e#Credits:\n\n"
-    "Created by luu176\n"
-    "Inspired by Metrodroid\n\n"
-    "Special Thanks:\nWillyJL\n\n"
-    "Info Slaves:\nequipter, TheDingo8MyBaby\nry4000, WillyJL\n\n"
-    "\e#Parser Credits:\n\n"
-    "BIP GTT Parser:\nfilippo-ferrando\n\n"
-    "Santo Domingo Data:\nDIVIADAR\n\n"
-    "Bip! Parser:\nrbasoalto, gornekich\n\n"
-    "CharlieCard Parser:\nzacharyweiss\n\n"
-    "Clipper Parser:\nke6jjj\n\n"
-    "ITSO Parser:\ngsp8181, hedger, gornekich\n\n"
-    "Go Card Parser:\nluu176\n\n"
-    "Intertic Parser:\nluu176, gentilkiwi\n\n"
-    "Metromoney Parser:\nLeptopt1los\n\n"
-    "myki Parser:\ngornekich\n\n"
-    "Navigo Parser:\nluu176, DocSystem\n\n"
-    "nol Parser:\nzinongli\n\n"
-    "Octopus Parser:\nzinongli\n\n"
-    "Opal Parser:\ngornekich\n\n"
-    "Opus Parser:\nDocSystem\n\n"
-    "Rav-Kav Parser:\nluu176\n\n"
-    "RENFE Parser:\nBocamoCM\n\n"
-    "SmartRider Parser:\nluu176\n\n"
-    "Suica Parser:\nzinongli\n\n"
-    "T-Mobilitat Parser:\nluu176\n\n"
-    "T-Money Parser:\nJustus Perlwitz\n\n"
-    "Troika Parser:\ngornekich\n\n"
-    "TRT Parser:\nluu176, zinongli\n\n"
-    "\e#v2.0 Fixes:\n\n"
-    "Memory Safety:\nFatherDivine\n\n";
+#define CREDITS_PATH APP_ASSETS_PATH("credits.txt")
+
+// The text stays on the SD card, where it takes no RAM. The lines that begin with # are titles
+static void credits_read(FuriString* text) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    Stream* stream = buffered_file_stream_alloc(storage);
+    FuriString* line = furi_string_alloc();
+
+    buffered_file_stream_open(stream, CREDITS_PATH, FSAM_READ, FSOM_OPEN_EXISTING);
+    while(stream_read_line(stream, line)) {
+        if(furi_string_start_with_str(line, "#")) furi_string_cat_str(text, "\e");
+        furi_string_cat(text, line);
+    }
+
+    furi_string_free(line);
+    buffered_file_stream_close(stream);
+    stream_free(stream);
+    furi_record_close(RECORD_STORAGE);
+}
 
 void metroflip_scene_credits_on_enter(void* context) {
     Metroflip* app = context;
     Widget* widget = app->widget;
 
     dolphin_deed(DolphinDeedNfcReadSuccess);
-    widget_add_text_scroll_element(widget, 0, 0, 128, 64, credits_text);
+
+    FuriString* text = furi_string_alloc();
+    credits_read(text);
+    widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(text));
+    furi_string_free(text);
 
     widget_add_button_element(
         widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
