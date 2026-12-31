@@ -1,5 +1,5 @@
-/* Kartu Multi Trip, the card for the trains of Jakarta. What its data means comes from Metrodroid
- * (GPLv3+), Copyright 2018 Bondan Sumbodo */
+/* Kartu Multi Trip, the card for the trains of Jakarta, and the card of its metro (MRT). What their
+ * data means comes from Metrodroid (GPLv3+), Copyright 2018, 2019 Bondan Sumbodo */
 #include "common/card_fields.h"
 #include "../../metroflip_plugins.h"
 
@@ -10,17 +10,27 @@
 #include <nfc/protocols/felica/felica_poller.h>
 
 #define KMT_SYSTEM 0x90B7
+#define MRT_SYSTEM 0x9373
 
 typedef enum {
     KmtServiceBalance = 0x1017,
     KmtServiceHistory = 0x200F, // the last transaction comes first
     KmtServiceNumber = 0x300B,
+    MrtServiceBalance = 0x10D7,
+    MrtServiceNumber = 0x100B, // nobody knows how it is written. It is only saved
 } KmtService;
 
 static const struct {
+    uint16_t system;
     uint16_t code;
     uint8_t block_count; // that are read at most
-} kmt_services[] = {{KmtServiceBalance, 1}, {KmtServiceNumber, 1}, {KmtServiceHistory, 20}};
+} kmt_services[] = {
+    {KMT_SYSTEM, KmtServiceBalance, 1},
+    {KMT_SYSTEM, KmtServiceNumber, 1},
+    {KMT_SYSTEM, KmtServiceHistory, 20},
+    {MRT_SYSTEM, MrtServiceBalance, 1},
+    {MRT_SYSTEM, MrtServiceNumber, 1},
+};
 
 #define KMT_BLOCK_COUNT (1 + 1 + 20)
 
@@ -35,7 +45,7 @@ typedef enum {
 static const uint8_t* kmt_get_block(const FelicaData* data, KmtService service, uint8_t number) {
     for(size_t i = 0; i < simple_array_get_count(data->systems); i++) {
         const FelicaSystem* system = simple_array_cget(data->systems, i);
-        if(system->system_code != KMT_SYSTEM) continue;
+        if(system->system_code != KMT_SYSTEM && system->system_code != MRT_SYSTEM) continue;
         for(size_t j = 0; j < simple_array_get_count(system->public_blocks); j++) {
             const FelicaPublicBlock* block = simple_array_cget(system->public_blocks, j);
             if(block->service_code == service && number-- == 0) return block->block.data;
@@ -113,13 +123,15 @@ static void kmt_show(Metroflip* app) {
     const FelicaData* data = nfc_device_get_data(app->nfc_device, NfcProtocolFelica);
     const uint8_t* balance = kmt_get_block(data, KmtServiceBalance, 0);
     const uint8_t* number = kmt_get_block(data, KmtServiceNumber, 0);
+    bool is_mrt = !balance && !number;
+    if(is_mrt) balance = kmt_get_block(data, MrtServiceBalance, 0);
     if(!balance && !number) {
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
         return;
     }
 
     View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "Kartu Multi Trip");
+    metroflip_card_view_set_title(view, is_mrt ? "MRT Jakarta" : "Kartu Multi Trip");
     uint8_t page = metroflip_card_view_add_page(view, "Overview");
     if(balance) {
         char value[24];
@@ -130,6 +142,10 @@ static void kmt_show(Metroflip* app) {
     if(balance) {
         card_add(
             view, page, "Transactions", "%lu", (uint32_t)bit_lib_bytes_to_num_be(&balance[13], 3));
+    }
+    if(is_mrt) { // it has no list of them
+        int32_t amount = bit_lib_bytes_to_num_le(&balance[4], 4);
+        if(amount) card_add(view, page, "Last Amount", "%ld IDR", amount);
     }
 
     for(uint8_t i = 0; i < UINT8_MAX; i++) {
@@ -146,6 +162,8 @@ static void kmt_show(Metroflip* app) {
     metroflip_card_view_show(app);
 }
 
+static uint8_t kmt_failures;
+
 /* Read what the card shows to everybody. This starts again if the card was moved */
 static NfcCommand kmt_poller_callback(NfcGenericEventEx event, void* context) {
     Metroflip* app = context;
@@ -159,12 +177,21 @@ static NfcCommand kmt_poller_callback(NfcGenericEventEx event, void* context) {
 
     FelicaPublicBlock blocks[KMT_BLOCK_COUNT];
     size_t count = 0;
+    uint16_t system_code = KMT_SYSTEM;
     for(size_t i = 0; i < COUNT_OF(kmt_services); i++) {
+        if(count == 0) system_code = kmt_services[i].system;
+        if(kmt_services[i].system != system_code) break;
         for(uint8_t j = 0; j < kmt_services[i].block_count; j++) {
             FelicaPollerReadCommandResponse* response;
             if(felica_poller_read_blocks(poller, 1, &j, kmt_services[i].code, &response) !=
                FelicaErrorNone) {
-                return NfcCommandContinue;
+                // The card of the metro may not answer to a service that it does not have. If this
+                // is no such card or happens for the first time, then it was moved
+                if(++kmt_failures < 3 || (count > 0 && system_code == KMT_SYSTEM) ||
+                   felica_poller_activate(poller, data) != FelicaErrorNone) {
+                    return NfcCommandContinue;
+                }
+                break;
             }
             if(response->SF1 != 0) break; // there are no more blocks
             blocks[count].service_code = kmt_services[i].code;
@@ -178,7 +205,7 @@ static NfcCommand kmt_poller_callback(NfcGenericEventEx event, void* context) {
     felica_get_workflow_type(data);
     simple_array_init(data->systems, 1);
     FelicaSystem* system = simple_array_get(data->systems, 0);
-    system->system_code = KMT_SYSTEM;
+    system->system_code = system_code;
     if(count) {
         simple_array_init(system->public_blocks, count);
         memcpy(simple_array_get(system->public_blocks, 0), blocks, count * sizeof(blocks[0]));
@@ -203,7 +230,8 @@ static void kmt_on_enter(Metroflip* app) {
         return;
     }
 
-    popup_set_header(app->popup, "KMT card\nReading...", 68, 30, AlignLeft, AlignTop);
+    kmt_failures = 0;
+    popup_set_header(app->popup, "Jakarta card\nReading...", 68, 30, AlignLeft, AlignTop);
     app->poller = nfc_poller_alloc(app->nfc, NfcProtocolFelica);
     nfc_poller_start_ex(app->poller, kmt_poller_callback, app);
     metroflip_app_blink_start(app);

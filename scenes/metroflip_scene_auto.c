@@ -167,7 +167,8 @@ static NfcCommand
     return NfcCommandContinue;
 }
 
-/* Only the card of Jakarta has this purse. All others are left to the plugin for Japan's cards */
+/* Only the cards of Jakarta have one of these purses, for the trains and for the metro. All others
+ * are left to the plugin for Japan's cards */
 static NfcCommand
     metroflip_scene_detect_felica_poller_callback(NfcGenericEventEx event, void* context) {
     Metroflip* app = context;
@@ -179,15 +180,16 @@ static NfcCommand
     FelicaData* data = (FelicaData*)nfc_poller_get_data(app->poller);
     const uint8_t block = 0;
     FelicaPollerReadCommandResponse* response;
-    for(size_t i = 0; i < 3; i++) { // some cards may not answer to a service they do not have
-        if(felica_poller_activate(event.poller, data) != FelicaErrorNone) {
-            return NfcCommandContinue; // the card was moved
-        }
-        if(felica_poller_read_blocks(event.poller, 1, &block, 0x1017, &response) ==
-           FelicaErrorNone) {
-            if(response->SF1 == 0) app->card_type = "kmt";
-            break;
-        }
+    size_t failures = 0; // some cards may not answer to a service they do not have
+    for(uint16_t purse = 0x1017; purse; purse = purse == 0x1017 ? 0x10D7 : 0) {
+        FelicaError error;
+        do {
+            if(felica_poller_activate(event.poller, data) != FelicaErrorNone) {
+                return NfcCommandContinue; // the card was moved
+            }
+            error = felica_poller_read_blocks(event.poller, 1, &block, purse, &response);
+        } while(error != FelicaErrorNone && ++failures < 3);
+        if(error == FelicaErrorNone && response->SF1 == 0) app->card_type = "kmt";
     }
     view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
     return NfcCommandStop;

@@ -141,8 +141,9 @@ void metroflip_scene_load_on_enter(void* context) {
                         app->card_type = "suica";
                         app->data_loaded = true;
                         if(flipper_format_read_string(format, "System 00", card_type_str) &&
-                           furi_string_start_with_str(card_type_str, "90B7")) {
-                            app->card_type = "kmt"; // the system of Jakarta's trains
+                           (furi_string_start_with_str(card_type_str, "90B7") ||
+                            furi_string_start_with_str(card_type_str, "9373"))) {
+                            app->card_type = "kmt"; // the trains and the metro of Jakarta
                             FelicaData* data = felica_alloc();
                             flipper_format_rewind(format);
                             felica_load(data, format, 4);
