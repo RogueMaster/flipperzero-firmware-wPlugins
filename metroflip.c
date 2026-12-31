@@ -117,19 +117,6 @@ void metroflip_free(Metroflip* app) {
     view_dispatcher_remove_view(app->view_dispatcher, MetroflipViewPopup);
     popup_free(app->popup);
 
-    // Clear callbacks on persistent views BEFORE freeing -
-    // prevents pending GUI/input events from calling unmapped code
-    if(app->scan_anim) {
-        view_set_draw_callback(app->scan_anim, NULL);
-        view_set_input_callback(app->scan_anim, NULL);
-        view_set_previous_callback(app->scan_anim, NULL);
-    }
-    if(app->main_menu) {
-        view_set_draw_callback(app->main_menu, NULL);
-        view_set_input_callback(app->main_menu, NULL);
-        view_set_previous_callback(app->main_menu, NULL);
-    }
-
     // Card view (persistent - only destroyed at app exit)
     metroflip_card_view_destroy(app);
 

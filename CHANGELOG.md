@@ -74,6 +74,7 @@ made-up cards: please report how they work.
   after a failed attempt it had to be lifted twice, holding it still did not help
 - No crash any more with ITSO, myki, Opal and nol cards that could not be read completely, with empty key files, and
   when a card answers after the scan was left
+- Leaving the app could crash it, if the screen was drawn at that very moment
 
 ## Reading cards
 

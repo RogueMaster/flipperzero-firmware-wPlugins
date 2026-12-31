@@ -532,9 +532,7 @@ void metroflip_card_view_free(Metroflip* app) {
 
 void metroflip_card_view_destroy(Metroflip* app) {
     if(app->card_view) {
-        view_set_draw_callback(app->card_view, NULL);
-        view_set_input_callback(app->card_view, NULL);
-        view_set_previous_callback(app->card_view, NULL);
+        // This waits until the screen has drawn it. Its callbacks have to stay up to then
         view_dispatcher_remove_view(app->view_dispatcher, MetroflipViewCardView);
         with_view_model(
             app->card_view,
