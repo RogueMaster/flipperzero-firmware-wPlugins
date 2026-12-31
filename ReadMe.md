@@ -44,7 +44,6 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Zero Buster v1.1 (By DonJulve)](https://github.com/DonJulve/Zero_Buster)
 - Updated: [Bresser Weather v1.0 (By orbman7)](https://github.com/vindolin/flipperzero-bresser-weather/pulls) to fix false low-battery warnings and receiver stalls, reduce CPU usage and save 3.5 KB of stack space
 - Updated: [Time Tracker v1.0.6 (By MassivDash)](https://github.com/MassivDash/flipper-tracker/releases/tag/v1.0.6) version to reflect fixes already included from [Unleashed Apps #314](https://github.com/xMasterX/all-the-plugins/pull/314)
-- Updated: [CEPAS Reader v1.1 (By smolbun)](https://github.com/smolbun/flipper-cepas)
 
 <a name="release"></a>
 
