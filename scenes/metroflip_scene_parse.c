@@ -22,11 +22,9 @@ void metroflip_scene_parse_on_enter(void* context) {
     app->plugin_manager = NULL;
     app->resolver = NULL;
 
-    if(!app->card_type || (app->card_type[0] == '\0') ||
-       (strcmp(app->card_type, "unknown") == 0) ||
-       (strcmp(app->card_type, "Unknown Card") == 0) ||
-       app->keys_needed ||
-       (app->is_desfire && is_desfire_locked(app->card_type))) {
+    // The names of the plugins have no space, but those of the cards without a plugin have one
+    if(!app->card_type || (app->card_type[0] == '\0') || strchr(app->card_type, ' ') ||
+       app->keys_needed || (app->is_desfire && is_desfire_locked(app->card_type))) {
         FURI_LOG_I(TAG, "Bad card condition met - sending wrong card event");
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
         return;

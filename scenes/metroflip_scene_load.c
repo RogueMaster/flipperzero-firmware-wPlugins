@@ -43,7 +43,7 @@ void metroflip_scene_load_on_enter(void* context) {
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
     app->keys_needed = false;
     app->hist_bytes_count = 0;
-    app->card_type = "unknown"; // Default card type
+    app->card_type = "Unknown Card"; // Default card type
 
     // Show "Parsing" popup so main menu doesn't flash during file loading
     popup_reset(app->popup);
@@ -201,7 +201,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->mfc_card_type = CARD_TYPE_RENFE_SUM10;
                     app->data_loaded = true;
                 } else {
-                    app->card_type = "unknown";
+                    app->card_type = "Unknown Card";
                     app->data_loaded = false;
                 }
             }

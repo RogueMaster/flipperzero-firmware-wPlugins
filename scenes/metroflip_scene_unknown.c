@@ -39,10 +39,10 @@ void metroflip_scene_unknown_on_enter(void* context) {
     }
 
     const char* status = "Not supported";
-    if(app->is_desfire && strcmp(app->card_type, "Unknown Card") != 0) {
-        status = "Locked"; // it is in the list of known cards
-    } else if(app->keys_needed) {
+    if(app->keys_needed) {
         status = "Keys needed";
+    } else if(app->card_type && strcmp(app->card_type, "Unknown Card") != 0) {
+        status = "Locked"; // a known card, but its data can not be read
     }
     metroflip_card_view_add_field(view, p, "Status", status, true);
 

@@ -31,5 +31,8 @@ const char* ultralight_type(const MfUltralightData* data) {
     // Pisa, the number of its network: Italy, 100
     if(header[0] == 0x38 && header[1] == 0x01 && header[2] == 0x00) return "italy_ticket";
 
+    // Atlanta. Nobody knows what the rest of the data means
+    if(memcmp(&header[1], "ATL", 3) == 0) return "ATL breeze ticket";
+
     return "trt"; // it has no header, the plugin has a look at the rest of the data
 }
