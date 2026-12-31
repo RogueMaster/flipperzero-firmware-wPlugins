@@ -20,6 +20,7 @@ void metroflip_scene_load_on_enter(void* context) {
     app->data_loaded = false;
     app->is_desfire = false;
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
+    app->keys_needed = false;
     app->card_type = "unknown"; // Default card type
 
     // Show "Parsing" popup so main menu doesn't flash during file loading

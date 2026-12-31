@@ -214,10 +214,6 @@ void metroflip_scene_start_on_enter(void* context) {
        running (e.g. backing out of a scan before tapping a card). */
     metroflip_app_blink_stop(app);
 
-    if(app->mfc_data) {
-        mf_classic_free(app->mfc_data);
-        app->mfc_data = NULL;
-    }
 
     view_set_draw_callback(app->main_menu, start_menu_draw);
     view_set_input_callback(app->main_menu, start_menu_input);

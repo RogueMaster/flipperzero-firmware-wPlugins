@@ -204,12 +204,12 @@ void metroflip_scene_auto_on_enter(void* context) {
     Metroflip* app = context;
     dolphin_deed(DolphinDeedNfcRead);
 
-    app->sec_num = 0;
     /* app->poller may be a stale pointer left over from a previous plugin's
        poller (freed in its on_exit). This scene owns the slot from here on. */
     app->poller = NULL;
     app->is_desfire = false;
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
+    app->keys_needed = false;
 
     /* Configure scan animation view (allocated in metroflip_alloc) */
     view_set_draw_callback(app->scan_anim, scan_anim_draw);
@@ -306,25 +306,20 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                     popup, "MIFARE Classic\ndetected.\nReading keys...", 68, 30, AlignLeft, AlignTop);
                 app->data_loaded = false;
                 /* The keys are tried on the card itself, there is no data yet */
-                CardType card_type = determine_card_type(app->nfc, NULL, app->data_loaded);
-                app->card_type = card_type_get_plugin_name(card_type);
-                /* The keys of these cards differ, the NFC app has to find them first */
-                if(card_type == CARD_TYPE_UNKNOWN || card_type == CARD_TYPE_RENFE_REGULAR) {
-                    bool renfe = card_type == CARD_TYPE_RENFE_REGULAR;
-                    card_type = read_card_with_known_keys(app);
-                    if(card_type == CARD_TYPE_LOST) {
-                        metroflip_scene_auto_scan_again(app);
-                        return true;
-                    }
-                    app->card_type = renfe && card_type == CARD_TYPE_KEYS_NEEDED ?
-                                         "RENFE Regular" :
-                                         card_type_get_plugin_name(card_type);
-                }
-                app->mfc_card_type = card_type;
+                app->mfc_card_type = determine_card_type(app->nfc, NULL, app->data_loaded);
                 popup_set_header(
-                    popup, card_type_get_popup_text(card_type), 68, 30, AlignLeft, AlignTop);
-                FURI_LOG_I(TAG, "Detected: %s", app->card_type);
-                scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
+                    popup,
+                    card_type_get_popup_text(app->mfc_card_type),
+                    68,
+                    30,
+                    AlignLeft,
+                    AlignTop);
+                if(read_classic_card(app)) {
+                    FURI_LOG_I(TAG, "Detected: %s", app->card_type);
+                    scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
+                } else {
+                    metroflip_scene_auto_scan_again(app);
+                }
                 consumed = true;
             } else if(proto == NfcProtocolIso14443_4b) {
                 popup_set_header(

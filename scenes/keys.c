@@ -7,6 +7,7 @@
 #include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
 #include <nfc/protocols/iso14443_3a/iso14443_3a_poller_sync.h>
 #include "../api/metroflip/metroflip_api.h"
+#include <storage/storage.h>
 #include <string.h>
 
 #define TAG "keys_check"
@@ -180,7 +181,6 @@ static const struct {
     [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
     [CARD_TYPE_SANTO_DOMINGO] = {"santo_domingo", "Santo Domingo\ndetected!"},
     [CARD_TYPE_UNKNOWN] = {"Unknown Card", "MIFARE Classic\nUnknown card"},
-    [CARD_TYPE_KEYS_NEEDED] = {"Unknown Card", "MIFARE Classic\nKeys needed"},
 };
 
 const char* card_type_get_plugin_name(CardType card_type) {
@@ -223,24 +223,103 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
     return CARD_TYPE_UNKNOWN;
 }
 
-CardType read_card_with_known_keys(Metroflip* app) {
-    Iso14443_3aData card;
-    if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone) {
-        return CARD_TYPE_LOST;
-    }
-    if(!mf_classic_key_cache_load(app->mfc_key_cache, card.uid, card.uid_len)) {
-        return CARD_TYPE_KEYS_NEEDED;
+// Adds the keys of such a file, the NFC app writes one for each card that it reads
+static bool load_keys(const char* path, MfClassicDeviceKeys* keys) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    FlipperFormat* file = flipper_format_buffered_file_alloc(storage);
+
+    uint64_t map_a, map_b;
+    bool loaded = flipper_format_buffered_file_open_existing(file, path) &&
+                  flipper_format_read_hex_uint64(file, "Key A map", &map_a, 1) &&
+                  flipper_format_read_hex_uint64(file, "Key B map", &map_b, 1);
+    for(uint8_t i = 0; i < 2 * MF_CLASSIC_TOTAL_SECTORS_MAX && loaded; i++) {
+        uint8_t sector = i / 2;
+        bool b = i % 2;
+        if(!FURI_BIT(b ? map_b : map_a, sector)) continue;
+
+        char name[16];
+        snprintf(name, sizeof(name), "Key %c sector %u", b ? 'B' : 'A', sector);
+        MfClassicKey key;
+        loaded = flipper_format_read_hex(file, name, key.data, sizeof(key.data));
+        if(loaded && b) {
+            keys->key_b[sector] = key;
+            FURI_BIT_SET(keys->key_b_mask, sector);
+        } else if(loaded) {
+            keys->key_a[sector] = key;
+            FURI_BIT_SET(keys->key_a_mask, sector);
+        }
     }
 
-    // Some sectors may be missing: the plugins only show the ones that are there
-    CardType card_type = CARD_TYPE_KEYS_NEEDED;
+    flipper_format_free(file);
+    furi_record_close(RECORD_STORAGE);
+    return loaded;
+}
+
+bool read_classic_card(Metroflip* app) {
+    Iso14443_3aData card;
+    if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone) return false;
+
+    MfClassicDeviceKeys* keys = malloc(sizeof(MfClassicDeviceKeys));
+    char path[48];
+    bool same_keys = app->mfc_card_type <= CARD_TYPE_LAST_WITH_KEYS; // on all of these cards
+    if(same_keys) {
+        // The Troika cards with 4 KB have different ones
+        MfClassicType type = MfClassicType1k;
+        if(app->mfc_card_type == CARD_TYPE_TROIKA) {
+            mf_classic_poller_sync_detect_type(app->nfc, &type);
+        }
+        snprintf(
+            path,
+            sizeof(path),
+            APP_ASSETS_PATH("keys/%s%s.keys"),
+            card_type_get_plugin_name(app->mfc_card_type),
+            type == MfClassicType4k ? "_4k" : "");
+        load_keys(path, keys);
+    }
+
+    // The ones that the NFC app has found on this card. The copy is still there after the cache of
+    // the NFC app has been deleted
+    char uid[2 * ISO14443_3A_MAX_UID_SIZE + 1];
+    uid_to_string(card.uid, card.uid_len, uid, sizeof(uid));
+    snprintf(path, sizeof(path), "/ext/nfc/.cache/%s.keys", uid);
+    char copy_path[48];
+    snprintf(copy_path, sizeof(copy_path), "/ext/nfc/assets/.%s.keys", uid);
+    bool is_cached = load_keys(path, keys);
+    if(!is_cached) load_keys(copy_path, keys);
+
     MfClassicData* data = mf_classic_alloc();
-    if(mf_classic_poller_sync_read(
-           app->nfc, mf_classic_key_cache_get_keys(app->mfc_key_cache), data) !=
-       MfClassicErrorNotPresent) {
-        card_type = determine_card_type(NULL, data, true);
+    bool is_read = keys->key_a_mask || keys->key_b_mask;
+    bool is_there = true;
+    if(is_read) {
+        MfClassicError error = MfClassicErrorNotPresent;
+        for(uint8_t i = 0; i < 3 && error == MfClassicErrorNotPresent; i++) {
+            error = mf_classic_poller_sync_read(app->nfc, keys, data);
+        }
+        // Some sectors may be missing, the plugins only show the ones that they have. But then it
+        // should be because of the keys
+        if(error != MfClassicErrorNone) {
+            is_there = iso14443_3a_poller_sync_read(app->nfc, &card) == Iso14443_3aErrorNone;
+        }
+        is_read = error != MfClassicErrorNotPresent;
+    }
+
+    if(is_there && is_read && !same_keys) {
+        // Now there is more to tell the type than the few keys that were tried before
+        CardType card_type = determine_card_type(NULL, data, true);
+        if(card_type != CARD_TYPE_UNKNOWN) app->mfc_card_type = card_type;
+
+        if(is_cached && app->mfc_card_type != CARD_TYPE_UNKNOWN) {
+            Storage* storage = furi_record_open(RECORD_STORAGE);
+            storage_simply_remove(storage, copy_path);
+            storage_common_copy(storage, path, copy_path);
+            furi_record_close(RECORD_STORAGE);
+        }
     }
     nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, data);
+    app->card_type = card_type_get_plugin_name(app->mfc_card_type);
+    app->keys_needed = !is_read;
+
     mf_classic_free(data);
-    return card_type;
+    free(keys);
+    return is_there;
 }

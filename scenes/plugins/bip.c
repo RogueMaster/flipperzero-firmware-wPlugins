@@ -16,24 +16,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-
-#include <dolphin/dolphin.h>
 #include <bit_lib.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
 #include <locale/locale.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
-
-#define TAG "Metroflip:Scene:Bip"
+#include <nfc/protocols/mf_classic/mf_classic.h>
 
 #define BIP_CARD_ID_SECTOR_NUMBER          (0)
 #define BIP_BALANCE_SECTOR_NUMBER          (8)
@@ -41,24 +28,8 @@
 #define BIP_LAST_TOP_UPS_SECTOR_NUMBER     (10)
 #define BIP_TRIPS_INFO_SECTOR_NUMBER       (11)
 
-const MfClassicKeyPair bip_1k_keys[16] = {
-    {.a = 0x3a42f33af429, .b = 0x1fc235ac1309},
-    {.a = 0x6338a371c0ed, .b = 0x243f160918d1},
-    {.a = 0xf124c2578ad0, .b = 0x9afc42372af1},
-    {.a = 0x32ac3b90ac13, .b = 0x682d401abb09},
-    {.a = 0x4ad1e273eaf1, .b = 0x067db45454a9},
-    {.a = 0xe2c42591368a, .b = 0x15fc4c7613fe},
-    {.a = 0x2a3c347a1200, .b = 0x68d30288910a},
-    {.a = 0x16f3d5ab1139, .b = 0xf59a36a2546d},
-    {.a = 0x937a4fff3011, .b = 0x64e3c10394c2},
-    {.a = 0x35c3d2caee88, .b = 0xb736412614af},
-    {.a = 0x693143f10368, .b = 0x324f5df65310},
-    {.a = 0xa3f97428dd01, .b = 0x643fb6de2217},
-    {.a = 0x63f17a449af0, .b = 0x82f435dedf01},
-    {.a = 0xc4652c54261c, .b = 0x0263de1278f3},
-    {.a = 0xd49e2826664f, .b = 0x51284c3686a6},
-    {.a = 0x3df14c8000a1, .b = 0x6a470d54127c},
-};
+// Of sector 0
+#define BIP_KEY 0x3A42F33AF429
 
 typedef struct {
     DateTime datetime;
@@ -134,7 +105,8 @@ static bool is_bip_block_empty(const MfClassicBlock* block) {
 }
 
 /* Parse MfClassic data and populate card view */
-static bool bip_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
+static bool bip_show(View* view, const NfcDeviceData* device_data) {
+    const MfClassicData* data = device_data;
     struct {
         uint32_t card_id;
         uint16_t balance;
@@ -150,7 +122,7 @@ static bool bip_display_card_view(const MfClassicData* data, Metroflip* app, boo
     if(data->type != MfClassicType1k) return false;
 
     uint64_t key = bit_lib_bytes_to_num_be(sec_tr->key_a.data, 6);
-    if(key != bip_1k_keys[0].a) {
+    if(key != BIP_KEY) {
         return false;
     }
 
@@ -209,8 +181,6 @@ static bool bip_display_card_view(const MfClassicData* data, Metroflip* app, boo
 
     // All data is now parsed, build card view
 
-    View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "Bip!");
 
     char val[METROFLIP_CARD_VIEW_VALUE_LEN];
 
@@ -278,172 +248,11 @@ static bool bip_display_card_view(const MfClassicData* data, Metroflip* app, boo
         metroflip_card_view_add_field(view, p, "Date", val, false);
     }
 
-    /* Button configuration */
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-static NfcCommand bip_poller_callback(NfcGenericEvent event, void* context) {
-    furi_assert(context);
-    furi_assert(event.event_data);
-    furi_assert(event.protocol == NfcProtocolMfClassic);
-
-    NfcCommand command = NfcCommandContinue;
-    const MfClassicPollerEvent* mfc_event = event.event_data;
-    Metroflip* app = context;
-
-    if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
-        command = NfcCommandContinue;
-    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
-        app->sec_num = 0;
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
-        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        MfClassicKey key = {0};
-        bit_lib_num_to_bytes_be(bip_1k_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-
-        MfClassicKeyType key_type = MfClassicKeyTypeA;
-        mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-        mfc_event->data->read_sector_request_data.key = key;
-        mfc_event->data->read_sector_request_data.key_type = key_type;
-        mfc_event->data->read_sector_request_data.key_provided = true;
-        if(app->sec_num == 16) {
-            mfc_event->data->read_sector_request_data.key_provided = false;
-            app->sec_num = 0;
-        }
-        app->sec_num++;
-    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        /* Hand off to the main thread - building/registering/switching the
-           card view must not happen on the NFC worker thread. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
-        FURI_LOG_I(TAG, "fail");
-        command = NfcCommandStop;
-    }
-
-    return command;
-}
-
-static void bip_on_enter(Metroflip* app) {
-    dolphin_deed(DolphinDeedNfcRead);
-
-    app->sec_num = 0;
-
-    if(app->data_loaded) {
-        // The scene before this one has read the file
-        const MfClassicData* mfc_data =
-            nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        if(!bip_display_card_view(mfc_data, app, true)) {
-            FURI_LOG_I(TAG, "Unknown card type");
-            Widget* widget = app->widget;
-            FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-            widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            furi_string_free(s);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-    } else {
-        Popup* popup = app->popup;
-        popup_set_header(popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);
-        popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
-        nfc_poller_start(app->poller, bip_poller_callback, app);
-
-        metroflip_app_blink_start(app);
-    }
-}
-
-static bool bip_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventPollerSuccess) {
-            /* Read finished on the worker thread; build the card view here on
-               the main/GUI thread. */
-            metroflip_app_blink_stop(app);
-            dolphin_deed(DolphinDeedNfcReadSuccess);
-            const MfClassicData* mfc_data =
-                nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-            if(!bip_display_card_view(mfc_data, app, false)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardDetected) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Wrong card type", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Read failed!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void bip_on_exit(Metroflip* app) {
-
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-
-    if(app->poller && !app->data_loaded) {
-        nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
-    }
-}
-
-/* Actual implementation of app<>plugin interface */
-static const MetroflipPlugin bip_plugin = {
-    .card_name = "Bip",
-    .plugin_on_enter = bip_on_enter,
-    .plugin_on_event = bip_on_event,
-    .plugin_on_exit = bip_on_exit,
-
+const CardPlugin card_plugin = {
+    .title = "Bip!",
+    .protocol = NfcProtocolMfClassic,
+    .show = bip_show,
 };
-
-/* Plugin descriptor to comply with basic plugin specification */
-static const FlipperAppPluginDescriptor bip_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &bip_plugin,
-};
-
-/* Plugin entry point - must return a pointer to const descriptor  */
-const FlipperAppPluginDescriptor* bip_plugin_ep(void) {
-    return &bip_plugin_descriptor;
-}

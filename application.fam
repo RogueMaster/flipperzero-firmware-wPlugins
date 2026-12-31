@@ -17,18 +17,18 @@ App(
 App(
     appid="charliecard_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="charliecard_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/charliecard.c"],
+    sources=["scenes/plugins/charliecard.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
 App(
     appid="two_cities_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="two_cities_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/two_cities.c"],
+    sources=["scenes/plugins/two_cities.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -53,18 +53,18 @@ App(
 App(
     appid="metromoney_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="metromoney_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/metromoney.c"],
+    sources=["scenes/plugins/metromoney.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
 App(
     appid="bip_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="bip_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/bip.c"],
+    sources=["scenes/plugins/bip.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -155,18 +155,18 @@ App(
 App(
     appid="smartrider_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="smartrider_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/smartrider.c"],
+    sources=["scenes/plugins/smartrider.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
 App(
     appid="troika_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="troika_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/troika.c", "scenes/plugins/common/card_fields.c"],
+    sources=["scenes/plugins/troika.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -192,9 +192,9 @@ App(
 App(
     appid="renfe_sum10_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="renfe_sum10_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/renfe_sum10.c"],
+    sources=["scenes/plugins/renfe_sum10.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -273,8 +273,8 @@ App(
 App(
     appid="santo_domingo_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="santo_domingo_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/santo_domingo.c"],
+    sources=["scenes/plugins/santo_domingo.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )

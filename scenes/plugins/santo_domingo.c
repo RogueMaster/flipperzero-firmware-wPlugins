@@ -18,22 +18,11 @@
  * user has already recovered for that UID - same situation as SmartRider.
  */
 
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
 #include <bit_lib.h>
-#include <flipper_application.h>
-#include <furi.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
 #include <string.h>
-#include <dolphin/dolphin.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <storage/storage.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
 
 #define TAG "Metroflip:Scene:SantoDomingo"
 
@@ -190,13 +179,11 @@ static void santo_domingo_add_taps(View* view, const SantoDomingoData* sd) {
     }
 }
 
-static bool
-    santo_domingo_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
+static bool santo_domingo_show(View* view, const NfcDeviceData* device_data) {
+    const MfClassicData* data = device_data;
     SantoDomingoData sd;
     if(!santo_domingo_parse(&sd, data)) return false;
 
-    View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "Santo Domingo");
 
     char val[METROFLIP_CARD_VIEW_VALUE_LEN];
     uint8_t p = metroflip_card_view_add_page(view, "Card Info");
@@ -250,194 +237,11 @@ static bool
 
     santo_domingo_add_taps(view, &sd);
 
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-static uint8_t santo_domingo_sector_num = 0;
-
-static NfcCommand santo_domingo_poller_callback(NfcGenericEvent event, void* context) {
-    furi_assert(context);
-    furi_assert(event.event_data);
-    furi_assert(event.protocol == NfcProtocolMfClassic);
-
-    NfcCommand command = NfcCommandContinue;
-    const MfClassicPollerEvent* mfc_event = event.event_data;
-    Metroflip* app = context;
-
-    if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
-    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
-        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        size_t uid_len = 0;
-        const uint8_t* uid = nfc_device_get_uid(app->nfc_device, &uid_len);
-
-        char uid_str[uid_len * 2 + 1];
-        uid_to_string(uid, uid_len, uid_str, sizeof(uid_str));
-        /* Sectors 0 (signature), 6 (trip bundles), 14 and 15 (purse). */
-        uint64_t santo_domingo_key_mask_a_required = 0xC041;
-        KeyfileManager manage = manage_keyfiles(
-            uid_str, uid, uid_len, app->mfc_key_cache, santo_domingo_key_mask_a_required, 0);
-
-        char card_type[] = "Santo Domingo";
-
-        switch(manage) {
-        case MISSING_KEYFILE: {
-            FuriString* parsed_data = furi_string_alloc();
-            handle_keyfile_case(app, "No keys found", "Missing keyfile", parsed_data, card_type);
-            furi_string_free(parsed_data);
-            command = NfcCommandStop;
-            break;
-        }
-        case INCOMPLETE_KEYFILE: {
-            FuriString* parsed_data = furi_string_alloc();
-            handle_keyfile_case(
-                app, "Incomplete keyfile", "incomplete keyfile", parsed_data, card_type);
-            furi_string_free(parsed_data);
-            command = NfcCommandStop;
-            break;
-        }
-        case SUCCESSFUL:
-            mf_classic_key_cache_load(app->mfc_key_cache, uid, uid_len);
-            break;
-        }
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        MfClassicKey key = {};
-        MfClassicKeyType key_type = MfClassicKeyTypeA;
-        if(mf_classic_key_cache_get_next_key(
-               app->mfc_key_cache, &santo_domingo_sector_num, &key, &key_type)) {
-            mfc_event->data->read_sector_request_data.sector_num = santo_domingo_sector_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-        } else {
-            mfc_event->data->read_sector_request_data.key_provided = false;
-        }
-    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        /* Building the card view has to happen on the main thread. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
-        FURI_LOG_I(TAG, "fail");
-        command = NfcCommandStop;
-    }
-
-    return command;
-}
-
-static void santo_domingo_show_unknown(Metroflip* app) {
-    Widget* widget = app->widget;
-    widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-    widget_add_button_element(
-        widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-    view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-}
-
-static void santo_domingo_on_enter(Metroflip* app) {
-    dolphin_deed(DolphinDeedNfcRead);
-
-    mf_classic_key_cache_reset(app->mfc_key_cache);
-    santo_domingo_sector_num = 0;
-
-    if(app->data_loaded) {
-        // The scene before this one has read the file
-        const MfClassicData* mfc_data =
-            nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        if(!santo_domingo_display_card_view(mfc_data, app, true)) {
-            santo_domingo_show_unknown(app);
-        }
-    } else {
-        Popup* popup = app->popup;
-        popup_set_header(popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);
-        popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
-        nfc_poller_start(app->poller, santo_domingo_poller_callback, app);
-
-        metroflip_app_blink_start(app);
-    }
-}
-
-static bool santo_domingo_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventPollerSuccess) {
-            metroflip_app_blink_stop(app);
-            dolphin_deed(DolphinDeedNfcReadSuccess);
-            const MfClassicData* mfc_data =
-                nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-            if(!santo_domingo_display_card_view(mfc_data, app, false)) {
-                santo_domingo_show_unknown(app);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardDetected) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Wrong card", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Read failed", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void santo_domingo_on_exit(Metroflip* app) {
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-
-    if(app->poller && !app->data_loaded) {
-        nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
-    }
-}
-
-/* Actual implementation of app<>plugin interface */
-static const MetroflipPlugin santo_domingo_plugin = {
-    .card_name = "Santo Domingo",
-    .plugin_on_enter = santo_domingo_on_enter,
-    .plugin_on_event = santo_domingo_on_event,
-    .plugin_on_exit = santo_domingo_on_exit,
+const CardPlugin card_plugin = {
+    .title = "Santo Domingo",
+    .protocol = NfcProtocolMfClassic,
+    .show = santo_domingo_show,
 };
-
-/* Plugin descriptor to comply with basic plugin specification */
-static const FlipperAppPluginDescriptor santo_domingo_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &santo_domingo_plugin,
-};
-
-/* Plugin entry point - must return a pointer to const descriptor  */
-const FlipperAppPluginDescriptor* santo_domingo_plugin_ep(void) {
-    return &santo_domingo_plugin_descriptor;
-}

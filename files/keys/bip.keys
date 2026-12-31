@@ -1,0 +1,38 @@
+Filetype: Flipper NFC keys
+Version: 1
+# Bip! (Santiago)
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 000000000000FFFF
+Key A sector 0: 3A 42 F3 3A F4 29
+Key B sector 0: 1F C2 35 AC 13 09
+Key A sector 1: 63 38 A3 71 C0 ED
+Key B sector 1: 24 3F 16 09 18 D1
+Key A sector 2: F1 24 C2 57 8A D0
+Key B sector 2: 9A FC 42 37 2A F1
+Key A sector 3: 32 AC 3B 90 AC 13
+Key B sector 3: 68 2D 40 1A BB 09
+Key A sector 4: 4A D1 E2 73 EA F1
+Key B sector 4: 06 7D B4 54 54 A9
+Key A sector 5: E2 C4 25 91 36 8A
+Key B sector 5: 15 FC 4C 76 13 FE
+Key A sector 6: 2A 3C 34 7A 12 00
+Key B sector 6: 68 D3 02 88 91 0A
+Key A sector 7: 16 F3 D5 AB 11 39
+Key B sector 7: F5 9A 36 A2 54 6D
+Key A sector 8: 93 7A 4F FF 30 11
+Key B sector 8: 64 E3 C1 03 94 C2
+Key A sector 9: 35 C3 D2 CA EE 88
+Key B sector 9: B7 36 41 26 14 AF
+Key A sector 10: 69 31 43 F1 03 68
+Key B sector 10: 32 4F 5D F6 53 10
+Key A sector 11: A3 F9 74 28 DD 01
+Key B sector 11: 64 3F B6 DE 22 17
+Key A sector 12: 63 F1 7A 44 9A F0
+Key B sector 12: 82 F4 35 DE DF 01
+Key A sector 13: C4 65 2C 54 26 1C
+Key B sector 13: 02 63 DE 12 78 F3
+Key A sector 14: D4 9E 28 26 66 4F
+Key B sector 14: 51 28 4C 36 86 A6
+Key A sector 15: 3D F1 4C 80 00 A1
+Key B sector 15: 6A 47 0D 54 12 7C

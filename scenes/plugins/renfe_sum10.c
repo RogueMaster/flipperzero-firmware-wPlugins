@@ -1,21 +1,7 @@
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include "../../api/metroflip/metroflip_api.h"
-
-#include <dolphin/dolphin.h>
 #include <bit_lib.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-#include <storage/storage.h>
-#include <ctype.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
+#include <nfc/protocols/mf_classic/mf_classic.h>
 #include "renfe_stations.h"
 
 #define TAG "Metroflip:Scene:RenfeSum10"
@@ -86,25 +72,6 @@ static char renfe_sum10_normalize_accent(uint8_t byte) {
     }
 }
 
-// Keys for RENFE Suma 10 cards - specific keys found in real dumps
-const MfClassicKeyPair renfe_sum10_keys[16] = {
-    {.a = 0xA8844B0BCA06, .b = 0xffffffffffff}, // Sector 0 - RENFE specific key
-    {.a = 0xCB5ED0E57B08, .b = 0xffffffffffff}, // Sector 1 - RENFE specific key 
-    {.a = 0x749934CC8ED3, .b = 0xffffffffffff}, // Sector 2
-    {.a = 0xAE381EA0811B, .b = 0xffffffffffff}, // Sector 3
-    {.a = 0x40454EE64229, .b = 0xffffffffffff}, // Sector 4 - Contains block 18 (history)
-    {.a = 0x66A4932816D3, .b = 0xffffffffffff}, // Sector 5 - Contains block 22 (history)
-    {.a = 0xB54D99618ADC, .b = 0xffffffffffff}, // Sector 6
-    {.a = 0x08D6A7765640, .b = 0xffffffffffff}, // Sector 7 - Contains blocks 28,29,30 (history)
-    {.a = 0x3E0557273982, .b = 0xffffffffffff}, // Sector 8
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 9
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 10
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 11 - Contains blocks 44,45,46 (history)
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 12
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 13
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 14
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 15
-};
 
 // Check if a station code is problematic (appears in empty cards)
 static bool renfe_sum10_is_default_station_code(uint16_t station_code) {
@@ -546,29 +513,6 @@ static const char* renfe_sum10_transaction_type_name(uint8_t transaction_type) {
     }
 }
 
-typedef struct {
-    uint8_t data_sector;
-    const MfClassicKeyPair* keys;
-} RenfeSum10CardConfig;
-
-static bool renfe_sum10_get_card_config(RenfeSum10CardConfig* config, MfClassicType type) {
-    bool success = true;
-
-    if(type == MfClassicType1k) {
-        config->data_sector = 5; // Primary data sector for trips
-        config->keys = renfe_sum10_keys;
-    } else if(type == MfClassicType4k) {
-        // Mifare Plus 2K/4K configured as 1K for RENFE Suma 10 compatibility
-        // Treat it exactly like a 1K card - only use the first 1K sectors
-        config->data_sector = 5; // Same as 1K - RENFE only uses first 1K sectors
-        config->keys = renfe_sum10_keys;
-    } else {
-        success = false; 
-    }
-
-    return success;
-}
-
 // Check if a specific block likely contains travel history (not configuration)
 static bool renfe_sum10_is_travel_history_block(const uint8_t* block_data, int block_number) {
     if(!block_data) return false;
@@ -639,17 +583,13 @@ static bool renfe_sum10_has_history_data(const MfClassicData* data) {
 }
 
 // Display card view for RENFE Suma 10 cards
-static bool renfe_sum10_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
-    if(!data) return false;
-
-    RenfeSum10CardConfig cfg;
-    memset(&cfg, 0, sizeof(cfg));
-    if(!renfe_sum10_get_card_config(&cfg, data->type)) return false;
+static bool renfe_sum10_show(View* view, const NfcDeviceData* device_data) {
+    const MfClassicData* data = device_data;
+    if(data->type == MfClassicTypeMini) return false;
 
     const char* card_variant = renfe_sum10_detect_card_variant(data);
 
     /* Card view setup */
-    View* view = metroflip_card_view_alloc(app);
     {
         char title[METROFLIP_CARD_VIEW_TITLE_LEN];
         snprintf(title, sizeof(title), "RENFE %.13s", card_variant);
@@ -962,232 +902,11 @@ static bool renfe_sum10_display_card_view(const MfClassicData* data, Metroflip* 
         }
     }
 
-    /* Buttons */
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-static NfcCommand renfe_sum10_poller_callback(NfcGenericEvent event, void* context) {
-    // Check for null pointers instead of asserting
-    if(!context) {
-        return NfcCommandStop;
-    }
-    
-    if(!event.event_data) {
-        return NfcCommandStop;
-    }
-    
-    if(event.protocol != NfcProtocolMfClassic) {
-        return NfcCommandStop;
-    }
-
-    NfcCommand command = NfcCommandContinue;
-    const MfClassicPollerEvent* mfc_event = event.event_data;
-    Metroflip* app = context;
-
-    if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
-        // Ensure nfc_device is allocated
-        if(!app->nfc_device) {
-            app->nfc_device = nfc_device_alloc();
-        }
-        
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
-        command = NfcCommandContinue;
-    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
-        app->sec_num = 0;
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
-        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        // Set data during sector reading (like working version)
-        nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        const MfClassicData* mfc_data = nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        
-        // Determine maximum sectors based on card type
-        uint8_t max_sectors = 16; // Default for 1K
-        if(mfc_data && mfc_data->type == MfClassicType4k) {
-            max_sectors = 16; // RENFE Suma 10 only uses first 16 sectors even on 4K cards
-        }
-        
-        // Check if we have more sectors to read
-        if(app->sec_num < max_sectors) {
-            MfClassicKey key = {0};
-            MfClassicKeyType key_type = MfClassicKeyTypeA;
-            
-            // Verify sector number is within key array bounds
-            if(app->sec_num >= sizeof(renfe_sum10_keys) / sizeof(renfe_sum10_keys[0])) {
-                return NfcCommandStop;
-            }
-            
-            // Use the correct key for this sector
-            bit_lib_num_to_bytes_be(renfe_sum10_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-            
-            mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-            
-            app->sec_num++;
-        } else {
-            // No more sectors to read
-            mfc_event->data->read_sector_request_data.key_provided = false;
-            app->sec_num = 0;
-        }
-    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
-        /* Hand off to the main thread - building/registering/switching the
-           card view must not happen on the NFC worker thread. The data was
-           already captured into app->nfc_device during the sector reads. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
-        command = NfcCommandStop;
-    }
-
-    return command;
-}
-
-static void renfe_sum10_on_enter(Metroflip* app) {
-    if(!app) {
-        return;
-    }
-    
-    dolphin_deed(DolphinDeedNfcRead);
-
-    app->sec_num = 0;
-
-    if(app->data_loaded) {
-        // The scene before this one has read the file
-        const MfClassicData* mfc_data =
-            nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        if(!renfe_sum10_display_card_view(mfc_data, app, true)) {
-            Widget* widget = app->widget;
-            FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-            widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            furi_string_free(s);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-    } else {
-        // Setup view
-        Popup* popup = app->popup;
-        if(!popup) {
-            return;
-        }
-        
-        if(!app->view_dispatcher) {
-            return;
-        }
-        
-        popup_set_header(popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);
-        popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-
-        // Start worker
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-        
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
-        if(!app->poller) {
-            return;
-        }
-        
-        nfc_poller_start(app->poller, renfe_sum10_poller_callback, app);
-
-        metroflip_app_blink_start(app);
-    }
-}
-
-static bool renfe_sum10_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventPollerSuccess) {
-            /* Read finished on the worker thread; build the card view here on
-               the main/GUI thread. */
-            metroflip_app_blink_stop(app);
-            const MfClassicData* mfc_data =
-                app->nfc_device ?
-                    nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic) :
-                    NULL;
-            if(!mfc_data || !renfe_sum10_display_card_view(mfc_data, app, false)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardDetected) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Wrong card", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Read failed", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void renfe_sum10_on_exit(Metroflip* app) {
-    if(!app) {
-        return;
-    }
-
-
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-
-    if(app->poller && !app->data_loaded) {
-        nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
-    }
-}
-
-static const MetroflipPlugin renfe_sum10_plugin = {
-    .card_name = "RENFE Suma 10",
-    .plugin_on_enter = renfe_sum10_on_enter,
-    .plugin_on_event = renfe_sum10_on_event,
-    .plugin_on_exit = renfe_sum10_on_exit,
+const CardPlugin card_plugin = {
+    .title = "RENFE",
+    .protocol = NfcProtocolMfClassic,
+    .show = renfe_sum10_show,
 };
-
-static const FlipperAppPluginDescriptor renfe_sum10_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &renfe_sum10_plugin,
-};
-
-const FlipperAppPluginDescriptor* renfe_sum10_plugin_ep(void) {
-    return &renfe_sum10_plugin_descriptor;
-}

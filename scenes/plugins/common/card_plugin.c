@@ -24,6 +24,10 @@ static void card_plugin_on_enter(Metroflip* app) {
         }
         metroflip_card_view_show(app);
     } else {
+        if(app->protocol == NfcProtocolMfClassic) {
+            app->keys_needed = !mf_classic_is_card_read(
+                nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic));
+        }
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
     }
 }

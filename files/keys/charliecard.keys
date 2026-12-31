@@ -1,0 +1,38 @@
+Filetype: Flipper NFC keys
+Version: 1
+# CharlieCard (Boston)
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 000000000000FFFF
+Key A sector 0: 30 60 20 6F 5B 0A
+Key B sector 0: F1 B9 F5 66 9C C8
+Key A sector 1: 5E C3 9B 02 2F 2B
+Key B sector 1: F6 62 24 8E 7E 89
+Key A sector 2: 5E C3 9B 02 2F 2B
+Key B sector 2: F6 62 24 8E 7E 89
+Key A sector 3: 5E C3 9B 02 2F 2B
+Key B sector 3: F6 62 24 8E 7E 89
+Key A sector 4: 5E C3 9B 02 2F 2B
+Key B sector 4: F6 62 24 8E 7E 89
+Key A sector 5: 5E C3 9B 02 2F 2B
+Key B sector 5: F6 62 24 8E 7E 89
+Key A sector 6: 5E C3 9B 02 2F 2B
+Key B sector 6: F6 62 24 8E 7E 89
+Key A sector 7: 5E C3 9B 02 2F 2B
+Key B sector 7: F6 62 24 8E 7E 89
+Key A sector 8: 3A 09 59 4C 85 87
+Key B sector 8: 62 38 7B 8D 25 0D
+Key A sector 9: F2 38 D7 8F F4 8F
+Key B sector 9: 9D C2 82 D4 62 17
+Key A sector 10: AF D0 BA 94 D6 24
+Key B sector 10: 92 EE 4D C8 71 91
+Key A sector 11: B3 5A 0E 4A CC 09
+Key B sector 11: 75 6E F5 5E 25 07
+Key A sector 12: 44 7A B7 FD 5A 6B
+Key B sector 12: 93 2B 9C B7 30 EF
+Key A sector 13: 1F 1A 0A 11 1B 5B
+Key B sector 13: AD 9E 0A 1C A2 F7
+Key A sector 14: D5 80 23 BA 2B DC
+Key B sector 14: 62 CE D4 2A 6D 87
+Key A sector 15: 25 48 A4 43 DF 28
+Key B sector 15: 2E D3 B1 5E 7C 0F
