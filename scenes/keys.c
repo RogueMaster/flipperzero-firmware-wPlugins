@@ -461,6 +461,9 @@ bool classic_reader_start(Metroflip* app) {
     memcpy(reader->uid, card.uid, card.uid_len);
     reader->uid_len = card.uid_len;
 
+    // It may be gone already. The firmware only says so about a card that it has seen before
+    reader->is_away = true;
+
     app->classic_reader = reader;
     app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
     nfc_poller_start(app->poller, classic_reader_callback, app);

@@ -76,12 +76,13 @@ static uint32_t scan_anim_previous(void* context) {
 }
 
 /* Some DESFire cards may never be read completely, for example because of a file that is refused. If
- * the card was there all the time and gave the same amount of data again and again, that is all */
+ * the card gave the same amount of data again and again, that is all. If it gave nothing at all, it is
+ * more likely that it was too far away */
 static bool metroflip_scene_auto_is_final(Metroflip* app, const MfDesfireData* data) {
     uint32_t size = desfire_size(data);
     app->same_sizes = size == app->last_size ? app->same_sizes + 1 : 1;
     app->last_size = size;
-    return app->same_sizes >= 4;
+    return app->same_sizes >= (size ? 4 : 10);
 }
 
 static NfcCommand
@@ -91,13 +92,17 @@ static NfcCommand
     Metroflip* app = context;
     NfcCommand command = NfcCommandContinue;
 
-    // The type says "success" after most of the errors too, so the code of the error has to tell
+    /* The firmware starts again after an error, and only a card that was away for a moment answers to
+       that. Then the type says "success", and there is the code of the error. A card that was there all
+       the time does not answer, as it is still busy with the last command. Then the type says "failed",
+       without a code: the card may have refused the last command, or it is not there any more */
     const MfDesfirePollerEvent* mf_desfire_event = event.event_data;
-    const MfDesfireError error = mf_desfire_event->data->error;
+    const MfDesfireError error = mf_desfire_event->type == MfDesfirePollerEventTypeReadFailed ?
+                                     MfDesfireErrorProtocol :
+                                     mf_desfire_event->data->error;
     const MfDesfireData* card = nfc_poller_get_data(app->poller);
-    bool is_lost = mf_desfire_event->type == MfDesfirePollerEventTypeReadFailed ||
-                   error == MfDesfireErrorNotPresent || error == MfDesfireErrorTimeout;
-    bool is_complete = !is_lost && desfire_is_complete(card, error);
+    bool is_lost = error == MfDesfireErrorNotPresent || error == MfDesfireErrorTimeout;
+    bool is_complete = desfire_is_complete(card, error);
     if(is_complete || (!is_lost && metroflip_scene_auto_is_final(app, card))) {
         nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, card);
         const MfDesfireData* data = nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);

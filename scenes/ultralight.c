@@ -10,8 +10,8 @@ bool read_ultralight(Nfc* nfc, MfUltralightData* data) {
         if(mf_ultralight_poller_sync_read_card(nfc, data, NULL) != MfUltralightErrorNone) break;
         if(!data->pages_read) break;
 
-        if(data->type == MfUltralightTypeOrigin) {
-            // This one has no version. So it may be another one that missed the question for it
+        if(data->type == MfUltralightTypeOrigin || data->type == MfUltralightTypeNTAG203) {
+            // These have no version. So it may be another one that missed the question for it
             success = mf_ultralight_is_equal(data, before);
         } else {
             // The last two pages are the password, which can not be read. There may be other pages

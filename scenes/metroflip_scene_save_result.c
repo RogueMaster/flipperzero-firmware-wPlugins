@@ -24,8 +24,8 @@ void metroflip_scene_save_result_on_enter(void* context) {
     storage_simply_mkdir(storage, STORAGE_APP_DATA_PATH_PREFIX);
 
     // The name was checked before. Do not even touch another card that has it
-    bool success = !storage_file_exists(storage, path);
-    bool is_new = success;
+    bool is_new = storage_common_stat(storage, path, NULL) == FSE_NOT_EXIST;
+    bool success = is_new;
     if(success && !furi_string_empty(app->calypso_file_data)) {
         FlipperFormat* ff = flipper_format_file_alloc(storage);
         success = flipper_format_file_open_new(ff, path) &&

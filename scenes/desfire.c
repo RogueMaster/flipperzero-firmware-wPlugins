@@ -109,9 +109,11 @@ static bool desfire_is_missing(const MfDesfireApplication* app, uint32_t file) {
            desfire_is_free(settings) && simple_array_get_count(data->data) == 0;
 }
 
-// The firmware has stopped before it came to the data of the files
+// The firmware has stopped before it came to the data of the files, or even to the list of them
 static bool desfire_is_unfinished(const MfDesfireApplication* app) {
-    return simple_array_get_count(app->file_data) != simple_array_get_count(app->file_ids);
+    uint32_t files = simple_array_get_count(app->file_ids);
+    return simple_array_get_count(app->file_data) != files ||
+           (!files && app->key_settings.is_free_directory_list);
 }
 
 bool desfire_is_complete(const MfDesfireData* data, MfDesfireError error) {
