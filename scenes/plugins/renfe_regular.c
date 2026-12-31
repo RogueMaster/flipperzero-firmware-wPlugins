@@ -92,21 +92,7 @@ static const char* renfe_regular_get_region(const MfClassicData* data) {
         if(b2[2] == 0x5B && b2[3] == 0x9E) return "pais_vasco";
     }
 
-    if(mf_classic_is_block_read(data, 12)) {
-        const uint8_t* b12 = data->block[12].data;
-        if(b12[0] == 0xE3 && b12[1] == 0x01) return "aragon";
-        if(b12[0] == 0xE7 && (b12[1] == 0x03 || b12[1] == 0x04)) return "castilla_leon";
-        if(b12[0] == 0xE8 && b12[1] == 0x05) return "galicia";
-        if(b12[0] == 0xE9 && b12[1] == 0x06) return "asturias";
-        if(b12[0] == 0xEA && b12[1] == 0x07) return "pais_vasco";
-        if(b12[0] == 0xEB && b12[1] == 0x08) return "cantabria";
-        if(b12[0] == 0xE4 && b12[1] == 0x02) {
-            uint16_t code = ((uint16_t)b12[10] << 8) | b12[11];
-            if(code >= 0x1000 && code <= 0x1FFF) return "madrid";
-        }
-        if(b12[2] == 0x02 && b12[3] == 0x00) return "cataluna";
-        if(b12[0] == 0xE5 || b12[0] == 0xE6) return "andalucia";
-    }
+    // Block 12 says nothing about the region: it has the price and the trips left
 
     if(mf_classic_is_block_read(data, 13)) {
         const uint8_t* b13 = data->block[13].data;
