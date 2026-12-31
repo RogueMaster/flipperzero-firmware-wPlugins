@@ -12,6 +12,18 @@
 
 #define TAG "keys_check"
 
+// The card was moved while the keys were tried: one that did not work may be the right one
+static bool is_card_lost;
+
+static bool try_key(Nfc* nfc, uint8_t block, uint64_t number, MfClassicKeyType type) {
+    MfClassicKey key = {0};
+    bit_lib_num_to_bytes_be(number, COUNT_OF(key.data), key.data);
+    MfClassicAuthContext auth_ctx;
+    MfClassicError error = mf_classic_poller_sync_auth(nfc, block, &key, type, &auth_ctx);
+    if(error == MfClassicErrorNotPresent) is_card_lost = true;
+    return error == MfClassicErrorNone;
+}
+
 // Generic key-based verification: auth a sector key (live) or compare trailer key (loaded)
 static bool verify_mfc_key(
     Nfc* nfc,
@@ -22,11 +34,7 @@ static bool verify_mfc_key(
     uint8_t block_offset) {
     if(!data_loaded) {
         uint8_t block = mf_classic_get_first_block_num_of_sector(sector) + block_offset;
-        MfClassicKey key = {0};
-        bit_lib_num_to_bytes_be(expected_key, COUNT_OF(key.data), key.data);
-        MfClassicAuthContext auth_ctx;
-        return mf_classic_poller_sync_auth(nfc, block, &key, MfClassicKeyTypeA, &auth_ctx) ==
-               MfClassicErrorNone;
+        return try_key(nfc, block, expected_key, MfClassicKeyTypeA);
     } else {
         MfClassicSectorTrailer* sec_tr = mf_classic_get_sector_trailer_by_sector(mfc_data, sector);
         return sec_tr && bit_lib_bytes_to_num_be(sec_tr->key_a.data, 6) == expected_key;
@@ -134,11 +142,7 @@ static const uint64_t santo_domingo_sector0_key_b = 0x766E873D1A3E;
 static bool santo_domingo_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
     if(!data_loaded) {
         uint8_t block = mf_classic_get_first_block_num_of_sector(0);
-        MfClassicKey key = {0};
-        bit_lib_num_to_bytes_be(santo_domingo_sector0_key_b, COUNT_OF(key.data), key.data);
-        MfClassicAuthContext auth_ctx;
-        return mf_classic_poller_sync_auth(nfc, block, &key, MfClassicKeyTypeB, &auth_ctx) ==
-               MfClassicErrorNone;
+        return try_key(nfc, block, santo_domingo_sector0_key_b, MfClassicKeyTypeB);
     }
 
     if(!mfc_data) return false;
@@ -146,8 +150,8 @@ static bool santo_domingo_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_lo
         return false;
     }
 
-    static const uint8_t sig_b1[] =
-        {0x35, 0x80, 0x00, 0x00, 0x04, 0xD0, 0xFC, 0x40, 0x10, 0x06, 0x84, 0x03};
+    static const uint8_t sig_b1[] = {
+        0x35, 0x80, 0x00, 0x00, 0x04, 0xD0, 0xFC, 0x40, 0x10, 0x06, 0x84, 0x03};
     static const uint8_t sig_b2[] = {0x34, 0x3F, 0x10, 0x00};
     const uint8_t* b1 = mfc_data->block[1].data;
 
@@ -156,7 +160,7 @@ static bool santo_domingo_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_lo
            memcmp(mfc_data->block[2].data, sig_b2, sizeof(sig_b2)) == 0;
 }
 
-// All RENFE cards have this key A in sector 2
+// All RENFE cards seen so far have this key A in sector 2
 #define RENFE_SECTOR_2_KEY 0x749934CC8ED3
 
 // RENFE Regular, for dumps without the key: the network and the title of the cards seen so far
@@ -225,8 +229,7 @@ static CardType check_keys(
 
 CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
     // Check simple key-based cards first
-    CardType type =
-        check_keys(nfc, mfc_data, data_loaded, simple_checks, COUNT_OF(simple_checks));
+    CardType type = check_keys(nfc, mfc_data, data_loaded, simple_checks, COUNT_OF(simple_checks));
     if(type != CARD_TYPE_UNKNOWN) return type;
 
     // A Podorozhnik, or with the second key a Troika as well: the card called Two Cities
@@ -284,95 +287,179 @@ static bool load_keys(const char* path, MfClassicDeviceKeys* keys) {
     return loaded;
 }
 
-/* A card with 2 KB is one with 1 KB to the firmware, which does not read the other half of it. It
- * is stored as a card with 4 KB, because there is no type for it */
-static void read_second_half(Nfc* nfc, const MfClassicDeviceKeys* keys, MfClassicData* data) {
-    const uint8_t first_sector = mf_classic_get_total_sectors_num(MfClassicType1k);
-    for(uint8_t i = 4 * first_sector; i < 8 * first_sector; i++) {
-        uint8_t sector = mf_classic_get_sector_by_block(i);
-        if(!FURI_BIT(keys->key_a_mask, sector)) continue;
-        MfClassicKey key = keys->key_a[sector];
-        MfClassicBlock block;
-        if(mf_classic_poller_sync_read_block(nfc, i, &key, MfClassicKeyTypeA, &block) !=
-           MfClassicErrorNone) {
-            return;
-        }
-        data->type = MfClassicType4k;
-        mf_classic_set_key_found(
-            data, sector, MfClassicKeyTypeA, bit_lib_bytes_to_num_be(key.data, sizeof(key.data)));
-        mf_classic_set_block_read(data, i, &block);
-    }
+// Used while the firmware reads a card
+struct ClassicReader {
+    MfClassicDeviceKeys keys;
+    uint8_t sector;
+    uint8_t type; // of the next key for it: A, B, or both have been used
+    uint8_t tries;
+    bool is_lost; // the card was moved during this sector
+    bool has_common_keys;
+    bool is_cached;
+    char cache_path[48];
+    char copy_path[48];
+};
+
+/* A card with 2 KB is one with 1 KB to the firmware, which would not read the other half of it. This
+ * is true if there was something behind the last sector */
+static bool has_more_sectors(const MfClassicData* data) {
+    return (data->key_a_mask | data->key_b_mask) >> mf_classic_get_total_sectors_num(data->type);
 }
 
-bool read_classic_card(Metroflip* app) {
+static bool classic_reader_has_key(const ClassicReader* reader, MfClassicKeyType type) {
+    uint64_t mask = type == MfClassicKeyTypeA ? reader->keys.key_a_mask : reader->keys.key_b_mask;
+    return FURI_BIT(mask, reader->sector);
+}
+
+// Has everything been read with the keys for this sector?
+static bool classic_reader_is_complete(const ClassicReader* reader, const MfClassicData* data) {
+    for(uint8_t type = MfClassicKeyTypeA; type <= MfClassicKeyTypeB; type++) {
+        if(classic_reader_has_key(reader, type) &&
+           !mf_classic_is_key_found(data, reader->sector, type)) {
+            return false;
+        }
+    }
+
+    uint8_t first_block = mf_classic_get_first_block_num_of_sector(reader->sector);
+    for(uint8_t i = 0; i < mf_classic_get_blocks_num_in_sector(reader->sector); i++) {
+        if(!mf_classic_is_block_read(data, first_block + i)) return false;
+    }
+    return true;
+}
+
+// Goes on to the next key that is known. Returns false after the last one
+static bool classic_reader_next(ClassicReader* reader, const MfClassicData* data) {
+    while(reader->sector < MF_CLASSIC_TOTAL_SECTORS_MAX) {
+        if(reader->type <= MfClassicKeyTypeB) {
+            if(classic_reader_has_key(reader, reader->type++)) return true;
+            continue;
+        }
+
+        if(classic_reader_has_key(reader, MfClassicKeyTypeA) ||
+           classic_reader_has_key(reader, MfClassicKeyTypeB)) {
+            /* The firmware leaves out the blocks that it could not read, and goes on after the card
+             * was away. So do the same sector again. Not for ever, it may be the fault of the card */
+            const uint8_t max_tries = reader->is_lost ? 10 : 2;
+            reader->type = MfClassicKeyTypeA;
+            if(++reader->tries < max_tries && !classic_reader_is_complete(reader, data)) continue;
+
+            if(reader->sector >= mf_classic_get_total_sectors_num(data->type) &&
+               !has_more_sectors(data)) {
+                return false;
+            }
+        }
+        reader->sector++;
+        reader->type = MfClassicKeyTypeA;
+        reader->tries = 0;
+        reader->is_lost = false;
+    }
+    return false;
+}
+
+static NfcCommand classic_reader_callback(NfcGenericEvent event, void* context) {
+    furi_assert(event.protocol == NfcProtocolMfClassic);
+
+    Metroflip* app = context;
+    ClassicReader* reader = app->classic_reader;
+    const MfClassicPollerEvent* mfc_event = event.event_data;
+    NfcCommand command = NfcCommandContinue;
+
+    if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
+        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
+        mfc_event->data->poller_mode.data = NULL;
+    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
+        MfClassicPollerEventDataReadSectorRequest* request =
+            &mfc_event->data->read_sector_request_data;
+        request->key_provided = classic_reader_next(reader, nfc_poller_get_data(app->poller));
+        if(request->key_provided) {
+            request->sector_num = reader->sector;
+            request->key_type = reader->type - 1;
+            request->key = request->key_type == MfClassicKeyTypeA ?
+                               reader->keys.key_a[reader->sector] :
+                               reader->keys.key_b[reader->sector];
+        }
+    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
+        // The firmware waits for it and goes on
+        reader->is_lost = true;
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerFail);
+    } else if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
+    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
+        command = NfcCommandStop;
+    }
+
+    return command;
+}
+
+bool classic_reader_start(Metroflip* app) {
+    is_card_lost = false;
+    app->mfc_card_type = determine_card_type(app->nfc, NULL, false);
+    if(is_card_lost) return false;
+
     Iso14443_3aData card;
     if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone) return false;
 
-    MfClassicDeviceKeys* keys = malloc(sizeof(MfClassicDeviceKeys));
-    char path[48];
-    bool same_keys = app->mfc_card_type <= CARD_TYPE_LAST_WITH_KEYS; // on all of these cards
-    if(same_keys) {
+    ClassicReader* reader = malloc(sizeof(ClassicReader));
+    reader->has_common_keys = app->mfc_card_type <= CARD_TYPE_LAST_WITH_KEYS;
+    if(reader->has_common_keys) {
         // The Troika cards with 4 KB have different ones
         MfClassicType type = MfClassicType1k;
         if(app->mfc_card_type == CARD_TYPE_TROIKA) {
             mf_classic_poller_sync_detect_type(app->nfc, &type);
         }
         snprintf(
-            path,
-            sizeof(path),
+            reader->cache_path,
+            sizeof(reader->cache_path),
             APP_ASSETS_PATH("keys/%s%s.keys"),
             card_types[app->mfc_card_type].keys ? card_types[app->mfc_card_type].keys :
                                                   card_type_get_plugin_name(app->mfc_card_type),
             type == MfClassicType4k ? "_4k" : "");
-        load_keys(path, keys);
+        load_keys(reader->cache_path, &reader->keys);
     }
 
     // The ones that the NFC app has found on this card. The copy is still there after the cache of
     // the NFC app has been deleted
     char uid[2 * ISO14443_3A_MAX_UID_SIZE + 1];
     uid_to_string(card.uid, card.uid_len, uid, sizeof(uid));
-    snprintf(path, sizeof(path), "/ext/nfc/.cache/%s.keys", uid);
-    char copy_path[48];
-    snprintf(copy_path, sizeof(copy_path), "/ext/nfc/assets/.%s.keys", uid);
-    bool is_cached = load_keys(path, keys);
-    if(!is_cached) load_keys(copy_path, keys);
+    snprintf(reader->cache_path, sizeof(reader->cache_path), "/ext/nfc/.cache/%s.keys", uid);
+    snprintf(reader->copy_path, sizeof(reader->copy_path), "/ext/nfc/assets/.%s.keys", uid);
+    reader->is_cached = load_keys(reader->cache_path, &reader->keys);
+    if(!reader->is_cached) load_keys(reader->copy_path, &reader->keys);
 
-    MfClassicData* data = mf_classic_alloc();
-    bool is_read = keys->key_a_mask || keys->key_b_mask;
-    bool is_there = true;
-    if(is_read) {
-        MfClassicError error = MfClassicErrorNotPresent;
-        for(uint8_t i = 0; i < 3 && error == MfClassicErrorNotPresent; i++) {
-            error = mf_classic_poller_sync_read(app->nfc, keys, data);
-        }
-        // Some sectors may be missing, the plugins only show the ones that they have. But then it
-        // should be because of the keys
-        if(error != MfClassicErrorNone) {
-            is_there = iso14443_3a_poller_sync_read(app->nfc, &card) == Iso14443_3aErrorNone;
-        }
-        is_read = error != MfClassicErrorNotPresent;
-        if(is_there && is_read && data->type == MfClassicType1k) {
-            read_second_half(app->nfc, keys, data);
-        }
-    }
+    app->classic_reader = reader;
+    app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
+    nfc_poller_start(app->poller, classic_reader_callback, app);
+    return true;
+}
 
-    if(is_there && is_read && !same_keys) {
+void classic_reader_finish(Metroflip* app) {
+    ClassicReader* reader = app->classic_reader;
+
+    // The poller has been stopped and does not need it any more
+    MfClassicData* data = (MfClassicData*)nfc_poller_get_data(app->poller);
+    // There is no type for 2 KB, so that becomes one with 4 KB
+    while(has_more_sectors(data))
+        data->type++;
+    app->keys_needed = !data->key_a_mask && !data->key_b_mask;
+
+    if(!app->keys_needed && !reader->has_common_keys) {
         // Now there is more to tell the type than the few keys that were tried before
         CardType card_type = determine_card_type(NULL, data, true);
         if(card_type != CARD_TYPE_UNKNOWN) app->mfc_card_type = card_type;
 
-        if(is_cached && app->mfc_card_type != CARD_TYPE_UNKNOWN) {
+        if(reader->is_cached && app->mfc_card_type != CARD_TYPE_UNKNOWN) {
             Storage* storage = furi_record_open(RECORD_STORAGE);
-            storage_simply_remove(storage, copy_path);
-            storage_common_copy(storage, path, copy_path);
+            storage_simply_remove(storage, reader->copy_path);
+            storage_common_copy(storage, reader->cache_path, reader->copy_path);
             furi_record_close(RECORD_STORAGE);
         }
     }
     nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, data);
     app->card_type = card_type_get_plugin_name(app->mfc_card_type);
-    app->keys_needed = !is_read;
+}
 
-    mf_classic_free(data);
-    free(keys);
-    return is_there;
+void classic_reader_free(Metroflip* app) {
+    free(app->classic_reader);
+    app->classic_reader = NULL;
 }

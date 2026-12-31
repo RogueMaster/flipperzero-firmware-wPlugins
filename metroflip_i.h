@@ -53,6 +53,8 @@
 
 
 #define METROFLIP_FILE_EXTENSION                   ".nfc"
+typedef struct ClassicReader ClassicReader;
+
 typedef struct Metroflip {
     Gui* gui;
     SceneManager* scene_manager;
@@ -84,6 +86,7 @@ typedef struct Metroflip {
     bool auto_mode;
     CardType mfc_card_type;
     bool keys_needed; // this MIFARE Classic card could not be read, or not enough of it
+    ClassicReader* classic_reader; // while it is read
     NfcProtocol protocol;
     char file_path[256];
     char delete_file_path[256];
@@ -161,11 +164,16 @@ typedef enum {
 
 CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded);
 
-/* Read the MIFARE Classic card at the antenna into app->nfc_device. Its type is known from the keys
- * that were tried, or unknown. Many cards have keys that are all different, and can only be
- * recognised by their data. If the NFC app has read this one before, it left the keys on the SD
- * card. Returns false if the card was moved away. */
-bool read_classic_card(Metroflip* app);
+/* Reads the MIFARE Classic card at the antenna. Its type is known from a few keys that are tried
+ * first, or unknown. Many cards have keys that are all different, and can only be recognised by
+ * their data. If the NFC app has read this one before, it left the keys on the SD card.
+ *
+ * The start returns false if the card was moved away. Otherwise the firmware reads the card in the
+ * background with app->poller, until MetroflipCustomEventPollerSuccess. Then stop the poller, and
+ * finish puts the card into app->nfc_device. Free the reader after the poller in any case */
+bool classic_reader_start(Metroflip* app);
+void classic_reader_finish(Metroflip* app);
+void classic_reader_free(Metroflip* app);
 
 #ifdef FW_ORIGIN_Official
 #define submenu_add_lockable_item(                                             \

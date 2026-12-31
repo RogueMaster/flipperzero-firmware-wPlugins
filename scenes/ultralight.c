@@ -1,6 +1,23 @@
 #include "ultralight.h"
 
 #include <bit_lib.h>
+#include <nfc/protocols/mf_ultralight/mf_ultralight_poller_sync.h>
+
+bool read_ultralight(Nfc* nfc, MfUltralightData* data) {
+    uint16_t pages_before = 0;
+    for(uint8_t i = 0; i < 4; i++) {
+        if(mf_ultralight_poller_sync_read_card(nfc, data, NULL) != MfUltralightErrorNone) {
+            return false;
+        }
+        // The last two pages are the password, which can not be read. There may be other pages that
+        // are locked, but the same number of them each time. If not, the ticket was moved
+        if(!data->pages_read) return false;
+        if(data->pages_read + 2 >= data->pages_total) return true;
+        if(data->pages_read == pages_before) return true;
+        pages_before = data->pages_read;
+    }
+    return false;
+}
 
 const char* ultralight_type(const MfUltralightData* data) {
     // The first page that is up to the issuer of the ticket

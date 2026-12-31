@@ -85,7 +85,11 @@ Metroflip* metroflip_alloc() {
     view_dispatcher_add_view(app->view_dispatcher, MetroflipViewLoading, app->scan_anim);
 
     app->data_loaded = false;
+
+    // Not before the first card: the screen may be busy with many key presses that came while the
+    // card was read, and a new view would have to wait for it
     app->card_view = NULL;
+    metroflip_card_view_alloc(app);
     return app;
 }
 

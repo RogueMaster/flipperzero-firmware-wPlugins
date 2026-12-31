@@ -6,7 +6,6 @@
 #include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include <nfc/protocols/mf_ultralight/mf_ultralight_poller_sync.h>
 #include "ultralight.h"
 #include "keys.h"
 #include "desfire.h"
@@ -222,6 +221,13 @@ static void metroflip_scene_auto_scan(Metroflip* app) {
     nfc_scanner_start(app->scanner, metroflip_scene_detect_scan_callback, app);
 }
 
+/* Only after it has been stopped */
+static void metroflip_scene_auto_free_poller(Metroflip* app) {
+    nfc_poller_free(app->poller);
+    app->poller = NULL;
+    classic_reader_free(app);
+}
+
 /* The card was moved before it could be read: look for it again */
 static void metroflip_scene_auto_scan_again(Metroflip* app) {
     popup_set_header(
@@ -279,6 +285,16 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             }
             consumed = true;
         } else if(event.event == MetroflipCustomEventCardDetected) {
+            if(app->classic_reader) {
+                /* For the first time, or again after it was moved */
+                popup_set_header(
+                    app->popup,
+                    card_type_get_popup_text(app->mfc_card_type),
+                    68,
+                    30,
+                    AlignLeft,
+                    AlignTop);
+            }
             /* Update scan animation text */
             if(app->scan_anim) {
                 with_view_model(
@@ -292,8 +308,11 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             popup_set_header(popup, "Reading\ncomplete!\nParsing...", 68, 30, AlignLeft, AlignTop);
             view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
             nfc_poller_stop(app->poller);
-            nfc_poller_free(app->poller);
-            app->poller = NULL;
+            if(app->classic_reader) {
+                classic_reader_finish(app);
+                FURI_LOG_I(TAG, "Detected: %s", app->card_type);
+            }
+            metroflip_scene_auto_free_poller(app);
             scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
             consumed = true;
         } else if(event.event == MetroflipCustomEventCardLost) {
@@ -329,24 +348,17 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             NfcProtocol proto =
                 nfc_detected_protocols_get_protocol(app->detected_protocols, 0);
             FURI_LOG_I(TAG, "proto: %d", proto);
+            if(proto != NfcProtocolMfDesfire && proto < NfcProtocolNum &&
+               nfc_protocol_has_parent(proto, NfcProtocolIso14443_4a)) {
+                /* The firmware knows more about this chip than Metroflip needs */
+                proto = NfcProtocolIso14443_4a;
+            }
             app->protocol = proto;
             if(proto == NfcProtocolMfClassic) {
                 popup_set_header(
                     popup, "MIFARE Classic\ndetected.\nReading keys...", 68, 30, AlignLeft, AlignTop);
                 app->data_loaded = false;
-                /* The keys are tried on the card itself, there is no data yet */
-                app->mfc_card_type = determine_card_type(app->nfc, NULL, app->data_loaded);
-                popup_set_header(
-                    popup,
-                    card_type_get_popup_text(app->mfc_card_type),
-                    68,
-                    30,
-                    AlignLeft,
-                    AlignTop);
-                if(read_classic_card(app)) {
-                    FURI_LOG_I(TAG, "Detected: %s", app->card_type);
-                    scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
-                } else {
+                if(!classic_reader_start(app)) {
                     metroflip_scene_auto_scan_again(app);
                 }
                 consumed = true;
@@ -392,8 +404,7 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                     popup, "MIFARE UL\ndetected!", 68, 30, AlignLeft, AlignTop);
                 FURI_LOG_I(TAG, "Protocol is MfUl");
                 MfUltralightData* data = mf_ultralight_alloc();
-                if(mf_ultralight_poller_sync_read_card(app->nfc, data, NULL) ==
-                   MfUltralightErrorNone) {
+                if(read_ultralight(app->nfc, data)) {
                     nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, data);
                     app->card_type = ultralight_type(data);
                     scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
@@ -442,8 +453,7 @@ void metroflip_scene_auto_on_exit(void* context) {
        poller was already freed and NULLed by the PollerSuccess handler. */
     if(app->poller) {
         nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
+        metroflip_scene_auto_free_poller(app);
     }
 
     popup_reset(app->popup);
