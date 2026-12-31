@@ -202,9 +202,7 @@ static const NumberCard number_cards[] = {
 
 static bool number_has_application(const MfDesfireData* data, const uint32_t* applications) {
     for(size_t i = 0; i < COUNT_OF(number_cards[0].applications) && applications[i]; i++) {
-        uint32_t aid = applications[i];
-        const MfDesfireApplicationId id = {.data = {aid >> 16, aid >> 8, aid}};
-        if(mf_desfire_get_application(data, &id)) return true;
+        if(card_has_application(data, applications[i])) return true;
     }
     return false;
 }

@@ -12,7 +12,7 @@
 008081,CAI Metro Card,1
 008057,number,0
 010000,number,0
-0107F2,AUH Hafilat,1
+0107F2,adelaide,0
 0112F2,Tap-N-Go / peggo,1
 012340,ECN motion,1
 012350,ECN motion,1
@@ -85,7 +85,7 @@ A013F2,PVD Wave,1
 A021F1,SOF Sofia City,1
 A1B1C1,MEX AHORROBUS,1
 AF1122,DUB Leap (DUB),1
-B006F2,ADL metroCARD,1
+B006F2,adelaide,0
 B52C99,Umo,1
 C010F2,BTS Ubian,1
 CA3490,SOF City Card,1

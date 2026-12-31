@@ -8,8 +8,10 @@ typedef struct {
     size_t size;
 } CardFile;
 
-/* The application ID is written as in files/desfire/cards.txt, for example 0x1420EF. The size is 0
- * if the card has no such file, or does not let anyone read it. */
+// The application ID is written as in files/desfire/cards.txt, for example 0x1420EF
+bool card_has_application(const MfDesfireData* data, uint32_t application);
+
+// The size is 0 if the card has no such file, or does not let anyone read it
 CardFile card_file_get(const MfDesfireData* data, uint32_t application, uint8_t file);
 
 // Up to 32 bits, the first one is the highest. The ones after the end of the file are 0

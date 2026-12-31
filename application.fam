@@ -143,6 +143,21 @@ App(
 )
 
 App(
+    appid="adelaide_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=[
+        "scenes/plugins/adelaide.c",
+        "scenes/plugins/common/card_*.c",
+        "api/calypso/calypso_util.c",
+        "api/calypso/cards/intercode.c",
+        "api/calypso/cards/intercode_short.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
     appid="itso_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
