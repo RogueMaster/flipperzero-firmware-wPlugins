@@ -26,7 +26,6 @@
 #define BIP_KEY 0x3A42F33AF429 // of sector 0
 
 #define BIP_NUMBER_BLOCK      1
-#define BIP_HOLDER_BLOCK      12
 #define BIP_HOLDER_ID_BLOCK   13
 #define BIP_TRIP_WINDOW_BLOCK 21
 #define BIP_BALANCE_BLOCK     33
@@ -141,18 +140,9 @@ static bool bip_show(View* view, const NfcDeviceData* device_data) {
     if(!bip_is_empty(window)) bip_add_time(view, page, "Trip Window End", window->data);
 
     if(mf_classic_is_block_read(data, BIP_HOLDER_ID_BLOCK)) {
-        // The number of the holder's identity card is never displayed
+        // The name of the holder and the number of the identity card are never displayed
         uint32_t id = bit_lib_bytes_to_num_le(data->block[BIP_HOLDER_ID_BLOCK].data + 3, 4);
         card_add(view, page, "Type", id ? "Personal" : "Anonymous");
-        if(id) {
-            // From the last letter to the first one
-            const uint8_t* text = data->block[BIP_HOLDER_BLOCK].data;
-            char name[15] = "";
-            for(uint8_t i = 14, end = 0; i > 0; i--) {
-                if(text[i] >= ' ' && text[i] <= '~') name[end++] = text[i];
-            }
-            if(name[0]) card_add(view, page, "Holder", "%s", name);
-        }
     }
 
     bip_add_records(view, &data->block[BIP_FIRST_TOP_UP_BLOCK], false);

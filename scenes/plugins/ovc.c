@@ -351,18 +351,7 @@ static void ovc_show_settings(View* view, const MfClassicData* data) {
     if((bits & 2) == 0) return;
     position += bits & 1 ? 2 + 8 : 2;
 
-    uint32_t birthday = card_file_get_bits(file, position, 32);
-    if(birthday) {
-        uint8_t p = metroflip_card_view_add_page(view, "Holder");
-        card_add(
-            view,
-            p,
-            "Birthday",
-            "%02lx.%02lx.%04lx",
-            birthday & 0xFF,
-            birthday >> 8 & 0xFF,
-            birthday >> 16);
-    }
+    // The first 32 bits are the birthday of the holder, which is never displayed
     if(card_file_get_bits(file, position + 64, 3) == 5) {
         uint8_t p = metroflip_card_view_add_page(view, "Auto Top-Up");
         card_add_money(view, p, "Below", " EUR", card_file_get_bits(file, position + 67, 16));
