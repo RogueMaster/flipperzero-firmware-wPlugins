@@ -149,16 +149,26 @@ CALYPSO_CARD_TYPE guess_card_type(int country_num, int network_num) {
         switch(network_num) {
         case 0:
             return CALYPSO_CARD_PASSPASS;
+        case 57:
+            return CALYPSO_CARD_TCL; // Lyon
         case 64:
             return CALYPSO_CARD_TAM; // Montpellier
+        case 69:
+            return CALYPSO_CARD_LIGNES_AZUR; // Nice
+        case 91:
+            return CALYPSO_CARD_CTS; // Strasbourg
         case 149:
             return CALYPSO_CARD_TRANSPOLE; // Lille
+        case 303:
+            return CALYPSO_CARD_TAO; // Orleans
         case 502:
             return CALYPSO_CARD_OURA;
         case 901:
             return CALYPSO_CARD_NAVIGO;
         case 908:
             return CALYPSO_CARD_KORRIGO;
+        case 915:
+            return CALYPSO_CARD_FLUO; // Reims and the region Grand Est
         case 916:
             return CALYPSO_CARD_TISSEO;
         case 920:
@@ -168,6 +178,8 @@ CALYPSO_CARD_TYPE guess_card_type(int country_num, int network_num) {
         default:
             return CALYPSO_CARD_UNKNOWN;
         }
+    case 988:
+        return network_num == 8 ? CALYPSO_CARD_ANDANTE : CALYPSO_CARD_UNKNOWN;
     default:
         return CALYPSO_CARD_UNKNOWN;
     }
@@ -180,6 +192,7 @@ const char* get_country_string(int country_num) {
     case 124:
         return "Canada";
     case 131:
+    case 988: // Porto
         return "Portugal";
     case 250:
         return "France";
@@ -232,6 +245,18 @@ const char* get_network_string(CALYPSO_CARD_TYPE card_type) {
         return "Carta Mobile";
     case CALYPSO_CARD_VENEZIA:
         return "Venezia Unica";
+    case CALYPSO_CARD_TCL:
+        return "TCL";
+    case CALYPSO_CARD_LIGNES_AZUR:
+        return "Lignes d'Azur";
+    case CALYPSO_CARD_CTS:
+        return "CTS";
+    case CALYPSO_CARD_TAO:
+        return "TAO";
+    case CALYPSO_CARD_FLUO:
+        return "Fluo Grand Est";
+    case CALYPSO_CARD_ANDANTE:
+        return "Andante";
     default:
         return "Unknown";
     }

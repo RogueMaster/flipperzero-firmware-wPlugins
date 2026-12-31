@@ -121,7 +121,7 @@ How these cards store their data is known from other open source projects, mostl
 | **Cashbee, K-Cash, MOIBA, NAMANE** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
 | **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups, in Shanghai, Shenzhen and Hangzhou with the station | 🧪 |
 | **Clipper**, paper ticket | 🇺🇸 San Francisco, CA, USA | MIFARE Ultralight | Ticket, last rides | 🧪 |
-| **Envibus, KorriGo, OùRA, Pass Pass, TaM, Tisséo (Pastel), TransGironde** | 🇫🇷 Sophia Antipolis, Brittany, Grenoble, Lille, Montpellier, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
+| **CTS, Envibus, Fluo Grand Est, KorriGo, Lignes d'Azur, OùRA, Pass Pass, TaM, TAO, TCL, Tisséo (Pastel), TransGironde** | 🇫🇷 Strasbourg, Sophia Antipolis, Reims, Brittany, Nice, Grenoble, Lille, Montpellier, Orléans, Lyon, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
 | **Gautrain** | 🇿🇦 Johannesburg and Pretoria, South Africa | MIFARE Classic, needs keys | Balance, trips, card number | 🧪 |
 | **Hafilat** | 🇦🇪 Abu Dhabi, UAE | MIFARE DESFire | Tickets, last trips | 🧪 |
 | **Kartu Multi Trip, MRT Jakarta** | 🇮🇩 Jakarta, Indonesia | FeliCa | Balance, last trips | 🧪 |

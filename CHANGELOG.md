@@ -7,8 +7,9 @@ Metrodroid (see CREDITS.md). Those with a * were checked with the data of a real
 made-up cards: please report how they work.
 
 - Calypso: Movilidad Integrada (Mexico City)*, MOBIB (Belgium)*, Lisboa Viva, Venezia Unica, Carta Mobile
-  (Pisa), and Envibus, KorriGo, OuRA, Pass Pass, TaM, Tisseo and TransGironde in France. Any other card with a
-  purse shows its balance, last top-up and last payments
+  (Pisa), and those of Bordeaux, Brittany, Grenoble, Lille, Lyon, Montpellier, Nice, Orleans, Reims, Sophia
+  Antipolis, Strasbourg and Toulouse in France. Any other card with a purse shows its balance, last top-up and last
+  payments
 - MIFARE Classic: OV-chipkaart*, Gautrain (South Africa), Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK,
   SKPPK, Umarsh (ten cities), Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, the first Oyster
   cards, Bilhete Unico and the Bonobus of Cadiz

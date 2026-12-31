@@ -21,7 +21,7 @@ based on [FareBot](https://github.com/codebutler/farebot) (GPLv3 or later).
 | Clipper | Metrodroid: © 2011 an anonymous contributor, 2011-2014 Eric Butler, 2018 Google, 2018 Michael Farrell. Paper tickets: FareBot, © 2018 Google, 2025 Eric Butler |
 | Compass, Ventra (paper tickets) | Metrodroid: © 2018 Google. [Compass tickets](http://www.lenrek.net/experiments/compass-tickets/) by Toomas Losin |
 | EZ-Link, NETS FlashPay | Metrodroid: © 2011 Sean Cross, 2011-2014 Eric Butler, 2012 Victor Heng, 2012 Toby Bonang, 2018 Michael Farrell. [CEPAS Reader](https://github.com/smolbun/flipper-cepas) (GPLv3) by smolbun |
-| French regional cards | Metrodroid: © 2018 Google. [Cardpeek](https://github.com/L1L1/cardpeek) (GPLv3 or later) |
+| French regional cards | Metrodroid: © 2018 Google. [Cardpeek](https://github.com/L1L1/cardpeek) (GPLv3 or later). Names of some networks: [Proxmark3](https://github.com/RfidResearchGroup/proxmark3) (GPLv3 or later) |
 | go card | Metrodroid: © 2015-2019 Michael Farrell |
 | HSL, Waltti | HSL's published description of its card. Metrodroid: © 2013 Lauri Andler, 2018 Michael Farrell, 2019 Google |
 | ITSO | The public specification [ITSO TS 1000](https://www.itso.org.uk/itso-specification/itso-technical-specification), version 2.1.5 |
@@ -30,7 +30,7 @@ based on [FareBot](https://github.com/codebutler/farebot) (GPLv3 or later).
 | METRO Q, RicaricaMi, Warsaw | Metrodroid: © 2018 Google |
 | Metromoney | Metrodroid: © 2018 Google |
 | Movilidad Integrada | Three cards in [issue 707 of Metrodroid](https://github.com/metrodroid/metrodroid/issues/707) |
-| Navigo (zones), Rav-Kav | Cardpeek: © 2009-2013 Alain Pannetrat (L1L1), Rav-Kav by Anthony Berkow. Metrodroid: © 2018 Google |
+| Navigo (zones, some stations), Rav-Kav | Cardpeek: © 2009-2013 Alain Pannetrat (L1L1), stations by Pascal Terjan and Aurélien Baro, Rav-Kav by Anthony Berkow. Metrodroid: © 2018 Google |
 | Number only (Istanbulkart, AT HOP, PRESTO, Hop Fastpass, HOLO, Nortic, Compass) | Metrodroid: © 2015-2016 Michael Farrell, 2018-2022 Google |
 | ORCA | Metrodroid: © 2011-2013 Eric Butler, 2018-2019 Michael Farrell |
 | OV-chipkaart, Gautrain | Metrodroid: © 2012 Wilbert Duijvenvoorde, 2012 Eric Butler, 2018 Michael Farrell, 2018 Google; 2019 Google (Gautrain) |
