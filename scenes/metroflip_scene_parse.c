@@ -14,6 +14,10 @@ void metroflip_scene_parse_on_enter(void* context) {
         app->card_type ? app->card_type : "NULL",
         app->data_loaded ? "true" : "false");
 
+    // Give its memory back, the plugin may need it
+    furi_string_free(app->calypso_file_data);
+    app->calypso_file_data = furi_string_alloc();
+
     /* Mark plugin as not loaded yet */
     app->plugin_manager = NULL;
     app->resolver = NULL;
@@ -26,33 +30,6 @@ void metroflip_scene_parse_on_enter(void* context) {
         FURI_LOG_I(TAG, "Bad card condition met - sending wrong card event");
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
         return;
-    }
-
-    /* ATR sub-detection: T-Mobilitat vs T-Money vs unknown */
-    if(strcmp(app->card_type, "atr") == 0) {
-        if(app->hist_bytes_count == 0) {
-            /* No historical bytes (e.g. phone-emulated cards). Re-loading the
-               atr plugin would just re-read zero bytes and fire AtrComplete
-               again, looping forever (issue #71 follow-up). */
-            FURI_LOG_I(TAG, "ATR card without historical bytes - unknown");
-            app->card_type = "Unknown Card";
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, MetroflipCustomEventWrongCard);
-            return;
-        }
-        FURI_LOG_I(TAG, "Tag is either T-Mobilitat or T-Money");
-        if(app->hist_bytes[0] == 0x2A && app->hist_bytes[1] == 0x26) {
-            FURI_LOG_I(TAG, "Card is T-Mobilitat");
-            app->card_type = "tmobilitat";
-        } else if(app->hist_bytes[0] == 0x04 && app->hist_bytes[1] == 0x09) {
-            FURI_LOG_I(TAG, "Card is T-Money");
-            app->card_type = "tmoney";
-        } else {
-            app->card_type = "Unknown Card";
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, MetroflipCustomEventWrongCard);
-            return;
-        }
     }
 
     FURI_LOG_I(TAG, "Card is valid, loading plugin for: %s", app->card_type);
@@ -111,10 +88,6 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
             // the one that its applications say, only the data can not be read
             if(app->plugin_manager && !app->is_desfire) app->card_type = "Unknown Card";
             scene_manager_next_scene(app->scene_manager, MetroflipSceneUnknown);
-            return true;
-        } else if(event.event == MetroflipCustomEventAtrComplete) {
-            FURI_LOG_I(TAG, "ATR complete - re-entering parse scene");
-            scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
             return true;
         } else if(event.event == MetroflipCustomEventTick) {
             metroflip_card_view_tick(app);

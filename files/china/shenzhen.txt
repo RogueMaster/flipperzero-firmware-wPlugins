@@ -1,0 +1,69 @@
+# Metro stations of Shenzhen, from Metrodroid (GPLv3+), which has them from Wikipedia
+6357025,Fubao
+6357041,Yitian
+6357057,Shixia
+6357073,Shopping Park
+6357089,Futian
+6357105,Children's Palace
+6357121,Lianhuacun
+6357137,Huaxin
+6357249,Tongxinling
+6357265,Hongling
+6357281,Laojie
+6357297,Shaibu
+6357313,Cuizhu
+6357329,Tianbei
+6357345,Shuibei
+6357361,Caopu
+6357377,Buji
+6357393,Mumianwan
+6357505,Dafen
+6357521,Danzhutou
+6357537,Liuyue
+6357553,Tangkeng
+6357569,Henggang
+6357585,Yonghu
+6357601,He'ao
+6357617,Universiade
+6357633,Ailian
+6357649,Jixiang
+6357761,Longcheng Square
+6357777,Nanlian
+6357793,Shuanglong
+6357809,Neihuan Road
+6357825,Xincheng Road
+6357841,Pingxi
+6357857,Huancheng South
+6357873,Jiaoyu Road
+6357889,Fuping Street
+6357905,Liulian
+6815761,Luohu
+6815777,Guomao
+6815793,Laojie
+6815809,Grand Theater
+6815825,Science Museum
+6815841,Huaqiang Road
+6815857,Gangxia
+6815873,Convention & Exhibition Center
+6815889,Shopping Park
+6816001,Xiangmihu
+6816017,Chegongmiao
+6816033,Zhuzilin
+6816049,Qiaocheng East
+6816065,Overseas Chinese Town
+6816081,Window of the World
+6816097,Baishizhou
+6816113,Hi-Tech Park
+6816129,Shenzhen University
+6816145,Taoyuan
+6816257,Daxin
+6816273,Liyumen
+6816289,Qianhaiwan
+6816305,Xin'an
+6816321,Bao'an Center
+6816337,Bao'an Stadium
+6816353,Pingzhou
+6816369,Xixiang
+6816385,Gushu
+6816401,Hourui
+6816513,Airport East

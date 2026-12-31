@@ -94,7 +94,7 @@ typedef struct Metroflip {
 
     // Calypso specific context
     CalypsoContext* calypso_context;
-    FuriString* calypso_file_data;
+    FuriString* calypso_file_data; // of any card that a plugin saves as text, empty for the others
 
     // Suica
     SuicaContext* suica_context;
@@ -132,7 +132,6 @@ enum MetroflipCustomEvent {
     MetroflipCustomEventCardLost,
     MetroflipCustomEventCardDetected,
     MetroflipCustomEventWrongCard,
-    MetroflipCustomEventAtrComplete,
     MetroflipCustomEventSaveRequest,
     MetroflipCustomEventDeleteRequest,
     MetroflipCustomEventTick,

@@ -19,7 +19,7 @@ void metroflip_scene_save_result_on_enter(void* context) {
     snprintf(path, sizeof(path), "/ext/apps_data/metroflip/%s.nfc", app->save_buf);
     FURI_LOG_I("path", "path: %s", path);
     bool success;
-    if(strcmp(app->card_type, "calypso") == 0) {
+    if(!furi_string_empty(app->calypso_file_data)) {
         Storage* storage = furi_record_open(RECORD_STORAGE);
         FlipperFormat* ff = flipper_format_file_alloc(storage);
         flipper_format_file_open_new(ff, path);

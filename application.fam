@@ -217,9 +217,14 @@ App(
 App(
     appid="tmoney_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="tmoney_plugin_ep",
+    entry_point="chip_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/tmoney.c"],
+    sources=[
+        "scenes/plugins/tmoney.c",
+        "scenes/plugins/common/chip_card.c",
+        "scenes/plugins/common/chip_tmoney.c",
+        "scenes/plugins/common/card_fields.c",
+    ],
     fal_embedded=True,
 )
 
@@ -244,9 +249,13 @@ App(
 App(
     appid="atr_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="atr_plugin_ep",
+    entry_point="chip_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/atr.c"],
+    sources=[
+        "scenes/plugins/atr.c",
+        "scenes/plugins/common/chip_*.c",
+        "scenes/plugins/common/card_fields.c",
+    ],
     fal_embedded=True,
 )
 

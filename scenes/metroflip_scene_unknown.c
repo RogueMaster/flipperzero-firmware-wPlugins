@@ -67,6 +67,16 @@ void metroflip_scene_unknown_on_enter(void* context) {
         }
     }
 
+    if(app->protocol == NfcProtocolIso14443_4a && app->hist_bytes_count) {
+        char text[METROFLIP_CARD_VIEW_VALUE_LEN];
+        uid_to_string(app->hist_bytes, app->hist_bytes_count, text, sizeof(text));
+        metroflip_card_view_add_field(view, p2, "Historical Bytes", text, false);
+    }
+    if(!furi_string_empty(app->calypso_file_data)) {
+        metroflip_card_view_add_field(view, p2, "", "Save it to attach the file", false);
+        metroflip_card_view_set_save(view, true);
+    }
+
     metroflip_card_view_show(app);
 }
 
@@ -77,6 +87,9 @@ bool metroflip_scene_unknown_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == MetroflipCustomEventTick) {
             metroflip_card_view_tick(app);
+            consumed = true;
+        } else if(event.event == MetroflipCustomEventSaveRequest) {
+            scene_manager_next_scene(app->scene_manager, MetroflipSceneSave);
             consumed = true;
         }
     } else if(event.type == SceneManagerEventTypeBack) {

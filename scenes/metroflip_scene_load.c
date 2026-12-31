@@ -24,6 +24,15 @@ static void load_uid(NfcDevice* device, FlipperFormat* format) {
     }
 }
 
+// The cards that are saved as text, which their plugin reads. NULL if it is not one of them
+static const char* load_text_type(const char* card_type) {
+    static const char* const types[] = {"calypso", "tmoney", "atr"};
+    for(size_t i = 0; i < COUNT_OF(types); i++) {
+        if(strcmp(card_type, types[i]) == 0) return types[i];
+    }
+    return NULL;
+}
+
 void metroflip_scene_load_on_enter(void* context) {
     Metroflip* app = (Metroflip*)context;
 
@@ -32,6 +41,7 @@ void metroflip_scene_load_on_enter(void* context) {
     app->is_desfire = false;
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
     app->keys_needed = false;
+    app->hist_bytes_count = 0;
     app->card_type = "unknown"; // Default card type
 
     // Show "Parsing" popup so main menu doesn't flash during file loading
@@ -163,8 +173,8 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->data_loaded = true;
                     load_suica_data(app, format, true);
                     // This format is deprecated after OFW #4254 but kept for backward compatibility
-                } else if(strcmp(card_str, "calypso") == 0) {
-                    app->card_type = "calypso";
+                } else if(load_text_type(card_str)) {
+                    app->card_type = load_text_type(card_str);
                     app->data_loaded = true;
                 } else if(strcmp(card_str, "renfe_sum10") == 0) {
                     flipper_format_rewind(format);
