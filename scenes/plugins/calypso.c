@@ -266,7 +266,7 @@ static void calypso_show_opus(const CalypsoContext* card, View* view, FuriString
     if(card->card_number != 0) {
         furi_string_cat_printf(text, "Number: %u\n", card->card_number);
     }
-    show_opus_environment_info(&opus->environment, &opus->holder, text);
+    show_opus_environment_info(&opus->environment, text);
     calypso_add_page(view, "Environment", text);
 
     for(int i = 0; i < OPUS_CONTRACT_COUNT; i++) {

@@ -68,6 +68,10 @@ bool calypso_get(const CalypsoRecord* record, CalypsoKey key, int* value) {
 }
 
 void calypso_days_to_date(uint32_t days, DateTime* date) {
+    if(days == 0) {
+        memset(date, 0, sizeof(DateTime)); // not set, and not the first day of 1997
+        return;
+    }
     datetime_timestamp_to_datetime(days * 24 * 3600 + epoch + 3600, date);
 }
 

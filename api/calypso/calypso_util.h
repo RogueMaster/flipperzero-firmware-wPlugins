@@ -61,10 +61,7 @@ void show_opus_event_info(
 
 void show_opus_contract_info(const OpusCardContract* contract, FuriString* parsed_data);
 
-void show_opus_environment_info(
-    const OpusCardEnv* environment,
-    const OpusCardHolder* holder,
-    FuriString* parsed_data);
+void show_opus_environment_info(const OpusCardEnv* environment, FuriString* parsed_data);
 
 // ravkav
 

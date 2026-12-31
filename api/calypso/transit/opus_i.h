@@ -30,17 +30,6 @@ typedef struct {
 } OpusCardEnv;
 
 typedef struct {
-    int number;
-    DateTime date;
-} OpusCardHolderProfile;
-
-typedef struct {
-    DateTime birth_date;
-    OpusCardHolderProfile profiles[4];
-    int language;
-} OpusCardHolder;
-
-typedef struct {
     int provider;
     int tariff;
     DateTime start_date;
@@ -54,7 +43,6 @@ typedef struct {
 
 typedef struct {
     OpusCardEnv environment;
-    OpusCardHolder holder;
     OpusCardContract contracts[OPUS_CONTRACT_COUNT];
     OpusCardEvent events[OPUS_EVENT_COUNT];
 } OpusCardData;

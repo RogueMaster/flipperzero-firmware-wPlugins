@@ -130,7 +130,7 @@ void show_ravkav_contract_info(const RavKavCardContract* contract, FuriString* p
         DateTime end = contract->start_date;
         if(contract->months == 0) {
             furi_string_cat(parsed_data, "*Status: Cancelled\n");
-        } else if(contract->months == 1) {
+        } else if(contract->months == 1 && end.day != 0) {
             end.day = datetime_get_days_per_month(datetime_is_leap_year(end.year), end.month);
             calypso_cat_date(parsed_data, "Valid until", &end, false);
         } else if(contract->months == 129) {
@@ -200,7 +200,7 @@ void parse_ravkav_event(const uint8_t* data, RavKavCardEvent* event) {
     calypso_get(&record, CalypsoKeyEventAreaID, &event->line_type);
     calypso_get(&record, CalypsoKeyEventType, &event->type);
     calypso_get(&record, CalypsoKeyEventTime, &value); // seconds since 1997-01-01
-    datetime_timestamp_to_datetime(value + epoch + 3600, &event->time);
+    if(value) datetime_timestamp_to_datetime(value + epoch + 3600, &event->time);
     calypso_get(&record, CalypsoKeyEventInterchangeFlag, &event->interchange_flag);
 
     event->location_id_available =

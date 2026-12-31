@@ -191,19 +191,10 @@ void parse_opus_environment(const uint8_t* data, OpusCardData* opus) {
     calypso_get(&record, CalypsoKeyEnvData_CardUtilisation, &value);
     environment->card_utilisation = value;
 
-    // The digits of the date, as YYYYMMDD
-    DateTime* birth_date = &opus->holder.birth_date;
-    calypso_get(&record, CalypsoKeyHolderBirthDate, &value);
-    const uint8_t digits[] = {value >> 24, value >> 16, value >> 8, value};
-    birth_date->year = calypso_get_digits(digits, 0, 4);
-    birth_date->month = calypso_get_digits(digits, 16, 2);
-    birth_date->day = calypso_get_digits(digits, 24, 2);
+    // The holder's date of birth comes next, which is never displayed
 }
 
-void show_opus_environment_info(
-    const OpusCardEnv* environment,
-    const OpusCardHolder* holder,
-    FuriString* parsed_data) {
+void show_opus_environment_info(const OpusCardEnv* environment, FuriString* parsed_data) {
     furi_string_cat_printf(parsed_data, "App Version: %d\n", environment->app_version);
     furi_string_cat_printf(
         parsed_data, "Country: %s\n", get_country_string(environment->country_num));
@@ -219,5 +210,4 @@ void show_opus_environment_info(
         parsed_data,
         "Card utilisation: %s\n",
         environment->card_utilisation ? "Used" : "Not used");
-    calypso_cat_date(parsed_data, "Holder birth date", &holder->birth_date, false);
 }
