@@ -33,7 +33,7 @@ based on [FareBot](https://github.com/codebutler/farebot) (GPLv3 or later).
 | Navigo (zones), Rav-Kav | Cardpeek: © 2009-2013 Alain Pannetrat (L1L1), Rav-Kav by Anthony Berkow. Metrodroid: © 2018 Google |
 | Number only (Istanbulkart, AT HOP, PRESTO, Hop Fastpass, HOLO, Nortic, Compass) | Metrodroid: © 2015-2016 Michael Farrell, 2018-2022 Google |
 | ORCA | Metrodroid: © 2011-2013 Eric Butler, 2018-2019 Michael Farrell |
-| OV-chipkaart | Metrodroid: © 2012 Wilbert Duijvenvoorde, 2012 Eric Butler, 2018 Michael Farrell, 2018 Google |
+| OV-chipkaart, Gautrain | Metrodroid: © 2012 Wilbert Duijvenvoorde, 2012 Eric Butler, 2018 Michael Farrell, 2018 Google; 2019 Google (Gautrain) |
 | Oyster | Metrodroid: © 2019 Michael Farrell |
 | Pisa | Metrodroid: © 2018-2019 Google |
 | Purse of Calypso cards | [Keyple](https://github.com/eclipse-keyple/keyple-card-calypso-java-lib), the library of the Calypso Networks Association |

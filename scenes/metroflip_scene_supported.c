@@ -35,6 +35,7 @@ static const char* const supported_cards[] = {
     "Bilhete Unico (Sao Paulo)",
     "Bonobus (Cadiz)",
     "City Card (Warsaw)",
+    "Gautrain (South Africa)",
     "Kazan (Russia)",
     "METRO Q (Houston)",
     "Moscow Social Card",

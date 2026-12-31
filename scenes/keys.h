@@ -26,6 +26,7 @@ typedef enum {
     CARD_TYPE_SANTO_DOMINGO,
     CARD_TYPE_GOCARD,
     CARD_TYPE_OVC,
+    CARD_TYPE_GAUTRAIN,
     CARD_TYPE_UNKNOWN,
 } CardType;
 

@@ -36,7 +36,7 @@ This is a list of metro cards and transit systems that are supported.
 ## New Cards
 Made from the formats of other open source projects. Many of them could not be tried with a real card yet.
 - **Calypso**: Movilidad Integrada (Mexico City), MOBIB, Lisboa Viva, Venezia Unica, Pisa, Envibus, KorriGo, OuRA, Pass Pass, TaM, Tisseo, TransGironde
-- **MIFARE Classic**: OV-chipkaart, Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK, SKPPK, Umarsh, Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, first Oyster cards, Bilhete Unico, Cadiz
+- **MIFARE Classic**: OV-chipkaart, Gautrain, Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK, SKPPK, Umarsh, Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, first Oyster cards, Bilhete Unico, Cadiz
 - **MIFARE DESFire**: HSL, Waltti, ORCA, metroCARD (Adelaide), Hafilat (Abu Dhabi)
 - **Only the card number**: Istanbulkart, AT HOP, PRESTO, Hop Fastpass, HOLO, Nortic, Compass, Breeze, EASY, FREEDOM
 - **FeliCa**: Kartu Multi Trip, MRT Jakarta

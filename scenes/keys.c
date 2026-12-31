@@ -83,6 +83,7 @@ static const struct {
     // The go card and the other cards of the Nextfare system
     {CARD_TYPE_GOCARD, 1, 8, {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F}},
     {CARD_TYPE_OVC, 0, 11, {0x84, 0, 0, 0, 0x06, 0x03, 0xA0, 0, 0x13, 0xAE, 0xE4}},
+    {CARD_TYPE_GAUTRAIN, 0, 11, {0xB1, 0x80, 0, 0, 0x06, 0xB5, 0x5C, 0, 0x13, 0xAE, 0xE4}},
 };
 
 // RENFE Suma 10
@@ -184,6 +185,7 @@ static const struct {
     [CARD_TYPE_TROIKA] = {"troika", "Troika\ndetected!"},
     [CARD_TYPE_GOCARD] = {"gocard", "Nextfare\ncard detected!"},
     [CARD_TYPE_OVC] = {"ovc", "OV-chipkaart\ndetected!"},
+    [CARD_TYPE_GAUTRAIN] = {"ovc", "Gautrain card\ndetected!"},
     [CARD_TYPE_PODOROZHNIK] = {"podorozhnik", "Podorozhnik\ndetected!"},
     [CARD_TYPE_TWO_CITIES] = {"two_cities", "Two Cities\ndetected!"},
     [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},

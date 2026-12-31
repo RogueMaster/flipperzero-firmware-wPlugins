@@ -122,6 +122,7 @@ How these cards store their data is known from other open source projects, mostl
 | **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups, in Shanghai, Shenzhen and Hangzhou with the station | 🧪 |
 | **Clipper**, paper ticket | 🇺🇸 San Francisco, CA, USA | MIFARE Ultralight | Ticket, last rides | 🧪 |
 | **Envibus, KorriGo, OùRA, Pass Pass, TaM, Tisséo (Pastel), TransGironde** | 🇫🇷 Sophia Antipolis, Brittany, Grenoble, Lille, Montpellier, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
+| **Gautrain** | 🇿🇦 Johannesburg and Pretoria, South Africa | MIFARE Classic, needs keys | Balance, trips, card number | 🧪 |
 | **Hafilat** | 🇦🇪 Abu Dhabi, UAE | MIFARE DESFire | Tickets, last trips | 🧪 |
 | **Kartu Multi Trip, MRT Jakarta** | 🇮🇩 Jakarta, Indonesia | FeliCa | Balance, last trips | 🧪 |
 | **Kazan** | 🇷🇺 Kazan, Russia | MIFARE Classic | Balance or ticket, last trip | 🧪 |

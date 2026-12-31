@@ -1,0 +1,12 @@
+# Stations of the Gautrain (South Africa), from Metrodroid. The ones with a question mark are a
+# guess by their order, nobody has seen them on a card yet
+1,Park?
+2,Rosebank?
+3,Sandton?
+4,Marlboro?
+5,Midrand?
+6,Centurion?
+7,Pretoria?
+8,Hatfield?
+9,Rhodesfield?
+10,OR Tambo

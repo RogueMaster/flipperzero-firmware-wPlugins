@@ -1,7 +1,8 @@
-/* OV-chipkaart, the card of all public transport in the Netherlands (MIFARE Classic 4K).
+/* OV-chipkaart, the card of all public transport in the Netherlands, and the card of the Gautrain
+ * in South Africa, which is made nearly the same way (both MIFARE Classic 4K).
  *
  * Based on Metrodroid (GPLv3+), Copyright 2012 Wilbert Duijvenvoorde and Eric Butler, 2018 Michael
- * Farrell and Google. */
+ * Farrell and 2018-2019 Google. */
 #include "common/card_plugin.h"
 #include "common/card_file.h"
 
@@ -19,6 +20,7 @@ enum {
     OvcTypeSale = 0,
     OvcTypeCheckIn = 1,
     OvcTypeCheckOut = 2,
+    OvcTypeOther = 3,
     OvcTypeTransfer = 6,
     OvcTypeBlocked = 7,
     OvcTypeShown = 0xFF, // no type of the card: it was shown together with another record
@@ -33,6 +35,8 @@ typedef struct {
     uint16_t cents;
     uint8_t type;
 } OvcRecord;
+
+static bool is_gautrain;
 
 static bool ovc_is_read(const MfClassicData* data, uint8_t sector) {
     return mf_classic_is_block_read(data, mf_classic_get_first_block_num_of_sector(sector));
@@ -58,14 +62,17 @@ static uint32_t ovc_read_fields(
     size_t count,
     uint32_t* fields) {
     uint32_t bits = card_file_get_bits(file, *position, count);
+    uint32_t found = 0;
     *position += count + skip;
     for(size_t i = 0; i < count; i++) {
         fields[i] = 0;
-        if((bits >> i & 1) == 0) continue;
+        // The Gautrain has these bits in the other order
+        if((bits >> (is_gautrain ? count - 1 - i : i) & 1) == 0) continue;
+        found |= 1 << i;
         fields[i] = card_file_get_bits(file, *position, lengths[i]);
         *position += lengths[i];
     }
-    return bits;
+    return found;
 }
 
 static bool ovc_read_record(CardFile file, OvcRecord* record) {
@@ -95,6 +102,11 @@ static bool ovc_read_record(CardFile file, OvcRecord* record) {
     record->station = fields[Station];
     record->vehicle = fields[Vehicle];
     record->cents = fields[Price];
+    if(is_gautrain && bits & (1 << Type)) {
+        record->type = fields[Type] == 0x29 ? OvcTypeCheckIn :
+                       fields[Type] == 0x2A ? OvcTypeCheckOut :
+                                              OvcTypeOther;
+    }
     return true;
 }
 
@@ -106,6 +118,8 @@ static bool ovc_is_known(OvcRecord* records, size_t count, const OvcRecord* reco
         if(record->type == OvcTypeSale || known->type != record->type || known->id != record->id) {
             continue;
         }
+        // Nobody knows if this number is really another one for each record of the Gautrain
+        if(is_gautrain && known->time != record->time) continue;
         if(known->station == 0 && record->station != 0) *known = *record;
         return true;
     }
@@ -140,7 +154,16 @@ static bool ovc_is_same_trip(const OvcRecord* in, const OvcRecord* out) {
                                      (in->company != 4 || out->time % MINUTES_PER_DAY < 4 * 60));
 }
 
+static void ovc_add_money(View* view, uint8_t page, const char* label, int32_t amount) {
+    if(is_gautrain) {
+        card_add_money(view, page, label, "R", amount * 10); // these are tenths of a rand
+    } else {
+        card_add_money(view, page, label, " EUR", amount);
+    }
+}
+
 static const char* ovc_get_company_name(uint16_t company) {
+    if(is_gautrain) return company == 1 ? "Gautrain" : NULL;
     static const char* const names[] = {
         [0] = "Translink",
         [1] = "Connexxion",
@@ -172,7 +195,12 @@ static void ovc_add_company(View* view, uint8_t page, uint16_t company) {
 static void ovc_add_station(View* view, uint8_t page, const char* label, const OvcRecord* record) {
     if(record->station == 0) return;
     char list[48];
-    snprintf(list, sizeof(list), APP_ASSETS_PATH("ovc/%u.txt"), record->company);
+    snprintf(
+        list,
+        sizeof(list),
+        APP_ASSETS_PATH("ovc/%s%u.txt"),
+        is_gautrain ? "gautrain" : "",
+        record->company);
     card_add_station(view, page, label, list, record->station);
 }
 
@@ -193,10 +221,10 @@ static void
     if(out) {
         card_add_minutes(view, p, "Check-Out", out->time, true);
         ovc_add_station(view, p, "To", out);
-        card_add_money(view, p, "Fare", " EUR", out->cents);
-    } else {
+        ovc_add_money(view, p, "Fare", out->cents);
+    } else if(!is_gautrain) {
         // What it costs without a check-out
-        card_add_money(view, p, "Deposit", " EUR", in->cents);
+        ovc_add_money(view, p, "Deposit", in->cents);
     }
     if(first->vehicle) card_add(view, p, "Vehicle", "%u", first->vehicle);
 }
@@ -231,9 +259,10 @@ static void ovc_show_records(View* view, const MfClassicData* data) {
                                  record->type == OvcTypeBlocked  ? "Card Blocked" :
                                                                    "Other";
             if(record->type == OvcTypeSale && record->cents) header = "Top-Up";
+            if(record->type == OvcTypeSale && is_gautrain) header = "Ticket Machine";
             uint8_t p = metroflip_card_view_add_page(view, header);
             card_add_minutes(view, p, "When", record->time, true);
-            if(record->cents) card_add_money(view, p, "Amount", " EUR", record->cents);
+            if(record->cents) ovc_add_money(view, p, "Amount", record->cents);
             ovc_add_company(view, p, record->company);
             ovc_add_station(view, p, "At", record);
         }
@@ -273,7 +302,7 @@ static const char* ovc_get_product_name(uint16_t product) {
         {0x09CA, "Student weekend discount"},
         {0x0BBD, "OV-fiets"},
     };
-    for(size_t i = 0; i < COUNT_OF(products); i++) {
+    for(size_t i = 0; i < COUNT_OF(products) && !is_gautrain; i++) {
         if(products[i].id == product) return products[i].name;
     }
     return NULL;
@@ -341,12 +370,15 @@ static void ovc_add_balance(View* view, uint8_t page, const MfClassicData* data)
         card_add(view, page, "Balance", "Keys needed");
         return;
     }
-    CardFile purse = ovc_get_newer(first, second, 56, 12);
+    CardFile purse = is_gautrain ? ovc_get_newer(first, second, 30, 16) :
+                                   ovc_get_newer(first, second, 56, 12);
 
-    // The amount is the difference to -327.68
-    int32_t cents = card_file_get_bits(purse, 77, 16);
-    card_add_money(view, page, "Balance", " EUR", cents - 0x8000);
-    if(card_file_get_bits(purse, 1, 2) == 3) card_add(view, page, "Blocked", "Yes");
+    // The amount is the difference to the lowest one, which is -32768
+    int32_t amount = card_file_get_bits(purse, is_gautrain ? 75 : 77, 16);
+    ovc_add_money(view, page, "Balance", amount - 0x8000);
+    if(!is_gautrain && card_file_get_bits(purse, 1, 2) == 3) {
+        card_add(view, page, "Blocked", "Yes");
+    }
 }
 
 static void ovc_show_settings(View* view, const MfClassicData* data) {
@@ -372,11 +404,16 @@ static void ovc_show_settings(View* view, const MfClassicData* data) {
 static bool ovc_show(View* view, const NfcDeviceData* device_data) {
     const MfClassicData* data = device_data;
     if(!ovc_is_read(data, 0)) return false;
+    is_gautrain = data->block[1].data[0] == 0xB1;
+    if(is_gautrain) metroflip_card_view_set_title(view, "Gautrain");
 
     uint8_t p = metroflip_card_view_add_page(view, "Overview");
     ovc_add_balance(view, p, data);
     CardFile holder = ovc_get_blocks(data, 0, 2, 16);
-    if(holder.size) {
+    if(is_gautrain) {
+        uint32_t number = card_file_get_bits(ovc_get_blocks(data, 0, 0, 16), 0, 32);
+        card_add(view, p, "Card", "%010lu", number);
+    } else if(holder.size) {
         bool is_personal = card_file_get_bits(holder, 20, 4) == 2;
         card_add(view, p, "Type", is_personal ? "Personal" : "Anonymous");
     }
@@ -393,7 +430,7 @@ static bool ovc_show(View* view, const NfcDeviceData* device_data) {
     for(size_t i = 0; i < OVC_PRODUCTS; i++) {
         ovc_show_product(view, ovc_get_blocks(data, 32 + i / 5, i % 5 * 3, OVC_PRODUCT_SIZE));
     }
-    ovc_show_settings(view, data);
+    if(!is_gautrain) ovc_show_settings(view, data);
     return true;
 }
 
