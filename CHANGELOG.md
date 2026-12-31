@@ -66,6 +66,8 @@ made-up cards: please report how they work.
 - Navigo, Opus and Rav-Kav: some fields came out blank or wrong, like the dates and the tickets left of Navigo
   contracts, the sales agent of Opus and the times of Rav-Kav
 - Saved Bip! and Two Cities cards were shown as unknown, and saved Santo Domingo cards as RENFE Regular
+- DESFire: a card that was moved during the scan could crash the app, or was shown as locked or without its data. And
+  after a failed attempt it had to be lifted twice, holding it still did not help
 - No crash any more with ITSO, myki, Opal and nol cards that could not be read completely, with empty key files, and
   when a card answers after the scan was left
 
@@ -81,12 +83,13 @@ made-up cards: please report how they work.
 - The page for unsupported cards shows the protocol, and the applications of a DESFire card
 - A saved card is only deleted after a question. One OK too many in the list of files was enough before
 - The first card could not be saved on a new installation
+- If a card can not be saved, for example because the SD card is full, it is not lost, the app goes back to its name
 
 ## Memory
 
 - Calypso plugin: 29.5 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 25.6 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 28.2 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 
