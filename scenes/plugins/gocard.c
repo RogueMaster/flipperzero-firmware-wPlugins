@@ -189,7 +189,9 @@ static void nextfare_add_overview(View* view, const MfClassicData* data, Nextfar
     if(balance && other && balance[13] >= 240 && other[13] <= 10) balance = other;
 
     if(!mf_classic_is_block_read(data, 4) || !mf_classic_is_block_read(data, 5)) {
-        balance = NULL; // the other one could be older
+        // The other one could be older
+        balance = NULL;
+        card_add(view, page, "Balance", "Keys needed");
     }
 
     if(balance) {
