@@ -1,0 +1,269 @@
+# Stations and stops of the ORCA card, from Metrodroid (GPLv3+). Contributed by Sean CyberKitsune
+# McClenaghan, Tim Bond, Kramer Campbell, Chris Hundt, Tom Powell, Eric Butler, Karl Koscher
+# and Trevor Nielsen
+1,Everett
+2,Edmonds
+3,King Street
+4,Tukwila
+5,Kent
+6,Auburn
+7,Sumner
+8,Puyallup
+9,Tacoma Dome
+7681,Mukilteo
+7682,Lakewood
+8101,Bellevue Transit Center
+8102,NE 8th & 124th NE EB
+8103,NE 8th & 140th NE EB
+8104,156th NE & NE 10th NB
+8105,156th NE & NE 15th NB
+8106,NE 24th & Bel-Red WB
+8107,156th NE at OTC NB
+8108,148th NE & NE 51st NB
+8109,Redmond Transit Center
+8110,148th NE & NE 87th SB
+8111,148th & Old Redmond SB
+8112,148th NE & NE 51st SB
+8113,156th NE at OTC SB
+8114,156th NE & NE 24th SB
+8115,156th NE & NE 15th SB
+8116,156th NE & NE 10th SB
+8117,NE 8th & 140th NE WB
+8118,NE 8th & 124th NE WB
+8130,SW Avalon & SW Bradford SB
+8131,SW Avalon & SW Yancy NB
+8132,35th SW & SW Avalon SB
+8133,35th SW & SW Avalon NB
+8134,Alaska & Fauntleroy WB
+8135,Alaska & Fauntleroy EB
+8136,Alaska & California WB
+8137,Alaska & California EB
+8138,California & Findlay SB
+8139,California & Findlay NB
+8140,Fauntleroy & California WB
+8141,California & Fauntleroy NB
+8142,Fauntleroy Ferry SB
+8143,Fauntleroy Ferry NB
+8144,SW Barton & 35th Ave SW WB
+8145,SW Barton & 26th Ave SW EB
+8146,3rd & Pike SB
+8147,3rd & Pike NB
+8148,3rd & Seneca SB
+8149,3rd & Seneca NB
+8150,Seneca & 2nd EB
+8151,3rd & Cherry SB
+8152,3rd & Columbia NB
+8153,3rd & Marian SB
+8154,Prefontaine & Yesler NB
+8160,15th NW & NW 85 NB
+8161,15th NW & NW 85 SB
+8162,15th NW & NW 70 SB
+8163,15th NW & NW 65 NB
+8164,15th NW & NW 65 SB
+8165,15th NW & NW 60 SB
+8166,15th NW & NW Market NB
+8167,15th NW & NW Market SB
+8168,15th NW & NW Leary NB
+8169,15th NW & NW Leary SB
+8170,15th W & W Dravus NB
+8171,15th W & W Dravus SB
+8172,Elliot W & W Prospect NB
+8173,3rd Ave & Vine NB
+8174,3rd Ave & Cedar SB
+8175,3rd Ave & Bell NB
+8176,3rd Ave & Bell SB
+8177,3rd Ave & Virginia NB
+8178,3rd Ave & Virginia SB
+8179,W Mercer & 3rd W EB
+8180,Mercer & Queen Anne WB
+8181,Queen Anne & Mercer SB
+8182,1st N & Republican NB
+8183,Queen Anne & W John SB
+8184,1st N & Denny NB
+8185,15 NW & NW 80 SB
+8186,15 NW & NW 75 SB
+8187,15 W & W Emerson SB
+8188,15 W & W Armory SB
+8189,W Mercer & 3rd WB
+8190,Burien TC Bay 6 SB
+8191,Tukwila Intl Blvd Station
+8192,Southcenter & 62nd Ave S EB
+8193,Andover & Baker SB
+8194,Tukwila Sounder Station
+8195,Rainier & S 7th NB
+8196,Renton TC Bay 2
+8197,Park & Garden WB
+8198,Renton TC Bay 3
+8199,S 7th & Rainier WB
+8200,Tukwila Sounder Station
+8201,Andover & Baker NB
+8220,Aurora Village TC
+8221,Aurora N & N 192 SB
+8222,Aurora N & N 185 SB
+8223,Aurora N & N 175 SB
+8224,Aurora N & N 160 SB
+8225,Aurora N & N 145 SB
+8226,Aurora N & N 135 SB
+8227,Aurora N & N 130 SB
+8228,Aurora N & N 125 SB
+8229,Aurora N & N 115 SB
+8230,Aurora N & N 105 SB
+8231,Aurora N & N 100 SB
+8232,Aurora N & N 95 SB
+8233,Aurora N & N 90 SB
+8234,Aurora N & N 85 SB
+8235,Aurora N & N 76 SB
+8236,Aurora N & N 65 SB
+8237,Aurora N & N 46 SB
+8239,Wall St & 5th Ave WB
+8240,Aurora N & Denny NB
+8242,Aurora N & N 46 NB
+8243,Aurora N & N 85 NB
+8244,Aurora N & N 91 NB
+8245,Aurora N & N 100 NB
+8246,Aurora & NGate NB
+8247,Aurora N & N 130 NB
+8248,Aurora N & N 135 NB
+8249,Aurora N & N 145 NB
+8250,Aurora N & N 160 NB
+8251,Aurora N & N 185 NB
+8301,Blanchard & 6th EB
+8302,Westlake & 9th NB
+8303,Valley & Fairview SB
+8304,Westlake & Mercer SB
+8305,Westlake & Harrison SB
+8306,Westlake & 9th SB
+9001,McGraw Square
+9002,Westlake & 7th NB
+9003,Westlake & Denny NB
+9004,Terry & Thomas NB
+9005,Terry & Republican NB
+9006,Lake Union Park
+9007,Fairview & Aloha
+9008,Westlake & Mercer SB
+9009,Westlake & Thomas SB
+9010,Westlake & 9th SB
+9051,Occidental & Jackson
+9052,Jackson & 5th Ave EB
+9053,Jackson & 5th Ave WB
+9054,Jackson & 7th Ave
+9055,Jackson & 12th Ave
+9056,14th & Washington
+9057,Yesler & Broadway EB
+9058,Yesler & Broadway WB
+9059,Broadway & Terrace NB
+9060,Broadway & Terrace SB
+9061,Broadway & Marion NB
+9062,Broadway & Marion SB
+9063,Broadway & Pine SB
+9064,Broadway & Pine NB
+9065,Broadway & Denny NB
+9066,Broadway & Denny SB
+10101,Seattle
+10103,Bainbridge Island
+10104,Fauntleroy
+10115,Anacortes
+10351,University of Washington
+10352,Capitol Hill
+10353,Angle Lake
+13161,238th St NB
+13162,238th St SB
+13163,Gateway at 216th NB
+13164,216th St SB
+13165,Heron at 200th NB
+13166,Crossroads at 196 SB
+13167,Cherry Hill & 176 NB
+13168,Intl 174 SB
+13169,148th St NB
+13170,148th St SB
+13171,Lincoln Way NB
+13172,Lincoln Way SB
+13173,Airport Rd NB
+13174,Airport Rd SB
+13175,4th Ave NB
+13176,4th Ave SB
+13177,Casino Rd NB
+13178,Casino Rd SB
+13179,50th St NB
+13180,50th St SB
+13181,40th St NB
+13182,41st St SB
+13183,Colby Ave EB
+13184,Wetmore Ave WB
+13185,Aurora Village TC
+13186,Everett Station Bay 1
+13187,Peck Drive SB
+13188,Merrill Creek
+13189,Madison St NB
+13190,112th SB
+13191,112th NB
+13193,Westlake
+13194,University Street
+13195,Pioneer Square
+13196,Intl District/Chinatown
+13197,Stadium
+13198,SODO
+13199,Beacon Hill
+13200,Mount Baker
+13201,Columbia City
+13202,Othello
+13203,Rainier Beach
+13204,Tukwila Intl Blvd
+13205,SeaTac/Airport
+13206,TIBS Bay 1
+13207,S 176th St SB
+13208,S 176th St NB
+13209,S 182nd St SB
+13210,S 180nd St NB
+13211,S 188th St SB
+13212,S 188th St NB
+13213,S 200th St SB
+13214,S 200th St NB
+13215,S 208th ST SB
+13216,S 208th St NB
+13217,S 216th St SB
+13218,S 216th St NB
+13219,Kent Des Moines SB
+13220,Kent Des Moines NB
+13221,S 240th St SB
+13222,S 240th St NB
+13223,S 260th St SB
+13224,S 260th St NB
+13225,S 272 ST SB
+13226,S 272nd St NB
+13227,S 288th St SB
+13228,S 288th St NB
+13229,S 312th St SB
+13230,S 312th St NB
+13300,Canyon Park P&R
+13301,220th St NB
+13302,208th St NB
+13303,208th St SB
+13304,196th St NB
+13305,196th St SB
+13306,180th St NB
+13308,164th St NB
+13309,164th St SB
+13310,153rd St SE NB
+13311,153rd St SE SB
+13314,16th Ave NB
+13315,16th Ave SB
+13317,Dumas Rd SB
+13318,3rd Ave E NB
+13319,3rd Ave E SB
+13320,4th Ave W NB
+13321,4th Ave W SB
+13322,Gibson Road NB
+13324,Hwy 99 NB
+13325,Hwy 99 SB
+13326,112th Street NB
+13327,112th Street SB
+13330,Kasch Park NB
+13331,Kasch Park SB
+13332,Seaway Transit Center
+13333,Seaway Transit Center
+13838,Federal Way TC Bay 7
+14309,South Tacoma
+15016,Northgate
+15017,Roosevelt
+15018,U District

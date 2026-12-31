@@ -127,6 +127,19 @@ App(
 )
 
 App(
+    appid="orca_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=[
+        "scenes/plugins/orca.c",
+        "scenes/plugins/common/card_*.c",
+        "scenes/plugins/common/pacific_time.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
     appid="smartrider_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="smartrider_plugin_ep",
