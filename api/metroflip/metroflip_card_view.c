@@ -186,6 +186,8 @@ footer:
 
     if(m->show_save) {
         canvas_draw_str(canvas, 42, 63, "OK=Save");
+    } else if(m->is_delete_asked) {
+        canvas_draw_str(canvas, 23, 63, "Delete it? OK=Yes");
     } else if(m->show_delete) {
         canvas_draw_str(canvas, 42, 63, "OK=Del");
     }
@@ -207,6 +209,14 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
     }
 
     if(event->type == InputTypeShort || event->type == InputTypeRepeat) {
+        if(event->key != InputKeyOk) {
+            with_view_model(
+                app->card_view,
+                MetroflipCardViewModel * m,
+                { m->is_delete_asked = false; },
+                false);
+        }
+
         switch(event->key) {
         case InputKeyUp: {
             with_view_model(
@@ -257,7 +267,7 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
             return true;
         }
         case InputKeyOk: {
-            if(!app->card_view) break;
+            if(!app->card_view || event->type != InputTypeShort) break;
             bool do_save = false;
             bool do_delete = false;
             with_view_model(
@@ -265,9 +275,11 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
                 MetroflipCardViewModel * m,
                 {
                     do_save = m->show_save;
-                    do_delete = m->show_delete;
+                    // Ask before. OK may have been pressed twice in the list of files
+                    do_delete = m->show_delete && m->is_delete_asked;
+                    m->is_delete_asked = m->show_delete && !do_delete;
                 },
-                false);
+                true);
             if(do_save) {
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneSave);
                 return true;

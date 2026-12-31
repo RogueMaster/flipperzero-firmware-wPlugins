@@ -308,7 +308,8 @@ static bool intertic_display_card_view(const St25tbData* data, Metroflip* app, b
             append_bytes(usageA, &usageA_size, sizeof(usageA), big_endian_file_buffer, sizeof(big_endian_file_buffer), 28, 12);
             append_bytes(usageB, &usageB_size, sizeof(usageB), big_endian_file_buffer, sizeof(big_endian_file_buffer), 40, 20);
             break;
-        case 0x11 | 0x19:
+        case 0x11:
+        case 0x19:
             FURI_LOG_I(TAG, "PID 0x11|0x19");
             append_bytes(distributionData, &distributionData_size, sizeof(distributionData), big_endian_file_buffer, sizeof(big_endian_file_buffer), 4, 16);
             append_bytes(distributionData, &distributionData_size, sizeof(distributionData), big_endian_file_buffer, sizeof(big_endian_file_buffer), 0, 3);

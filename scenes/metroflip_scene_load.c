@@ -134,8 +134,9 @@ void metroflip_scene_load_on_enter(void* context) {
                         uint32_t data_format_version = 0;
                         bool read_success = flipper_format_read_uint32(
                             format, "Data format version", &data_format_version, 1);
-                        if(!read_success || data_format_version != 2) break;
-                        // data format version 2 => post API 87.0 i.e. OFW #4254
+                        if(!read_success || data_format_version < 2) break;
+                        // data format version 2 and up => post API 87.0 i.e. OFW #4254
+                        // felica_load handles the differences between the newer versions
                         // If we didn't find a format version, it should be saved by previous Metroflip version
                         // So we let it fall through to the Japan Transit IC logic below
                         app->card_type = "suica";

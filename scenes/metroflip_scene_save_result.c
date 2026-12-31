@@ -18,22 +18,27 @@ void metroflip_scene_save_result_on_enter(void* context) {
     char path[280];
     snprintf(path, sizeof(path), "/ext/apps_data/metroflip/%s.nfc", app->save_buf);
     FURI_LOG_I("path", "path: %s", path);
+
+    // There is no folder yet when the first card is saved
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    storage_simply_mkdir(storage, STORAGE_APP_DATA_PATH_PREFIX);
+
     bool success;
     if(!furi_string_empty(app->calypso_file_data)) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
         FlipperFormat* ff = flipper_format_file_alloc(storage);
-        flipper_format_file_open_new(ff, path);
-        success = flipper_format_write_string_cstr(
-            ff,
-            "Filetype: Flipper Metroflip File\n Version",
-            furi_string_get_cstr(app->calypso_file_data));
+        success = flipper_format_file_open_new(ff, path) &&
+                  flipper_format_write_string_cstr(
+                      ff,
+                      "Filetype: Flipper Metroflip File\n Version",
+                      furi_string_get_cstr(app->calypso_file_data));
         flipper_format_file_close(ff);
         flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-        furi_string_reset(app->calypso_file_data);
+        // It is still needed for another attempt
+        if(success) furi_string_reset(app->calypso_file_data);
     } else {
         success = nfc_device_save(app->nfc_device, path);
     }
+    furi_record_close(RECORD_STORAGE);
 
     if(success) {
         popup_set_icon(popup, 36, 5, &I_DolphinDone_80x58);

@@ -45,6 +45,7 @@ typedef struct {
     uint16_t total_lines;  // set by draw callback for scroll clamping
     bool show_save;
     bool show_delete;
+    bool is_delete_asked; // the next OK deletes the file
 } MetroflipCardViewModel;
 
 // Forward declare - full definition is in metroflip_i.h

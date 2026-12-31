@@ -59,10 +59,10 @@ void metroflip_scene_parse_on_enter(void* context) {
         FuriString* s = furi_string_alloc();
         furi_string_printf(
             s,
-            "\e#Not Enough Memory\n\n"
+            "\e#Loading Failed\n\n"
             "Card: %s\n"
-            "Please reboot and\n"
-            "try again.",
+            "Memory may be low. Please\n"
+            "reboot and try again.",
             app->card_type);
         widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
         widget_add_button_element(
@@ -142,6 +142,9 @@ void metroflip_scene_parse_on_exit(void* context) {
         app->plugin_manager = NULL;
         app->resolver = NULL;
     }
+
+    // The error message
+    widget_reset(app->widget);
 
     // Reset the card view model (the view itself stays alive and registered
     // so the view dispatcher can safely deliver pending input release events).
