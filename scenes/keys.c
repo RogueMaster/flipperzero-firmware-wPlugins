@@ -217,16 +217,21 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
 
 CardType read_card_with_known_keys(Metroflip* app) {
     Iso14443_3aData card;
-    if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone ||
-       !mf_classic_key_cache_load(app->mfc_key_cache, card.uid, card.uid_len)) {
+    if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone) {
+        return CARD_TYPE_LOST;
+    }
+    if(!mf_classic_key_cache_load(app->mfc_key_cache, card.uid, card.uid_len)) {
         return CARD_TYPE_KEYS_NEEDED;
     }
 
     // Some sectors may be missing: the plugins only show the ones that are there
+    CardType card_type = CARD_TYPE_KEYS_NEEDED;
     MfClassicData* data = mf_classic_alloc();
-    mf_classic_poller_sync_read(
-        app->nfc, mf_classic_key_cache_get_keys(app->mfc_key_cache), data);
-    CardType card_type = determine_card_type(NULL, data, true);
+    if(mf_classic_poller_sync_read(
+           app->nfc, mf_classic_key_cache_get_keys(app->mfc_key_cache), data) !=
+       MfClassicErrorNotPresent) {
+        card_type = determine_card_type(NULL, data, true);
+    }
     nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, data);
     mf_classic_free(data);
     return card_type;

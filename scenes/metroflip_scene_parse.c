@@ -35,6 +35,7 @@ void metroflip_scene_parse_on_enter(void* context) {
                atr plugin would just re-read zero bytes and fire AtrComplete
                again, looping forever (issue #71 follow-up). */
             FURI_LOG_I(TAG, "ATR card without historical bytes - unknown");
+            app->card_type = "Unknown Card";
             view_dispatcher_send_custom_event(
                 app->view_dispatcher, MetroflipCustomEventWrongCard);
             return;
@@ -47,6 +48,7 @@ void metroflip_scene_parse_on_enter(void* context) {
             FURI_LOG_I(TAG, "Card is T-Money");
             app->card_type = "tmoney";
         } else {
+            app->card_type = "Unknown Card";
             view_dispatcher_send_custom_event(
                 app->view_dispatcher, MetroflipCustomEventWrongCard);
             return;
@@ -105,6 +107,9 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == MetroflipCustomEventWrongCard) {
             FURI_LOG_I(TAG, "Wrong card event received - switching to unknown scene");
+            // The plugin has found out that it is not its card after all. A DESFire card is still
+            // the one that its applications say, only the data can not be read
+            if(app->plugin_manager && !app->is_desfire) app->card_type = "Unknown Card";
             scene_manager_next_scene(app->scene_manager, MetroflipSceneUnknown);
             return true;
         } else if(event.event == MetroflipCustomEventAtrComplete) {

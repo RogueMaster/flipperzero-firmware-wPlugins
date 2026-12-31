@@ -1,6 +1,7 @@
 #include "../metroflip_i.h"
 #include <dolphin/dolphin.h>
 #include "../api/metroflip/metroflip_api.h"
+#include <nfc/nfc_device.h>
 
 extern const Icon I_Cross_10x10;
 extern const Icon I_Cross1_10x10;
@@ -27,10 +28,9 @@ void metroflip_scene_unknown_on_enter(void* context) {
         metroflip_card_view_add_field(view, p, "Detected", app->card_type, false);
     }
 
-    if(app->is_desfire) {
-        metroflip_card_view_add_field(view, p, "Protocol", "DESFire", false);
-    } else if(app->mfc_card_type == CARD_TYPE_KEYS_NEEDED) {
-        metroflip_card_view_add_field(view, p, "Protocol", "MIFARE Classic", false);
+    if(app->protocol < NfcProtocolNum) {
+        metroflip_card_view_add_field(
+            view, p, "Protocol", nfc_device_get_protocol_name(app->protocol), false);
     }
 
     const char* status = "Not supported";
@@ -50,6 +50,15 @@ void metroflip_scene_unknown_on_enter(void* context) {
     uint8_t p2 = metroflip_card_view_add_page(view, "Report This Card");
     metroflip_card_view_add_field(view, p2, "GitHub", "luu176/Metroflip", false);
     metroflip_card_view_add_field(view, p2, "Section", "/issues", false);
+    if(app->is_desfire) {
+        const MfDesfireData* data = nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);
+        for(size_t i = 0; i < simple_array_get_count(data->application_ids); i++) {
+            const MfDesfireApplicationId* id = simple_array_cget(data->application_ids, i);
+            char text[2 * sizeof(id->data) + 1];
+            uid_to_string(id->data, sizeof(id->data), text, sizeof(text));
+            metroflip_card_view_add_field(view, p2, "Application", text, false);
+        }
+    }
 
     metroflip_card_view_show(app);
 }

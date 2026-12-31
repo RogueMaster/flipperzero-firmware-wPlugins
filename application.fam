@@ -69,13 +69,22 @@ App(
 )
 
 App(
+    appid="nextfare_ticket_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=["scenes/plugins/nextfare_ticket.c", "scenes/plugins/common/card_*.c"],
+    fal_embedded=True,
+)
+
+App(
     appid="clipper_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
     sources=[
         "scenes/plugins/clipper.c",
-        "scenes/plugins/common/card_plugin.c",
+        "scenes/plugins/common/card_*.c",
         "scenes/plugins/common/pacific_time.c",
     ],
     fal_embedded=True,
@@ -86,7 +95,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/itso.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/itso.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -95,7 +104,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/myki.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/myki.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -104,7 +113,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/opal.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/opal.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -122,7 +131,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="troika_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/troika.c"],
+    sources=["scenes/plugins/troika.c", "scenes/plugins/common/card_fields.c"],
     fal_embedded=True,
 )
 
@@ -141,7 +150,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/gocard.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/gocard.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -168,7 +177,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/renfe_regular.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/renfe_regular.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 
@@ -213,7 +222,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/trt.c", "scenes/plugins/common/card_plugin.c"],
+    sources=["scenes/plugins/trt.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 

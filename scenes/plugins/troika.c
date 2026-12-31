@@ -1,1461 +1,340 @@
 #include <flipper_application.h>
 #include "../../metroflip_i.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_classic/mf_classic_poller.h>
+#include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include "../../api/metroflip/metroflip_api.h"
 
 #include <dolphin/dolphin.h>
 #include <bit_lib.h>
-#include <furi_hal.h>
 #include <nfc/nfc.h>
 #include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-#include "../../api/metroflip/metroflip_api.h"
 #include "../../metroflip_plugins.h"
-
-
-#include <datetime.h>
-#include <furi/core/string.h>
-#include <furi_hal_rtc.h>
+#include "common/card_fields.h"
 
 #define TAG "Metroflip:Scene:Troika"
 
-
-void render_section_header(
-    FuriString* str,
-    const char* name,
-    uint8_t prefix_separator_cnt,
-    uint8_t suffix_separator_cnt) {
-    for(uint8_t i = 0; i < prefix_separator_cnt; i++) {
-        furi_string_cat_printf(str, ":");
-    }
-    furi_string_cat_printf(str, "[ %s ]", name);
-    for(uint8_t i = 0; i < suffix_separator_cnt; i++) {
-        furi_string_cat_printf(str, ":");
-    }
-}
-
-void from_days_to_datetime(uint32_t days, DateTime* datetime, uint16_t start_year) {
-    uint32_t timestamp = days * 24 * 60 * 60;
-    DateTime start_datetime = {0};
-    start_datetime.year = start_year - 1;
-    start_datetime.month = 12;
-    start_datetime.day = 31;
-    timestamp += datetime_datetime_to_timestamp(&start_datetime);
-    datetime_timestamp_to_datetime(timestamp, datetime);
-}
-
-void from_minutes_to_datetime(uint32_t minutes, DateTime* datetime, uint16_t start_year) {
-    uint32_t timestamp = minutes * 60;
-    DateTime start_datetime = {0};
-    start_datetime.year = start_year - 1;
-    start_datetime.month = 12;
-    start_datetime.day = 31;
-    timestamp += datetime_datetime_to_timestamp(&start_datetime);
-    datetime_timestamp_to_datetime(timestamp, datetime);
-}
-
-void from_seconds_to_datetime(uint32_t seconds, DateTime* datetime, uint16_t start_year) {
-    uint32_t timestamp = seconds;
-    DateTime start_datetime = {0};
-    start_datetime.year = start_year - 1;
-    start_datetime.month = 12;
-    start_datetime.day = 31;
-    timestamp += datetime_datetime_to_timestamp(&start_datetime);
-    datetime_timestamp_to_datetime(timestamp, datetime);
-}
-
+/* A part of the card with the ticket of some means of transport: 32 bytes from this block on. The
+ * paper tickets have only one of them.
+ *
+ * Where its data is comes from the parser of the official firmware (GPLv3) and from Metrodroid
+ * (GPLv3+), by Michael Farrell and Vladimir Serbinenko. */
 typedef struct {
-    uint16_t view; //101
-    uint16_t type; //102
-    uint8_t layout; //111
-    uint8_t layout2; //112
-    uint16_t blank_type; //121
-    uint16_t type_of_extended; //122
-    uint8_t extended; //123
-    uint8_t benefit_code; //124
-    uint32_t number; //201
-    uint16_t use_before_date; //202
-    uint16_t use_before_date2; //202.2
-    uint16_t use_with_date; //205
-    uint8_t requires_activation; //301
-    uint16_t activate_during; //302
-    uint16_t extension_counter; //304
-    uint8_t blocked; //303
-    uint32_t valid_from_date; //311
-    uint16_t valid_to_date; //312
-    uint8_t valid_for_days; //313
-    uint32_t valid_for_minutes; //314
-    uint16_t valid_for_time; //316
-    uint16_t valid_for_time2; //316.2
-    uint32_t valid_to_time; //317
-    uint16_t remaining_trips; //321
-    uint8_t remaining_trips1; //321.1
-    uint32_t remaining_funds; //322
-    uint16_t total_trips; //331
-    uint16_t start_trip_date; //402
-    uint16_t start_trip_time; //403
-    uint32_t start_trip_neg_minutes; //404
-    uint32_t start_trip_minutes; //405
-    uint8_t start_trip_seconds; //406
-    uint8_t minutes_pass; //412
-    uint8_t passage_5_minutes; //413
-    uint8_t metro_ride_with; //414
-    uint8_t transport_type; //421
-    uint8_t transport_type_flag; //421.0
-    uint8_t transport_type1; //421.1
-    uint8_t transport_type2; //421.2
-    uint8_t transport_type3; //421.3
-    uint8_t transport_type4; //421.4
-    uint16_t validator; //422
-    uint8_t validator1; //422.1
-    uint16_t validator2; //422.2
-    uint16_t route; //424
-    uint8_t passage_in_metro; //431
-    uint8_t transfer_in_metro; //432
-    uint8_t passages_ground_transport; //433
-    uint8_t fare_trip; //441
-    uint16_t crc16; //501.1
-    uint16_t crc16_2; //501.2
-    uint32_t hash; //502
-    uint16_t hash1; //502.1
-    uint32_t hash2; //502.2
-    uint8_t geozone_a; //GeoZoneA
-    uint8_t geozone_b; //GeoZoneB
-    uint8_t company; //Company
-    uint8_t units; //Units
-    uint64_t rfu1; //rfu1
-    uint16_t rfu2; //rfu2
-    uint32_t rfu3; //rfu3
-    uint8_t rfu4; //rfu4
-    uint8_t rfu5; //rfu5
-    uint8_t write_enabled; //write_enabled
-    uint32_t tech_code; //TechCode
-    uint8_t interval; //Interval
-    uint16_t app_code1; //AppCode1
-    uint16_t app_code2; //AppCode2
-    uint16_t app_code3; //AppCode3
-    uint16_t app_code4; //AppCode4
-    uint16_t type1; //Type1
-    uint16_t type2; //Type2
-    uint16_t type3; //Type3
-    uint16_t type4; //Type4
-    uint8_t zoo; //zoo
-} BlockData;
+    const char* title;
+    const uint8_t* data;
+} TroikaSection;
 
-void parse_layout_2(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x38, 16); //202
-    data_block->benefit_code = bit_lib_get_bits(block->data, 0x48, 8); //124
-    data_block->rfu1 = bit_lib_get_bits_32(block->data, 0x50, 32); //rfu1
-    data_block->crc16 = bit_lib_get_bits_16(block->data, 0x70, 16); //501.1
-    data_block->blocked = bit_lib_get_bits(block->data, 0x80, 1); //303
-    data_block->start_trip_time = bit_lib_get_bits_16(block->data, 0x81, 12); //403
-    data_block->start_trip_date = bit_lib_get_bits_16(block->data, 0x8D, 16); //402
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x9D, 16); //311
-    data_block->valid_to_date = bit_lib_get_bits_16(block->data, 0xAD, 16); //312
-    data_block->start_trip_seconds = bit_lib_get_bits(block->data, 0xDB, 6); //406
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0xC3, 2); //421.1
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0xC5, 2); //421.2
-    data_block->transport_type3 = bit_lib_get_bits(block->data, 0xC7, 2); //421.3
-    data_block->transport_type4 = bit_lib_get_bits(block->data, 0xC9, 2); //421.4
-    data_block->use_with_date = bit_lib_get_bits_16(block->data, 0xBD, 16); //205
-    data_block->route = bit_lib_get_bits(block->data, 0xCD, 1); //424
-    data_block->validator1 = bit_lib_get_bits_16(block->data, 0xCE, 15); //422.1
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xCD, 16);
-    data_block->total_trips = bit_lib_get_bits_16(block->data, 0xDD, 16); //331
-    data_block->write_enabled = bit_lib_get_bits(block->data, 0xED, 1); //write_enabled
-    data_block->rfu2 = bit_lib_get_bits(block->data, 0xEE, 2); //rfu2
-    data_block->crc16_2 = bit_lib_get_bits_16(block->data, 0xF0, 16); //501.2
+#define TROIKA_DAY (24 * 60)
+
+// The times are in minutes since the last day before one of these years
+enum {
+    TroikaSince1992 = 694137600,
+    TroikaSince2016 = 1451520000,
+    TroikaSince2019 = 1546214400,
+};
+
+// What is not there is 0
+typedef struct {
+    uint32_t number;
+    uint32_t since;
+    uint32_t use_before;
+    uint32_t valid_from;
+    uint32_t valid_to;
+    uint32_t trip;
+    uint32_t trip_metro;
+    uint32_t trip_switch;
+    uint32_t topup;
+    uint32_t balance; // in kopeks
+    uint16_t topups;
+    uint16_t trips_left;
+    uint16_t trips;
+    uint16_t validator;
+    const char* name;
+    const char* transport;
+    const char* fare;
+    bool has_balance;
+    bool has_trips_left;
+} TroikaTicket;
+
+static const char* troika_get_name(uint16_t type) {
+    switch(type) {
+    case 0x5D9A:
+    case 0x5D9B:
+        return "1 trip";
+    case 0x5D9C:
+        return "2 trips";
+    case 0x5DA0:
+        return "20 trips";
+    case 0x5DD3:
+        return "60 trips";
+    default:
+        return NULL;
+    }
 }
 
-void parse_layout_6(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x38, 16); //202
-    data_block->geozone_a = bit_lib_get_bits(block->data, 0x48, 4); //GeoZoneA
-    data_block->geozone_b = bit_lib_get_bits(block->data, 0x4C, 4); //GeoZoneB
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x50, 10); //121
-    data_block->type_of_extended = bit_lib_get_bits_16(block->data, 0x5A, 10); //122
-    data_block->rfu1 = bit_lib_get_bits_16(block->data, 0x64, 12); //rfu1
-    data_block->crc16 = bit_lib_get_bits_16(block->data, 0x70, 16); //501.1
-    data_block->blocked = bit_lib_get_bits(block->data, 0x80, 1); //303
-    data_block->start_trip_time = bit_lib_get_bits_16(block->data, 0x81, 12); //403
-    data_block->start_trip_date = bit_lib_get_bits_16(block->data, 0x8D, 16); //402
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x9D, 16); //311
-    data_block->valid_to_date = bit_lib_get_bits_16(block->data, 0xAD, 16); //312
-    data_block->company = bit_lib_get_bits(block->data, 0xBD, 4); //Company
-    data_block->validator1 = bit_lib_get_bits(block->data, 0xC1, 4); //422.1
-    data_block->remaining_trips = bit_lib_get_bits_16(block->data, 0xC5, 10); //321
-    data_block->units = bit_lib_get_bits(block->data, 0xCF, 6); //Units
-    data_block->validator2 = bit_lib_get_bits_16(block->data, 0xD5, 10); //422.2
-    data_block->total_trips = bit_lib_get_bits_16(block->data, 0xDF, 16); //331
-    data_block->extended = bit_lib_get_bits(block->data, 0xEF, 1); //123
-    data_block->crc16_2 = bit_lib_get_bits_16(block->data, 0xF0, 16); //501.2
-}
-
-void parse_layout_8(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x38, 16); //202
-    data_block->rfu1 = bit_lib_get_bits_64(block->data, 0x48, 56); //rfu1
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x80, 16); //311
-    data_block->valid_for_days = bit_lib_get_bits(block->data, 0x90, 8); //313
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0x98, 1); //301
-    data_block->rfu2 = bit_lib_get_bits(block->data, 0x99, 7); //rfu2
-    data_block->remaining_trips1 = bit_lib_get_bits(block->data, 0xA0, 8); //321.1
-    data_block->remaining_trips = bit_lib_get_bits(block->data, 0xA8, 8); //321
-    data_block->validator1 = bit_lib_get_bits(block->data, 0xB0, 2); //422.1
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xB1, 15); //422
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xC0, 32); //502
-    data_block->rfu3 = bit_lib_get_bits_32(block->data, 0xE0, 32); //rfu3
-}
-
-void parse_layout_A(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x40, 12); //311
-    data_block->valid_for_minutes = bit_lib_get_bits_32(block->data, 0x4C, 19); //314
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0x5F, 1); //301
-    data_block->start_trip_minutes = bit_lib_get_bits_32(block->data, 0x60, 19); //405
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0x77, 7); //412
-    data_block->transport_type_flag = bit_lib_get_bits(block->data, 0x7E, 2); //421.0
-    data_block->remaining_trips = bit_lib_get_bits(block->data, 0x80, 8); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0x88, 16); //422
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0x98, 2); //421.1
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0x9A, 2); //421.2
-    data_block->transport_type3 = bit_lib_get_bits(block->data, 0x9C, 2); //421.3
-    data_block->transport_type4 = bit_lib_get_bits(block->data, 0x9E, 2); //421.4
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xC0, 32); //502
-}
-
-void parse_layout_C(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x38, 16); //202
-    data_block->rfu1 = bit_lib_get_bits_64(block->data, 0x48, 56); //rfu1
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x80, 16); //311
-    data_block->valid_for_days = bit_lib_get_bits(block->data, 0x90, 8); //313
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0x98, 1); //301
-    data_block->rfu2 = bit_lib_get_bits_16(block->data, 0x99, 13); //rfu2
-    data_block->remaining_trips = bit_lib_get_bits_16(block->data, 0xA6, 10); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xB0, 16); //422
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xC0, 32); //502
-    data_block->start_trip_date = bit_lib_get_bits_16(block->data, 0xE0, 16); //402
-    data_block->start_trip_time = bit_lib_get_bits_16(block->data, 0xF0, 11); //403
-    data_block->transport_type = bit_lib_get_bits(block->data, 0xFB, 2); //421
-    data_block->rfu3 = bit_lib_get_bits(block->data, 0xFD, 2); //rfu3
-    data_block->transfer_in_metro = bit_lib_get_bits(block->data, 0xFF, 1); //432
-}
-
-void parse_layout_D(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->rfu1 = bit_lib_get_bits(block->data, 0x38, 8); //rfu1
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x40, 16); //202
-    data_block->valid_for_time = bit_lib_get_bits_16(block->data, 0x50, 11); //316
-    data_block->rfu2 = bit_lib_get_bits(block->data, 0x5B, 5); //rfu2
-    data_block->use_before_date2 = bit_lib_get_bits_16(block->data, 0x60, 16); //202.2
-    data_block->valid_for_time2 = bit_lib_get_bits_16(block->data, 0x70, 11); //316.2
-    data_block->rfu3 = bit_lib_get_bits(block->data, 0x7B, 5); //rfu3
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x80, 16); //311
-    data_block->valid_for_days = bit_lib_get_bits(block->data, 0x90, 8); //313
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0x98, 1); //301
-    data_block->rfu4 = bit_lib_get_bits(block->data, 0x99, 2); //rfu4
-    data_block->passage_5_minutes = bit_lib_get_bits(block->data, 0x9B, 5); //413
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0xA0, 2); //421.1
-    data_block->passage_in_metro = bit_lib_get_bits(block->data, 0xA2, 1); //431
-    data_block->passages_ground_transport = bit_lib_get_bits(block->data, 0xA3, 3); //433
-    data_block->remaining_trips = bit_lib_get_bits_16(block->data, 0xA6, 10); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xB0, 16); //422
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xC0, 32); //502
-    data_block->start_trip_date = bit_lib_get_bits_16(block->data, 0xE0, 16); //402
-    data_block->start_trip_time = bit_lib_get_bits_16(block->data, 0xF0, 11); //403
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0xFB, 2); //421.2
-    data_block->rfu5 = bit_lib_get_bits(block->data, 0xFD, 2); //rfu5
-    data_block->transfer_in_metro = bit_lib_get_bits(block->data, 0xFF, 1); //432
-}
-
-void parse_layout_E1(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x3D, 16); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x4D, 10); //121
-    data_block->validator = bit_lib_get_bits_16(block->data, 0x80, 16); //422
-    data_block->start_trip_date = bit_lib_get_bits_16(block->data, 0x90, 16); //402
-    data_block->start_trip_time = bit_lib_get_bits_16(block->data, 0xA0, 11); //403
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0xAB, 2); //421.1
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0xAD, 2); //421.2
-    data_block->transfer_in_metro = bit_lib_get_bits(block->data, 0xB1, 1); //432
-    data_block->passage_in_metro = bit_lib_get_bits(block->data, 0xB2, 1); //431
-    data_block->passages_ground_transport = bit_lib_get_bits(block->data, 0xB3, 3); //433
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0xB9, 8); //412
-    data_block->remaining_funds = bit_lib_get_bits_32(block->data, 0xC4, 19); //322
-    data_block->fare_trip = bit_lib_get_bits(block->data, 0xD7, 2); //441
-    data_block->blocked = bit_lib_get_bits(block->data, 0x9D, 1); //303
-    data_block->zoo = bit_lib_get_bits(block->data, 0xDA, 1); //zoo
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xE0, 32); //502
-}
-
-void parse_layout_E2(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->type_of_extended = bit_lib_get_bits_16(block->data, 0x3D, 10); //122
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x47, 16); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x57, 10); //121
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x61, 16); //311
-    data_block->activate_during = bit_lib_get_bits_16(block->data, 0x71, 9); //302
-    data_block->valid_for_minutes = bit_lib_get_bits_32(block->data, 0x83, 20); //314
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0x9A, 8); //412
-    data_block->transport_type = bit_lib_get_bits(block->data, 0xA3, 2); //421
-    data_block->passage_in_metro = bit_lib_get_bits(block->data, 0xA5, 1); //431
-    data_block->transfer_in_metro = bit_lib_get_bits(block->data, 0xA6, 1); //432
-    data_block->remaining_trips = bit_lib_get_bits_16(block->data, 0xA7, 10); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xB1, 16); //422
-    data_block->start_trip_neg_minutes = bit_lib_get_bits_32(block->data, 0xC4, 20); //404
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0xD8, 1); //301
-    data_block->blocked = bit_lib_get_bits(block->data, 0xD9, 1); //303
-    data_block->extended = bit_lib_get_bits(block->data, 0xDA, 1); //123
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xE0, 32); //502
-}
-
-void parse_layout_E3(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 61, 16); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x4D, 10); //121
-    data_block->remaining_funds = bit_lib_get_bits_32(block->data, 0xBC, 22); //322
-    data_block->hash = bit_lib_get_bits_32(block->data, 224, 32); //502
-    data_block->validator = bit_lib_get_bits_16(block->data, 0x80, 16); //422
-    data_block->start_trip_minutes = bit_lib_get_bits_32(block->data, 0x90, 23); //405
-    data_block->fare_trip = bit_lib_get_bits(block->data, 0xD2, 2); //441
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0xAB, 7); //412
-    data_block->transport_type_flag = bit_lib_get_bits(block->data, 0xB2, 2); //421.0
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0xB4, 2); //421.1
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0xB6, 2); //421.2
-    data_block->transport_type3 = bit_lib_get_bits(block->data, 0xB8, 2); //421.3
-    data_block->transport_type4 = bit_lib_get_bits(block->data, 0xBA, 2); //421.4
-    data_block->blocked = bit_lib_get_bits(block->data, 0xD4, 1); //303
-}
-
-void parse_layout_E4(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->type_of_extended = bit_lib_get_bits_16(block->data, 0x3D, 10); //122
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x47, 13); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x54, 10); //121
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x5E, 13); //311
-    data_block->activate_during = bit_lib_get_bits_16(block->data, 0x6B, 9); //302
-    data_block->extension_counter = bit_lib_get_bits_16(block->data, 0x74, 10); //304
-    data_block->valid_for_minutes = bit_lib_get_bits_32(block->data, 0x80, 20); //314
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0x98, 7); //412
-    data_block->transport_type_flag = bit_lib_get_bits(block->data, 0x9F, 2); //421.0
-    data_block->transport_type1 = bit_lib_get_bits(block->data, 0xA1, 2); //421.1
-    data_block->transport_type2 = bit_lib_get_bits(block->data, 0xA3, 2); //421.2
-    data_block->transport_type3 = bit_lib_get_bits(block->data, 0xA5, 2); //421.3
-    data_block->transport_type4 = bit_lib_get_bits(block->data, 0xA7, 2); //421.4
-    data_block->remaining_trips = bit_lib_get_bits_16(block->data, 0xA9, 10); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xB3, 16); //422
-    data_block->start_trip_neg_minutes = bit_lib_get_bits_32(block->data, 0xC3, 20); //404
-    data_block->requires_activation = bit_lib_get_bits(block->data, 0xD7, 1); //301
-    data_block->blocked = bit_lib_get_bits(block->data, 0xD8, 1); //303
-    data_block->extended = bit_lib_get_bits(block->data, 0xD9, 1); //123
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xE0, 32); //502
-}
-
-void parse_layout_E5(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x3D, 13); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x4A, 10); //121
-    data_block->valid_to_time = bit_lib_get_bits_32(block->data, 0x54, 23); //317
-    data_block->extension_counter = bit_lib_get_bits_16(block->data, 0x6B, 10); //304
-    data_block->start_trip_minutes = bit_lib_get_bits_32(block->data, 0x80, 23); //405
-    data_block->metro_ride_with = bit_lib_get_bits(block->data, 0x97, 7); //414
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0x9E, 7); //412
-    data_block->remaining_funds = bit_lib_get_bits_32(block->data, 0xA7, 19); //322
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xBA, 16); //422
-    data_block->blocked = bit_lib_get_bits(block->data, 0xCA, 1); //303
-    data_block->route = bit_lib_get_bits_16(block->data, 0xCC, 12); //424
-    data_block->passages_ground_transport = bit_lib_get_bits(block->data, 0xD8, 7); //433
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xE0, 32); //502
-}
-
-void parse_layout_E6(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->layout2 = bit_lib_get_bits(block->data, 0x38, 5); //112
-    data_block->type_of_extended = bit_lib_get_bits_16(block->data, 0x3D, 10); //122
-    data_block->use_before_date = bit_lib_get_bits_16(block->data, 0x47, 13); //202
-    data_block->blank_type = bit_lib_get_bits_16(block->data, 0x54, 10); //121
-    data_block->valid_from_date = bit_lib_get_bits_32(block->data, 0x5E, 23); //311
-    data_block->extension_counter = bit_lib_get_bits_16(block->data, 0x75, 10); //304
-    data_block->valid_for_minutes = bit_lib_get_bits_32(block->data, 0x80, 20); //314
-    data_block->start_trip_neg_minutes = bit_lib_get_bits_32(block->data, 0x94, 20); //404
-    data_block->metro_ride_with = bit_lib_get_bits(block->data, 0xA8, 7); //414
-    data_block->minutes_pass = bit_lib_get_bits(block->data, 0xAF, 7); //412
-    data_block->remaining_trips = bit_lib_get_bits(block->data, 0xB6, 7); //321
-    data_block->validator = bit_lib_get_bits_16(block->data, 0xBD, 16); //422
-    data_block->blocked = bit_lib_get_bits(block->data, 0xCD, 1); //303
-    data_block->extended = bit_lib_get_bits(block->data, 0xCE, 1); //123
-    data_block->route = bit_lib_get_bits_16(block->data, 0xD4, 12); //424
-    data_block->hash = bit_lib_get_bits_32(block->data, 0xE0, 32); //502
-}
-
-void parse_layout_FCB(BlockData* data_block, const MfClassicBlock* block) {
-    data_block->view = bit_lib_get_bits_16(block->data, 0x00, 10); //101
-    data_block->type = bit_lib_get_bits_16(block->data, 0x0A, 10); //102
-    data_block->number = bit_lib_get_bits_32(block->data, 0x14, 32); //201
-    data_block->layout = bit_lib_get_bits(block->data, 0x34, 4); //111
-    data_block->tech_code = bit_lib_get_bits_32(block->data, 0x38, 10); //tech_code
-    data_block->valid_from_date = bit_lib_get_bits_16(block->data, 0x42, 16); //311
-    data_block->valid_to_date = bit_lib_get_bits_16(block->data, 0x52, 16); //312
-    data_block->interval = bit_lib_get_bits(block->data, 0x62, 4); //interval
-    data_block->app_code1 = bit_lib_get_bits_16(block->data, 0x66, 10); //app_code1
-    data_block->hash1 = bit_lib_get_bits_16(block->data, 0x70, 16); //502.1
-    data_block->type1 = bit_lib_get_bits_16(block->data, 0x80, 10); //type1
-    data_block->app_code2 = bit_lib_get_bits_16(block->data, 0x8A, 10); //app_code2
-    data_block->type2 = bit_lib_get_bits_16(block->data, 0x94, 10); //type2
-    data_block->app_code3 = bit_lib_get_bits_16(block->data, 0x9E, 10); //app_code3
-    data_block->type3 = bit_lib_get_bits_16(block->data, 0xA8, 10); //type3
-    data_block->app_code4 = bit_lib_get_bits_16(block->data, 0xB2, 10); //app_code4
-    data_block->type4 = bit_lib_get_bits_16(block->data, 0xBC, 10); //type4
-    data_block->hash2 = bit_lib_get_bits_32(block->data, 0xE0, 32); //502.2
-}
-
-void parse_transport_type(BlockData* data_block, FuriString* transport) {
-    switch(data_block->transport_type_flag) {
+// The last vehicle. Below ground, there are two bits for each of those since the trip started
+static const char* troika_get_transport(uint8_t kind, uint8_t vehicles) {
+    static const char* const names[] = {NULL, "Metro", "Monorail", "MCC"};
+    switch(kind) {
     case 1:
-        uint8_t transport_type =
-            (data_block->transport_type1 || data_block->transport_type2 ||
-             data_block->transport_type3 || data_block->transport_type4);
-        switch(transport_type) {
-        case 1:
-            furi_string_cat(transport, "Metro");
-            break;
-        case 2:
-            furi_string_cat(transport, "Monorail");
-            break;
-        case 3:
-            furi_string_cat(transport, "MCC");
-            break;
-        default:
-            furi_string_cat(transport, "Unknown");
-            break;
-        }
-        break;
+        while(vehicles && !(vehicles & 3)) vehicles >>= 2;
+        return names[vehicles & 3];
     case 2:
-        furi_string_cat(transport, "Ground");
-        break;
+        return "Ground";
+    case 3:
+        return "MCC";
     default:
-        furi_string_cat(transport, "");
-        break;
+        return NULL;
     }
 }
 
-bool mosgortrans_parse_transport_block(const MfClassicBlock* block, FuriString* result) {
-    BlockData data_block = {};
-    const uint16_t valid_departments[] = {0x106, 0x108, 0x10A, 0x10E, 0x110, 0x117};
-    uint16_t transport_department = bit_lib_get_bits_16(block->data, 0, 10);
-    if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug)) {
-        furi_string_cat_printf(result, "Transport department: %x\n", transport_department);
-    }
-    bool department_valid = false;
-    for(uint8_t i = 0; i < 6; i++) {
-        if(transport_department == valid_departments[i]) {
-            department_valid = true;
-            break;
-        }
-    }
-    if(!department_valid) {
-        return false;
-    }
-    FURI_LOG_D(TAG, "Transport department: %x", transport_department);
-    uint16_t layout_type = bit_lib_get_bits_16(block->data, 52, 4);
-    if(layout_type == 0xE) {
-        layout_type = bit_lib_get_bits_16(block->data, 52, 9);
-    } else if(layout_type == 0xF) {
-        layout_type = bit_lib_get_bits_16(block->data, 52, 14);
-    }
-    if(furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug)) {
-        furi_string_cat_printf(result, "Layout: %x\n", layout_type);
-    }
-    FURI_LOG_D(TAG, "Layout type %x", layout_type);
-    switch(layout_type) {
-    case 0x02: {
-        parse_layout_2(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
+// Returns false if there is no ticket
+static bool troika_read_ticket(const uint8_t* data, TroikaTicket* ticket) {
+#define BITS(position, length) bit_lib_get_bits_32(data, position, length)
+    static const uint16_t departments[] = {0x106, 0x108, 0x10A, 0x10E, 0x110, 0x117};
+    bool known = false;
+    for(size_t i = 0; i < COUNT_OF(departments); i++) known |= BITS(0, 10) == departments[i];
+    if(!known) return false;
 
-        if(data_block.valid_from_date == 0 || data_block.valid_to_date == 0) {
-            furi_string_cat(result, "\e#No ticket");
-            return false;
-        }
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips: %d\n", data_block.total_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_days_to_datetime(data_block.valid_to_date, &card_valid_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d\n",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        //trip_number
-        furi_string_cat_printf(result, "Trips: %d\n", data_block.total_trips);
-        //trip_from
-        DateTime card_start_trip_minutes_s = {0};
-        from_seconds_to_datetime(
-            data_block.start_trip_date * 24 * 60 * 60 + data_block.start_trip_time * 60 +
-                data_block.start_trip_seconds,
-            &card_start_trip_minutes_s,
-            1992);
-        furi_string_cat_printf(
-            result,
-            "Trip from: %02d.%02d.%04d %02d:%02d",
-            card_start_trip_minutes_s.day,
-            card_start_trip_minutes_s.month,
-            card_start_trip_minutes_s.year,
-            card_start_trip_minutes_s.hour,
-            card_start_trip_minutes_s.minute);
-        break;
-    }
-    case 0x06: {
-        parse_layout_6(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_days_to_datetime(data_block.valid_to_date, &card_valid_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d\n",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        //trip_number
-        furi_string_cat_printf(result, "Trips: %d\n", data_block.total_trips);
-        //trip_from
-        DateTime card_start_trip_minutes_s = {0};
-        from_minutes_to_datetime(
-            (data_block.start_trip_date) * 24 * 60 + data_block.start_trip_time,
-            &card_start_trip_minutes_s,
-            1992);
-        furi_string_cat_printf(
-            result,
-            "Trip from: %02d.%02d.%04d %02d:%02d\n",
-            card_start_trip_minutes_s.day,
-            card_start_trip_minutes_s.month,
-            card_start_trip_minutes_s.year,
-            card_start_trip_minutes_s.hour,
-            card_start_trip_minutes_s.minute);
-        //validator
-        furi_string_cat_printf(
-            result, "Validator: %05d", data_block.validator1 * 1024 + data_block.validator2);
-        break;
-    }
-    case 0x08: {
-        parse_layout_8(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_days_to_datetime(
-            data_block.valid_from_date + data_block.valid_for_days, &card_valid_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        break;
-    }
-    case 0x0A: {
-        parse_layout_A(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 2016);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 2016);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_minutes_to_datetime(
-            data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes - 1,
-            &card_valid_to_date_s,
-            2016);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        //trip_from
-        if(data_block.start_trip_minutes) {
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date * 24 * 60 + data_block.start_trip_minutes,
-                &card_start_trip_minutes_s,
-                2016);
-            furi_string_cat_printf(
-                result,
-                "\nTrip from: %02d.%02d.%04d %02d:%02d",
-                card_start_trip_minutes_s.day,
-                card_start_trip_minutes_s.month,
-                card_start_trip_minutes_s.year,
-                card_start_trip_minutes_s.hour,
-                card_start_trip_minutes_s.minute);
-        }
-        //trip_switch
-        if(data_block.minutes_pass) {
-            DateTime card_start_switch_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date * 24 * 60 + data_block.start_trip_minutes +
-                    data_block.minutes_pass,
-                &card_start_switch_trip_minutes_s,
-                2016);
-            furi_string_cat_printf(
-                result,
-                "\nTrip switch: %02d.%02d.%04d %02d:%02d",
-                card_start_switch_trip_minutes_s.day,
-                card_start_switch_trip_minutes_s.month,
-                card_start_switch_trip_minutes_s.year,
-                card_start_switch_trip_minutes_s.hour,
-                card_start_switch_trip_minutes_s.minute);
-        }
-        //transport
-        FuriString* transport = furi_string_alloc();
-        parse_transport_type(&data_block, transport);
-        furi_string_cat_printf(result, "\nTransport: %s", furi_string_get_cstr(transport));
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        furi_string_free(transport);
-        break;
-    }
-    case 0x0C: {
-        parse_layout_C(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_days_to_datetime(
-            data_block.valid_from_date + data_block.valid_for_days, &card_valid_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d\n",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d", data_block.remaining_trips);
-        //trip_from
-        if(data_block.start_trip_date) { // TODO: (-nofl) unused
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_date * 24 * 60 + data_block.start_trip_time,
-                &card_start_trip_minutes_s,
-                1992);
-        }
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        break;
-    }
-    case 0x0D: {
-        parse_layout_D(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        DateTime card_valid_to_date_s = {0};
-        from_days_to_datetime(
-            data_block.valid_from_date + data_block.valid_for_days, &card_valid_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_valid_to_date_s.day,
-            card_valid_to_date_s.month,
-            card_valid_to_date_s.year);
-        //trip_from
-        if(data_block.start_trip_date) { // TODO: (-nofl) unused
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_date * 24 * 60 + data_block.start_trip_time,
-                &card_start_trip_minutes_s,
-                1992);
-        }
-        //trip_switch
-        if(data_block.passage_5_minutes) { // TODO: (-nofl) unused
-            DateTime card_start_switch_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_date * 24 * 60 + data_block.start_trip_time +
-                    data_block.passage_5_minutes,
-                &card_start_switch_trip_minutes_s,
-                1992);
-        }
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        break;
-    }
-    case 0xE1:
-    case 0x1C1: {
-        parse_layout_E1(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_funds
-        furi_string_cat_printf(result, "Balance: %ld rub\n", data_block.remaining_funds / 100);
-        //trip_from
-        if(data_block.start_trip_date) {
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_date * 24 * 60 + data_block.start_trip_time,
-                &card_start_trip_minutes_s,
-                1992);
-            furi_string_cat_printf(
-                result,
-                "Trip from: %02d.%02d.%04d %02d:%02d\n",
-                card_start_trip_minutes_s.day,
-                card_start_trip_minutes_s.month,
-                card_start_trip_minutes_s.year,
-                card_start_trip_minutes_s.hour,
-                card_start_trip_minutes_s.minute);
-        }
-        //transport
-        FuriString* transport = furi_string_alloc();
-        switch(data_block.transport_type1) {
-        case 1:
-            switch(data_block.transport_type2) {
-            case 1:
-                furi_string_cat(transport, "Metro");
-                break;
-            case 2:
-                furi_string_cat(transport, "Monorail");
-                break;
-            default:
-                furi_string_cat(transport, "Unknown");
-                break;
-            }
-            break;
-        case 2:
-            furi_string_cat(transport, "Ground");
-            break;
-        case 3:
-            furi_string_cat(transport, "MCC");
-            break;
-        default:
-            furi_string_cat(transport, "");
-            break;
-        }
-        furi_string_cat_printf(result, "Transport: %s", furi_string_get_cstr(transport));
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        furi_string_free(transport);
-        break;
-    }
-    case 0xE2:
-    case 0x1C2: {
-        parse_layout_E2(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_valid_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_valid_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d",
-            card_valid_from_date_s.day,
-            card_valid_from_date_s.month,
-            card_valid_from_date_s.year);
-        //valid_to_date
-        if(data_block.activate_during) {
-            DateTime card_valid_to_date_s = {0};
-            from_days_to_datetime(
-                data_block.valid_from_date + data_block.activate_during,
-                &card_valid_to_date_s,
-                1992);
-            furi_string_cat_printf(
-                result,
-                "\nValid to: %02d.%02d.%04d",
-                card_valid_to_date_s.day,
-                card_valid_to_date_s.month,
-                card_valid_to_date_s.year);
-        } else {
-            DateTime card_valid_to_date_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes - 1,
-                &card_valid_to_date_s,
-                1992);
-            furi_string_cat_printf(
-                result,
-                "\nValid to: %02d.%02d.%04d",
-                card_valid_to_date_s.day,
-                card_valid_to_date_s.month,
-                card_valid_to_date_s.year);
-        }
-        //trip_from
-        if(data_block.start_trip_neg_minutes) {
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_to_date * 24 * 60 + data_block.valid_for_minutes -
-                    data_block.start_trip_neg_minutes,
-                &card_start_trip_minutes_s,
-                1992); //-time
-            furi_string_cat_printf(
-                result,
-                "\nTrip from: %02d.%02d.%04d %02d:%02d",
-                card_start_trip_minutes_s.day,
-                card_start_trip_minutes_s.month,
-                card_start_trip_minutes_s.year,
-                card_start_trip_minutes_s.hour,
-                card_start_trip_minutes_s.minute);
-        }
-        //trip_switch
-        if(data_block.minutes_pass) {
-            DateTime card_start_switch_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes -
-                    data_block.start_trip_neg_minutes + data_block.minutes_pass,
-                &card_start_switch_trip_minutes_s,
-                1992);
-            furi_string_cat_printf(
-                result,
-                "\nTrip switch: %02d.%02d.%04d %02d:%02d",
-                card_start_switch_trip_minutes_s.day,
-                card_start_switch_trip_minutes_s.month,
-                card_start_switch_trip_minutes_s.year,
-                card_start_switch_trip_minutes_s.hour,
-                card_start_switch_trip_minutes_s.minute);
-        }
-        //transport
-        FuriString* transport = furi_string_alloc();
-        switch(data_block.transport_type) { // TODO: (-nofl) unused
-        case 1:
-            furi_string_cat(transport, "Metro");
-            break;
-        case 2:
-            furi_string_cat(transport, "Monorail");
-            break;
-        case 3:
-            furi_string_cat(transport, "Ground");
-            break;
-        default:
-            furi_string_cat(transport, "Unknown");
-            break;
-        }
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        furi_string_free(transport);
-        break;
-    }
-    case 0xE3:
-    case 0x1C3: {
-        parse_layout_E3(&data_block, block);
-        // number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        // use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        // remaining_funds
-        furi_string_cat_printf(result, "Balance: %lu rub\n", data_block.remaining_funds);
-        // start_trip_minutes
-        DateTime card_start_trip_minutes_s = {0};
-        from_minutes_to_datetime(data_block.start_trip_minutes, &card_start_trip_minutes_s, 2016);
-        furi_string_cat_printf(
-            result,
-            "Trip from: %02d.%02d.%04d %02d:%02d\n",
-            card_start_trip_minutes_s.day,
-            card_start_trip_minutes_s.month,
-            card_start_trip_minutes_s.year,
-            card_start_trip_minutes_s.hour,
-            card_start_trip_minutes_s.minute);
-        // transport
-        FuriString* transport = furi_string_alloc();
-        parse_transport_type(&data_block, transport);
-        furi_string_cat_printf(result, "Transport: %s\n", furi_string_get_cstr(transport));
-        // validator
-        furi_string_cat_printf(result, "Validator: %05d\n", data_block.validator);
-        // fare
-        FuriString* fare = furi_string_alloc();
-        switch(data_block.fare_trip) {
-        case 0:
-            furi_string_cat(fare, "");
-            break;
-        case 1:
-            furi_string_cat(fare, "Single");
-            break;
-        case 2:
-            furi_string_cat(fare, "90 minutes");
-            break;
-        default:
-            furi_string_cat(fare, "Unknown");
-            break;
-        }
-        furi_string_cat_printf(result, "Fare: %s", furi_string_get_cstr(fare));
-        furi_string_free(fare);
-        furi_string_free(transport);
-        break;
-    }
-    case 0xE4:
-    case 0x1C4: {
-        parse_layout_E4(&data_block, block);
+    memset(ticket, 0, sizeof(TroikaTicket));
+    ticket->since = TroikaSince1992;
+    ticket->name = troika_get_name(BITS(4, 16));
+    ticket->number = BITS(20, 32);
 
-        // number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        // use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 2016);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        // remaining_funds
-        furi_string_cat_printf(result, "Balance: %lu rub\n", data_block.remaining_funds);
-        // valid_from_date
-        DateTime card_use_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_use_from_date_s, 2016);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_use_from_date_s.day,
-            card_use_from_date_s.month,
-            card_use_from_date_s.year);
-        // valid_to_date
-        DateTime card_use_to_date_s = {0};
-        if(data_block.requires_activation) {
-            from_days_to_datetime(
-                data_block.valid_from_date + data_block.activate_during,
-                &card_use_to_date_s,
-                2016);
-        } else {
-            from_minutes_to_datetime(
-                data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes - 1,
-                &card_use_to_date_s,
-                2016);
-        }
-
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d\n",
-            card_use_to_date_s.day,
-            card_use_to_date_s.month,
-            card_use_to_date_s.year);
-        // trip_number
-        // furi_string_cat_printf(result, "Trips left: %d", data_block.remaining_trips);
-        // trip_from
-        DateTime card_start_trip_minutes_s = {0};
-        from_minutes_to_datetime(
-            data_block.valid_from_date * 24 * 60 + data_block.valid_for_minutes -
-                data_block.start_trip_neg_minutes,
-            &card_start_trip_minutes_s,
-            2016); // TODO: (-nofl) unused
-        //transport
-        FuriString* transport = furi_string_alloc();
-        parse_transport_type(&data_block, transport);
-        furi_string_cat_printf(result, "Transport: %s", furi_string_get_cstr(transport));
-        // validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        furi_string_free(transport);
-        break;
-    }
-    case 0xE5:
-    case 0x1C5: {
-        parse_layout_E5(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 2019);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_funds
-        furi_string_cat_printf(result, "Balance: %ld rub", data_block.remaining_funds / 100);
-        //start_trip_minutes
-        if(data_block.start_trip_minutes) {
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_minutes, &card_start_trip_minutes_s, 2019);
-            furi_string_cat_printf(
-                result,
-                "\nTrip from: %02d.%02d.%04d %02d:%02d",
-                card_start_trip_minutes_s.day,
-                card_start_trip_minutes_s.month,
-                card_start_trip_minutes_s.year,
-                card_start_trip_minutes_s.hour,
-                card_start_trip_minutes_s.minute);
-        }
-        //start_m_trip_minutes
-        if(data_block.metro_ride_with) {
-            DateTime card_start_m_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_minutes + data_block.metro_ride_with,
-                &card_start_m_trip_minutes_s,
-                2019);
-            furi_string_cat_printf(
-                result,
-                "\n(M) from: %02d.%02d.%04d %02d:%02d",
-                card_start_m_trip_minutes_s.day,
-                card_start_m_trip_minutes_s.month,
-                card_start_m_trip_minutes_s.year,
-                card_start_m_trip_minutes_s.hour,
-                card_start_m_trip_minutes_s.minute);
-        }
-        if(data_block.minutes_pass) {
-            DateTime card_start_change_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.start_trip_minutes + data_block.minutes_pass,
-                &card_start_change_trip_minutes_s,
-                2019);
-            furi_string_cat_printf(
-                result,
-                "\nTrip edit: %02d.%02d.%04d %02d:%02d",
-                card_start_change_trip_minutes_s.day,
-                card_start_change_trip_minutes_s.month,
-                card_start_change_trip_minutes_s.year,
-                card_start_change_trip_minutes_s.hour,
-                card_start_change_trip_minutes_s.minute);
-        }
-        //transport
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        break;
-    }
-    case 0xE6:
-    case 0x1C6: {
-        parse_layout_E6(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //use_before_date
-        DateTime card_use_before_date_s = {0};
-        from_days_to_datetime(data_block.use_before_date, &card_use_before_date_s, 2019);
-        furi_string_cat_printf(
-            result,
-            "Use before: %02d.%02d.%04d\n",
-            card_use_before_date_s.day,
-            card_use_before_date_s.month,
-            card_use_before_date_s.year);
-        //remaining_trips
-        furi_string_cat_printf(result, "Trips left: %d\n", data_block.remaining_trips);
-        //valid_from_date
-        DateTime card_use_from_date_s = {0};
-        from_minutes_to_datetime(data_block.valid_from_date, &card_use_from_date_s, 2019);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_use_from_date_s.day,
-            card_use_from_date_s.month,
-            card_use_from_date_s.year);
-        //valid_to_date
-        DateTime card_use_to_date_s = {0};
-        from_minutes_to_datetime(
-            data_block.valid_from_date + data_block.valid_for_minutes - 1,
-            &card_use_to_date_s,
-            2019);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_use_to_date_s.day,
-            card_use_to_date_s.month,
-            card_use_to_date_s.year);
-        //start_trip_minutes
-        if(data_block.start_trip_neg_minutes) {
-            DateTime card_start_trip_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date + data_block.valid_for_minutes -
-                    data_block.start_trip_neg_minutes,
-                &card_start_trip_minutes_s,
-                2019); //-time
-            furi_string_cat_printf(
-                result,
-                "\nTrip from: %02d.%02d.%04d %02d:%02d",
-                card_start_trip_minutes_s.day,
-                card_start_trip_minutes_s.month,
-                card_start_trip_minutes_s.year,
-                card_start_trip_minutes_s.hour,
-                card_start_trip_minutes_s.minute);
-        }
-        //start_trip_m_minutes
-        if(data_block.metro_ride_with) {
-            DateTime card_start_trip_m_minutes_s = {0};
-            from_minutes_to_datetime(
-                data_block.valid_from_date + data_block.valid_for_minutes -
-                    data_block.start_trip_neg_minutes + data_block.metro_ride_with,
-                &card_start_trip_m_minutes_s,
-                2019);
-            furi_string_cat_printf(
-                result,
-                "\n(M) from: %02d.%02d.%04d %02d:%02d",
-                card_start_trip_m_minutes_s.day,
-                card_start_trip_m_minutes_s.month,
-                card_start_trip_m_minutes_s.year,
-                card_start_trip_m_minutes_s.hour,
-                card_start_trip_m_minutes_s.minute);
-        }
-        //transport
-        //validator
-        if(data_block.validator) {
-            furi_string_cat_printf(result, "\nValidator: %05d", data_block.validator);
-        }
-        break;
-    }
-    case 0x3CCB: {
-        parse_layout_FCB(&data_block, block);
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //valid_from_date
-        DateTime card_use_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_use_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_use_from_date_s.day,
-            card_use_from_date_s.month,
-            card_use_from_date_s.year);
-        //valid_to_date
-        DateTime card_use_to_date_s = {0};
-        from_days_to_datetime(data_block.valid_to_date, &card_use_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_use_to_date_s.day,
-            card_use_to_date_s.month,
-            card_use_to_date_s.year);
-        break;
-    }
-    case 0x3C0B: {
-        //number
-        furi_string_cat_printf(result, "Number: %010lu\n", data_block.number);
-        //valid_from_date
-        DateTime card_use_from_date_s = {0};
-        from_days_to_datetime(data_block.valid_from_date, &card_use_from_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid from: %02d.%02d.%04d\n",
-            card_use_from_date_s.day,
-            card_use_from_date_s.month,
-            card_use_from_date_s.year);
-        //valid_to_date
-        DateTime card_use_to_date_s = {0};
-        from_days_to_datetime(data_block.valid_to_date, &card_use_to_date_s, 1992);
-        furi_string_cat_printf(
-            result,
-            "Valid to: %02d.%02d.%04d",
-            card_use_to_date_s.day,
-            card_use_to_date_s.month,
-            card_use_to_date_s.year);
-        break;
-    }
-    default:
-        result = NULL;
-        return false;
+    uint16_t layout = BITS(52, 4);
+    if(layout == 0xE) {
+        layout = BITS(52, 9);
+    } else if(layout == 0xF) {
+        layout = BITS(52, 14);
     }
 
-    return true;
-}
+    uint32_t days = 0; // that it is valid for
+    uint32_t minutes = 0; // if it is not days
+    uint32_t minutes_left = 0; // of these, when the last trip started
+    uint8_t transfer = 0; // minutes after the start of the trip
+    uint8_t transfer_metro = 0;
 
-
-/* Helper: extract key overview fields (number, balance/trips) from a transport block.
- * Returns true if the block was recognized and fields were extracted. */
-static bool troika_extract_block_summary(
-    const MfClassicBlock* block,
-    uint32_t* out_number,
-    bool* has_balance,
-    uint32_t* out_balance,
-    bool* has_trips,
-    uint16_t* out_trips) {
-    BlockData data_block = {};
-    *has_balance = false;
-    *has_trips = false;
-
-    const uint16_t valid_departments[] = {0x106, 0x108, 0x10A, 0x10E, 0x110, 0x117};
-    uint16_t transport_department = bit_lib_get_bits_16(block->data, 0, 10);
-    bool department_valid = false;
-    for(uint8_t i = 0; i < 6; i++) {
-        if(transport_department == valid_departments[i]) {
-            department_valid = true;
-            break;
-        }
-    }
-    if(!department_valid) return false;
-
-    uint16_t layout_type = bit_lib_get_bits_16(block->data, 52, 4);
-    if(layout_type == 0xE) {
-        layout_type = bit_lib_get_bits_16(block->data, 52, 9);
-    } else if(layout_type == 0xF) {
-        layout_type = bit_lib_get_bits_16(block->data, 52, 14);
-    }
-
-    switch(layout_type) {
+    switch(layout) {
     case 0x02:
-        parse_layout_2(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.total_trips;
-        break;
     case 0x06:
-        parse_layout_6(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+        ticket->use_before = BITS(56, 16) * TROIKA_DAY;
+        ticket->trip = BITS(141, 16) * TROIKA_DAY + BITS(129, 12);
+        ticket->valid_from = BITS(157, 16) * TROIKA_DAY;
+        ticket->valid_to = BITS(173, 16) * TROIKA_DAY;
+        if(layout == 0x02) {
+            if(ticket->valid_from == 0 || ticket->valid_to == 0) return false;
+            ticket->trips = BITS(221, 16);
+        } else {
+            ticket->has_trips_left = true;
+            ticket->trips_left = BITS(197, 10);
+            ticket->trips = BITS(223, 16);
+            ticket->validator = BITS(193, 4) << 10 | BITS(213, 10);
+        }
         break;
     case 0x08:
-        parse_layout_8(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+        ticket->use_before = BITS(56, 16) * TROIKA_DAY;
+        ticket->has_trips_left = true;
+        ticket->trips_left = BITS(168, 8);
+        ticket->valid_from = BITS(128, 16) * TROIKA_DAY;
+        days = BITS(144, 8);
+        ticket->validator = BITS(177, 15);
         break;
     case 0x0A:
-        parse_layout_A(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+        ticket->since = TroikaSince2016;
+        ticket->has_trips_left = true;
+        ticket->trips_left = BITS(128, 8);
+        ticket->valid_from = BITS(64, 12) * TROIKA_DAY;
+        minutes = BITS(76, 19);
+        if(BITS(96, 19)) ticket->trip = ticket->valid_from + BITS(96, 19);
+        transfer = BITS(119, 7);
+        ticket->transport = troika_get_transport(BITS(126, 2), BITS(152, 8));
+        ticket->validator = BITS(136, 16);
         break;
     case 0x0C:
-        parse_layout_C(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
-        break;
     case 0x0D:
-        parse_layout_D(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+        ticket->use_before = BITS(layout == 0x0C ? 56 : 64, 16) * TROIKA_DAY;
+        ticket->has_trips_left = true;
+        ticket->trips_left = BITS(166, 10);
+        ticket->valid_from = BITS(128, 16) * TROIKA_DAY;
+        days = BITS(144, 8);
+        if(BITS(224, 16)) ticket->trip = BITS(224, 16) * TROIKA_DAY + BITS(240, 11);
+        if(layout == 0x0D) {
+            transfer = BITS(155, 5) * 5;
+            ticket->transport = troika_get_transport(BITS(160, 2), BITS(251, 2));
+        }
+        ticket->validator = BITS(176, 16);
         break;
-    case 0xE1:
     case 0x1C1:
-        parse_layout_E1(&data_block, block);
-        *out_number = data_block.number;
-        *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+        ticket->use_before = BITS(61, 16) * TROIKA_DAY;
+        ticket->has_balance = true;
+        ticket->balance = BITS(196, 19);
+        if(BITS(144, 16)) ticket->trip = BITS(144, 16) * TROIKA_DAY + BITS(160, 11);
+        ticket->transport = troika_get_transport(BITS(171, 2), BITS(173, 2));
+        ticket->validator = BITS(128, 16);
         break;
-    case 0xE2:
-    case 0x1C2:
-        parse_layout_E2(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+    case 0x1C2: {
+        static const char* const transports[] = {NULL, "Metro", "Monorail", "Ground"};
+        ticket->use_before = BITS(71, 16) * TROIKA_DAY;
+        ticket->has_trips_left = true;
+        ticket->trips_left = BITS(167, 10);
+        ticket->valid_from = BITS(97, 16) * TROIKA_DAY;
+        days = BITS(113, 9);
+        minutes = BITS(131, 20);
+        minutes_left = BITS(196, 20);
+        transfer = BITS(154, 8);
+        ticket->transport = transports[BITS(163, 2)];
+        ticket->validator = BITS(177, 16);
         break;
-    case 0xE3:
-    case 0x1C3:
-        parse_layout_E3(&data_block, block);
-        *out_number = data_block.number;
-        *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+    }
+    case 0x1C3: {
+        static const char* const fares[] = {NULL, "Single", "90 minutes", NULL};
+        ticket->since = TroikaSince2016;
+        if(BITS(61, 16)) { // this one is still since 1992
+            ticket->use_before =
+                BITS(61, 16) * TROIKA_DAY - (TroikaSince2016 - TroikaSince1992) / 60;
+        }
+        ticket->has_balance = true;
+        ticket->balance = BITS(188, 22);
+        ticket->trip = BITS(144, 23);
+        transfer = BITS(171, 7);
+        ticket->transport = troika_get_transport(BITS(178, 2), BITS(180, 8));
+        ticket->validator = BITS(128, 16);
+        ticket->fare = fares[BITS(210, 2)];
         break;
-    case 0xE4:
+    }
     case 0x1C4:
-        parse_layout_E4(&data_block, block);
-        *out_number = data_block.number;
-        *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+        ticket->since = TroikaSince2016;
+        ticket->use_before = BITS(71, 13) * TROIKA_DAY;
+        ticket->trips_left = BITS(169, 10);
+        ticket->has_trips_left = ticket->trips_left != 0; // some of these tickets have no limit
+        ticket->valid_from = BITS(94, 13) * TROIKA_DAY;
+        if(BITS(215, 1)) days = BITS(107, 9);
+        minutes = BITS(128, 20);
+        minutes_left = BITS(195, 20);
+        transfer = BITS(152, 7);
+        ticket->transport = troika_get_transport(BITS(159, 2), BITS(161, 8));
+        ticket->validator = BITS(179, 16);
         break;
-    case 0xE5:
     case 0x1C5:
-        parse_layout_E5(&data_block, block);
-        *out_number = data_block.number;
-        *has_balance = true;
-        *out_balance = data_block.remaining_funds;
+        ticket->since = TroikaSince2019;
+        ticket->use_before = BITS(61, 13) * TROIKA_DAY;
+        ticket->has_balance = true;
+        ticket->balance = BITS(167, 19);
+        ticket->trip = BITS(128, 23);
+        transfer_metro = BITS(151, 7);
+        transfer = BITS(158, 7);
+        ticket->validator = BITS(186, 16);
+        ticket->topup = BITS(84, 23);
+        ticket->topups = BITS(107, 10);
         break;
-    case 0xE6:
     case 0x1C6:
-        parse_layout_E6(&data_block, block);
-        *out_number = data_block.number;
-        *has_trips = true;
-        *out_trips = data_block.remaining_trips;
+        ticket->since = TroikaSince2019;
+        ticket->use_before = BITS(71, 13) * TROIKA_DAY;
+        ticket->has_trips_left = true;
+        ticket->trips_left = BITS(182, 7);
+        ticket->valid_from = BITS(94, 23);
+        minutes = BITS(128, 20);
+        minutes_left = BITS(148, 20);
+        transfer_metro = BITS(168, 7);
+        transfer = BITS(175, 7);
+        ticket->validator = BITS(189, 16);
         break;
     case 0x3CCB:
-        parse_layout_FCB(&data_block, block);
-        *out_number = data_block.number;
-        break;
     case 0x3C0B:
-        *out_number = data_block.number;
+        ticket->valid_from = BITS(66, 16) * TROIKA_DAY;
+        ticket->valid_to = BITS(82, 16) * TROIKA_DAY;
         break;
     default:
         return false;
     }
 
+    if(ticket->valid_from) {
+        if(days) {
+            ticket->valid_to = ticket->valid_from + days * TROIKA_DAY;
+        } else if(minutes) {
+            ticket->valid_to = ticket->valid_from + minutes - 1;
+        }
+        if(minutes_left) ticket->trip = ticket->valid_from + minutes - minutes_left;
+    }
+    if(ticket->trip) {
+        if(transfer_metro) ticket->trip_metro = ticket->trip + transfer_metro;
+        if(transfer) ticket->trip_switch = ticket->trip + transfer;
+    }
     return true;
+#undef BITS
 }
 
+static void troika_add_time(
+    View* view,
+    uint8_t page,
+    const char* label,
+    const TroikaTicket* ticket,
+    uint32_t minutes,
+    bool with_time) {
+    if(minutes == 0) return;
+    DateTime date;
+    datetime_timestamp_to_datetime(ticket->since + minutes * 60, &date);
+    card_add_date(view, page, label, &date, with_time);
+}
+
+// What the overview and the page of the ticket have in common
+static void troika_add_value(View* view, uint8_t page, const TroikaTicket* ticket) {
+    if(ticket->has_balance) {
+        char value[METROFLIP_CARD_VIEW_VALUE_LEN];
+        uint32_t kopeks = ticket->balance;
+        snprintf(value, sizeof(value), "%lu.%02lu rub", kopeks / 100, kopeks % 100);
+        metroflip_card_view_add_field(view, page, "Balance", value, true);
+    }
+    if(ticket->has_trips_left) card_add(view, page, "Trips Left", "%u", ticket->trips_left);
+}
+
+static void troika_add_ticket(View* view, uint8_t page, const TroikaTicket* ticket) {
+    card_add(view, page, "Number", "%010lu", ticket->number);
+    if(ticket->name) card_add(view, page, "Ticket", "%s", ticket->name);
+    troika_add_time(view, page, "Use Before", ticket, ticket->use_before, false);
+    troika_add_value(view, page, ticket);
+    troika_add_time(view, page, "Valid From", ticket, ticket->valid_from, false);
+    troika_add_time(view, page, "Valid To", ticket, ticket->valid_to, false);
+    if(ticket->trips) card_add(view, page, "Trips", "%u", ticket->trips);
+    troika_add_time(view, page, "Last Trip", ticket, ticket->trip, true);
+    troika_add_time(view, page, "Metro At", ticket, ticket->trip_metro, true);
+    troika_add_time(view, page, "Changed At", ticket, ticket->trip_switch, true);
+    if(ticket->transport) card_add(view, page, "Transport", "%s", ticket->transport);
+    if(ticket->validator) card_add(view, page, "Validator", "%05u", ticket->validator);
+    if(ticket->fare) card_add(view, page, "Fare", "%s", ticket->fare);
+    troika_add_time(view, page, "Last Top-Up", ticket, ticket->topup, true);
+    if(ticket->topups) card_add(view, page, "Top-Ups", "%u", ticket->topups);
+}
+
+// Populates the card view with the sections that have a ticket, the most important one first
+static bool troika_show_sections(Metroflip* app, const TroikaSection* sections, size_t count) {
+    View* view = metroflip_card_view_alloc(app);
+    metroflip_card_view_set_title(view, "Troika");
+    uint8_t overview = metroflip_card_view_add_page(view, "Overview");
+
+    bool found = false;
+    for(size_t i = 0; i < count; i++) {
+        TroikaTicket ticket;
+        if(!troika_read_ticket(sections[i].data, &ticket)) continue;
+        if(!found) {
+            card_add(view, overview, "Number", "%010lu", ticket.number);
+            troika_add_value(view, overview, &ticket);
+            found = true;
+        }
+        troika_add_ticket(
+            view, metroflip_card_view_add_page(view, sections[i].title), &ticket);
+    }
+    if(!found) return false;
+
+    if(app->data_loaded) {
+        metroflip_card_view_set_delete(view, true);
+    } else {
+        metroflip_card_view_set_save(view, true);
+    }
+    metroflip_card_view_show(app);
+    return true;
+}
 
 const MfClassicKeyPair troika_1k_keys[16] = {
     {.a = 0xa0a1a2a3a4a5, .b = 0xfbf225dc5d58},
@@ -1535,35 +414,17 @@ static bool troika_get_card_config(TroikaCardConfig* config, MfClassicType type)
     return success;
 }
 
-/* Add every "Label: value" line of parsed text as a card-view field; lines
- * without a separator become plain text fields. Balance lines are bolded. */
-static void troika_add_text_as_fields(View* view, uint8_t page, FuriString* text) {
-    const char* s = furi_string_get_cstr(text);
-    while(*s) {
-        const char* nl = strchr(s, '\n');
-        size_t len = nl ? (size_t)(nl - s) : strlen(s);
-        if(len > 0) {
-            char line[64];
-            if(len > sizeof(line) - 1) len = sizeof(line) - 1;
-            memcpy(line, s, len);
-            line[len] = '\0';
-            char* sep = strstr(line, ": ");
-            if(sep) {
-                *sep = '\0';
-                bool highlight = (strcmp(line, "Balance") == 0);
-                metroflip_card_view_add_field(view, page, line, sep + 2, highlight);
-            } else {
-                metroflip_card_view_add_field(view, page, "", line, false);
-            }
-        }
-        if(!nl) break;
-        s = nl + 1;
+static bool troika_display_card_view(Metroflip* app) {
+    if(app->protocol == NfcProtocolMfUltralight) {
+        // A paper ticket, its data starts with the first page after the ones for the lock bits
+        const MfUltralightData* data =
+            nfc_device_get_data(app->nfc_device, NfcProtocolMfUltralight);
+        const TroikaSection ticket = {"Ticket", data->page[4].data};
+        return troika_show_sections(app, &ticket, 1);
     }
-}
 
-/* Parse MIFARE Classic data and populate card view */
-static bool troika_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
     // Verify card type
+    const MfClassicData* data = nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
     TroikaCardConfig cfg = {};
     if(!troika_get_card_config(&cfg, data->type)) return false;
 
@@ -1574,111 +435,12 @@ static bool troika_display_card_view(const MfClassicData* data, Metroflip* app, 
         bit_lib_bytes_to_num_be(sec_tr->key_a.data, COUNT_OF(sec_tr->key_a.data));
     if(key != cfg.keys[cfg.data_sector].a) return false;
 
-    // Parse all three transport sections using existing parser
-    FuriString* metro_result = furi_string_alloc();
-    FuriString* ground_result = furi_string_alloc();
-    FuriString* tat_result = furi_string_alloc();
-
-    bool is_metro_data_present =
-        mosgortrans_parse_transport_block(&data->block[32], metro_result);
-    bool is_ground_data_present =
-        mosgortrans_parse_transport_block(&data->block[28], ground_result);
-    bool is_tat_data_present = mosgortrans_parse_transport_block(&data->block[16], tat_result);
-
-    bool has_any = (is_metro_data_present && !furi_string_empty(metro_result)) ||
-                   (is_ground_data_present && !furi_string_empty(ground_result)) ||
-                   (is_tat_data_present && !furi_string_empty(tat_result));
-
-    if(!has_any) {
-        furi_string_free(tat_result);
-        furi_string_free(ground_result);
-        furi_string_free(metro_result);
-        return false;
-    }
-
-    /* Extract summary data from the primary transport block for the Overview page */
-    uint32_t card_number = 0;
-    bool has_balance = false;
-    uint32_t balance = 0;
-    bool has_trips = false;
-    uint16_t trips = 0;
-    bool got_summary = false;
-
-    /* Try blocks in priority order: Metro (32), Ediny (28), TAT (16) */
-    if(is_metro_data_present) {
-        got_summary = troika_extract_block_summary(
-            &data->block[32], &card_number, &has_balance, &balance, &has_trips, &trips);
-    }
-    if(!got_summary && is_ground_data_present) {
-        got_summary = troika_extract_block_summary(
-            &data->block[28], &card_number, &has_balance, &balance, &has_trips, &trips);
-    }
-    if(!got_summary && is_tat_data_present) {
-        got_summary = troika_extract_block_summary(
-            &data->block[16], &card_number, &has_balance, &balance, &has_trips, &trips);
-    }
-
-    /* Allocate card view */
-    View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "Troika");
-
-    char val[METROFLIP_CARD_VIEW_VALUE_LEN];
-
-    /* Page: Overview */
-    uint8_t p = metroflip_card_view_add_page(view, "Overview");
-
-    if(got_summary && card_number != 0) {
-        snprintf(val, sizeof(val), "%010lu", card_number);
-        metroflip_card_view_add_field(view, p, "Number", val, false);
-    }
-
-    if(has_balance) {
-        /* Determine display format based on magnitude -- some layouts store
-         * balance in kopecks (/100), others in whole rubles */
-        if(balance >= 100) {
-            snprintf(val, sizeof(val), "%lu rub", balance / 100);
-        } else {
-            snprintf(val, sizeof(val), "%lu rub", balance);
-        }
-        metroflip_card_view_add_field(view, p, "Balance", val, true);
-    }
-
-    if(has_trips) {
-        snprintf(val, sizeof(val), "%u", trips);
-        metroflip_card_view_add_field(view, p, "Trips Left", val, true);
-    }
-
-    /* Section pages: one page per transport section, showing every line the
-     * mosgortrans parser produced (pages scroll, so nothing is dropped). */
-
-    if(is_metro_data_present && !furi_string_empty(metro_result)) {
-        p = metroflip_card_view_add_page(view, "Metro");
-        troika_add_text_as_fields(view, p, metro_result);
-    }
-
-    if(is_ground_data_present && !furi_string_empty(ground_result)) {
-        p = metroflip_card_view_add_page(view, "Ediny");
-        troika_add_text_as_fields(view, p, ground_result);
-    }
-
-    if(is_tat_data_present && !furi_string_empty(tat_result)) {
-        p = metroflip_card_view_add_page(view, "TAT");
-        troika_add_text_as_fields(view, p, tat_result);
-    }
-
-    furi_string_free(tat_result);
-    furi_string_free(ground_result);
-    furi_string_free(metro_result);
-
-    /* Button configuration */
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
-    return true;
+    const TroikaSection sections[] = {
+        {"Metro", data->block[32].data},
+        {"Ediny", data->block[28].data},
+        {"TAT", data->block[16].data},
+    };
+    return troika_show_sections(app, sections, COUNT_OF(sections));
 }
 
 bool checked = false;
@@ -1762,19 +524,11 @@ static void troika_on_enter(Metroflip* app) {
 
     app->sec_num = 0;
 
-    if(app->data_loaded) {
-        // The scene before this one has read the file
-        const MfClassicData* mfc_data =
-            nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-        if(!troika_display_card_view(mfc_data, app, true)) {
-            FURI_LOG_I(TAG, "Unknown card type");
-            Widget* widget = app->widget;
-            FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-            widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            furi_string_free(s);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
+    if(app->data_loaded || app->protocol == NfcProtocolMfUltralight) {
+        // The scene before this one has read the file, or the ticket
+        if(!troika_display_card_view(app)) {
+            view_dispatcher_send_custom_event(
+                app->view_dispatcher, MetroflipCustomEventWrongCard);
         }
     } else {
         Popup* popup = app->popup;
@@ -1797,15 +551,9 @@ static bool troika_on_event(Metroflip* app, SceneManagerEvent event) {
             /* Read finished on the worker thread; build the card view here on
                the main/GUI thread. */
             metroflip_app_blink_stop(app);
-            const MfClassicData* mfc_data =
-                nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-            if(!troika_display_card_view(mfc_data, app, false)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
+            if(!troika_display_card_view(app)) {
+                view_dispatcher_send_custom_event(
+                    app->view_dispatcher, MetroflipCustomEventWrongCard);
             }
             consumed = true;
         } else if(event.event == MetroflipCustomEventCardDetected) {

@@ -9,6 +9,7 @@
 #include "keys.h"
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
+#include "ultralight.h"
 #include <nfc/protocols/st25tb/st25tb.h>
 #include <nfc/nfc_device.h>
 
@@ -60,12 +61,20 @@ void metroflip_scene_load_on_enter(void* context) {
             }
 
             const char* protocol_name = furi_string_get_cstr(device_type);
+            for(app->protocol = 0; app->protocol < NfcProtocolNum; app->protocol++) {
+                if(strcmp(protocol_name, nfc_device_get_protocol_name(app->protocol)) == 0) break;
+            }
+            // Older files have the kind of chip there
+            if(strcmp(protocol_name, "Mifare Ultralight") == 0 ||
+               strcmp(protocol_name, "NTAG") == 0) {
+                app->protocol = NfcProtocolMfUltralight;
+            }
 
             if(!flipper_format_read_string(format, "Card Type", card_type_str)) {
                 // Try to detect card type dynamically
                 flipper_format_rewind(format);
 
-                if(strcmp(protocol_name, "Mifare Classic") == 0) {
+                if(app->protocol == NfcProtocolMfClassic) {
                     MfClassicData* mfc_data = mf_classic_alloc();
                     if(!mf_classic_load(mfc_data, format, 2)) {
                         mf_classic_free(mfc_data);
@@ -81,7 +90,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->card_type = card_type_get_plugin_name(card_type);
                     FURI_LOG_I(TAG, "Detected: %s", app->card_type);
 
-                } else if(strcmp(protocol_name, "Mifare DESFire") == 0) {
+                } else if(app->protocol == NfcProtocolMfDesfire) {
                     MfDesfireData* data = mf_desfire_alloc();
                     if(!mf_desfire_load(data, format, 2)) {
                         mf_desfire_free(data);
@@ -95,7 +104,7 @@ void metroflip_scene_load_on_enter(void* context) {
 
                     nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, data);
                     mf_desfire_free(data);
-                } else if(strcmp(protocol_name, "FeliCa") == 0) {
+                } else if(app->protocol == NfcProtocolFelica) {
                     do {
                         uint32_t data_format_version = 0;
                         bool read_success = flipper_format_read_uint32(
@@ -109,28 +118,25 @@ void metroflip_scene_load_on_enter(void* context) {
                         load_suica_data(app, format, false);
                         FURI_LOG_I(TAG, "Detected: FeliCa (API 87.0+)");
                     } while(false);
-                } else if(strcmp(protocol_name, "ST25TB") == 0) {
+                } else if(app->protocol == NfcProtocolSt25tb) {
                     St25tbData* st25tb_data = st25tb_alloc();
                     st25tb_load(st25tb_data, format, 4);
                     nfc_device_set_data(app->nfc_device, NfcProtocolSt25tb, st25tb_data);
                     st25tb_free(st25tb_data);
                     app->card_type = "intertic";
                     app->data_loaded = true;
-                } else if(
-                    strcmp(protocol_name, "Mifare Ultralight") == 0 ||
-                    strcmp(protocol_name, "NTAG") == 0 ||
-                    strcmp(protocol_name, "NTAG/Ultralight") == 0) {
+                } else if(app->protocol == NfcProtocolMfUltralight) {
                     MfUltralightData* ul_data = mf_ultralight_alloc();
                     if(mf_ultralight_load(ul_data, format, 2)) {
-                        // Route to the same plugin live Ultralight scans use.
-                        // (There is no "ventra" plugin - the old mapping made
-                        // every saved Ultralight file fail to load.)
-                        app->card_type = "trt";
+                        app->card_type = ultralight_type(ul_data);
                         app->data_loaded = true;
                         nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, ul_data);
                         FURI_LOG_I(TAG, "Loaded: Ultralight card");
                     }
                     mf_ultralight_free(ul_data);
+                } else if(app->protocol < NfcProtocolNum) {
+                    app->card_type = "Unknown Card";
+                    app->data_loaded = true;
                 }
             } else {
                 const char* card_str = furi_string_get_cstr(card_type_str);

@@ -16,6 +16,7 @@ typedef enum {
     CARD_TYPE_SANTO_DOMINGO,
     CARD_TYPE_UNKNOWN,
     CARD_TYPE_KEYS_NEEDED, // unknown too, but its data could not be read
+    CARD_TYPE_LOST, // moved away while the keys were tried
 } CardType;
 
 typedef struct {
