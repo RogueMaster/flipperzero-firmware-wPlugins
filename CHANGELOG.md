@@ -80,7 +80,8 @@ made-up cards: please report how they work.
 - MIFARE DESFire files with records are read. The firmware can not do it, so the top-ups of Clipper and the trips and
   payments of ORCA, HSL and Waltti would be missing
 - MIFARE Classic cards that were saved in the NFC app are read with the keys that it has found on them (#106, #108).
-  If some are missing, the app names the card and explains how to get them
+  If some are missing, the app names the card and explains how to get them. OK opens the NFC app, and when you leave it,
+  Metroflip comes back and scans
 - Cards with 2 KB (MIFARE Plus) are read completely if their keys are known
 - Calypso: the purse and the number of the card are found on every kind of chip, also on those that only open their
   applications by name
@@ -96,9 +97,9 @@ made-up cards: please report how they work.
 
 ## Memory
 
-- Calypso plugin: 30.7 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
+- Calypso plugin: 30.6 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 28.7 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 29.0 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 

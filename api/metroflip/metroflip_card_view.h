@@ -46,6 +46,7 @@ typedef struct {
     bool show_save;
     bool show_delete;
     bool is_delete_asked; // the next OK deletes the file
+    bool show_nfc_app;
 } MetroflipCardViewModel;
 
 // Forward declare - full definition is in metroflip_i.h
@@ -85,6 +86,9 @@ void metroflip_card_view_add_field(
 // Show/hide the OK=Save or OK=Delete button
 void metroflip_card_view_set_save(View* view, bool show);
 void metroflip_card_view_set_delete(View* view, bool show);
+
+// Show/hide the OK=NFC app button, for cards whose keys are missing
+void metroflip_card_view_set_nfc_app(View* view, bool show);
 
 // Switch the view dispatcher to display the card view
 void metroflip_card_view_show(Metroflip* app);

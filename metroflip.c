@@ -4,6 +4,7 @@
 #include "api/metroflip/metroflip_api.h"
 #include "api/metroflip/metroflip_api_interface.h"
 #include "metroflip_plugins.h"
+#include <loader/loader.h>
 
 static bool metroflip_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
@@ -218,8 +219,44 @@ void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time) 
     furi_string_free(s);
 }
 
+// This app starts much faster than that. If it took longer, others were started before it
+#define METROFLIP_MAX_START_TIME_MS 15000
+
+// Puts this app at the end of the loader's queue. The time is its argument
+static void metroflip_start_later(Loader* loader, uint32_t queue_time) {
+    FuriString* path = furi_string_alloc();
+    if(loader_get_application_launch_path(loader, path)) {
+        char args[20];
+        snprintf(args, sizeof(args), "scan %lu", queue_time);
+        loader_enqueue_launch(
+            loader, furi_string_get_cstr(path), args, LoaderDeferredLaunchFlagGui);
+    }
+    furi_string_free(path);
+}
+
+void metroflip_open_nfc_app(Metroflip* app) {
+    Loader* loader = furi_record_open(RECORD_LOADER);
+    loader_enqueue_launch(loader, "NFC", NULL, LoaderDeferredLaunchFlagGui);
+    metroflip_start_later(loader, 0);
+    furi_record_close(RECORD_LOADER);
+
+    view_dispatcher_stop(app->view_dispatcher);
+}
+
 extern int32_t metroflip(void* p) {
-    UNUSED(p);
+    /* The NFC app was opened from here and is closed now. If the user has started MFKey there,
+     * that and the NFC app are next in the queue, and it is their turn. So go to its end, until
+     * nothing else was started in between */
+    uint32_t queue_time = 0;
+    bool is_back = p && sscanf(p, "scan %lu", &queue_time) == 1;
+    uint32_t now = furi_get_tick();
+    if(is_back &&
+       (!queue_time || now - queue_time > furi_ms_to_ticks(METROFLIP_MAX_START_TIME_MS))) {
+        Loader* loader = furi_record_open(RECORD_LOADER);
+        metroflip_start_later(loader, now);
+        furi_record_close(RECORD_LOADER);
+        return 0;
+    }
 
     /*
     plugin_manager_load_single(PluginManager * manager, const char* path)
@@ -235,6 +272,7 @@ extern int32_t metroflip(void* p) {
     Metroflip* app = metroflip_alloc();
     scene_manager_set_scene_state(app->scene_manager, MetroflipSceneStart, MetroflipSceneAuto);
     scene_manager_next_scene(app->scene_manager, MetroflipSceneStart);
+    if(is_back) scene_manager_next_scene(app->scene_manager, MetroflipSceneAuto);
     view_dispatcher_run(app->view_dispatcher);
     // No scene is left after Back. But the app can also be closed from a computer during a scan
     scene_manager_stop(app->scene_manager);

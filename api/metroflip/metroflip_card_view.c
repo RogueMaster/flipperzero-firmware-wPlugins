@@ -190,6 +190,8 @@ footer:
         canvas_draw_str(canvas, 23, 63, "Delete it? OK=Yes");
     } else if(m->show_delete) {
         canvas_draw_str(canvas, 42, 63, "OK=Del");
+    } else if(m->show_nfc_app) {
+        canvas_draw_str(canvas, 38, 63, "OK=NFC app");
     }
 }
 
@@ -270,6 +272,7 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
             if(!app->card_view || event->type != InputTypeShort) break;
             bool do_save = false;
             bool do_delete = false;
+            bool do_open_nfc_app = false;
             with_view_model(
                 app->card_view,
                 MetroflipCardViewModel * m,
@@ -278,6 +281,9 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
                     // Ask before. OK may have been pressed twice in the list of files
                     do_delete = m->show_delete && m->is_delete_asked;
                     m->is_delete_asked = m->show_delete && !do_delete;
+                    // Only once, this app ends then
+                    do_open_nfc_app = m->show_nfc_app;
+                    m->show_nfc_app = false;
                 },
                 true);
             if(do_save) {
@@ -285,6 +291,9 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
                 return true;
             } else if(do_delete) {
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneDelete);
+                return true;
+            } else if(do_open_nfc_app) {
+                metroflip_open_nfc_app(app);
                 return true;
             }
             break;
@@ -482,6 +491,11 @@ void metroflip_card_view_set_save(View* view, bool show) {
 void metroflip_card_view_set_delete(View* view, bool show) {
     with_view_model(
         view, MetroflipCardViewModel * m, { m->show_delete = show; }, true);
+}
+
+void metroflip_card_view_set_nfc_app(View* view, bool show) {
+    with_view_model(
+        view, MetroflipCardViewModel * m, { m->show_nfc_app = show; }, true);
 }
 
 void metroflip_card_view_show(Metroflip* app) {

@@ -180,6 +180,10 @@ void classic_reader_finish(Metroflip* app);
 bool classic_reader_is_card_gone(Metroflip* app); // to be called on each tick
 void classic_reader_free(Metroflip* app);
 
+/* Ends this app and opens the NFC app, which can find the keys of a card. When the user leaves it,
+ * this one starts again and scans */
+void metroflip_open_nfc_app(Metroflip* app);
+
 /* Starts to read the files with records of the DESFire card in app->nfc_device with app->poller, or
  * returns false if none are missing. At the end there is a MetroflipCustomEventPollerSuccess, or a
  * MetroflipCustomEventCardLost */

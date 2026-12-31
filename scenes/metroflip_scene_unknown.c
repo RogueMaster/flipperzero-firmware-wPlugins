@@ -54,6 +54,7 @@ void metroflip_scene_unknown_on_enter(void* context) {
         metroflip_card_view_add_field(view, p1, "", "2. Find all keys and save it", false);
         metroflip_card_view_add_field(view, p1, "", "3. Scan it here again", false);
         metroflip_card_view_add_field(view, p1, "Guide", "flipper.wiki/mifareclassic", false);
+        metroflip_card_view_set_nfc_app(view, true);
     }
 
     uint8_t p2 = metroflip_card_view_add_page(view, "Report This Card");
