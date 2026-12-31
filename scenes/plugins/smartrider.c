@@ -42,8 +42,7 @@ static uint32_t smartrider_get_time(const uint8_t* tap) {
     return smartrider_get(tap, 3, 4);
 }
 
-static void
-    smartrider_add_time(View* view, uint8_t page, const char* label, const uint8_t* tap) {
+static void smartrider_add_time(View* view, uint8_t page, const char* label, const uint8_t* tap) {
     const uint32_t year_2000 = 3 * 365 * MINUTES_PER_DAY;
     card_add_minutes(view, page, label, year_2000 + smartrider_get_time(tap) / 60, true);
 }
@@ -97,8 +96,8 @@ static void smartrider_add_trip(
     smartrider_add_route(view, page, start ? start : end);
 
     // Both taps can cost something
-    uint32_t fare = (start ? smartrider_get(start, 13, 2) : 0) +
-                    (end ? smartrider_get(end, 13, 2) : 0);
+    uint32_t fare =
+        (start ? smartrider_get(start, 13, 2) : 0) + (end ? smartrider_get(end, 13, 2) : 0);
     if(fare) {
         card_add_money(view, page, "Fare", SMARTRIDER_CURRENCY, fare);
     } else if((start ? start : end)[7] & SMARTRIDER_TRANSFER) {
@@ -137,9 +136,8 @@ static bool smartrider_show(View* view, const NfcDeviceData* device_data) {
     bool has_settings = mf_classic_is_block_read(data, 4) && mf_classic_is_block_read(data, 5);
     if(has_settings) {
         uint8_t type = settings[24];
-        const char* name = type < COUNT_OF(smartrider_concessions) ?
-                               smartrider_concessions[type] :
-                               NULL;
+        const char* name = type < COUNT_OF(smartrider_concessions) ? smartrider_concessions[type] :
+                                                                     NULL;
         card_add(view, page, "Concession", name ? "%s" : "Unknown", name);
         uint32_t end = smartrider_get(settings, 18, 2);
         card_add_minutes(view, page, "Until", end * MINUTES_PER_DAY, false);
@@ -174,7 +172,8 @@ static bool smartrider_show(View* view, const NfcDeviceData* device_data) {
         uint32_t time = smartrider_get_time(tap);
         if(mf_classic_is_sector_trailer(block) || time == 0) continue;
         uint8_t i = count++;
-        for(; i > 0 && smartrider_get_time(taps[i - 1]) < time; i--) taps[i] = taps[i - 1];
+        for(; i > 0 && smartrider_get_time(taps[i - 1]) < time; i--)
+            taps[i] = taps[i - 1];
         taps[i] = tap;
     }
 

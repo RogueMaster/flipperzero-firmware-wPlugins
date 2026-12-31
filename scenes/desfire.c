@@ -27,8 +27,7 @@ static void desfire_cards_open(DesfireCards* cards) {
     cards->storage = furi_record_open(RECORD_STORAGE);
     cards->stream = buffered_file_stream_alloc(cards->storage);
     cards->name = furi_string_alloc();
-    buffered_file_stream_open(
-        cards->stream, DESFIRE_CARDS_PATH, FSAM_READ, FSOM_OPEN_EXISTING);
+    buffered_file_stream_open(cards->stream, DESFIRE_CARDS_PATH, FSAM_READ, FSOM_OPEN_EXISTING);
 }
 
 static void desfire_cards_close(DesfireCards* cards) {

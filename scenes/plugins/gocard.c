@@ -108,8 +108,23 @@ static NextfareSystem nextfare_get_system(const MfClassicData* data) {
     static const uint8_t go_card[] = {0x5A, 0x5B, 0x20, 0x21, 0x22, 0x23};
     static const uint8_t go_card_new[] = {0x20, 0x21, 0x22, 0x23, 0x01, 0x01};
     static const uint8_t usa[] = {0x01, 0x01, 0x01, 0x01, 0x01, 0x01};
-    static const uint8_t go_to[] = {0x3F, 0x33, 0x22, 0x11, 0xC0, 0xCC, 0xDD, 0xEE,
-                                    0x3F, 0x33, 0x22, 0x11, 0x01, 0xFE, 0x01, 0xFE};
+    static const uint8_t go_to[] = {
+        0x3F,
+        0x33,
+        0x22,
+        0x11,
+        0xC0,
+        0xCC,
+        0xDD,
+        0xEE,
+        0x3F,
+        0x33,
+        0x22,
+        0x11,
+        0x01,
+        0xFE,
+        0x01,
+        0xFE};
     const uint8_t* code = &data->block[1].data[9];
     const uint8_t* block2 = data->block[2].data;
 
@@ -219,8 +234,7 @@ static void nextfare_add_overview(View* view, const MfClassicData* data, Nextfar
 }
 
 // Reads the taps and puts together the two of each trip. Returns how many trips there are
-static size_t
-    nextfare_get_trips(const MfClassicData* data, bool pairs, NextfareTrip trips[]) {
+static size_t nextfare_get_trips(const MfClassicData* data, bool pairs, NextfareTrip trips[]) {
     size_t count = 0;
     for(uint8_t i = 0; i < NEXTFARE_TAPS_MAX; i++) {
         const uint8_t* tap = nextfare_block(data, 5 + i / 3, i % 3);
@@ -267,7 +281,8 @@ static size_t
 
         // The last one goes first. There are never more trips than taps already gone through
         size_t at = trip_count++;
-        for(; at > 0 && trips[at - 1].start < trip.start; at--) trips[at] = trips[at - 1];
+        for(; at > 0 && trips[at - 1].start < trip.start; at--)
+            trips[at] = trips[at - 1];
         trips[at] = trip;
     }
     return trip_count;
@@ -275,7 +290,8 @@ static size_t
 
 static void nextfare_add_trips(View* view, const MfClassicData* data, NextfareSystem system) {
     NextfareTrip trips[NEXTFARE_TAPS_MAX];
-    size_t count = nextfare_get_trips(data, system != NextfareTap && system != NextfareGoTo, trips);
+    size_t count =
+        nextfare_get_trips(data, system != NextfareTap && system != NextfareGoTo, trips);
 
     for(size_t i = 0; i < count; i++) {
         const NextfareTrip* trip = &trips[i];
@@ -325,7 +341,8 @@ static void nextfare_add_topups(View* view, const MfClassicData* data, NextfareS
 
         // The last one goes first
         size_t at = count++;
-        for(; at > 0 && topups[at - 1].time < topup.time; at--) topups[at] = topups[at - 1];
+        for(; at > 0 && topups[at - 1].time < topup.time; at--)
+            topups[at] = topups[at - 1];
         topups[at] = topup;
     }
 

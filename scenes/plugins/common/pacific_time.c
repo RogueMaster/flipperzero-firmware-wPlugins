@@ -12,7 +12,8 @@ void pacific_time(uint32_t timestamp, DateTime* date) {
     bool march = date->month == 3;
     bool summer = !march && date->month != 11;
     if(!summer) {
-        int last_sunday = date->day - date->weekday % 7; // of this month, 0 or less before the first
+        int last_sunday =
+            date->day - date->weekday % 7; // of this month, 0 or less before the first
         int change = march ? 8 : 1;
         bool today = date->weekday == 7 && date->day < change + 7;
         bool changed = last_sunday >= change && !(today && date->hour < (march ? 2 : 1));

@@ -39,7 +39,8 @@ static bool ovc_is_read(const MfClassicData* data, uint8_t sector) {
 }
 
 // An empty file if one of the blocks could not be read
-static CardFile ovc_get_blocks(const MfClassicData* data, uint8_t sector, uint8_t block, size_t size) {
+static CardFile
+    ovc_get_blocks(const MfClassicData* data, uint8_t sector, uint8_t block, size_t size) {
     block += mf_classic_get_first_block_num_of_sector(sector);
     for(size_t i = 0; i * MF_CLASSIC_BLOCK_SIZE < size; i++) {
         if(!mf_classic_is_block_read(data, block + i)) return (CardFile){NULL, 0};
@@ -76,15 +77,15 @@ static bool ovc_read_record(CardFile file, OvcRecord* record) {
         Vehicle = 14,
         Price = 23,
     };
-    static const uint8_t lengths[OVC_FIELDS_MAX] = {8, 24, 7, 8, 16, 8, 24, 8, 16, 8,  24, 8, 8, 8,
-                                                    16, 8, 5, 8, 8,  8, 16, 8, 8,  16, 13, 10, 8, 0};
+    static const uint8_t lengths[OVC_FIELDS_MAX] = {8,  24, 7, 8,  16, 8,  24, 8, 16, 8,
+                                                    24, 8,  8, 8,  16, 8,  5,  8, 8,  8,
+                                                    16, 8,  8, 16, 13, 10, 8,  0};
     // The fields that no card had so far. With one of these the rest can not be trusted
     const uint32_t unknown_fields = 0x6EBAA9;
 
     uint32_t fields[OVC_FIELDS_MAX];
     size_t position = 0;
-    uint32_t bits =
-        ovc_read_fields(file, &position, 14 + 11, lengths, OVC_FIELDS_MAX, fields);
+    uint32_t bits = ovc_read_fields(file, &position, 14 + 11, lengths, OVC_FIELDS_MAX, fields);
     if(bits == 0 || bits & unknown_fields) return false;
 
     record->time = card_file_get_minutes(file, OVC_FIELDS_MAX);
@@ -118,7 +119,8 @@ static void ovc_sort_records(OvcRecord* records, size_t count) {
         size_t place = i;
         for(; place > 0; place--) {
             const OvcRecord* other = &records[place - 1];
-            if(other->time > record.time || (other->time == record.time && other->id > record.id)) {
+            if(other->time > record.time ||
+               (other->time == record.time && other->id > record.id)) {
                 break;
             }
             records[place] = *other;
@@ -134,9 +136,8 @@ static bool ovc_is_same_trip(const OvcRecord* in, const OvcRecord* out) {
     uint32_t first_day = in->time / MINUTES_PER_DAY;
     uint32_t last_day = out->time / MINUTES_PER_DAY;
     // The day of the trains ends at 4 in the morning
-    return first_day == last_day ||
-           (first_day + 1 == last_day &&
-            (in->company != 4 || out->time % MINUTES_PER_DAY < 4 * 60));
+    return first_day == last_day || (first_day + 1 == last_day &&
+                                     (in->company != 4 || out->time % MINUTES_PER_DAY < 4 * 60));
 }
 
 static const char* ovc_get_company_name(uint16_t company) {
@@ -219,7 +220,8 @@ static void ovc_show_records(View* view, const MfClassicData* data) {
         } else if(record->type == OvcTypeCheckOut) {
             // The check-in is the one before. Something may have been bought in between
             size_t start = i + 1;
-            while(start < count && records[start].type == OvcTypeSale) start++;
+            while(start < count && records[start].type == OvcTypeSale)
+                start++;
             bool has_start = start < count && ovc_is_same_trip(&records[start], record);
             ovc_show_trip(view, has_start ? &records[start] : NULL, record, ++trips);
             if(has_start) records[start].type = OvcTypeShown;

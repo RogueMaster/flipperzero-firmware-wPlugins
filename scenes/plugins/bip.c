@@ -70,12 +70,8 @@ static void bip_add_time(View* view, uint8_t page, const char* label, const uint
 }
 
 // In pesos, which have no cents
-static void bip_add_amount(
-    View* view,
-    uint8_t page,
-    const char* label,
-    const char* sign,
-    uint32_t amount) {
+static void
+    bip_add_amount(View* view, uint8_t page, const char* label, const char* sign, uint32_t amount) {
     char value[METROFLIP_CARD_VIEW_VALUE_LEN];
     snprintf(value, sizeof(value), "%s$%lu", sign, amount);
     metroflip_card_view_add_field(view, page, label, value, true);

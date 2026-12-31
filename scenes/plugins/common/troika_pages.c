@@ -59,7 +59,8 @@ static const char* troika_get_transport(uint8_t kind, uint8_t vehicles) {
     static const char* const names[] = {NULL, "Metro", "Monorail", "MCC"};
     switch(kind) {
     case 1:
-        while(vehicles && !(vehicles & 3)) vehicles >>= 2;
+        while(vehicles && !(vehicles & 3))
+            vehicles >>= 2;
         return names[vehicles & 3];
     case 2:
         return "Ground";
@@ -75,7 +76,8 @@ static bool troika_read_ticket(const uint8_t* data, TroikaTicket* ticket) {
 #define BITS(position, length) bit_lib_get_bits_32(data, position, length)
     static const uint16_t departments[] = {0x106, 0x108, 0x10A, 0x10E, 0x110, 0x117};
     bool known = false;
-    for(size_t i = 0; i < COUNT_OF(departments); i++) known |= BITS(0, 10) == departments[i];
+    for(size_t i = 0; i < COUNT_OF(departments); i++)
+        known |= BITS(0, 10) == departments[i];
     if(!known) return false;
 
     memset(ticket, 0, sizeof(TroikaTicket));
@@ -301,8 +303,7 @@ bool troika_add_pages(View* view, const TroikaSection* sections, size_t count, b
             troika_add_value(view, first_page, &ticket);
         }
         found = true;
-        troika_add_ticket(
-            view, metroflip_card_view_add_page(view, sections[i].title), &ticket);
+        troika_add_ticket(view, metroflip_card_view_add_page(view, sections[i].title), &ticket);
     }
     return found;
 }

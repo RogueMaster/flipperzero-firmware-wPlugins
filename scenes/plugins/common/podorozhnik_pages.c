@@ -26,8 +26,7 @@ static uint32_t podorozhnik_get(const uint8_t* data, uint8_t position, uint8_t s
 }
 
 // The times are in minutes since 2010
-static void
-    podorozhnik_add_time(View* view, uint8_t page, const char* label, uint32_t minutes) {
+static void podorozhnik_add_time(View* view, uint8_t page, const char* label, uint32_t minutes) {
     const uint32_t year_2010 = (13 * 365 + 3) * MINUTES_PER_DAY;
     if(minutes) card_add_minutes(view, page, label, year_2010 + minutes, true);
 }
