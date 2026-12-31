@@ -90,10 +90,10 @@ const char* get_navigo_tariff(int tariff) {
 }
 
 const char* get_zones(int zones) {
-    // The first of the 5 bits is for zone 1
+    // The last bit is for zone 1
     uint8_t first = 0, last = 0;
-    for(uint8_t zone = 1; zone <= 5; zone++) {
-        if(zones & (1 << (5 - zone))) {
+    for(uint8_t zone = 1; zone <= 8; zone++) {
+        if(zones & (1 << (zone - 1))) {
             if(!first) first = zone;
             last = zone;
         }
@@ -199,6 +199,12 @@ static void parse_navigo_event_common(const CalypsoRecord* record, NavigoCardEve
 
     event->route_number_available =
         calypso_get(record, CalypsoKeyEventRouteNumber, &event->route_number);
+    event->location_gate_available =
+        calypso_get(record, CalypsoKeyEventLocationGate, &event->location_gate);
+    event->device_available = calypso_get(record, CalypsoKeyEventDevice, &event->device);
+    event->mission_available = calypso_get(record, CalypsoKeyEventJourneyRun, &event->mission);
+    event->vehicle_id_available =
+        calypso_get(record, CalypsoKeyEventVehicleId, &event->vehicle_id);
 
     calypso_get_date_time(
         record, CalypsoKeyEventDateStamp, CalypsoKeyEventTimeStamp, &event->date);
@@ -208,12 +214,6 @@ void parse_navigo_event(const uint8_t* data, NavigoCardEvent* event) {
     const CalypsoRecord record = {intercode_event_structure, data};
 
     parse_navigo_event_common(&record, event);
-    event->location_gate_available =
-        calypso_get(&record, CalypsoKeyEventLocationGate, &event->location_gate);
-    event->device_available = calypso_get(&record, CalypsoKeyEventDevice, &event->device);
-    event->mission_available = calypso_get(&record, CalypsoKeyEventJourneyRun, &event->mission);
-    event->vehicle_id_available =
-        calypso_get(&record, CalypsoKeyEventVehicleId, &event->vehicle_id);
     calypso_get(&record, CalypsoKeyEventContractPointer, &event->used_contract);
 }
 
@@ -276,18 +276,8 @@ static void show_navigo_event_place(const NavigoCardEvent* event, FuriString* pa
     furi_string_cat(parsed_data, "\n");
 }
 
-void show_navigo_event_info(
-    const NavigoCardEvent* event,
-    const NavigoCardContract* contracts,
-    FuriString* parsed_data) {
-    if(event->used_contract == 0) {
-        furi_string_cat(parsed_data, "No event data\n");
-        return;
-    }
-
-    show_navigo_event_kind(event, parsed_data);
-    show_navigo_event_place(event, parsed_data);
-
+/* The gate, the machine and the vehicle */
+static void show_navigo_event_devices(const NavigoCardEvent* event, FuriString* parsed_data) {
     if(event->location_gate_available) {
         furi_string_cat_printf(parsed_data, "Gate: %d\n", event->location_gate);
     }
@@ -314,6 +304,20 @@ void show_navigo_event_info(
     if(event->vehicle_id_available) {
         furi_string_cat_printf(parsed_data, "Vehicle: %d\n", event->vehicle_id);
     }
+}
+
+void show_navigo_event_info(
+    const NavigoCardEvent* event,
+    const NavigoCardContract* contracts,
+    FuriString* parsed_data) {
+    if(event->used_contract == 0) {
+        furi_string_cat(parsed_data, "No event data\n");
+        return;
+    }
+
+    show_navigo_event_kind(event, parsed_data);
+    show_navigo_event_place(event, parsed_data);
+    show_navigo_event_devices(event, parsed_data);
 
     // The card may point to a contract it has no room for
     int contract = event->used_contract;
@@ -332,6 +336,7 @@ void show_navigo_special_event_info(const NavigoCardEvent* event, FuriString* pa
     furi_string_cat_printf(
         parsed_data, "Result: %s\n", get_intercode_string_event_result(event->result));
     show_navigo_event_place(event, parsed_data);
+    show_navigo_event_devices(event, parsed_data);
     calypso_cat_date(parsed_data, NULL, &event->date, true);
 }
 
