@@ -129,8 +129,10 @@ static bool bip_show(View* view, const NfcDeviceData* device_data) {
     if(bit_lib_bytes_to_num_be(trailer->key_a.data, 6) != BIP_KEY) return false;
 
     uint8_t page = metroflip_card_view_add_page(view, "Overview");
-    uint32_t number = bit_lib_bytes_to_num_le(data->block[BIP_NUMBER_BLOCK].data + 4, 4);
-    card_add(view, page, "Card Number", "%lu", number);
+    if(mf_classic_is_block_read(data, BIP_NUMBER_BLOCK)) {
+        uint32_t number = bit_lib_bytes_to_num_le(data->block[BIP_NUMBER_BLOCK].data + 4, 4);
+        card_add(view, page, "Card Number", "%lu", number);
+    }
     if(mf_classic_is_block_read(data, BIP_BALANCE_BLOCK)) {
         const uint8_t* balance = data->block[BIP_BALANCE_BLOCK].data;
         const char* sign = balance[3] & 0x7F ? "-" : "";

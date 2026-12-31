@@ -101,7 +101,8 @@ bool podorozhnik_add_pages(View* view, const MfClassicData* data) {
     int32_t balance = podorozhnik_get(data->block[PODOROZHNIK_BALANCE_BLOCK].data, 0, 4);
     card_add_money(view, page, "Balance", PODOROZHNIK_CURRENCY, balance);
 
-    if(mf_classic_is_block_read(data, PODOROZHNIK_COUNTERS_BLOCK)) {
+    if(mf_classic_is_block_read(data, PODOROZHNIK_COUNTERS_BLOCK) &&
+       mf_classic_is_block_read(data, PODOROZHNIK_COUNTERS_BLOCK + 1)) {
         const uint8_t* trip = data->block[PODOROZHNIK_TRIP_BLOCK].data;
         // Sometimes only one of the two is written
         const uint8_t* counters = data->block[PODOROZHNIK_COUNTERS_BLOCK].data;

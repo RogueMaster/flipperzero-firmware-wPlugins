@@ -38,8 +38,12 @@ static bool ovc_is_read(const MfClassicData* data, uint8_t sector) {
     return mf_classic_is_block_read(data, mf_classic_get_first_block_num_of_sector(sector));
 }
 
+// An empty file if one of the blocks could not be read
 static CardFile ovc_get_blocks(const MfClassicData* data, uint8_t sector, uint8_t block, size_t size) {
     block += mf_classic_get_first_block_num_of_sector(sector);
+    for(size_t i = 0; i * MF_CLASSIC_BLOCK_SIZE < size; i++) {
+        if(!mf_classic_is_block_read(data, block + i)) return (CardFile){NULL, 0};
+    }
     return (CardFile){data->block[block].data, size};
 }
 
@@ -200,9 +204,7 @@ static void ovc_show_records(View* view, const MfClassicData* data) {
     OvcRecord* records = malloc(OVC_RECORDS * sizeof(OvcRecord));
     size_t count = 0;
     for(size_t i = 0; i < OVC_RECORDS; i++) {
-        uint8_t sector = 35 + i / 7;
-        if(!ovc_is_read(data, sector)) continue;
-        CardFile file = ovc_get_blocks(data, sector, i % 7 * 2, OVC_RECORD_SIZE);
+        CardFile file = ovc_get_blocks(data, 35 + i / 7, i % 7 * 2, OVC_RECORD_SIZE);
         OvcRecord* record = &records[count];
         if(ovc_read_record(file, record) && !ovc_is_known(records, count, record)) count++;
     }
@@ -331,12 +333,13 @@ static CardFile
 /* The counter of the purses is right even if the index of the card, which tells the same, is
  * damaged */
 static void ovc_add_balance(View* view, uint8_t page, const MfClassicData* data) {
-    if(!ovc_is_read(data, 39)) {
+    CardFile first = ovc_get_blocks(data, 39, 9, 16);
+    CardFile second = ovc_get_blocks(data, 39, 10, 16);
+    if(!first.size || !second.size) {
         card_add(view, page, "Balance", "Keys needed");
         return;
     }
-    CardFile purse = ovc_get_newer(
-        ovc_get_blocks(data, 39, 9, 16), ovc_get_blocks(data, 39, 10, 16), 56, 12);
+    CardFile purse = ovc_get_newer(first, second, 56, 12);
 
     // The amount is the difference to -327.68
     int32_t cents = card_file_get_bits(purse, 77, 16);
@@ -345,11 +348,11 @@ static void ovc_add_balance(View* view, uint8_t page, const MfClassicData* data)
 }
 
 static void ovc_show_settings(View* view, const MfClassicData* data) {
-    if(!ovc_is_read(data, 39)) return;
-    CardFile index = ovc_get_newer(
-        ovc_get_blocks(data, 39, 11, 32), ovc_get_blocks(data, 39, 13, 32), 10, 16);
+    CardFile first = ovc_get_blocks(data, 39, 11, 32);
+    CardFile second = ovc_get_blocks(data, 39, 13, 32);
+    if(!first.size || !second.size) return;
+    CardFile index = ovc_get_newer(first, second, 10, 16);
     uint8_t sector = card_file_get_bits(index, 26, 1) ? 23 : 22;
-    if(!ovc_is_read(data, sector)) return;
     CardFile file = ovc_get_blocks(data, sector, 0, 3 * 16);
     size_t position = 48 + 5 + 14 + 43;
     uint8_t bits = card_file_get_bits(file, position, 2);
@@ -370,8 +373,11 @@ static bool ovc_show(View* view, const NfcDeviceData* device_data) {
 
     uint8_t p = metroflip_card_view_add_page(view, "Overview");
     ovc_add_balance(view, p, data);
-    bool is_personal = card_file_get_bits(ovc_get_blocks(data, 0, 2, 16), 20, 4) == 2;
-    card_add(view, p, "Type", is_personal ? "Personal" : "Anonymous");
+    CardFile holder = ovc_get_blocks(data, 0, 2, 16);
+    if(holder.size) {
+        bool is_personal = card_file_get_bits(holder, 20, 4) == 2;
+        card_add(view, p, "Type", is_personal ? "Personal" : "Anonymous");
+    }
     uint32_t expiry = card_file_get_bits(ovc_get_blocks(data, 0, 1, 16), 88, 20);
     card_add_minutes(view, p, "Valid Until", expiry * MINUTES_PER_DAY, false);
 
@@ -383,9 +389,7 @@ static bool ovc_show(View* view, const NfcDeviceData* device_data) {
 
     ovc_show_records(view, data);
     for(size_t i = 0; i < OVC_PRODUCTS; i++) {
-        uint8_t sector = 32 + i / 5;
-        if(!ovc_is_read(data, sector)) continue;
-        ovc_show_product(view, ovc_get_blocks(data, sector, i % 5 * 3, OVC_PRODUCT_SIZE));
+        ovc_show_product(view, ovc_get_blocks(data, 32 + i / 5, i % 5 * 3, OVC_PRODUCT_SIZE));
     }
     ovc_show_settings(view, data);
     return true;

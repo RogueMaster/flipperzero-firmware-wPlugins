@@ -761,6 +761,11 @@ static Transaction
 // ******************* SECTOR PARSING ***********************
 // **********************************************************
 
+static bool is_read(const MfClassicData* data, uint8_t sector, uint8_t block) {
+    return mf_classic_is_block_read(
+        data, mf_classic_get_first_block_num_of_sector(sector) + block);
+}
+
 static uint32_t mfg_sector_parse(const MfClassicData* data) {
     // Manufacturer data (Sector 0)
     //
@@ -1017,49 +1022,62 @@ static bool charliecard_show(View* view, const NfcDeviceData* device_data) {
     snprintf(val, sizeof(val), "5-%lu", card_number);
     metroflip_card_view_add_field(view, p, "Serial", val, false);
 
-    const Money balance = balance_sector.balance;
-    const bool is_negative = balance_sector.is_negative && (balance.dollars || balance.cents);
-    snprintf(
-        val,
-        sizeof(val),
-        "%s$%u.%02u",
-        is_negative ? "-" : "",
-        balance.dollars,
-        balance.cents);
-    metroflip_card_view_add_field(view, p, "Balance", val, true);
+    // Without the counters, nothing tells which of the two balances is the right one
+    const uint8_t sector = counter_sector.active_balance_sector;
+    const bool has_balance = is_read(data, 1, 1) && is_read(data, 1, 2) &&
+                             is_read(data, sector, 0) && is_read(data, sector, 1);
+    if(has_balance) {
+        const Money balance = balance_sector.balance;
+        const bool is_negative = balance_sector.is_negative && (balance.dollars || balance.cents);
+        snprintf(
+            val,
+            sizeof(val),
+            "%s$%u.%02u",
+            is_negative ? "-" : "",
+            balance.dollars,
+            balance.cents);
+        metroflip_card_view_add_field(view, p, "Balance", val, true);
 
-    charlie_type_to_str(balance_sector.type, val, sizeof(val));
-    metroflip_card_view_add_field(view, p, "Type", val, false);
+        charlie_type_to_str(balance_sector.type, val, sizeof(val));
+        metroflip_card_view_add_field(view, p, "Type", val, false);
 
-    snprintf(val, sizeof(val), "%u", counter_sector.n_uses);
-    metroflip_card_view_add_field(view, p, "Trip Count", val, false);
-
-    /* Page: Card Details */
-    p = metroflip_card_view_add_page(view, "Card Details");
+        snprintf(val, sizeof(val), "%u", counter_sector.n_uses);
+        metroflip_card_view_add_field(view, p, "Trip Count", val, false);
+    } else {
+        metroflip_card_view_add_field(view, p, "Balance", "Keys needed", true);
+    }
 
     // Some cards have a second number (Sector 8, from Metrodroid)
     const uint32_t second_number = pos_to_num(data, 8, 0, 0, 4);
-    if(second_number != 0 && second_number != 0xFFFFFFFF) {
+    const bool has_second_number = second_number != 0 && second_number != 0xFFFFFFFF;
+
+    /* Page: Card Details */
+    if(has_balance || has_second_number) p = metroflip_card_view_add_page(view, "Card Details");
+
+    if(has_second_number) {
         snprintf(val, sizeof(val), "A%010lu", second_number);
         metroflip_card_view_add_field(view, p, "2nd Number", val, false);
     }
 
-    charlie_format_datetime(&balance_sector.issued, val, sizeof(val));
-    metroflip_card_view_add_field(view, p, "Issued", val, false);
+    if(has_balance) {
+        charlie_format_datetime(&balance_sector.issued, val, sizeof(val));
+        metroflip_card_view_add_field(view, p, "Issued", val, false);
+    }
 
-    if(!dt_eq(balance_sector.end_validity, CHARLIE_EPOCH) &&
+    if(has_balance && !dt_eq(balance_sector.end_validity, CHARLIE_EPOCH) &&
        dt_ge(balance_sector.end_validity, balance_sector.issued)) {
         charlie_format_datetime(&balance_sector.end_validity, val, sizeof(val));
         metroflip_card_view_add_field(view, p, "Expiry", val, false);
     }
 
     /* Transaction history pages (one transaction per page) */
+    int number = 0;
     for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
-        // The rest of the history was never used
-        if(dt_eq(transactions[i].date, CHARLIE_EPOCH)) break;
+        // Never used, or not read
+        if(dt_eq(transactions[i].date, CHARLIE_EPOCH)) continue;
 
         char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
-        snprintf(hdr, sizeof(hdr), "Transaction %d", i + 1);
+        snprintf(hdr, sizeof(hdr), "Transaction %d", ++number);
 
         p = metroflip_card_view_add_page(view, hdr);
 

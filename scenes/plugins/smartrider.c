@@ -143,10 +143,12 @@ static bool smartrider_show(View* view, const NfcDeviceData* device_data) {
         card_add_minutes(view, page, "Until", end * MINUTES_PER_DAY, false);
     }
 
-    char serial[11];
-    uid_to_string(data->block[1].data + 6, 5, serial, sizeof(serial));
-    bool is_short = strncmp(serial, "00", 2) == 0;
-    card_add(view, page, "Serial", "%s%s", is_short ? "SR0" : "", serial + (is_short ? 2 : 0));
+    if(mf_classic_is_block_read(data, 1)) {
+        char serial[11];
+        uid_to_string(data->block[1].data + 6, 5, serial, sizeof(serial));
+        bool is_short = strncmp(serial, "00", 2) == 0;
+        card_add(view, page, "Serial", "%s%s", is_short ? "SR0" : "", serial + (is_short ? 2 : 0));
+    }
 
     if(has_settings) {
         page = metroflip_card_view_add_page(view, "Details");

@@ -173,6 +173,10 @@ static void nextfare_add_overview(View* view, const MfClassicData* data, Nextfar
     }
     if(balance && other && balance[13] >= 240 && other[13] <= 10) balance = other;
 
+    if(!mf_classic_is_block_read(data, 4) || !mf_classic_is_block_read(data, 5)) {
+        balance = NULL; // the other one could be older
+    }
+
     if(balance) {
         int32_t cents = nextfare_u16(&balance[2]) & 0x7FFF;
         if((balance[3] & 0x80) || (balance[1] & 0x80)) cents = -cents;

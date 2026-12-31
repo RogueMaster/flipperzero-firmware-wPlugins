@@ -283,13 +283,19 @@ static void troika_add_ticket(View* view, uint8_t page, const TroikaTicket* tick
     if(ticket->topups) card_add(view, page, "Top-Ups", "%u", ticket->topups);
 }
 
+const uint8_t* troika_get_section(const MfClassicData* data, uint8_t block) {
+    bool is_read = mf_classic_is_block_read(data, block) &&
+                   mf_classic_is_block_read(data, block + 1);
+    return is_read ? data->block[block].data : NULL;
+}
+
 bool troika_add_pages(View* view, const TroikaSection* sections, size_t count, bool overview) {
     uint8_t first_page = overview ? metroflip_card_view_add_page(view, "Overview") : 0;
 
     bool found = false;
     for(size_t i = 0; i < count; i++) {
         TroikaTicket ticket;
-        if(!troika_read_ticket(sections[i].data, &ticket)) continue;
+        if(!sections[i].data || !troika_read_ticket(sections[i].data, &ticket)) continue;
         if(!found && overview) {
             card_add(view, first_page, "Number", "%010lu", ticket.number);
             troika_add_value(view, first_page, &ticket);

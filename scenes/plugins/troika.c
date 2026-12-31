@@ -7,9 +7,9 @@
 static bool troika_show(View* view, const NfcDeviceData* device_data) {
     const MfClassicData* data = device_data;
     const TroikaSection sections[] = {
-        {"Metro", data->block[32].data},
-        {"Ediny", data->block[28].data},
-        {"TAT", data->block[16].data},
+        {"Metro", troika_get_section(data, 32)},
+        {"Ediny", troika_get_section(data, 28)},
+        {"TAT", troika_get_section(data, 16)},
     };
     return troika_add_pages(view, sections, COUNT_OF(sections), true);
 }
