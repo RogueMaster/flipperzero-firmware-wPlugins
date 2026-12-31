@@ -21,8 +21,8 @@ made-up cards: please report how they work.
 - FeliCa: Kartu Multi Trip (#96) and MRT Jakarta
 - Cards with a processor: China T-Union* with the names of 5,500 metro stations, City Union and Shenzhen Tong with
   those of Shanghai, Shenzhen, Hangzhou, Shaoxing and Jiaxing, Beijing, Wuhan, Suzhou, Chengdu, Lingnan Pass, Macau
-  Pass, EZ-Link* and NETS FlashPay*, Cashbee*, Rail+, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of
-  Astana's Transcard* (#107)
+  Pass, EZ-Link* and NETS FlashPay*, Cashbee (only its trips and payments*), Rail+, NAMANE, MOIBA, K-Cash,
+  Snapper, U-Money, and the number of Astana's Transcard* (#107)
 - Paper tickets: Compass (#84)*, Ventra*, HSL*, Moscow*, Clipper, Venice and Pisa. The one of Atlanta is
   recognised, but its data is not understood (#100)
 

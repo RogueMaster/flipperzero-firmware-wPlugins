@@ -104,7 +104,7 @@ How these cards store their data is known from other open source projects, mostl
 
 | **Card / Agency** | **City / Country** | **Card Type** | **Shows** | |
 |---|---|---|---|---|
-| **Cashbee** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations, top-ups | ✅ |
+| **Cashbee** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations, top-ups | ✅ trips and payments only |
 | **EZ-Link, NETS FlashPay** | 🇸🇬 Singapore | ISO 14443-4B (CEPAS) | Balance, last trips and top-ups | ✅ |
 | **HSL**, also the paper ticket | 🇫🇮 Helsinki, Finland | MIFARE DESFire, Ultralight | Balance, tickets, last trips | ✅ |
 | **MOBIB** | 🇧🇪 Brussels / Belgium | Calypso | Tickets, last trips | ✅ blank card only |

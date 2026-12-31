@@ -40,6 +40,7 @@
 #define TAP_FARE       21
 #define NO_SHORT_TIME  0xFBF000
 #define MAX_RECORDS    20
+#define SAME_TAP_TIME  120 // seconds
 #define ISSUER_KFTC    0x01
 #define ISSUER_SNAPPER 0x02
 #define ISSUER_KORAIL  0x09
@@ -163,7 +164,7 @@ typedef struct {
     int32_t cost; // of this tap alone
     uint8_t payment; // the number of its payment, or 0
     bool has_seconds;
-    bool is_hidden; // it is empty, or the same as the one after it: held to the gate twice
+    bool is_hidden; // it is empty, or the card was held to the same gate twice
 } Tap;
 
 static uint16_t get_transport(const uint8_t* tap) {
@@ -258,6 +259,31 @@ static uint16_t get_last_payment_year(const char* answers, const ChipApplication
     return last;
 }
 
+// The balance after the last payment: it has the highest number, a top-up has the same one as the
+// payment before it
+static bool
+    get_last_balance(const char* answers, const ChipApplication* application, uint32_t* balance) {
+    uint8_t payment[CHIP_ANSWER_SIZE];
+    uint32_t last = 0;
+    bool is_found = false;
+    for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
+        if(!get_payment(answers, application, i, payment)) break;
+        uint32_t number = bit_lib_bytes_to_num_be(&payment[6], 4);
+        if(payment[0] == PAYMENT_EMPTY || (is_found && number <= last)) continue;
+        is_found = true;
+        last = number;
+        *balance = get_balance(payment);
+    }
+    return is_found;
+}
+
+static bool is_soon_after(Tap* tap, Tap* after) {
+    if(!tap->time.year || !after->time.year) return false;
+    uint32_t start = datetime_datetime_to_timestamp(&tap->time);
+    uint32_t end = datetime_datetime_to_timestamp(&after->time);
+    return end >= start && end - start < SAME_TAP_TIME;
+}
+
 // Get the times and the costs of all the taps. Returns how many there are
 static uint8_t get_taps(
     const char* answers,
@@ -279,7 +305,8 @@ static uint8_t get_taps(
         if(result->has_seconds) last = MAX(last, result->time.year);
 
         bool is_empty = !result->time.year && !bit_lib_bytes_to_num_be(&tap[TAP_STOP], 6);
-        bool is_same = result_after && memcmp(&after[2], &tap[2], sizeof(after) - 2) == 0;
+        bool is_same = result_after && memcmp(&after[2], &tap[2], sizeof(after) - 2) == 0 &&
+                       is_soon_after(result, result_after);
         result->is_hidden = is_empty || is_same;
         if(result->is_hidden) continue;
 
@@ -428,10 +455,8 @@ static bool tmoney_show(View* view, const char* answers, const ChipApplication* 
     uint32_t balance = 0;
     if(chip_get_answer(answers, &application->commands[CommandBalance], 0, data) >= 4) {
         balance = bit_lib_bytes_to_num_be(data, 4);
-    } else if(get_payment(answers, application, 1, data) && data[0] != PAYMENT_EMPTY) {
-        balance = get_balance(data);
     } else {
-        has_balance = false;
+        has_balance = get_last_balance(answers, application, &balance);
     }
     int size = chip_get_description(answers, application, data);
     const uint8_t* purse = chip_find_element(data, size, PURSE_TAG, PURSE_SIZE);
