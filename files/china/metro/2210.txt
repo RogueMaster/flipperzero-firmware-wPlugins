@@ -1,0 +1,136 @@
+00010079,1,Shisanhao Jie
+0001007B,1,Zhongyang Dajie
+0001007D,1,Qihao Jie
+0001007F,1,Sihao Jie
+00010081,1,Zhangshi
+00010083,1,Kaifa Dadao
+00010085,1,Yuhong Guangchang
+00010087,1,Yingbin Lu
+00010089,1,Zhonggong Jie
+0001008B,1,Qigong Jie
+0001008D,1,Baogong Jie
+0001008F,1,Tiexi Guangchang
+00010091,1,Yunfeng Beijie
+00010093,1,Shenyangzhan
+00010095,1,Taiyuan Jie
+00010097,1,Nan Shichang
+00010099,1,Qingnian Dajie
+0001009B,1,Huaiyuanmen
+0001009D,1,Zhongjie
+0001009F,1,Dongzhong Jie
+000100A1,1,Pangjiang Jie
+000100A3,1,Liming Guangchang
+000200CB,2,Santaizi
+000200CD,2,Lingxi
+000200CF,2,Xinleyizhi
+000200D1,2,Beiling Gongyuan
+000200D3,2,Zhongyiyao Daxue
+000200D5,2,Qishan Lu
+000200D7,2,Shenyang Beizhan
+000200D9,2,Jinrong Zhongxin
+000200DB,2,Renmin Guangchang
+000200DD,2,Qingnian Dajie
+000200DF,2,Qingnian Gongyuan
+000200E1,2,Gongye Zhanlanguan
+000200E3,2,Shi Tushuguan
+000200E5,2,Wulihe
+000200E7,2,Aoti Zhongxin
+000200E9,2,Yingpan Jie
+000200EB,2,Shiji Dasha
+000200ED,2,Baitahe Lu
+000200EF,2,Quanyun Lu
+000200F1,2,Shenben Dajie
+000200F3,2,Shenzhong Dajie
+000200F5,2,Sheng Bowuguan
+000200F7,2,Zhongyang Gongyuan
+000200F9,2,Chuangxin Yilu
+000200FB,2,Zonghe Baoshuiqu
+000200FD,2,Taoxian Jichang
+0002010F,2,Yixueyuan
+00020111,2,Shifan Daxue
+00020113,2,Hangkong Hangtian Daxue
+00020115,2,Liaoning Daxue
+00020117,2,Renjiehu Gongyuan
+00020119,2,Puhe Lu
+0002011B,2,Putian Lu
+00030141,3,Lida
+00030143,3,Tiexi Qiche Gongchang
+00030145,3,Mabei
+00030147,3,Zhongde Dajie
+00030149,3,Xiheyougu
+0003014B,3,Zhaijia
+0003014D,3,Gongye Daxue
+0003014F,3,Ningguan
+00030151,3,Yuliang
+00030153,3,Ganguan
+00030155,3,Qiandaohu Jie
+00030157,3,Nanyanghu Jie
+00030159,3,Datonghu Jie
+0003015B,3,Nanliguan
+000401A5,4,Zhengxin Lu
+000401A7,4,Wenguan Jie
+000401A9,4,Wanghua
+000401AB,4,Guanquan Lu
+000401AD,4,Beidaying
+000401AF,4,Hezuo Jie
+000401B1,4,Taochang Jie
+000401B3,4,Shenyang Daxue
+000401B5,4,Shenyang Beizhan
+000401B7,4,Huangsi Lu
+000401B9,4,Shifuda Lu
+000401BB,4,Taiyuan Jie
+000401BD,4,Nanwuma Lu
+000401BF,4,Shayang
+000401C1,4,Nanjingqiao
+000401C3,4,Changbaidao
+000401C5,4,Changbai Nan
+000401C7,4,Jincang Lu
+000401C9,4,Yunshan Lu
+000401CB,4,Hongchun Lu
+000401CD,4,Chengjian Xueyuan
+000401CF,4,Shenyang Nanzhan
+000401D1,4,Chuangxin Lu
+00090399,9,Nujiang Gongyuan
+0009039B,9,Huaihejieshenyi'eryuan
+0009039D,9,Huanggutunzhan
+0009039F,9,Zhongxing Wenhua Guangchang
+000903A1,9,Bei'er Lu
+000903A3,9,Tiexi Guangchang
+000903A5,9,Xinghua Gongyuan
+000903A7,9,Shenliao Lu
+000903A9,9,Huaxiang
+000903AB,9,Jilihu Jie
+000903AD,9,Datonghu Jie
+000903AF,9,Caozhong
+000903B1,9,Hunhezhan
+000903B3,9,Shengli Nanjie
+000903B5,9,Changbai Nan
+000903B7,9,Yushutai
+000903B9,9,Jinyang Dajie
+000903BB,9,Caixia Jie
+000903BD,9,Aoti Zhongxin
+000903BF,9,Tiancheng Jie
+000903C1,9,Langri Jie
+000903C3,9,Changqing Nanjie
+000903C5,9,Jianzhu Daxue
+000A03FD,10,Dingxianghu
+000A03FF,10,Yuanjiang Jie
+000A0401,10,Xianggong Jie
+000A0403,10,Tawan Jie
+000A0405,10,Huaihejieshenyi'eryuan
+000A0407,10,Bainiao Gongyuan
+000A0409,10,Changjiang Jie
+000A040B,10,Zhongyiyao Daxue
+000A040D,10,Lingdong Jie
+000A040F,10,Beita
+000A0411,10,Hezuo Jie
+000A0413,10,Dongbeidama Lu
+000A0415,10,Pangjiang Jie
+000A0417,10,Chang'an Lu
+000A0419,10,Wanlian
+000A041B,10,Quanyuan
+000A041D,10,Jiangdong Jie
+000A041F,10,Changqingqiao
+000A0421,10,Changqing Nanjie
+000A0423,10,Ligong Daxue
+000A0425,10,Zhangshabu

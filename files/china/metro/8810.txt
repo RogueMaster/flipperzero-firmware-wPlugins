@@ -1,0 +1,21 @@
+010001,1,Santunbei
+010002,1,Xinjiang Daxue
+010003,1,Erdaoqiao
+010004,1,Nanmen
+010005,1,Beimen
+010006,1,Xinxing Jie
+010007,1,Nanhu Guangchang
+010008,1,Nanhu Beilu
+010009,1,Wangjialiang
+010010,1,Balou
+010011,1,Xinjiang Tushuguan
+010012,1,Zhongyinggong
+010013,1,Xiaoxigou
+010014,1,Tieluju
+010015,1,Tiyu Zhongxin
+010016,1,Zhiwuyuan
+010017,1,Yingbin Lukou
+010018,1,Sangong
+010019,1,Xuanrendun
+010020,1,Dadiwobao
+010021,1,Guoji Jichang

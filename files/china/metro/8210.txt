@@ -1,0 +1,20 @@
+00010020,1,Chenguanying
+00010021,1,Shen'an Daqiao Nan
+00010022,1,Lanzhouchengshi Xueyuan
+00010023,1,Lanzhouhaiguan
+00010024,1,Matan
+00010025,1,Tumendun
+00010026,1,Lanzhou Xizhan Bei Guangchang
+00010027,1,Xizhan Shizi
+00010028,1,Qilihe
+00010029,1,Xiaoxihu
+00010030,1,Wenhuagong
+00010031,1,Xiguan
+00010032,1,Sheng Zhengfu
+00010033,1,Dongfanghong Guangchang
+00010034,1,Lanzhou Daxue
+00010035,1,Wulipu
+00010036,1,Shengqixiangju
+00010037,1,Gongxingdun
+00010038,1,Jiaojiawan
+00010039,1,Donggang

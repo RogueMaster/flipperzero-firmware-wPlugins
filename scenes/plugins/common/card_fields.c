@@ -60,8 +60,8 @@ void card_add_station(
     card_add_name(view, page, label, list, id);
 }
 
-bool card_find_name(const char* list, const char* id, FuriString* name) {
-    size_t size = strlen(id);
+static bool find_name(const char* list, const char* id, bool is_start, FuriString* name) {
+    size_t size = 0;
     Storage* storage = furi_record_open(RECORD_STORAGE);
     Stream* stream = buffered_file_stream_alloc(storage);
     bool found = false;
@@ -69,7 +69,8 @@ bool card_find_name(const char* list, const char* id, FuriString* name) {
     if(buffered_file_stream_open(stream, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
         while(!found && stream_read_line(stream, name)) {
             const char* text = furi_string_get_cstr(name);
-            found = strncmp(text, id, size) == 0 && text[size] == ',';
+            size = strcspn(text, ",");
+            found = size && !strncmp(text, id, size) && (is_start || id[size] == '\0');
         }
     }
     if(found) {
@@ -83,12 +84,15 @@ bool card_find_name(const char* list, const char* id, FuriString* name) {
     return found;
 }
 
-void card_add_name(
-    View* view,
-    uint8_t page,
-    const char* label,
-    const char* list,
-    const char* id) {
+bool card_find_name(const char* list, const char* id, FuriString* name) {
+    return find_name(list, id, false, name);
+}
+
+bool card_find_start(const char* list, const char* number, FuriString* name) {
+    return find_name(list, number, true, name);
+}
+
+void card_add_name(View* view, uint8_t page, const char* label, const char* list, const char* id) {
     FuriString* name = furi_string_alloc();
     if(!card_find_name(list, id, name)) furi_string_set(name, id);
     metroflip_card_view_add_field(view, page, label, furi_string_get_cstr(name), false);

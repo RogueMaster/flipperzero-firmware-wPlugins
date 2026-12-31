@@ -1,0 +1,77 @@
+0101,1,Zhenhai Lu
+0102,1,Zhongshan Gongyuan
+0103,1,Jiangjunci
+0104,1,Wenzao
+0105,1,Hubin Donglu
+0106,1,Lianban
+0107,1,Lianhua Lukou
+0108,1,Lvcuo
+0109,1,Wushipu
+0110,1,Tangbian
+0111,1,Huojuyuan
+0112,1,Dianqian
+0113,1,Gaoqi
+0114,1,Jimeixuecun
+0115,1,Yuanboyuan
+0116,1,Xinglincun
+0117,1,Xingjin Lu
+0118,1,Guanren
+0119,1,Chengyi Guangchang
+0120,1,Jimei Ruanjianyuan
+0121,1,Jimei Dadao
+0122,1,Tianshui Lu
+0123,1,Xiamen Beizhan
+0124,1,Yannei
+0201,2,Tianzhushan
+0202,2,Dongfu
+0203,2,Dongyao
+0204,2,Dingmei
+0205,2,Maluan Zhongxin
+0206,2,Xinyang Dadao
+0207,2,Xin'an
+0208,2,Wengjiao Lu
+0209,2,Maqing Lu
+0210,2,Haicangxingzheng Zhongxin
+0211,2,Haicang Shangwu Zhongxin
+0212,2,Haicangwan Gongyuan
+0213,2,Youlun Zhongxin
+0214,2,Jianye Lu
+0215,2,Hubin Zhonglu
+0216,2,Tiyu Zhongxin
+0217,2,Yuxiu Donglu
+0218,2,Lvcuo
+0219,2,Jiangtou
+0220,2,Houpu
+0221,2,Caitang
+0222,2,Gudishi
+0223,2,Lingdou
+0224,2,Ruanjianyuan Erqi
+0225,2,Hecuo
+0226,2,Guanyinshan
+0227,2,Dongzhai
+0228,2,Liang'an Jinrong Zhongxin
+0229,2,Wutong
+0230,2,Shidi Gongyuan
+0231,2,Zhongzhai
+0232,2,Wuyuanwan
+0301,3,Xiamen Huochezhan
+0302,3,Hubin Donglu
+0303,3,Tiyu Zhongxin
+0304,3,Rencai Zhongxin
+0305,3,Huli Gongyuan
+0306,3,Huarong Lu
+0307,3,Huojuyuan
+0308,3,Xiaodongshan
+0309,3,Andou
+0310,3,Banshang
+0311,3,Huli Chuangxin Yuan
+0312,3,Wuyuanwan
+0313,3,Tiyu Huizhan
+0314,3,Dongjie
+0315,3,Hongkeng
+0316,3,Linqian
+0317,3,Guluo
+0318,3,Xiang'an Shimin Gongyuan
+0319,3,Pubian
+0320,3,Houcun
+0321,3,Caicuo

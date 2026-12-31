@@ -1,0 +1,138 @@
+00010001,1,Gaoqiao Xi
+00010002,1,Gaoqiao
+00010003,1,Liangzhu
+00010004,1,Lugang
+00010005,1,Xujiacaochangle
+00010006,1,Wangchunqiao
+00010007,1,Zemin
+00010008,1,Daqingqiao
+00010009,1,Ximenkou
+00010010,1,Gulou
+00010011,1,Dongmenkou
+00010012,1,Jiangshaqiao Dong
+00010013,1,Zhoumeng Beilu
+00010014,1,Yinghua Gongyuan
+00010015,1,Fuming Lu
+00010016,1,Shiji Dadao
+00010017,1,Haiyan Beilu
+00010018,1,Fuqing Beilu
+00010019,1,Shengmo Lu
+00010020,1,Donghuan Nanlu
+00010021,1,Qiu'ai Dong
+00010022,1,Wuxiang
+00010023,1,Baochuang
+00010024,1,Wu'ai
+00010025,1,Daqi
+00010026,1,Songhuajiang Lu
+00010027,1,Zhonghe Lu
+00010028,1,Changjiang Lu
+00010029,1,Xiapu
+00020031,2,Lishe Guoji Jichang
+00020032,2,Lishe
+00020033,2,Yinzhou Dadao
+00020034,2,Shiqi
+00020035,2,Qingfangcheng
+00020036,2,Ouchi
+00020037,2,Keyun Zhongxin
+00020038,2,Liyuan Nanlu
+00020039,2,Yunxia Lu
+00020040,2,Ningbo Huochezhan
+00020041,2,Chenghuangmiao
+00020042,2,Gulou
+00020043,2,Waitan Daqiao
+00020044,2,Zhengda Lu
+00020045,2,Nijiayan
+00020046,2,Yasaiyan
+00020047,2,Datongqiao
+00020048,2,Kongpu
+00020049,2,Lulin
+00020050,2,Sanguantang
+00020051,2,Ningbo Daxue
+00020052,2,Qingshuipu
+00020053,2,Wulipai
+00020054,2,Fengyuan
+00020055,2,Congyuan Lu
+00020056,2,Zhaobaoshan
+00020057,2,Honglian
+00030031,3,Gaotangqiao
+00030032,3,Gouzhang Lu
+00030033,3,Yinzhou Keyun Zongzhan
+00030034,3,Nanbu Shangwuqu
+00030035,3,Yinzhouqu Zhengfu
+00030036,3,Siming Zhonglu
+00030037,3,Jinyu Lu
+00030038,3,Qianhu Beilu
+00030039,3,Qiubi
+00030040,3,Ertong Gongyuan
+00030041,3,Yinghua Gongyuan
+00030042,3,Tiyuguan
+00030043,3,Minglou
+00030044,3,Zhongxing Daqiao Nan
+00030045,3,Datongqiao
+00040031,4,Cicheng
+00040032,4,Guanshanhe
+00040033,4,Changxing Lu
+00040034,4,Jinshan Lu
+00040035,4,Aoti Zhongxin
+00040036,4,Hongtang Zhonglu
+00040037,4,Hongda Lu
+00040038,4,Zhuangqiao Huochezhan
+00040039,4,Lijiang Lu
+00040040,4,Shuangdong Lu
+00040041,4,Cuibaili
+00040042,4,Daqingqiao
+00040043,4,Liuxi
+00040044,4,Ningbo Huochezhan
+00040045,4,Xingningqiao Xi
+00040046,4,Xingningqiao Dong
+00040047,4,Baihe
+00040048,4,Ertong Gongyuan
+00040049,4,Ailiu
+00040050,4,Panhuo Lu
+00040051,4,Songjiang Donglu
+00040052,4,Nan Gaojiaoyuan Qu
+00040053,4,Jinda Nanlu
+00040054,4,Xiaoyangjiang
+00040055,4,Dongqianhu
+00050031,5,Buzheng
+00050032,5,Zhangjiatan
+00050033,5,Tongde Lu
+00050034,5,Shiqi
+00050035,5,Yadu
+00050036,5,Miaoyan
+00050037,5,Zhonggongmiao
+00050038,5,Yinzhouqu Zhengfu
+00050039,5,Qianhu Nanlu
+00050040,5,Nan Gaojiaoyuan Qu
+00050041,5,Xiaying Lu
+00050042,5,Dayangjiang
+00050043,5,Sigang
+00050044,5,Cao'ai
+00050045,5,Liu'ai
+00050046,5,Haiyan Beilu
+00050047,5,Min'an Donglu
+00050048,5,Huizhan Zhongxin
+00050049,5,Yuanshi Lu
+00050050,5,Angmenggang
+00050051,5,Sanguantang
+00050052,5,Xingzhuang Lu
+00050053,5,Xinghai Nanlu
+00050054,5,Meiyan
+00050055,5,Yongmao Lu
+00050056,5,Zhenhai Dadao (Cihai)
+00050057,5,Luotuoqiao
+00310051,Yinfeng,Jinhai Lu
+00310052,Yinfeng,Dacheng Donglu
+00310053,Yinfeng,Nandu
+00310054,Yinfeng,Jinlin
+00310055,Yinfeng,Fangqiao
+00310056,Yinfeng,Chaoyang
+00310057,Yinfeng,Minghui Lu
+00310058,Yinfeng,Shishan
+00310059,Yinfeng,Jiangshan
+00310060,Yinfeng,Gaotangqiao
+1131,Ningbo Intercity,Yuyao
+1132,Ningbo Intercity,Zhangting
+1133,Ningbo Intercity,Cicheng
+1134,Ningbo Intercity,Zhuangqiao
+1135,Ningbo Intercity,Ningbo

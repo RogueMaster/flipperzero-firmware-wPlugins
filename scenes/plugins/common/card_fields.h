@@ -36,6 +36,9 @@ void card_add_station(
 // Look up the name for such an id, which can be any text. Returns false if it is not in the list
 bool card_find_name(const char* list, const char* id, FuriString* name);
 
+// The same for a list with only the first digits of the numbers. The longer ones have to come first
+bool card_find_start(const char* list, const char* number, FuriString* name);
+
 // The same as card_add_station for a list with a text instead of the number
 void card_add_name(
     View* view,

@@ -1,0 +1,13 @@
+00990001,Hanghai Intercity,Linping Nan Gaotiezhan
+00990002,Hanghai Intercity,Xucun
+00990003,Hanghai Intercity,Haininggaotie Xizhan
+00990004,Hanghai Intercity,Chang'an
+00990005,Hanghai Intercity,Chang'an Dong
+00990006,Hanghai Intercity,Zhouwangmiao
+00990007,Hanghai Intercity,Yanguan
+00990008,Hanghai Intercity,Tongjiugong Lu
+00990009,Hanghai Intercity,Xieqiao
+00990010,Hanghai Intercity,Pigecheng
+00990011,Hanghai Intercity,Haichang Lu
+00990012,Hanghai Intercity,Zheda Guoji Xiaoqu
+00990013,Hanghai Intercity,Biyun

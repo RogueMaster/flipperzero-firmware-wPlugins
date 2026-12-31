@@ -1,0 +1,80 @@
+00010101,1,Hefei Huochezhan
+00010102,1,Changhuai
+00010103,1,Mingguang Lu
+00010104,1,Dadongmen
+00010105,1,Bao Gongyuan
+00010106,1,Hegongdananqu
+00010107,1,Zhugang
+00010108,1,Qiupuhe Lu
+00010109,1,Gedadian
+00010110,1,Wanghucheng
+00010111,1,Hefei Nanzhan
+00010112,1,Nanzhan Nan Guangchang
+00010113,1,Luogang
+00010114,1,Gaowang
+00010115,1,Binhu Huizhan Zhongxin
+00010116,1,Zilu
+00010117,1,Tangxihe Gongyuan
+00010118,1,Jindou Gongyuan
+00010119,1,Yungu Lu
+00010120,1,Wandacheng
+00010121,1,Wannianbu
+00010122,1,Bingzipu
+00010123,1,Jiulianwei
+00020201,2,Nangang
+00020202,2,Guizhuang
+00020203,2,Qiche Xizhan
+00020204,2,Zhenxing Lu
+00020205,2,Shushan Xi
+00020206,2,Dashushan
+00020207,2,Tianzhu Lu
+00020208,2,Kexue Dadao
+00020209,2,Shilimiao
+00020210,2,Xiqilitang
+00020211,2,Wulidun
+00020212,2,Sanli'an
+00020213,2,Annongda
+00020214,2,Sanxiaokou
+00020215,2,Sipailou
+00020216,2,Dadongmen
+00020217,2,Sanli Jie
+00020218,2,Dongwulijing
+00020219,2,Dongqili
+00020220,2,Caochong
+00020221,2,Dong'ershibu
+00020222,2,Longgang
+00020223,2,Wanggang
+00020224,2,Sanshibu
+00030301,3,Xingfu Ba
+00030302,3,Andaqingyuan Xiaoqu
+00030303,3,Gongdafeicuihu Xiaoqu
+00030304,3,Daxuecheng Bei
+00030305,3,Fanhua Dadao
+00030306,3,Anyida'erfuyuan
+00030307,3,Shengbowuyuan
+00030308,3,Tushuguan
+00030309,3,Hefei Dajuyuan
+00030310,3,Shizhengwu Zhongxin
+00030311,3,Honggang
+00030312,3,Guofang Keji Daxue
+00030313,3,Xiqilitang
+00030314,3,Nanxinzhuang
+00030315,3,Hefei Xizhan
+00030316,3,Xinghuacun
+00030317,3,Siquanqiao
+00030318,3,Zhenghe
+00030319,3,Haitang
+00030320,3,Yilijing
+00030321,3,Huainan Lu
+00030322,3,Yalinchong
+00030323,3,Hefei Huochezhan
+00030324,3,Zhusitan
+00030325,3,Fangmiao
+00030326,3,Douqiaowan
+00030327,3,Xinhai Dadao
+00030328,3,Qinlaocun
+00030329,3,Wenhuiyuan
+00030330,3,You'er Shifan
+00030331,3,Zhijiaocheng
+00030332,3,Zhijiaocheng Dong
+00030333,3,Xiangcheng Lu

@@ -1,0 +1,277 @@
+00010040,1,Mudu
+00010041,1,Jinfeng Lu
+00010042,1,Fenhu Lu
+00010043,1,Yushan Lu
+00010044,1,Shizishan
+00010045,1,Tayuan Lu
+00010046,1,Binhe Lu
+00010047,1,Xihuan Lu
+00010048,1,Tongjing Beilu
+00010049,1,Guangji Nanlu
+00010050,1,Yangyu Xiang
+00010051,1,Leqiao
+00010052,1,Lindun Lu
+00010053,1,Xiangmen
+00010054,1,Donghuan Lu
+00010055,1,Zhongyang Gongyuan
+00010056,1,Xinghai Guangchang
+00010057,1,Dongfangzhimen
+00010058,1,Wenhua Bolan Zhongxin
+00010059,1,Shidai Guangchang
+00010060,1,Xinghu Jie
+00010061,1,Nanshi Jie
+00010062,1,Xingtang Jie
+00010063,1,Zhongnan Jie
+00020038,2,Qihe
+00020039,2,Fuxiang Lu
+00020040,2,Gaotiesuzhou Beizhan
+00020041,2,Dawan
+00020042,2,Fuyuan Lu
+00020043,2,Likou
+00020044,2,Xutugang
+00020045,2,Yangchenghu Zhonglu
+00020046,2,Lumu
+00020047,2,Pinglong Lu Dong
+00020048,2,Pinghe Lu
+00020049,2,Suzhou Huochezhan
+00020050,2,Shantang Jie
+00020051,2,Shilu
+00020052,2,Guangji Nanlu
+00020053,2,Sanxiang Guangchang
+00020054,2,Laodong Lu
+00020055,2,Xujiang Lu
+00020056,2,Tongjing Gongyuan
+00020057,2,Youlian
+00020058,2,Panli Lu
+00020059,2,Xinjiaqiao
+00020060,2,Shihu Donglu
+00020061,2,Baodaiqiao Nan
+00020062,2,Yinzhong Lu
+00020063,2,Guoxiang
+00020064,2,Guoyuan Lu
+00020065,2,Yinshanhu
+00020066,2,Dushuhu Nan
+00020067,2,Dushuhulinli Zhongxin
+00020068,2,Yueliangwan
+00020069,2,Songtao Jie
+00020070,2,Jingu Lu
+00020071,2,Jinshang Lu
+00020072,2,Sangtiandao
+00030040,3,Suzhou Xinqu Huochezhan
+00030041,3,Huichang Lu
+00030042,3,Wenchang Lu
+00030043,3,Changting
+00030044,3,Tongdun
+00030045,3,Mayun Lu
+00030046,3,Xijinqiao
+00030047,3,Heshan
+00030048,3,Shizishan
+00030049,3,Shishan Lu
+00030050,3,Shajinqiao
+00030051,3,Suoshanqiao Xi
+00030052,3,Hengshan
+00030053,3,Hengtang
+00030054,3,Shihu Bei
+00030055,3,Xinguo
+00030056,3,Panli Lu
+00030057,3,Baodai Lu
+00030058,3,Yingchun Lu
+00030059,3,Beigang Lu
+00030060,3,Tongyuan Lu Nan
+00030061,3,Shupu Lu Bei
+00030062,3,Dongzhen Lu
+00030063,3,Jinsheqiao
+00030064,3,Ligongdi Xi
+00030065,3,Dongfangzhimen
+00030066,3,Yanyuqiao
+00030067,3,Nibang
+00030068,3,Tangzhuang
+00030069,3,Kuatang
+00030070,3,Suzhou Yuanqu Huochezhan
+00030071,3,Fangwan Jie
+00030072,3,Fenghe Lu
+00030073,3,Shuangma Jie
+00030074,3,Fengting Dadao
+00030075,3,Gexiang Jie
+00030076,3,Weiting
+00040040,4,Longdaobang
+00040041,4,Zhangzhuang
+00040042,4,Yaoxiang
+00040043,4,Huolidao
+00040044,4,Sunwujinianyuan
+00040045,4,Pinglong Lu Xi
+00040046,4,Sujin
+00040047,4,Suzhou Huochezhan
+00040048,4,Beisita
+00040049,4,Chayuanchang
+00040050,4,Leqiao
+00040051,4,Sanyuanfang
+00040052,4,Nanmen
+00040053,4,Renmin Qiaonan
+00040054,4,Tuanjieqiao
+00040055,4,Baodai Lu
+00040056,4,Shihu Donglu
+00040057,4,Hongzhuang
+00040058,4,Qingshuwan
+00040059,4,Huagang
+00040060,4,Jiangling Xilu
+00040061,4,Jiangxing Xilu
+00040062,4,Liuhong Lu
+00040063,4,Lize Lu
+00040064,4,Gujiadang
+00040065,4,Suzhouwan Dong
+00040066,4,Songling Dadao
+00040067,4,Wujiang Renmin Guangchang
+00040068,4,Wujiang Qichezhan
+00040069,4,Pangjin Lu
+00040070,4,Tongli
+00050021,5,Taihuxiangshan
+00050022,5,Huadun
+00050023,5,Jinqiao
+00050024,5,Xukou
+00050025,5,Maopeng Lu Dong
+00050026,5,Xujiaqiao
+00050027,5,Lingyanshan
+00050028,5,Duchuanqiao
+00050029,5,Dazhiqiao
+00050030,5,Xikuatang
+00050031,5,Shicheng
+00050032,5,Luoxingqiao
+00050033,5,Suoshanqiao Xi
+00050034,5,Shuangqiao
+00050035,5,Laodong Lu
+00050036,5,Xinshiqiao
+00050037,5,Nanmen
+00050038,5,Nanyuan Beilu
+00050039,5,Zhuhuiqiao
+00050040,5,Hehuadang
+00050041,5,Huangtiandang
+00050042,5,Jinsheqiao
+00050043,5,Xingbo Jie
+00050044,5,Ligongdi Nan
+00050045,5,Jinhu
+00050046,5,Hualian
+00050047,5,Xietang
+00050048,5,Suzhou Aoti Zhongxin
+00050049,5,Fangzhou Gongyuan
+00050050,5,Xingtang Jie
+00050051,5,Longdun
+00050052,5,Dongshahu
+00050053,5,Fengting Dadao
+00050054,5,Yangchenghu Nan
+00060021,6,Suzhou Xinqu Huochezhan
+00060022,6,Baofeng
+00060023,6,Fuqiang
+00060024,6,Changjing
+00060025,6,Baiyangwan Gongyuan
+00060026,6,Jinjidun
+00060027,6,Huqiu
+00060028,6,Qingshanqiaobang
+00060029,6,Jiangxingqiao Nan
+00060030,6,Sujin
+00060031,6,Pinghe Lu
+00060032,6,Meixiang
+00060033,6,Zhuozhengyuansubo
+00060034,6,Xuanqiao Xiang
+00060035,6,Lindun Lu
+00060036,6,Wangxingqiaosuda
+00060037,6,Xujiabang
+00060038,6,Reyunqiao
+00060039,6,Qiutangbang
+00060040,6,Ligongdi Xi
+00060041,6,Qiongjidun
+00060042,6,Nanshi Gongyuan Nan
+00060043,6,Suzhou Aoti Zhongxin
+00060044,6,Ertong Yiyuan Zongyuan
+00060045,6,Hanqingqiao
+00060046,6,Jinjiayan
+00060047,6,Beixiebu
+00060048,6,Nanxiebu
+00060049,6,Jinshang Lu
+00060050,6,Sangtiandao
+00060051,6,Huayun
+00070042,7,Changlou
+00070043,7,Dengyun
+00070044,7,Litanghe Lu
+00070045,7,Chunshenhu Donglu
+00070046,7,Huayuan Lu Dong
+00070047,7,Baidang Bei
+00070048,7,Baidang Nan
+00070049,7,Banjing
+00070050,7,Yangjing
+00070051,7,Jicuiqiao
+00070052,7,Zhongyang Gongyuan
+00070053,7,Reyunqiao
+00070054,7,Huangtiandang
+00070055,7,Loufeng
+00070056,7,Qunli
+00070057,7,Tongyuan Lu Nan
+00070058,7,Linjiatan
+00070059,7,Guoxiang
+00070060,7,Yinshan
+00070061,7,Jinjiaqiao Nan
+00070062,7,Fengjin Lu
+00070063,7,Hongzhuang
+00070064,7,Lishu
+00070065,7,Shihumoshe
+00070066,7,Yuexi
+00070067,7,Wenxi Lu
+00070068,7,Tian'edang Lu
+00070069,7,Suzhouwan Bei
+00070070,7,Muli
+00080021,8,Xijinqiao
+00080022,8,Xinyuan
+00080023,8,Shijiaqiao
+00080024,8,Baiyangwan Gongyuan
+00080025,8,Hubei Lu
+00080026,8,Huqiu Shidi Gongyuan
+00080027,8,Sunwujinianyuan
+00080028,8,Yuyao
+00080029,8,Lumugu Xiang
+00080030,8,Yangchenghu Zhonglu
+00080031,8,Xiawei
+00080032,8,Baidang Bei
+00080033,8,Wucongjing
+00080034,8,Guxiangwei
+00080035,8,Nanzezhuang
+00080036,8,Tangzhuang
+00080037,8,Gulou
+00080038,8,Suzhou Yuanqu Huochezhan
+00080039,8,Huachibang
+00080040,8,Shidai Guangchang
+00080041,8,Suzhoudangdai Meishuguan
+00080042,8,Qiongjidun
+00080043,8,Xietang
+00080044,8,Lianchiqiao
+00080045,8,Ren'ai Lu
+00080046,8,Songtao Jie
+00080047,8,Yuxin Lu
+00080048,8,Chefang
+00110040,11,Weiting
+00110041,11,Caoxieshan
+00110042,11,Yangchenghu Dong
+00110043,11,Zhengyi
+00110044,11,Lianhu Gongyuan
+00110045,11,Zuchongzhi Gongyuan
+00110046,11,Kunshan Wenhua Yishu Zhongxin
+00110047,11,Gongqing
+00110048,11,Jiangpu
+00110049,11,Baimajing
+00110050,11,Yushan Guangchang
+00110051,11,Xiuyi
+00110052,11,Kunshanchengshi Guangchang
+00110053,11,Jinpu Daqiao Dong
+00110054,11,Shunfan Beilu
+00110055,11,Yuchijing
+00110056,11,Baihetan
+00110057,11,Bingxi
+00110058,11,Xiajiahe Gongyuan
+00110059,11,Shengzhuang
+00110060,11,Zhangji Lu Nan
+00110061,11,Xiaqiao
+00110062,11,Shentongjing
+00110063,11,Lujia
+00110064,11,Huaqiao Bolan Zhongxin
+00110065,11,Jishan
+00110066,11,Huaxi Gongyuan
+00110067,11,Huaqiao

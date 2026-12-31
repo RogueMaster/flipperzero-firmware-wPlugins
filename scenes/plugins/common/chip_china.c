@@ -3,8 +3,8 @@
  *
  * Based on Metrodroid (GPLv3+)
  * Copyright 2018 Google
- * The trips and the type of the T-Union cards are from T-Union Master for the Flipper Zero (GPLv3),
- * https://github.com/SocialSisterYi/T-Union_Master
+ * The trips and the type of the T-Union cards, and the list of the stations, are from
+ * T-Union Master for the Flipper Zero (GPLv3), https://github.com/SocialSisterYi/T-Union_Master
  *
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by
@@ -28,6 +28,7 @@
 
 #define CITIES   APP_ASSETS_PATH("china/cities.txt")
 #define SHENZHEN APP_ASSETS_PATH("china/shenzhen.txt")
+#define METRO    APP_ASSETS_PATH("china/metro/%04lu.txt")
 
 // Short numbers of the files, in the commands that read them
 #define BINARY(file)  0x80 | (file)
@@ -38,6 +39,7 @@
 #define INFO_SIZE    28
 #define PAYMENT_SIZE 23
 #define TRIP_SIZE    38
+#define STOP_SIZE    7
 
 #define PAYMENT_TOP_UP   2
 #define PAYMENT_PURCHASE 6
@@ -52,8 +54,9 @@ enum {
     CommandTrips,
 };
 
-#define COMMAND_BALANCE  [CommandBalance] = {{0x80, 0x5C, 0x00, 0x02, 0x04}, 0}
-#define COMMAND_PAYMENTS [CommandPayments] = {{0x00, 0xB2, 0x01, RECORDS(0x18), 0x00}, MAX_PAYMENTS}
+#define COMMAND_BALANCE [CommandBalance] = {{0x80, 0x5C, 0x00, 0x02, 0x04}, 0}
+#define COMMAND_PAYMENTS \
+    [CommandPayments] = {{0x00, 0xB2, 0x01, RECORDS(0x18), 0x00}, MAX_PAYMENTS}
 
 static const ChipCommand tunion_commands[] = {
     COMMAND_BALANCE,
@@ -113,6 +116,14 @@ static int get_info(
     return INFO_SIZE;
 }
 
+typedef char Digits[METROFLIP_CARD_VIEW_VALUE_LEN];
+
+static void get_digits(const uint8_t* data, size_t size, Digits digits) {
+    for(size_t i = 0; i < size; i++) {
+        snprintf(&digits[2 * i], 3, "%02X", data[i]);
+    }
+}
+
 static void add_digits(
     View* view,
     uint8_t page,
@@ -120,19 +131,20 @@ static void add_digits(
     const uint8_t* data,
     size_t size,
     size_t skipped) {
-    char digits[METROFLIP_CARD_VIEW_VALUE_LEN];
-    for(size_t i = 0; i < size; i++) {
-        snprintf(&digits[2 * i], 3, "%02X", data[i]);
-    }
+    Digits digits;
+    get_digits(data, size, digits);
     card_add(view, page, label, "%s", &digits[skipped]);
 }
 
-static bool add_city(View* view, uint8_t page, const uint8_t* code) {
+// 0 if there is none
+static uint32_t get_city(const uint8_t* code) {
     bool is_decimal;
-    uint32_t number = bit_lib_bytes_to_num_bcd(code, 2, &is_decimal);
-    if(!is_decimal || number == 0) return false;
-    card_add_station(view, page, "City", CITIES, number);
-    return true;
+    uint32_t city = bit_lib_bytes_to_num_bcd(code, 2, &is_decimal);
+    return is_decimal ? city : 0;
+}
+
+static void add_city(View* view, uint8_t page, uint32_t city) {
+    if(city) card_add_station(view, page, "City", CITIES, city);
 }
 
 static void add_shenzhen_station(View* view, uint8_t page, const uint8_t* station) {
@@ -182,6 +194,27 @@ static bool tunion_get_trip(const char* answers, uint8_t number, uint8_t* trip) 
     return size >= TRIP_SIZE && trip[0] != 0;
 }
 
+/* Each city has a list of its metro stations. The number of a bus stop can begin like one of them,
+ * so a bus is only looked for among the lines of the bus rapid transit. */
+static void
+    tunion_add_stop(View* view, uint8_t page, uint32_t city, bool is_bus, const uint8_t* stop) {
+    char list[48];
+    Digits digits;
+    snprintf(list, sizeof(list), METRO, city);
+    get_digits(stop, STOP_SIZE, digits);
+
+    FuriString* name = furi_string_alloc();
+    if(card_find_start(list, digits, name) && (!is_bus || furi_string_start_with(name, "BRT"))) {
+        size_t line_size = furi_string_search_char(name, ',', 0);
+        const char* text = furi_string_get_cstr(name);
+        card_add(view, page, "Line", "%.*s", (int)line_size, text);
+        card_add(view, page, "Station", "%s", &text[line_size + 1]);
+    } else {
+        card_add(view, page, "Stop", "%s", digits);
+    }
+    furi_string_free(name);
+}
+
 static void tunion_add_trip(View* view, uint8_t number, const uint8_t* trip) {
     char header[METROFLIP_CARD_VIEW_HEADER_LEN];
     snprintf(header, sizeof(header), "Trip %u", number);
@@ -192,9 +225,10 @@ static void tunion_add_trip(View* view, uint8_t number, const uint8_t* trip) {
     if(trip[0] == 4) card_add(view, page, "Type", "Exit");
     if(trip[9] == 1) card_add(view, page, "Transport", "Metro");
     if(trip[9] == 2) card_add(view, page, "Transport", "Bus");
-    // Of the company, or else of the trip
-    if(!add_city(view, page, &trip[36])) add_city(view, page, &trip[32]);
-    add_digits(view, page, "Stop", &trip[10], 7, 0);
+    uint32_t city = get_city(&trip[36]); // of the company, or else of the trip
+    if(!city) city = get_city(&trip[32]);
+    add_city(view, page, city);
+    tunion_add_stop(view, page, city, trip[9] == 2, &trip[10]);
     uint32_t fare = get_number(&trip[17]);
     if(fare) card_add_money(view, page, "Fare", YUAN, fare);
     card_add_money(view, page, "Balance", YUAN, get_number(&trip[21]));
@@ -215,7 +249,7 @@ static bool tunion_show(View* view, const char* answers, const ChipApplication* 
     uint8_t page = metroflip_card_view_add_page(view, "Card Info");
     card_add_money(view, page, "Balance", YUAN, balance);
     add_digits(view, page, "Card Number", &data[10], 10, 1);
-    add_city(view, page, &data[2]);
+    add_city(view, page, get_city(&data[2]));
     if(data[0] > 0 && data[0] < COUNT_OF(types)) {
         card_add(view, page, "Type", "%s", types[data[0]]);
     }

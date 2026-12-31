@@ -1,0 +1,78 @@
+01FF01,1,Ha'erbin Nanzhan
+01FF02,1,Hada
+01FF03,1,Yida'eryuan
+01FF04,1,Heilongjiang Daxue
+01FF05,1,Ligong Daxue
+01FF06,1,Xuefu Lu
+01FF07,1,Hexing Lu
+01FF08,1,Xi Daqiao
+01FF09,1,Hagongda
+01FF0A,1,Tieluju
+01FF0B,1,Bowuguan
+01FF0C,1,Yidayiyuan
+01FF0D,1,Yanchang
+01FF0E,1,Gongcheng Daxue
+01FF0F,1,Taipingqiao
+01FF10,1,Jiaotong Xueyuan
+01FF11,1,Huashu Jie
+01FF12,1,Ha'erbin Dongzhan
+01FF56,1,Xinjiang Dajie
+01FF57,1,Bohai Lu
+01FF58,1,Jingpo Lu
+01FF59,1,Wapenyao
+01FF5A,1,Tongjiang Lu
+02FF1F,2,Jiangbei Daxuecheng
+02FF20,2,Ha'erbin Beizhan
+02FF21,2,Dagengjia
+02FF22,2,Longchuan Lu
+02FF23,2,Shimao Dadao
+02FF24,2,Bingxuedashijie
+02FF25,2,Taiyangdao
+02FF26,2,Renmin Guangchang
+02FF27,2,Zhongyang Dajie
+02FF28,2,Shangzhi Dajie
+02FF29,2,Ha'erbinzhan
+02FF2A,2,Bowuguan
+02FF2B,2,Gongren Wenhuagong
+02FF2C,2,Sheng Zhengfu
+02FF2D,2,Sheng Yiyuan
+02FF2E,2,Zhujiang Lu
+02FF2F,2,Nanzhi Lu
+02FF30,2,Dongbei Nongye Daxue
+02FF31,2,Qixiangtai
+03FF01,3,Chengxiang Lu
+03FF02,3,Ha'erbin Xizhan
+03FF03,3,Kaishengyuan Guangchang
+03FF04,3,Haxi Dajie
+03FF05,3,Yida'eryuan
+03FF06,3,Zhengyi Lu
+03FF07,3,Zhongliu Yiyuan
+03FF08,3,Xusheng Jie
+03FF09,3,Laodong Gongyuan
+03FF0A,3,Jinxiang Jie
+03FF0B,3,Qilunjichang
+03FF0C,3,Youfang Jie
+03FF0D,3,Gongbin Lu
+03FF0E,3,Zhujiang Lu
+03FF0F,3,Xiangjiang Lu
+03FF10,3,Huizhan Zhongxin
+03FF11,3,Haihe Donglu
+03FF12,3,Shi Di'er Yiyuan
+03FF13,3,Dayoufang Jie
+03FF14,3,Taipingqiao
+03FF15,3,Jingyu Gongyuan
+03FF16,3,Qingzhensi
+03FF17,3,Zhonghuabaluokejiequ
+03FF18,3,Beima Lu
+03FF19,3,Zhaolin Gongyuan
+03FF1A,3,Youyi Gong
+03FF1B,3,Renmin Guangchang
+03FF1C,3,Shanghai Jie
+03FF1D,3,Gonglu Daqiao
+03FF1E,3,Hesong Jie
+03FF1F,3,Heshan Jie
+03FF20,3,Dingxiang Gongyuan
+03FF21,3,Tiyu Gongyuan
+03FF22,3,Qunli Diwu Dadao
+03FF23,3,Yidayiyuanqunliyuanqu
+03FF24,3,Gongnong Dajie

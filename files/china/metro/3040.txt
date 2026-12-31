@@ -1,0 +1,44 @@
+0103,1,Nanxiashu
+0104,1,Yanghu Lu
+0105,1,Wujinyanjiangchengji
+0106,1,Kejiaocheng Nan
+0107,1,Kejiaocheng Bei
+0108,1,Yanzheng Dadao
+0109,1,Changhong Lu
+0110,1,Xintiandi Gongyuan
+0111,1,Hutang
+0112,1,Juhu Lu
+0113,1,Chashan
+0114,1,Qingliangsi
+0115,1,Tongjiqiao
+0116,1,Wenhuagong
+0117,1,Bo'ai Lu
+0118,1,Changzhou Huochezhan
+0119,1,Cuizhu
+0120,1,Shimin Guangchang
+0121,1,Aoti Zhongxin
+0122,1,Hehai
+0123,1,Xinqu Gongyuan
+0124,1,Huanqiugang
+0125,1,Waiguoyu Xuexiao
+0126,1,Beijiao Zhongxue
+0127,1,Changzhou Beizhan
+0128,1,Xinqiao
+0129,1,Lvyou Xuexiao
+0130,1,Xinlong
+0131,1,Senlin Gongyuan
+0208,2,Qingfeng Gongyuan
+0209,2,Haitang Lu
+0210,2,Wuxing
+0211,2,Qinye
+0212,2,Huaide
+0213,2,Nan Dajie
+0214,2,Wenhuagong
+0215,2,Hongmei Gongyuan
+0216,2,Wujiaochang
+0217,2,Sanjiaochang
+0218,2,Ziyun
+0219,2,Qingyang Lu
+0220,2,Dingyan
+0221,2,Lucheng
+0222,2,Wuyi Lu

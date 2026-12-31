@@ -1,0 +1,41 @@
+00010131,S1,Tongling
+00010132,S1,Panqiao
+00010133,S1,Dongche Nan
+00010134,S1,Xiuyu
+00010135,S1,Xinqiao
+00010136,S1,Dezheng
+00010137,S1,Longxia Lu
+00010138,S1,Wenzhou Huochezhan
+00010139,S1,Huimin Lu
+00010140,S1,Sanyang Shidi
+00010141,S1,Wenchang
+00010142,S1,Longteng Lu
+00010143,S1,Keji Cheng
+00010144,S1,Yaoxi
+00010145,S1,Aoti Zhongxin
+00010146,S1,Yongzhong
+00010147,S1,Jichang
+00010148,S1,Lingkun
+00010149,S1,Oujiangkou
+00010150,S1,Ouhua
+00010151,S1,Shuang'ou Dadao
+00020231,S2,Qingdong Lu
+00020232,S2,Xuyang Lu
+00020233,S2,Wan'ao
+00020234,S2,Yanpen
+00020235,S2,Xinwang
+00020236,S2,Wengyang
+00020237,S2,Liushi Dong
+00020238,S2,Lingkun
+00020239,S2,Jichang
+00020240,S2,Yongxing
+00020241,S2,Shacheng
+00020242,S2,Tianhe
+00020243,S2,Haicheng
+00020244,S2,Baotian
+00020245,S2,Dadianxia
+00020246,S2,Tingtian
+00020247,S2,Xincheng
+00020248,S2,Shangwang
+00020249,S2,Shangdong Lu
+00020250,S2,Dongshan

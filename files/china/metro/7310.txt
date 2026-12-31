@@ -1,0 +1,114 @@
+00010007,1/2,Kunming Nan Huochezhan
+00010008,1/2,Bailongtan
+00010009,1/2,Yihe Lu
+00010016,1/2,Shijixingzheng Zhongxin
+00010017,1/2,Daxuecheng Nan
+00010018,1/2,Daxuecheng
+00010019,1/2,Yikang Nanlu
+00010020,1/2,Lian Dajie
+00010021,1/2,Tuofeng Jie
+00010022,1/2,Chunrong Jie
+00010023,1/2,Dounan
+00010024,1/2,Nanbu Qichezhan
+00010025,1/2,Xinyazhou Tiyu Cheng
+00010032,1/2,Xingyao Lu
+00010033,1/2,Erji Lu
+00010034,1/2,Xiaodongcun
+00010035,1/2,Changhong Xilu
+00010036,1/2,Wujiaba
+00010037,1/2,Rixin Lu
+00010038,1/2,Fude
+00010039,1/2,Kunming Huochezhan
+00010040,1/2,Huancheng Nanlu
+00010041,1/2,Tangzi Xiang
+00010048,1/2,Dongfeng Guangchang
+00010049,1/2,Jiaosanqiao
+00010050,1/2,Chuanxingulou
+00010051,1/2,Huoche Beizhan
+00010052,1/2,Baiyun Lu
+00010053,1/2,Jinxing
+00010054,1/2,Beichen
+00010055,1/2,Linyuqiao
+00010056,1/2,Yangchangcun
+00010057,1/2,Sijiaying
+00010064,1/2,Longtou Jie
+00010065,1/2,Beibu Qichezhan
+00030017,3,Xishan Gongyuan
+00030018,3,Chejiabi
+00030019,3,Pupingcun
+00030020,3,Shizui
+00030021,3,Dayu Lu
+00030022,3,Xibu Qichezhan
+00030023,3,Mianshan
+00030024,3,Changyuan Zhonglu
+00030025,3,Xiyuan
+00030032,3,Liangjiahe
+00030033,3,Shi Tiyuguan
+00030034,3,Panjiawan
+00030035,3,Wuyi Lu
+00030036,3,Dongfeng Guangchang
+00030037,3,Tuodong Tiyuguan
+00030038,3,Dashuying
+00030039,3,Jinmasi
+00030040,3,Taipingcun
+00030041,3,Hongqiao
+00030048,3,Dongbu Qichezhan
+00050064,5,Dianchi Guoji Huizhan Zhongxin
+00050065,5,Baofeng
+00060017,6,Jichang Zhongxin
+00060018,6,Jichang Qian
+00060019,6,Dabanqiao
+00060020,6,Dongbu Qichezhan
+00060021,6,Juhua
+00060022,6,Dongjiao Lu
+00060023,6,Chajie
+00060024,6,Tangzi Xiang
+020008,5,Shiboyuan
+020009,5,Bailongsi
+02000A,5,Shizha
+02000B,5,Chuanjin Lu
+02000C,5,Huoche Beizhan
+02000D,5,Yuantongshan
+02000E,5,Huashan Xilu
+02000F,5,Wuyi Lu
+020010,5,Milesi
+020011,5,Yanjiadi
+020012,5,Jinlan Lu
+020013,5,Fuhai
+020014,5,Guangfuluxikou
+020015,5,Daba
+020016,5,Yinghai Lu
+020017,5,Yuhucun
+020018,5,Xingti Lu
+020019,5,Zhuangjiatanglijiaoqiao
+02001A,5,Jinjiahe
+02001B,5,Fubao
+040001,4,Jinchuan Lu
+040003,4,Dahegeng
+040005,4,Haitun Lu
+040007,4,Xiaotun
+040009,4,Jindingshan Beilu
+040011,4,Sujiatang
+040013,4,Xiaocaiyuan
+040015,4,Huoche Beizhan
+040017,4,Bailong Lu
+040019,4,Dashuying
+040021,4,Juhuacun
+040023,4,Juhua
+040025,4,Hedianying
+040027,4,Niujiezhuang
+040029,4,Zhujiacun
+040031,4,Yangfutou
+040033,4,Yuyuan Lu
+040035,4,Guangwei
+040037,4,Tami
+040039,4,Dounan
+040041,4,Jingui Jie
+040043,4,Meizicun
+040045,4,Gucheng
+040047,4,Kelecun
+040049,4,Xiangfeng Jie
+040051,4,Niutoushan
+040053,4,Lian Dajie
+040055,4,Wujiaying
+040057,4,Kunming Nan Huochezhan

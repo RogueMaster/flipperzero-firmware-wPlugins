@@ -1,0 +1,48 @@
+010001,1,Gongyanyuan
+010002,1,Chuangxin Gu
+010003,1,Yuanboyuan
+010004,1,Daxuecheng
+010005,1,Ziwei Lu
+010006,1,Zhaoying
+010007,1,Yufuhe
+010008,1,Wangfuzhuang
+010009,1,Dayang
+010010,1,Jinan Xizhan
+010011,1,Fangte
+020001,2,Wangfuzhuang
+020002,2,Lashan Nan
+020003,2,Lashan
+020004,2,Erhuan Xilu
+020005,2,Laotun
+020006,2,Baliqiao
+020007,2,Yikang Lu
+020008,2,Ji Nanzhan Bei
+020009,2,Jiluo Lu
+020010,2,Shengchan Lu
+020011,2,Beiyuan
+020012,2,Lishan Lu
+020013,2,Qilibao
+020014,2,Zhudian
+020015,2,Bajianbao
+020016,2,Jiangjiazhuang
+020017,2,Fenghuang Lu
+020018,2,Baoshan
+020019,2,Pengjiazhuang
+030001,3,Longdong
+030002,3,Mengjiazhuang
+030003,3,Long'ao Dasha
+030004,3,Aoti Zhongxin
+030005,3,Ancheng Jie
+030006,3,Dingjiazhuang
+030007,3,Huayuan Donglu
+030008,3,Bajianbao
+030009,3,Zhangmatun
+030010,3,Wangsheren
+030011,3,Peijiaying
+030012,3,Jinan Dongzhan
+030013,3,Tantou
+030014,3,Qujiazhuang
+030015,3,Chuanliu
+030016,3,Lingang Beilu
+030017,3,Linkong
+030018,3,Jichang Nan

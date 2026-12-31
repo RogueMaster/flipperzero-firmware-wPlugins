@@ -1,0 +1,47 @@
+00870031,2,Renmin Yiyuan Zongyuan
+00870032,2,Meishan Guangchang
+00870033,2,Houshu Lu
+00870034,2,Paogu
+00870035,2,Paozhong Lu
+00870036,2,Yangjinghu
+00870037,2,Xunnan
+00870038,2,Doujiang
+00870039,2,Tandu
+00880011,1,Mingzhu Guangchang
+00880012,1,Guazhuhu
+00880013,1,Jingshui Lu
+00880014,1,Huangjiu Xiaozhen
+00880015,1,Zhangshu
+00880016,1,Aoti Zhongxin
+00880017,1,Meishan Guangchang
+00880018,1,Fenglin
+00880019,1,Datan
+00880020,1,Huochezhan
+00880021,1,Chengshi Guangchang
+00880022,1,Luxunguli
+00880024,1,Chengnan Dadao
+00880025,1,Fenghuangshan
+00880026,1,Laojiafeng
+00880027,1,Nanchi
+00880028,1,Qihu
+00880029,1,Fangquan
+00880030,1,Huizhan Zhongxin
+00880031,1,Shaoxing Beizhan
+00880032,1,Daqingsi
+00880033,1,Huxi
+00880034,1,Shaoxingyizhong
+00890001,1,Guniangqiao
+00890002,1,Yaqian
+00890003,1,Yangxunqiao
+00890004,1,Qianmei
+00890005,1,Qianqing
+00890006,1,Xisha Lu
+00890007,1,Linhang Dadao
+00890008,1,Jianshui Lu
+00890009,1,Yuezhou Dadao
+00890010,1,Zhongguoqingfangcheng
+0111,Shaoxing Intercity,Hangzhou Nan
+0121,Shaoxing Intercity,Qianqing
+0122,Shaoxing Intercity,Shaoxing
+0123,Shaoxing Intercity,Shangyu
+0124,Shaoxing Intercity,Didang

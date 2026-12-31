@@ -1,0 +1,54 @@
+00010021,1,Luwo
+00010022,1,Xingshanzi
+00010023,1,Hanshan
+00010024,1,Gongnong Lu
+00010025,1,Renmin Guangchang
+00010026,1,Sudi Lu
+00010027,1,Xuyifuyuan
+00010028,1,Pengcheng Guangchang
+00010029,1,Minzhu Beilu
+0001002A,1,Xuzhou Huochezhan
+0001002B,1,Zifangshan
+0001002C,1,Tongshan Lu
+0001002D,1,Huangshanlong
+0001002E,1,Qingfeng Lu
+0001002F,1,Yike Daxue
+00010030,1,Qiaojiahu
+00010031,1,Jinlonghu
+00010032,1,Xuzhou Dongzhan
+00020021,2,Keyun Beizhan
+00020022,2,Liwo
+00020023,2,Jiulishan
+00020024,2,Benteng Dadao
+00020025,2,Jiulonghu
+00020026,2,Qingyunqiao
+00020027,2,Pengcheng Guangchang
+00020028,2,Hubushan
+00020029,2,Shidayunlong Xiaoqu
+0002002A,2,Zhongxin Yiyuan
+0002002B,2,Huaita
+0002002C,2,Keji Cheng
+0002002D,2,Qiligou
+0002002E,2,Baiguoyuan
+0002002F,2,Tuolongshan
+00020030,2,Dalonghu
+00020031,2,Shixingzheng Zhongxin
+00020032,2,Hanyuan Dadao
+00020033,2,Xinyuan Dadao
+00020034,2,Xincheng Qudong
+00030021,3,Gaoxinqu Nan
+00030022,3,Qianjiang Lu
+00030023,3,Jiaoshan
+00030024,3,Pujiang Lu
+00030025,3,Wumingshan Gongyuan
+00030026,3,Yuquanhe
+00030027,3,Shifan Daxue
+00030028,3,Zhaishan
+00030029,3,Nansanhuan Lu
+0003002A,3,Kuangdawenchang Xiaoqu
+0003002B,3,Huaita
+0003002C,3,Heping Daqiao
+0003002D,3,Tianqiao
+0003002E,3,Xuzhou Huochezhan
+0003002F,3,Baiyunshan
+00030030,3,Xiadian

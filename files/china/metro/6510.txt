@@ -1,0 +1,398 @@
+0120,1,Weijianian
+0121,1,Shengxianhu
+0122,1,Huoche Beizhan
+0123,1,Renmin Beilu
+0124,1,Wenshuyuan
+0125,1,Luomashi
+0126,1,Tianfu Guangchang
+0127,1,Jinjiangbinguan
+0128,1,Huaxiba
+0129,1,Sheng Tiyuguan
+0130,1,Nijiaqiao
+0131,1,Tongzilin
+0132,1,Huoche Nanzhan
+0133,1,Gaoxin
+0134,1,Jinrong Cheng
+0135,1,Fuhuayuan
+0136,1,Jincheng Guangchang
+0137,1,Shiji Cheng
+0138,1,Tianfu Sanjie
+0139,1,Tianfu Wujie
+0140,1,Huafu Dadao
+0141,1,Sihe
+0142,1,Guangdu
+0143,1,Wugensong
+0144,1,Huayang
+0145,1,Haichang Lu
+0146,1,Guangfu
+0147,1,Hongshi Gongyuan
+0148,1,Luhu
+0149,1,Wuhan Lu
+0150,1,Tianfu Gongyuan
+0151,1,Xibocheng
+0152,1,Guangzhou Lu
+0153,1,Xinglonghu
+0154,1,Kexuecheng
+0221,2,Xipu
+0222,2,Tianhe Lu
+0223,2,Baicao Lu
+0224,2,Jinzhou Lu
+0225,2,Jinke Beilu
+0226,2,Yingbin Dadao
+0227,2,Chadianzi Keyunzhan
+0228,2,Yangxilijiao
+0229,2,Yipintianxia
+0230,2,Shuhan Lu Dong
+0231,2,Baiguolin
+0232,2,Zhongyida Sheng Yiyuan
+0233,2,Tonghuimen
+0234,2,Renmin Gongyuan
+0235,2,Tianfu Guangchang
+0236,2,Chunxi Lu
+0237,2,Dongmen Daqiao
+0238,2,Niuwangmiao
+0239,2,Niushikou
+0240,2,Dongda Lu
+0241,2,Tazishan Gongyuan
+0242,2,Chengdudongkezhan
+0243,2,Chengyulijiao
+0244,2,Huiwangling
+0245,2,Honghe
+0246,2,Chengduxingzheng Xueyuan
+0247,2,Damianpu
+0248,2,Lianshanpo
+0249,2,Jiepai
+0250,2,Shufang
+0251,2,Longping Lu
+0252,2,Longquanyi
+0312,3,Chengdu Yixueyuan
+0313,3,Shiyou Daxue
+0314,3,Zhonglou
+0315,3,Machao Xilu
+0316,3,Tuanjie Xinqu
+0317,3,Jinshuihe
+0318,3,Sanhechang
+0319,3,Jinhuasi Donglu
+0320,3,Zhiwuyuan
+0321,3,Junquzong Yiyuan
+0322,3,Xiongmao Dadao
+0323,3,Dongwuyuan
+0324,3,Zhaojuesi Nanlu
+0325,3,Simaqiao
+0326,3,Lijiatuo
+0327,3,Qianfeng Lu
+0328,3,Hongxingqiao
+0329,3,Shi'er Yiyuan
+0330,3,Chunxi Lu
+0331,3,Xinnanmen
+0332,3,Moziqiao
+0333,3,Sheng Tiyuguan
+0334,3,Yiguanmiao
+0335,3,Gaoshengqiao
+0336,3,Hongpailou
+0337,3,Taipingyuan
+0338,3,Chuanzanglijiao
+0339,3,Wuhoulijiao
+0340,3,Wuqing Nanlu
+0341,3,Shuangfengqiao
+0342,3,Longqiao Lu
+0343,3,Hangdu Dajie
+0344,3,Yingchunqiao
+0345,3,Dongsheng
+0346,3,Shuangliu Guangchang
+0347,3,Sanliba
+0348,3,Shuangliu Xizhan
+0413,4,Wansheng
+0414,4,Yangliuhe
+0415,4,Fengxihe
+0416,4,Nanxun Dadao
+0417,4,Guanghua Gongyuan
+0418,4,Yongquan
+0419,4,Fenghuang Dajie
+0420,4,Machangba
+0421,4,Feiyi Bolanyuan
+0422,4,Caiqiao
+0423,4,Zhongba
+0424,4,Chengdu Xizhan
+0425,4,Qingjiang Xilu
+0426,4,Wenhuagong
+0427,4,Xinancaida
+0428,4,Caotang Beilu
+0429,4,Zhongyida Sheng Yiyuan
+0430,4,Kuanzhaixiangzi
+0431,4,Luomashi
+0432,4,Taisheng Nanlu
+0433,4,Shi'er Yiyuan
+0434,4,Yushuang Lu
+0435,4,Shuangqiao Lu
+0436,4,Wannianchang
+0437,4,Huaishudian
+0438,4,Lailong
+0439,4,Shiling
+0440,4,Chengdu Daxue
+0441,4,Mingshuwangling
+0442,4,Xihe
+0521,5,Huagui Lu
+0522,5,Baishuichang
+0523,5,Liaojiawan
+0524,5,Beibushangmaocheng
+0525,5,Xingfu Qiao
+0526,5,Jiudaoyan
+0527,5,Dujianian
+0528,5,Dafeng
+0529,5,Shixi Gongyuan
+0530,5,Huang Huayuan
+0531,5,Lujiaqiao
+0532,5,Quanshui Lu
+0533,5,Dongzikou
+0534,5,Funing Lu
+0535,5,Wukuaishi
+0536,5,Saiyuntai
+0537,5,Beizhan Xi'er Lu
+0538,5,Xibeiqiao
+0539,5,Huapaifang
+0540,5,Fuqin
+0541,5,Zhongyida Sheng Yiyuan
+0542,5,Qingyanggong
+0543,5,Shengguke Yiyuan
+0544,5,Gaoshengqiao
+0545,5,Keyuan
+0546,5,Jiuxing Dadao
+0547,5,Shenxianshu
+0548,5,Shiyanglijiao
+0549,5,Shiyi Yiyuan
+0550,5,Jiaozi Dadao
+0551,5,Jincheng Dadao
+0552,5,Jinchenghu
+0553,5,Dayuan
+0554,5,Minle
+0555,5,Qilong
+0556,5,Jingguan Xueyuan
+0557,5,Erjiangsi
+0558,5,Nanhulijiao
+0559,5,Yixinhu
+0560,5,Longma Lu
+0561,5,Huilong
+0621,6,Wangcongci
+0622,6,Heping Jie
+0623,6,Pitong
+0624,6,Shuxin Dadao
+0625,6,Mengzi
+0626,6,Shangjin Lu
+0627,6,Honggao Lu
+0628,6,Tianyu Lu
+0629,6,Xipu
+0630,6,Xingye Beijie
+0631,6,Zitonggong
+0632,6,Houjiaqiao
+0633,6,Xingsheng
+0634,6,Qinggang
+0635,6,Xihua Dadao
+0636,6,Jinfu
+0637,6,Xinghe
+0638,6,Xinanjiaoda
+0639,6,Shawan
+0640,6,Xibeiqiao
+0641,6,Renmin Beilu
+0642,6,Liangjia Xiang
+0643,6,Qianfeng Lu
+0644,6,Jianshe Beilu
+0645,6,Xinhong Lu
+0646,6,Yushuang Lu
+0647,6,Niuwangmiao
+0648,6,Shunjiang Lu
+0649,6,Sanguantang
+0650,6,Dongguang
+0651,6,Liulichang
+0652,6,Liusan Lu
+0653,6,Jinshi Lu
+0654,6,Jinrong Chengdong
+0655,6,Zhonghe
+0656,6,Zhangjiasi
+0657,6,Luxiao
+0658,6,Guandong
+0659,6,Xintong Dadao
+0660,6,Xinchuan Lu
+0661,6,Longdengshan
+0662,6,Pucaotang
+0663,6,Wan'an
+0664,6,Lushan Dadao
+0665,6,Shenyang Lu
+0666,6,Qingdao Lu
+0667,6,Changgongyan
+0668,6,Hangzhou Lu
+0669,6,Tianfu Shangwuqu
+0670,6,Xibocheng
+0671,6,Qinhuangsi
+0672,6,Songlin
+0673,6,Lujiao
+0674,6,Diaoyuzui
+0675,6,Huilong
+0676,6,Lanjiagou
+0721,7,Huoche Beizhan
+0722,7,Simaqiao
+0723,7,Fuqing Lu
+0724,7,Balizhuang
+0725,7,Erxianqiao
+0726,7,Ligong Daxue
+0727,7,Cuijiadian
+0728,7,Shuangdian Lu
+0729,7,Huaishudian
+0730,7,Yinghui Lu
+0731,7,Chengdudongkezhan
+0732,7,Daguan
+0733,7,Shizishan
+0734,7,Sichuanshida
+0735,7,Liulichang
+0736,7,Sanwayao
+0737,7,Huoche Nanzhan
+0738,7,Shenxianshu
+0739,7,Gaopeng Dadao
+0740,7,Taipingyuan
+0741,7,Wuhou Dadao
+0742,7,Longzhaoyan
+0743,7,Dongpo Lu
+0744,7,Wenhuagong
+0745,7,Jinsha Bowuguan
+0746,7,Yipintianxia
+0747,7,Chadianzi
+0748,7,Huazhaobi
+0749,7,Xinanjiaoda
+0750,7,Jiulidi
+0751,7,Beizhan Xi'er Lu
+0815,8,Guilong Lu
+0816,8,Guilin
+0817,8,Tongle
+0818,8,Longtansi
+0819,8,Longtanlijiao
+0820,8,Shengdeng Gongyuan
+0821,8,Shilidian
+0822,8,Ligong Daxue
+0823,8,Dongjiaojiyi
+0824,8,Shanbanqiao
+0825,8,Wannian Lu
+0826,8,Shuangqiao Lu
+0827,8,Dongda Lu
+0828,8,Jingjusi
+0829,8,Dongguang
+0830,8,Donghu Gongyuan
+0831,8,Chuandawangjiang Xiaoqu
+0832,8,Nijiaqiao
+0833,8,Fangcao Jie
+0834,8,Yongfeng
+0835,8,Jiuxing Dadao
+0836,8,Gaopeng Dadao
+0837,8,Yinjialin
+0838,8,Qing'an
+0839,8,Shiyang
+0840,8,Sanyuan
+0841,8,Shunfeng
+0842,8,Zhujiang Lu
+0843,8,Chuandajiang'an Xiaoqu
+0844,8,Wenxing
+0845,8,Lianhua
+0846,8,Longgang
+0921,9,Huangtianba
+0922,9,Chengdu Xizhan
+0923,9,Peifeng
+0924,9,Jitouqiao
+0925,9,Wuqing Nanlu
+0926,9,Cuqiao
+0927,9,Huaxing
+0928,9,Taipingsi
+0929,9,Sanyuan
+0930,9,Jincheng Dadao
+0931,9,Fuhuayuan
+0932,9,Xindao
+0933,9,Jinrong Chengdong
+1021,10,Taipingyuan
+1022,10,Cujin
+1023,10,Huaxing
+1024,10,Jinhua
+1025,10,Shuangliu Jichang T1
+1026,10,Shuangliu Jichang T2
+1027,10,Shuangliu Xizhan
+1028,10,Yingtiansi
+1029,10,Huangshui
+1030,10,Huayuan
+1031,10,Xinjinzhan
+1032,10,Huaqiao
+1033,10,Wujin
+1034,10,Rulin Lu
+1035,10,Liujianian
+1036,10,Xinping
+1721,17,Jinxing
+1722,17,Huangshi
+1723,17,Shiwu Yiyuan
+1724,17,Fengxihe
+1725,17,Wenquan Dadao
+1726,17,Mingguang
+1727,17,Jiujiang Bei
+1728,17,Baifuqiao
+1729,17,Jitouqiao
+1821,18,Huoche Nanzhan
+1822,18,Fuhuayuan
+1823,18,Jincheng Guangchang Dong
+1824,18,Shiji Cheng
+1825,18,Haichang Lu
+1826,18,Xibocheng
+1827,18,Xinglong
+1828,18,Tianfuzhan
+1829,18,Sancha
+1830,18,Futian
+1831,18,Tianfu Jichang T3 T4
+1832,18,Tianfu Jichang T1 T2
+1833,18,Tianfu Jichang Bei
+1921,19,Jinxing
+1922,19,Huangshi
+1923,19,Shiwu Yiyuan
+1924,19,Fengxihe
+1925,19,Wenquan Dadao
+1926,19,Mingguang
+1927,19,Jiujiang Bei
+1928,19,Longqiao Lu
+1929,19,Shuangliu Jichang T2 Dong
+1930,19,Longgang
+1931,19,Wenjiashan
+1932,19,Muhua Lu
+1933,19,Yixinhu
+1934,19,Zhengxingwan
+1935,19,Honglian
+1936,19,Tianfu Shangwuqu
+1937,19,Lanjiadian
+1938,19,Tianfuzhan
+1939,19,Sancha
+1940,19,Futian
+1941,19,Tianfu Jichang T3 T4
+1942,19,Tianfu Jichang T1 T2
+1943,19,Tianfu Jichang Bei
+2721,27,Shifu
+2722,27,Ciyi
+2723,27,Xingcheng Dadao
+2724,27,Zhantansi
+2725,27,Shimenkan
+2726,27,Sanshengsi
+2727,27,Fanjia Xiang
+2728,27,Liyuwan
+2729,27,Bairendian
+2730,27,Laijiadian
+2731,27,Weijianian
+2732,27,Shuangshuinian
+2733,27,Wangjiaqiao
+2734,27,Dongzikou
+2735,27,Shaheyuan
+2736,27,Xinqiao
+2737,27,Jinfu
+2738,27,Huazhaobi Bei
+2739,27,Jinniu Gongyuan
+2740,27,Yangxilijiao
+2741,27,Huangzhong
+2742,27,Jinshabinhe Gongyuan
+2743,27,Shuxin Lu
+7321,S3,Futian
+7322,S3,Lujia
+7323,S3,Ziyanglinkong
+7324,S3,Xingfu Dadao
+7325,S3,Changhong Guangchang
+7326,S3,Baotai
+7327,S3,Ziyang Beizhan
