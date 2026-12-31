@@ -265,7 +265,10 @@ static void add_lingnan_payment(View* view, uint8_t page, const uint8_t* payment
     if(!chip_get_date(digits, true, &date)) return;
     card_add(
         view, page, "Date", "%02u.%02u.  %02u:%02u", date.day, date.month, date.hour, date.minute);
-    if(payment[9] == PAYMENT_FARE && payment[22] == 0x11) card_add(view, page, "Type", "Entry");
+    // The terminals with another digit there have the seconds in the last byte
+    if(payment[9] == PAYMENT_FARE && payment[22] == 0x11 && payment[12] >> 4 == 0) {
+        card_add(view, page, "Type", "Entry");
+    }
 }
 
 /* The last top-ups and payments, the last one of each list comes first. The fares are left out when
@@ -392,9 +395,9 @@ static void tunion_add_trip(View* view, uint8_t number, const uint8_t* trip) {
     if(trip[0] == 3) card_add(view, page, "Type", "Entry");
     if(trip[0] == 4) card_add(view, page, "Type", "Exit");
     if(trip[9] == 1) card_add(view, page, "Transport", "Metro");
-    if(trip[9] == 2) card_add(view, page, "Transport", "Bus");
+    bool is_bus = trip[9] == 2 || trip[9] == 0x13;
+    if(is_bus) card_add(view, page, "Transport", "Bus");
     add_city(view, page, CITIES, city);
-    bool is_bus = trip[9] == 2;
     // The number of the stop can be the same for two stations in Shenzhen, the terminal is better
     bool has_terminal = city == CITY_SHENZHEN && !is_bus && get_number(&trip[1]) == 2;
     if(!has_terminal || !add_place(view, page, TERMINALS_SHENZHEN, &trip[5])) {
@@ -677,6 +680,8 @@ static bool simple_show(View* view, const char* answers, const ChipApplication* 
     uint8_t info[INFO_SIZE];
     int32_t balance;
     if(!get_info(answers, application, 0x9F0C, info)) return false;
+    // The name of its application only says that it is a public one
+    if(application == &tianfu_application && memcmp(info, "TFa", 4) != 0) return false;
 
     uint8_t page = chip_add_card_page(view, application->title);
     if(get_balance(answers, &suzhou_commands[CommandBalance], &balance) ||
