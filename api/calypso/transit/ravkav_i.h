@@ -4,6 +4,8 @@
 #ifndef RAVKAV_I_H
 #define RAVKAV_I_H
 
+#define RAVKAV_EVENT_COUNT 3
+
 typedef struct {
     int version;
     int provider;
@@ -23,7 +25,7 @@ typedef struct {
     bool end_date_available;
 
     bool present;
-    float balance;
+    int balance; // in agorot
 } RavKavCardContract;
 
 typedef struct {
@@ -46,7 +48,7 @@ typedef struct {
 
     int fare_code;
     bool fare_code_available;
-    float debit_amount;
+    int debit_amount; // in agorot
     bool debit_amount_available;
 } RavKavCardEvent;
 
@@ -61,8 +63,8 @@ typedef struct {
 
 typedef struct {
     RavKavCardEnv environment;
-    RavKavCardContract contracts[4];
-    RavKavCardEvent events[3];
+    RavKavCardContract contract; // only the first one is read
+    RavKavCardEvent events[RAVKAV_EVENT_COUNT];
 } RavKavCardData;
 
 #endif // RAVKAV_I_H

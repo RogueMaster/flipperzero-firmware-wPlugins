@@ -4,6 +4,9 @@
 #ifndef OPUS_I_H
 #define OPUS_I_H
 
+#define OPUS_CONTRACT_COUNT 4
+#define OPUS_EVENT_COUNT 3
+
 typedef struct {
     int service_provider;
     int result;
@@ -52,8 +55,8 @@ typedef struct {
 typedef struct {
     OpusCardEnv environment;
     OpusCardHolder holder;
-    OpusCardContract contracts[4];
-    OpusCardEvent events[3];
+    OpusCardContract contracts[OPUS_CONTRACT_COUNT];
+    OpusCardEvent events[OPUS_EVENT_COUNT];
 } OpusCardData;
 
 #endif // OPUS_I_H

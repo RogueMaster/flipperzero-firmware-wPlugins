@@ -6,24 +6,10 @@
 #include <furi.h>
 #include <storage/storage.h>
 #include <toolbox/stream/stream.h>
-#include <toolbox/stream/file_stream.h>
+#include <toolbox/stream/buffered_file_stream.h>
 
 #ifndef NAVIGO_H
 #define NAVIGO_H
-
-const char* get_navigo_type(int type);
-
-char* get_navigo_station(
-    int station_group_id,
-    int station_id,
-    int station_sub_id,
-    int service_provider);
-
-const char* get_navigo_sncf_train_line(int station_group_id);
-
-const char* get_navigo_sncf_station(int station_group_id, int station_id);
-
-const char* get_navigo_tram_line(int route_number);
 
 typedef enum {
     NAVIGO_PROVIDER_SNCF = 2,

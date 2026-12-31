@@ -4,9 +4,14 @@
 #ifndef NAVIGO_I_H
 #define NAVIGO_I_H
 
+#define NAVIGO_CONTRACT_COUNT 4
+#define NAVIGO_EVENT_COUNT 3
+
+/* An entry of the events file, or of the special events file */
 typedef struct {
     int transport_type;
     int transition;
+    int result; // special events only
     int service_provider;
     int station_group_id;
     int station_id;
@@ -14,8 +19,6 @@ typedef struct {
     int location_gate;
     bool location_gate_available;
     int device;
-    int door;
-    int side;
     bool device_available;
     int route_number;
     bool route_number_available;
@@ -23,25 +26,9 @@ typedef struct {
     bool mission_available;
     int vehicle_id;
     bool vehicle_id_available;
-    int used_contract;
-    bool used_contract_available;
+    int used_contract; // 1-4, or 0 when the entry is empty
     DateTime date;
 } NavigoCardEvent;
-
-typedef struct {
-    int transport_type;
-    int transition;
-    int result;
-    int service_provider;
-    int station_group_id;
-    int station_id;
-    int station_sub_id;
-    int device;
-    bool device_available;
-    int route_number;
-    bool route_number_available;
-    DateTime date;
-} NavigoCardSpecialEvent;
 
 typedef struct {
     int app_version;
@@ -68,12 +55,12 @@ typedef struct {
     bool serial_number_available;
     int pay_method;
     bool pay_method_available;
-    double price_amount;
+    int price_amount; // in cents
     bool price_amount_available;
     DateTime start_date;
     DateTime end_date;
     bool end_date_available;
-    int zones[5];
+    int zones; // one bit per zone
     bool zones_available;
     DateTime sale_date;
     int sale_agent;
@@ -88,9 +75,9 @@ typedef struct {
 typedef struct {
     NavigoCardEnv environment;
     NavigoCardHolder holder;
-    NavigoCardContract contracts[4];
-    NavigoCardEvent events[3];
-    NavigoCardSpecialEvent special_events[3];
+    NavigoCardContract contracts[NAVIGO_CONTRACT_COUNT];
+    NavigoCardEvent events[NAVIGO_EVENT_COUNT];
+    NavigoCardEvent special_events[NAVIGO_EVENT_COUNT];
 } NavigoCardData;
 
 #endif // NAVIGO_I_H
