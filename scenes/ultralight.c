@@ -4,19 +4,25 @@
 #include <nfc/protocols/mf_ultralight/mf_ultralight_poller_sync.h>
 
 bool read_ultralight(Nfc* nfc, MfUltralightData* data) {
-    uint16_t pages_before = 0;
-    for(uint8_t i = 0; i < 4; i++) {
-        if(mf_ultralight_poller_sync_read_card(nfc, data, NULL) != MfUltralightErrorNone) {
-            return false;
+    MfUltralightData* before = mf_ultralight_alloc();
+    bool success = false;
+    for(uint8_t i = 0; i < 5 && !success; i++) {
+        if(mf_ultralight_poller_sync_read_card(nfc, data, NULL) != MfUltralightErrorNone) break;
+        if(!data->pages_read) break;
+
+        if(data->type == MfUltralightTypeOrigin) {
+            // This one has no version. So it may be another one that missed the question for it
+            success = mf_ultralight_is_equal(data, before);
+        } else {
+            // The last two pages are the password, which can not be read. There may be other pages
+            // that are locked, but the same number of them each time. If not, the ticket was moved
+            success = data->pages_read + 2 >= data->pages_total ||
+                      (data->type == before->type && data->pages_read == before->pages_read);
         }
-        // The last two pages are the password, which can not be read. There may be other pages that
-        // are locked, but the same number of them each time. If not, the ticket was moved
-        if(!data->pages_read) return false;
-        if(data->pages_read + 2 >= data->pages_total) return true;
-        if(data->pages_read == pages_before) return true;
-        pages_before = data->pages_read;
+        mf_ultralight_copy(before, data);
     }
-    return false;
+    mf_ultralight_free(before);
+    return success;
 }
 
 const char* ultralight_type(const MfUltralightData* data) {

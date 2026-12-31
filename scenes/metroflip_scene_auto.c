@@ -75,6 +75,15 @@ static uint32_t scan_anim_previous(void* context) {
     return VIEW_NONE;
 }
 
+/* Some DESFire cards may never be read completely, for example because of a file that is refused. If
+ * the card was there all the time and gave the same amount of data again and again, that is all */
+static bool metroflip_scene_auto_is_final(Metroflip* app, const MfDesfireData* data) {
+    uint32_t size = desfire_size(data);
+    app->same_sizes = size == app->last_size ? app->same_sizes + 1 : 1;
+    app->last_size = size;
+    return app->same_sizes >= 4;
+}
+
 static NfcCommand
     metroflip_scene_detect_desfire_poller_callback(NfcGenericEvent event, void* context) {
     furi_assert(event.protocol == NfcProtocolMfDesfire);
@@ -82,12 +91,17 @@ static NfcCommand
     Metroflip* app = context;
     NfcCommand command = NfcCommandContinue;
 
+    // The type says "success" after most of the errors too, so the code of the error has to tell
     const MfDesfirePollerEvent* mf_desfire_event = event.event_data;
-    if(mf_desfire_event->type == MfDesfirePollerEventTypeReadSuccess ||
-       desfire_only_records_missing(nfc_poller_get_data(app->poller))) {
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfDesfire, nfc_poller_get_data(app->poller));
+    const MfDesfireError error = mf_desfire_event->data->error;
+    const MfDesfireData* card = nfc_poller_get_data(app->poller);
+    bool is_lost = mf_desfire_event->type == MfDesfirePollerEventTypeReadFailed ||
+                   error == MfDesfireErrorNotPresent || error == MfDesfireErrorTimeout;
+    bool is_complete = !is_lost && desfire_is_complete(card, error);
+    if(is_complete || (!is_lost && metroflip_scene_auto_is_final(app, card))) {
+        nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, card);
         const MfDesfireData* data = nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);
+        if(!is_complete) desfire_remove_unfinished((MfDesfireData*)data);
         furi_string_reset(app->text_box_store);
         app->card_type = desfire_type(data);
 
@@ -113,11 +127,11 @@ static NfcCommand
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
 
         command = NfcCommandStop;
-    } else if(mf_desfire_event->type == MfDesfirePollerEventTypeReadFailed) {
-        /* Report the failure honestly and keep polling - entering Parse here
-           would use a stale card_type from a previous scan. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerFail);
-        command = NfcCommandContinue;
+    } else {
+        /* Look for the card again. This poller could only go on after the card was taken away, it
+           does not switch the field off */
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
+        command = NfcCommandStop;
     }
 
     return command;
@@ -229,11 +243,26 @@ static void metroflip_scene_auto_free_poller(Metroflip* app) {
     classic_reader_free(app);
 }
 
-/* The card was moved before it could be read: look for it again */
-static void metroflip_scene_auto_scan_again(Metroflip* app) {
+static void metroflip_scene_auto_show_failure(Metroflip* app) {
     popup_set_header(
         app->popup, "Read failed.\nHold card\nsteady...", 68, 30, AlignLeft, AlignTop);
+    /* The text of the animation only shows if we're still on it */
+    if(app->scan_anim) {
+        with_view_model(
+            app->scan_anim, ScanAnimModel * m, { m->status = "Read failed"; }, true);
+    }
+}
+
+/* The card was moved before it could be read: look for it again */
+static void metroflip_scene_auto_scan_again(Metroflip* app) {
+    metroflip_scene_auto_show_failure(app);
     metroflip_scene_auto_scan(app);
+}
+
+static void metroflip_scene_auto_card_lost(Metroflip* app) {
+    nfc_poller_stop(app->poller);
+    metroflip_scene_auto_free_poller(app);
+    metroflip_scene_auto_scan_again(app);
 }
 
 /* A DESFire card may have files that the firmware does not read. Returns true while Metroflip does
@@ -256,6 +285,8 @@ void metroflip_scene_auto_on_enter(void* context) {
     app->is_desfire = false;
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
     app->keys_needed = false;
+    app->last_size = 0;
+    app->same_sizes = 0;
     app->records_tries = 0;
 
     /* Configure scan animation view (allocated in metroflip_alloc) */
@@ -295,6 +326,9 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                     { m->frame = (m->frame + 1) % 4; },
                     true);
             }
+            if(app->classic_reader && classic_reader_is_card_gone(app)) {
+                metroflip_scene_auto_card_lost(app);
+            }
             consumed = true;
         } else if(event.event == MetroflipCustomEventCardDetected) {
             if(app->classic_reader) {
@@ -313,7 +347,7 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                     app->scan_anim, ScanAnimModel * m, { m->status = "Card found"; }, true);
             }
             consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerSuccess) {
+        } else if(event.event == MetroflipCustomEventPollerSuccess && app->poller) {
             nfc_poller_stop(app->poller);
             if(app->classic_reader) {
                 classic_reader_finish(app);
@@ -330,11 +364,8 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
             }
             consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            /* While the records of a DESFire card were read */
-            nfc_poller_stop(app->poller);
-            metroflip_scene_auto_free_poller(app);
-            metroflip_scene_auto_scan_again(app);
+        } else if(event.event == MetroflipCustomEventCardLost && app->poller) {
+            metroflip_scene_auto_card_lost(app);
             consumed = true;
         } else if(event.event == MetroflipCustomEventWrongCard) {
             if(app->scan_anim) {
@@ -343,14 +374,11 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             }
             consumed = true;
         } else if(event.event == MetroflipCustomEventPollerFail) {
-            /* The detect poller keeps retrying; tell the user to re-seat the
-               card. (The scan anim text only shows if we're still on it.) */
-            popup_set_header(
-                app->popup, "Read failed.\nHold card\nsteady...", 68, 30, AlignLeft, AlignTop);
-            if(app->scan_anim) {
-                with_view_model(
-                    app->scan_anim, ScanAnimModel * m, { m->status = "Read failed"; }, true);
-            }
+            /* The detect poller keeps retrying; tell the user to re-seat the card */
+            metroflip_scene_auto_show_failure(app);
+            consumed = true;
+        } else if(event.event == MetroflipCustomEventPollerDetect && app->auto_mode) {
+            /* The scanner sends it again and again until it is stopped */
             consumed = true;
         } else if(event.event == MetroflipCustomEventPollerDetect) {
             nfc_scanner_stop(app->scanner);
@@ -369,6 +397,7 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                 proto = NfcProtocolIso14443_4a;
             }
             app->protocol = proto;
+            app->is_desfire = proto == NfcProtocolMfDesfire;
             app->is_reading_records = false;
             if(proto == NfcProtocolMfClassic) {
                 popup_set_header(
@@ -395,7 +424,6 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             } else if(proto == NfcProtocolMfDesfire) {
                 popup_set_header(
                     popup, "DESFire card\ndetected!\nReading AIDs...", 68, 30, AlignLeft, AlignTop);
-                app->is_desfire = true;
                 app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfDesfire);
                 nfc_poller_start(app->poller, metroflip_scene_detect_desfire_poller_callback, app);
                 consumed = true;

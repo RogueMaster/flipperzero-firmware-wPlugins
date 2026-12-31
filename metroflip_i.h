@@ -87,6 +87,8 @@ typedef struct Metroflip {
     CardType mfc_card_type;
     bool keys_needed; // this MIFARE Classic card could not be read, or not enough of it
     ClassicReader* classic_reader; // while it is read
+    uint32_t last_size; // of a DESFire card that could not be read completely
+    uint8_t same_sizes; // how many attempts got the same amount of data
     uint8_t records_tries; // to read the DESFire files that the firmware leaves out
     bool is_reading_records;
     NfcProtocol protocol;
@@ -175,6 +177,7 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
  * finish puts the card into app->nfc_device. Free the reader after the poller in any case */
 bool classic_reader_start(Metroflip* app);
 void classic_reader_finish(Metroflip* app);
+bool classic_reader_is_card_gone(Metroflip* app); // to be called on each tick
 void classic_reader_free(Metroflip* app);
 
 /* Starts to read the files with records of the DESFire card in app->nfc_device with app->poller, or

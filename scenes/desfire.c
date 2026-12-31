@@ -108,25 +108,61 @@ static bool desfire_is_missing(const MfDesfireApplication* app, uint32_t file) {
            desfire_is_free(settings) && simple_array_get_count(data->data) == 0;
 }
 
-bool desfire_only_records_missing(const MfDesfireData* data) {
-    // The firmware goes from one application to the next, whatever happens. So the card was there
-    // until the last one if that one is complete
-    uint32_t apps = simple_array_get_count(data->applications);
-    if(!apps) return false;
-    const MfDesfireApplication* app = simple_array_cget(data->applications, apps - 1);
+// The firmware has stopped before it came to the data of the files
+static bool desfire_is_unfinished(const MfDesfireApplication* app) {
+    return simple_array_get_count(app->file_data) != simple_array_get_count(app->file_ids);
+}
 
-    bool is_missing = false;
-    uint32_t files = simple_array_get_count(app->file_data);
-    for(uint32_t i = 0; i < files; i++) {
-        const MfDesfireFileSettings* settings = simple_array_cget(app->file_settings, i);
-        const MfDesfireFileData* file = simple_array_cget(app->file_data, i);
-        if(desfire_is_missing(app, i)) {
-            is_missing = true;
-        } else if(desfire_is_free(settings) && simple_array_get_count(file->data) == 0) {
-            return false;
+bool desfire_is_complete(const MfDesfireData* data, MfDesfireError error) {
+    bool is_record_missing = false; // in the last application
+    for(uint32_t i = 0; i < simple_array_get_count(data->applications); i++) {
+        const MfDesfireApplication* app = simple_array_cget(data->applications, i);
+        if(desfire_is_unfinished(app)) return false;
+
+        is_record_missing = false;
+        for(uint32_t j = 0; j < simple_array_get_count(app->file_data); j++) {
+            const MfDesfireFileSettings* settings = simple_array_cget(app->file_settings, j);
+            const MfDesfireFileData* file = simple_array_cget(app->file_data, j);
+            if(desfire_is_missing(app, j)) {
+                is_record_missing = true;
+            } else if(
+                settings->type <= MfDesfireFileTypeValue && desfire_is_free(settings) &&
+                simple_array_get_count(file->data) == 0) {
+                return false;
+            }
         }
     }
-    return is_missing;
+
+    // The first two are answers of the card, which it gives each time. What the firmware asks for the
+    // records ends with the last one
+    return error == MfDesfireErrorNone || error == MfDesfireErrorAuthentication ||
+           error == MfDesfireErrorCommandNotSupported ||
+           (error == MfDesfireErrorProtocol && is_record_missing);
+}
+
+uint32_t desfire_size(const MfDesfireData* data) {
+    uint32_t size = simple_array_get_count(data->application_ids);
+    for(uint32_t i = 0; i < simple_array_get_count(data->applications); i++) {
+        const MfDesfireApplication* app = simple_array_cget(data->applications, i);
+        size += simple_array_get_count(app->key_versions);
+        size += simple_array_get_count(app->file_ids);
+        size += simple_array_get_count(app->file_settings);
+        for(uint32_t j = 0; j < simple_array_get_count(app->file_data); j++) {
+            const MfDesfireFileData* file = simple_array_cget(app->file_data, j);
+            size += simple_array_get_count(file->data);
+        }
+    }
+    return size;
+}
+
+void desfire_remove_unfinished(MfDesfireData* data) {
+    for(uint32_t i = 0; i < simple_array_get_count(data->applications); i++) {
+        MfDesfireApplication* app = simple_array_get(data->applications, i);
+        if(!desfire_is_unfinished(app)) continue;
+        simple_array_reset(app->file_ids);
+        simple_array_reset(app->file_settings);
+        simple_array_reset(app->file_data);
+    }
 }
 
 // Returns false if the card was moved away

@@ -16,10 +16,16 @@
 static bool is_card_lost;
 
 static bool try_key(Nfc* nfc, uint8_t block, uint64_t number, MfClassicKeyType type) {
+    if(is_card_lost) return false; // the other keys would only take time
+
     MfClassicKey key = {0};
     bit_lib_num_to_bytes_be(number, COUNT_OF(key.data), key.data);
     MfClassicAuthContext auth_ctx;
     MfClassicError error = mf_classic_poller_sync_auth(nfc, block, &key, type, &auth_ctx);
+    if(error == MfClassicErrorNotPresent) {
+        // Once more, the card may just have missed it
+        error = mf_classic_poller_sync_auth(nfc, block, &key, type, &auth_ctx);
+    }
     if(error == MfClassicErrorNotPresent) is_card_lost = true;
     return error == MfClassicErrorNone;
 }
@@ -296,6 +302,10 @@ struct ClassicReader {
     uint8_t type; // of the next key for it: A, B, or both have been used
     uint8_t tries;
     bool is_lost; // the card was moved during this sector
+    bool is_away; // it is not back yet
+    uint8_t ticks_away;
+    uint8_t uid[ISO14443_3A_MAX_UID_SIZE];
+    uint8_t uid_len;
     bool has_common_keys;
     bool is_cached;
     char cache_path[48];
@@ -358,6 +368,14 @@ static bool classic_reader_next(ClassicReader* reader, const MfClassicData* data
     return false;
 }
 
+// The firmware goes on with any card of this kind, which may not be the one that was moved away
+static bool classic_reader_is_other_card(const ClassicReader* reader, const MfClassicData* data) {
+    const Iso14443_3aData* card = data->iso14443_3a_data;
+    if(!card->uid_len) return false; // there was none yet
+    if(card->uid_len == 4 && card->uid[0] == 0x08) return false; // a random one, new each time
+    return card->uid_len != reader->uid_len || memcmp(card->uid, reader->uid, card->uid_len) != 0;
+}
+
 static NfcCommand classic_reader_callback(NfcGenericEvent event, void* context) {
     furi_assert(event.protocol == NfcProtocolMfClassic);
 
@@ -372,7 +390,14 @@ static NfcCommand classic_reader_callback(NfcGenericEvent event, void* context) 
     } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
         MfClassicPollerEventDataReadSectorRequest* request =
             &mfc_event->data->read_sector_request_data;
-        request->key_provided = classic_reader_next(reader, nfc_poller_get_data(app->poller));
+        const MfClassicData* data = nfc_poller_get_data(app->poller);
+        request->key_provided = false;
+        if(classic_reader_is_other_card(reader, data)) {
+            view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
+            return NfcCommandStop;
+        }
+
+        request->key_provided = classic_reader_next(reader, data);
         if(request->key_provided) {
             request->sector_num = reader->sector;
             request->key_type = reader->type - 1;
@@ -383,8 +408,11 @@ static NfcCommand classic_reader_callback(NfcGenericEvent event, void* context) 
     } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
         // The firmware waits for it and goes on
         reader->is_lost = true;
+        reader->is_away = true;
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerFail);
     } else if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
+        reader->is_away = false;
+        reader->ticks_away = 0;
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
     } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
@@ -409,6 +437,7 @@ bool classic_reader_start(Metroflip* app) {
         MfClassicType type = MfClassicType1k;
         if(app->mfc_card_type == CARD_TYPE_TROIKA) {
             mf_classic_poller_sync_detect_type(app->nfc, &type);
+            if(card.sak & 0x10) type = MfClassicType4k; // it says so itself, even if it was moved
         }
         snprintf(
             reader->cache_path,
@@ -429,10 +458,20 @@ bool classic_reader_start(Metroflip* app) {
     reader->is_cached = load_keys(reader->cache_path, &reader->keys);
     if(!reader->is_cached) load_keys(reader->copy_path, &reader->keys);
 
+    memcpy(reader->uid, card.uid, card.uid_len);
+    reader->uid_len = card.uid_len;
+
     app->classic_reader = reader;
     app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
     nfc_poller_start(app->poller, classic_reader_callback, app);
     return true;
+}
+
+bool classic_reader_is_card_gone(Metroflip* app) {
+    // There are four ticks in a second. After three of them it is time to look for any other card
+    ClassicReader* reader = app->classic_reader;
+    reader->ticks_away = reader->is_away ? reader->ticks_away + 1 : 0;
+    return reader->ticks_away == 12;
 }
 
 void classic_reader_finish(Metroflip* app) {
