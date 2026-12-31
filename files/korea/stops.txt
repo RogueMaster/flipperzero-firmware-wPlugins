@@ -1,0 +1,586 @@
+00006381,Jeju Int'l Airport 3
+00006382,Jeju Int'l Airport 3
+00029721,Jeju Int'l Airport
+00029731,Jeju Int'l Airport 1
+00029732,Jeju Int'l Airport 1
+00737730,Haebangchon
+28003160,Baekdu Apt.
+28025460,Yeonsu-Gu Office
+28025480,Yeonsu Hanyang 1cha Apt.
+28025490,Namdong Bridge
+28025500,Yeonsu-Gu Office
+28027080,Juan Station
+28032140,Incheon Airport T1 3F Gate 7
+28032150,Incheon Airport T1 1F 2B
+28032380,Incheon Station (Chinatown)
+28033920,Gangnam Station
+28048500,Incheon Airport T1 1F 2A
+28050460,Sinnonhyeon Station
+28050650,Incheon Airport T1 3F Gate 13
+28056480,Gangnam Station, City Light
+28072320,Incheon Airport T2 3F Gate 3
+28077720,DX Line
+40003520,Sinsa-Dong
+40017300,Incheon Airport Arrivals 1F
+40017450,Jonggak Station, YMCA
+40017480,Incheon Airport T2 B1
+40018560,Gimpo Airport Domestic Stop 7
+41002890,Chunui Techno-Park Complex
+41005760,Imaechonhansin
+41014580,Sanbon Overpass
+41014600,Sanbon 1-Dong
+41033520,Gwangmyeong Womens Vision
+41033530,Gwangmyeong Womens Vision
+41033900,Gwacheon Cathedral
+41035530,Agricultural & Marine Products
+41035740,Anyang City Hall
+41038290,Geumjeong Station
+41038300,Geumjeong Furniture Street
+41061120,Deokjeong Station
+41061740,Deokjeong Station
+41066890,Singok 2 Dong Post Office
+41068360,Daewha Station
+41068370,Daehwa Station
+41068650,Baekseok Station
+41071040,Bus Stop (20)
+41071050,K6 Main Gate. Camp Humphrey
+41073160,Sosa Station
+41073170,Sosa Station Exit 5
+41079350,Paldalmun Gate
+41081920,Beomgye Station
+41094040,Gimpo Airport Int'l Stop 3
+41101300,Seohyeon Station, AK Plaza
+41101680,LOTTE Department Store Sune
+41104120,Pyeongtaek Police Station
+41109020,Daehwa Middle School
+41109030,Daehwa Middle School
+41109040,Construction Technology
+41109070,Songpo Police Box
+41109750,Norumoe, Norumoe Supermarket
+41109800,Gajwa-Dong, Former Bus Terminal
+41109830,Songpo Elementary School
+41109890,Daesong Middle School
+41112630,Goyang-Dong Samgeori
+41112640,Goyang-Dong Samgeori
+41112650,Pureun Maeul 10-Danji
+41112690,Goyang-Dong Sageori
+41112700,Goyang-Dong Sageori
+41112710,Goyang-Dong Market
+41112720,Goyang-Dong Market
+41113060,Seongsa 2-Dong Community Center
+41113140,Hwajeong-Dong Housing Complex
+41113150,Hwajeong-Dong Housing Complex
+41113170,Hwajeong Station
+41116230,Jukjeon Elementary School
+41131720,Incheon Airport 9B
+41138070,Gimpo Int'l Airport Station
+41155060,Korea District Heating
+41155160,Sinwon Maeul 1-Danji
+41155170,Sinwon Maeul 1-Danji
+41155200,Seoul Public Cemetery and
+41155210,Seoul Public Cemetery and
+41163130,KTX Gwangmyeong Station Exit 5
+41166110,Geumjeong Station
+41167600,Suwon Station / Novotel Suwon
+41189050,Pureun Maeul 10-Danji
+41189310,KB Bank
+41214430,Donong High School
+41230540,Samsong Station Exit 8
+41236820,KTX Gwangmyeong Station Exit 8
+41267520,MVL Hotel
+41271370,Daehwa Station
+41271380,Daehwa Station
+41273360,Unjeongjungang Station
+41350700,Jeongja Station
+41500470,Ogeum-Dong Gogae
+41517830,Banwol Station
+41517840,Banwol Station
+41775320,KINTEX
+41776450,LG Xi Apartment Back Gate
+41777060,Gogol
+41777180,Singane Garden
+41777370,Joongbu University Goyang
+41777380,Joongbu University Goyang
+41778730,Cheonggu Apartment
+41778940,Pureun Maeul Dongik Apartment
+41778950,Pureun Maeul Dongik Apartment
+41778990,Jichuk Station
+41779230,Hwajeong Station Line 3
+41780000,Pureun Maeul 3-Danji
+41780040,Sewon Maeul
+41780610,Wondang Pharmacy
+41781490,Hwajeong Station
+41781530,Garamoe Sageori
+41783620,Pyeongtaek Jije Station
+41786970,Anjung Elementary School
+41793350,Hwaseo Station
+41957180,Suwon Station
+41958850,Jangam Station
+41961640,Goyang Sports Complex
+41961970,Singane Garden
+41961980,Elysia Apartment
+41970190,Jeongja Station
+41970750,Daebu-Dong Community Services
+41970760,Daebu-Dong Community Services
+41987190,Ogeum-Dong Gogae
+41991280,Hanyang Sujain Guri Station
+50501020,Dongdaemun Station
+70001260,Jegi Station Yangnyeong Market
+70010038,Yangnyeongsi(Dongseongroad)
+70010066,CGV DAEGU-HANIL
+70010068,Feb. 28 Jungang Memorial Park
+70110067,Dongdaegu Station
+70210043,Duseong Park Apts
+70210044,Taejeon Station
+70210204,Yeungjin University
+70210205,Yeungjin University
+70210563,Taejeon Station
+80002130,Ewha Womans Univ. Station
+80002430,Munjeong Law Town
+80002610,Severance Hospital
+80002790,Ttuckdo Arisu Purification
+80002800,Seoul Forest Station (Exit 2)
+80002900,Sungryemin (Toward Namsan)
+80002990,Garwol-Dong
+80003010,Wonhyo-ro 2-ga Sageori
+80003560,Yeongdeungpo Station
+80003650,Gyeongbokgung Station Exit 2
+80005260,KT (Wolgok bldg.)
+80005350,Ttukdo Substation
+80005410,Suyu Station, Gangbuk-gu Office
+80005470,Mia Sageori Station
+80008360,Dongdaemun
+80008660,Yeoksam Station (Exit 6)
+80009660,The Hyundai Seoul
+80012330,Yeonhui-Dong Daewoo Apt.
+80012660,Wonhyoro 1-Dong Community
+80013220,Seongdong-gu Office
+80013800,Line 2 Gangnam Station
+80015090,Gwangjin Plaza
+80016850,Dankook Univ. High School
+80018260,Sangbong Station
+80018700,Seoul Station Bus Transfer
+80019080,Express Bus Terminal
+80021440,Express Bus Terminal
+80021550,Mapo Station
+80021660,Samsung Gwangnaru Apt.
+80021790,Banpo Station
+80023400,Hongik Univ. Station Sageori
+80025970,Isu Station
+80026000,Jeonggeum Maeul
+80026310,Hapjeong Station
+80026320,Hapjeong Station
+80026330,Seogyo-Dong
+80026340,Seogyo-Dong
+80026360,Hongik Univ. Station
+80026420,Ewha Womans Univ. Station
+80026430,Ewha Womans Univ. Station
+80026540,Institute of Construction and
+80026550,Noryangjin Station (Exit 2)
+80026680,Korea Exchange
+80027110,Toegyero 2-ga
+80028320,Yeonhui-Dong Community Center
+80030550,Sillim Sageori, Sillim Station
+80031380,Line 2 Gangnam Station
+80031420,Yonsei University
+80031430,Sinbundang Line Gangnam Station
+80031450,Yongam Elementary School
+80031830,Nokbeon Station
+80088200,Suwon Station, KRC Blood House
+80253500,Suwon Station / AK Plaza
+81015490,Dongguk Univ. Station
+81019180,Gimpo Int'l Airport
+85010030,Suyu Market
+85010050,Mia Station
+85010170,Seongsu Station (Exit 4)
+85010680,Gil-Dong Community Service
+85010900,Gil-Dong Community Service
+85010920,Gangdong Station
+85011360,Banpo Hangang Park, Seomsevit
+85011370,Banpo Hangang Park, Seomsevit
+85011560,Seongsu Sageori
+85011570,Seongsu Sageori
+85012700,Cheongnyangni Miju Apt.
+85012710,Lotte Mall
+85012760,Dongnimmun Station
+85012770,Yeongcheon Market
+85012780,Seodaemun Station
+85012820,Yeongcheon Market
+85013240,Hongje Samgeori
+85013770,Suyu Station & Gangbuk-gu
+85013940,Boseong Transportation Company
+85013960,Gangnam-gu Community Health
+85013970,Gangnam-gu Community Health
+85014320,Songjeong Station
+85014770,Gubeundari Station Community
+85014990,Seoul Station Gonghang
+85015050,Seowon-Dong Seungnigyo
+85015180,Jongno 2-ga Sageori
+85015300,Hongje Station Exit 4
+85015770,Gasan Digital Complex Stn
+85016250,Yeoksam Station (Exit 7)
+85016270,KOSMO Tower
+85016290,Yoido Full Gospel Church
+85016310,Myeong-Dong Station (Exit 4)
+85016330,Eonju Station Exit 2
+85016340,Chongjisa
+85017220,City Hall Front, Deoksugung
+85017460,Geumcheon Fashion Outlet
+85017600,Chungjeongno Station
+85017610,Ahyeon Station
+85017620,Wedding Town
+85017630,Wedding Town
+85017650,Chungjeongno Station
+85017660,Seoul Station Bus Transfer
+85018000,Cheonggye 8-ga, Hwanghakgyo
+85018530,Banpo Sports Complex
+85018820,Jangchung Culture & Sports
+85019270,Magok Station
+85019630,Dogok Hanshin Apt.
+85019950,Magongnaru Station Exit 1
+85020000,Sinchon Artreon
+85020180,Seoul Plaza
+85020810,SRT Suseo Station
+85020820,SRT Suseo Station
+85021340,Seodaemun Station- Sageori
+85021350,Seoul Museum of History
+85021360,Seoul Museum of History
+85021520,Gupabal Station, Lotte Mall
+85022050,Sillim Station (Exit 2)
+85022190,Gwanghwamun Station
+85022200,Jongno 1-ga
+85022210,Jongno 2-ga
+85022220,Jongno 3-ga.Tapgol Park
+85022230,Jongno 4-ga.Jongmyo Shrine
+85022240,Jongno 5-ga.Gwangjang Market
+85022250,Jongno 6-ga.Dongdaemun Market
+85022260,Dongdaemun Station
+85022270,Jongno 6-ga.Dongdaemun Market
+85022280,Jongno 5-ga.Gwangjang Market
+85022290,Jongno 4-ga.Jongmyo Shrine
+85022300,Jongno 3-ga.Tapgol Park
+85022310,Jongno 2-ga
+85022320,Jongno 1-ga
+85022330,Gwanghwamun Station
+85023250,VHS Medical Center (Exit 2)
+85024060,Digital Danji Ogeori
+85024250,Digital Complex Ogeori
+85025220,Seoksu Station
+85025450,Namsan Tunnel 1
+85025770,Naminsa Madang
+85026410,Cheonho Station
+85026800,Garibong Police Box
+85027140,Namsan Yejang Bus Transfer
+85028840,Yeongchumun
+85028850,Cheong Wa Dae
+85028860,Chunchumun Gate
+85028870,Gyeongbokgung Palace
+85029080,Dobongsam Station Wide Area
+85030080,Tapseong Village
+85030170,Hwayang-Dong Post Office
+85030680,Namsan Yejang Bus Transfer
+86013620,Anguk Station
+86027140,Namsan Yejang Bus Transfer
+90000260,Songpa-gu Office
+90000580,Gangnam Station
+90001200,Cheongdam Elementary School
+90001220,Hanyang Apt.
+90001230,Hanyang Apt.
+90001240,Apgujeong Police Precinct
+90001250,Apgujeong Police Precinct
+90001270,Hyundai Apt.
+90001280,Kwanglim Church
+90001300,Sinsa Middle School
+90001310,Sinsa Middle School
+90001340,Sinsa Station Exit 1
+90001350,Sinsa-Donggogae
+90001460,Sinnonhyeon Station (Exit 6)
+90001720,Bongeunsa
+90001730,Bongeunsa Station Exit 3
+90001980,Samsung Station Exit 7
+90002110,Yonsei-ro Famous Street
+90002350,Bukchang-Dong, Namdaemun Market
+90002400,Namdaemun Market
+90002410,Namdaemun Market
+90002560,Ichon-Dong Hangaram Apt.
+90002750,Wonhyo-ro 3-ga
+90002780,Wonhyo-ro 2-ga
+90002810,Yongsan Youth Town
+90002880,Nanji Hangang Park
+90003790,Chodong
+90003840,Gwanghwamun Station Exit 6
+90004060,Gyeongbokgung
+90004130,Jongno 5-ga
+90004140,Gyeongbokgung Station Exit 3
+90004160,Tongin Market Jongno-gu
+90004170,Tongin Market Jongno-gu
+90004180,Hyoja-Dong
+90004190,Shingyo-Dong
+90004670,Seodaemun Community Health
+90004850,Sacheongyo
+90005300,Dongdaemun History & Culture
+90005360,Jung-gu Office
+90005370,Eulji-ro 4-ga
+90005480,The Seoul Shinmun
+90005560,Lotte Dept. Store
+90005580,Hyoje-Dong. Site of Kim Sang-ok
+90006550,Sinseol-Dong Station
+90007470,Seongdong Technical High School
+90008470,Jamsil LLL's Apt.
+90008510,Jamsil Sports Complex
+90008540,Korea World Trade Center
+90008560,POSCO Opposite
+90009830,Children's Grand Park Back Gate
+90009880,Guui Sageori
+90010500,Gyeongbokgung Station (Exit 1)
+90010510,Seoul Metropolitan Police
+90010520,Deokseon Girls' Middle & High
+90010530,Anguk Station
+90010550,Changdeokgung Palace
+90010600,Sajikdan, Children's Library
+90011240,Samsung HQ (Front)
+90013370,Ihwa-Dong (Ihwajang)
+90013520,Seodaemun Museum of Natural
+90015090,The Korea Economic Daily
+90015180,Segumjung Elementary School
+90015280,Dapsimni Station Sageori
+90015480,Ilchi Art Hall
+90015560,Dongjak Station
+90015570,Heukseok-Dong Hangang Hyundai
+90015680,Singil 1-Dong KFCC (Bank)
+90015690,Singil Station Exit 1
+90015870,Nonhyeon Station (Exit 7)
+90017200,Michelan Lake Apt.
+90018740,Seokchon Lake Seoho Sageori
+90018840,Ariranggogae
+90018930,Seongsan 2-Gyo
+90019520,Sangsu Station
+90019590,Mapo Hangang Prugio Apt.
+90019600,Seongsan Elementary School
+90019610,Seongsan Elementary School
+90019620,Industrial Bank of Korea
+90019640,Mangwon Market
+90019650,Mangwon Market
+90019670,Mapo Central Library
+90019680,Seongsan 2-Gyo
+90019730,Songijeong Sports Park
+90019820,Gongdeok Station Exit 1
+90019840,Dongdo Middle School
+90019870,Daeheung Station
+90019900,Seogang Univ.
+90019910,Sinchon Rotary
+90019920,Sinchon Rotary
+90020210,Seoul Geumhwa Elementary School
+90021140,Dongdaemun Post Office
+90021230,Jangchung-Dong, Dongguk Univ.
+90021240,Jangchung-Dong, Dongguk Univ.
+90021250,Jangchung Gymnasium
+90021260,Jangchung Gymnasium
+90021290,Seoul Institute of Technology
+90021310,Soonchunhyang Univ. Hospital
+90021320,Soonchunhyang Univ. Hospital
+90021330,Hannam Ogeori
+90022460,Sanwoollim Theater
+90022490,Hongik Univ.
+90022510,Far East Broadcasting Co.
+90022560,Mangwon 1-Dong Community
+90022580,Donggyo Elementary School
+90023570,Dongwon Market
+90023780,Geumho Sageori
+90023820,Geumok Elementary School
+90024990,Kyunghee Univ.
+90025530,Seocho Gran Xi Apt.
+90026320,Bangbae-Dong Raemian Arthill
+90026330,Suseo Station (Exit 1)
+90026810,AT Center
+90028190,Samhaksa-Gil Sageori
+90028510,Seonjeongneung Station
+90028520,Sinsa Station Exit 6
+90028850,Cheonggu Elementary School
+90030180,Bangsan Market
+90030450,Cheonggu Station Exit 3
+90030700,Bulgwang Station
+90031460,Gupabal Station Exit 2
+90031650,Mapo Central Library
+90031760,DMC High Tech Industrial
+90031790,Seoseoul NH Bank Hongik Univ
+90031830,Daeheung Station
+90031910,Mapo Agricultural & Marine
+90031920,South of World Cup Stadium
+90032700,War Memorial of Korea
+90033570,Guro-gu Office
+90033600,Guro Public Library
+90033690,Guro 119 Fire Safety Center
+90033910,Gaebong 1-Dong Sageori
+90034470,Seoul Nat'l Univ.
+90034900,Kyungbang Times Square
+90035000,Dangjung Elementary School
+90035300,Kwanak High School
+90035580,Gwanak Prugio Apt.
+90035960,Yeongdeungpo Rotary
+90036090,Anyangcheon
+90036200,Blue 9 Business Center
+90036960,Dangsan Station Samsung
+90036980,Samhwan Apt.
+90036990,Dangsan Prugio Apt.
+90037020,Yeongdeungpo Market Station
+90037030,Yeongdeungpo Market Station
+90037180,Gwanak-gu Office
+90040300,Sinjeong Hak Maeul Apt.
+90041290,Sangdo Tunnel
+90045260,Yeonji Park
+90046140,DMC Sangam Central Park Apt.
+90046150,Seongsan 2-Gyo
+90046180,Gyeongseong Middle & High
+90046200,Donggyo-ro Sageori
+90048370,Jogyesa
+90051750,Gaehwa Station (Exit 1)
+90052190,Yongsan Electronics Market 17
+90053510,Trade Center
+90055450,Mongchontoseong Station
+90055820,Sinyongsan, Underpass
+90056520,Seoul Forest Station (Exit 2)
+90056830,POSCO Building
+90057230,Donam Market Entrance
+90057810,Guro Station, NC Singuro Branch
+90060760,Yeokchon Station
+90063290,Raemian Apartments
+90063320,Sinsa Station
+90063330,Sinsa Station
+90063340,Nonhyeon Station
+90063350,Nonhyeon Station
+90063400,Raemian Apartments
+90064350,Hanti Station Exit 3
+90064770,Yeonhui 104 Gojiapguseongsan
+90064810,Yonsei Univ.
+90064840,Severance Hospital Front
+90064870,Ewha Womans Univ. Back Gate
+90064880,Ewha Womans Univ. Back Gate
+90071520,Myeonmokbon-Dong Police
+90076550,Yongsan Post Office
+90077180,Dongmyo Station & Lotte Castle
+90077630,Noksapyeong Station
+90077760,Samgakji Station
+90080300,Gaeunsa
+90089610,Yeokchon Ogeori
+90092330,Sogang University Back Gate
+90098260,Guro Community Health Center
+90105870,Gyeongseong High School
+90106710,Seoul National University of
+90106890,Seocho-gu Citizens Sports
+90108280,Sinseok Elementary School
+90110850,Bang Bang Intersection
+90119470,Gangnam Station
+90127400,Nambu Terminal, Joy Hospital
+90127410,Seoul Arts Center
+90127650,Banpo Xi Apt.
+90127740,Banpo Sports Complex
+90139270,Sinchon Subway Station
+90141020,Wangsimni Plaza
+90141390,Philipphines Embassy
+90141400,Philipphines Embassy
+90142910,Yeonji Town 2danji
+90300520,Mangwon 2-Dong Community
+90321470,Sookmyung Women's Univ. Main
+90325100,Seodaemun Independence Park
+90326220,Ssangmun Station
+90329300,Bonghyun Elementary School
+90335500,KOTRA
+90335770,Hongik Univ.
+90336340,Maebong Station
+90337090,Graduate School of
+90337120,The 2nd Engineering Building
+90340540,Eulji-ro 1-ga Station, Gwanggyo
+90342170,Jongno 5-ga Station Exit 6
+90342230,Soonchunhyang Univ Hospital
+90343050,Dongyang Mirae Univ.
+90343150,Seoul Southern District Court
+90343190,Dongdaemun-gu Office
+90343350,World Cup Park 5danji
+90343400,Dongdaemun-gu Office
+90343550,Samjin Pharm
+90343560,Hongik Univ. Station Sageori
+90344070,Wonnam-Dong Sageori
+90344180,Seoul Station Bus Transfer
+90344220,Sangdo 4-Dong Yaksu Mansion
+90345420,Sindorim-Dong, Guro Station
+90345430,Seoul Southern District Court
+90345530,Gwanak-gu Office
+90345860,Sejong Center For the
+90346500,Hyundai Apt.
+90346540,Jinseon Girls' Middle & High
+90347150,Children's Grand Park Back Gate
+90347410,Veterinary College
+90348120,Korean National Police Agency
+90349480,Garwol-Dong
+90349490,Sookmyung Women's Univ. Station
+90349500,Sookmyung Women's Univ. Station
+90349530,Yongsan Post Office
+90349540,Yongsan Post Office
+90349560,Sinyongsan Station
+90349580,Hangangdaegyo Bridge (North)
+90349650,Gongdeok Station
+90349660,Gongdeok Station
+90349680,Mapo Station
+90350200,Yongsan Police Station
+90351380,Dongdaemun History & Culture
+90353230,Ichon-Dong Dongbu Centreville
+90353370,Dosan Park Sageori
+90353470,Kukje Electronics Center
+90354010,Digital Media City Station
+90359580,Baengbaeng Sageori
+90359600,Gwanak Police Station
+90359720,Kukje Electronics Center
+90359750,Seocho Station
+90359990,Seongsu Station (Exit 4)
+90360030,Sanwoollim Theater
+90360530,Sinyongsan Station
+90361260,Seokchon Station
+90361270,Seokchon Lake, Hansol Hospital
+90361280,Songpa Station
+90361300,Seokchon Lake, Hansol Hospital
+90361330,Munjeong Law Town
+90361400,Jamsil Station
+90362400,Eulji-ro 6-ga
+90366370,Sejong Center For the
+90367300,Noryangjin Fisheries Wholesale
+90368370,Seoul Station Bus Transfer
+90368390,Seoul Station Bus Transfer
+90369430,Jamsildaegyo View Rest Area
+90369440,Jamsildaegyo View Rest Area
+90369670,Donggyo-Dong Samgeori
+90369690,Sinchon Ogeori
+90369720,Sinchon Ogeori
+90369730,Donggyo-Dong Samgeori
+90369740,Hongik Univ. Station
+91008540,Korea World Trade Center
+91011240,Samsung HQ (Front)
+91019060,DMC Sangam Central Park Apt.
+91032010,Holt Children's Services Inc.
+91046140,DMC Sangam Central Park Apt.
+91092330,Sogang University Back Gate
+91343020,Guil Station
+91343550,Samjin Pharm
+91369730,Donggyo-Dong Samgeori
+91369740,Hongik Univ. Station
+92366370,Sejong Center For the
+95142540,Jamsil Station
+96002290,Myeong-Dong Station (Exit 4)
+96003800,Gwanghwamun Station Exit 2
+96004150,Gyeongbokgung Station Exit 2
+96013390,Dongdaemun
+96057540,Sinsegae Dept. Store
+96063360,Line 2 Gangnam Station
+96063380,Sinbundang Line Gangnam Station
+96064260,Seoul Station Bus Transfer
+96131670,Yeongcheon Market
+96131930,Inwangsan, Hongjewon Apt.
+96142480,City Hall Front, Deoksugung
+96142890,Ahyeon Station
+96361380,Munjeong Law Town
+96367500,Banpo Station
+96367510,Banpo Station
+96369660,Hongik Univ. Station
+96369680,Sinchon Ogeori
+96369700,Ewha Womans Univ. Station
+96369760,Hapjeong Station

@@ -76,6 +76,9 @@ const ChipApplication* const chip_applications[] = {
     &cepas_application, // before the others, it can be closed when another one is chosen
     &tmoney_application,
     &cashbee_application,
+    &namane_application,
+    &moiba_application,
+    &kcash_application,
     // The local Chinese cards before T-Union, some of their purses close when that is chosen
     &lingnan_application,
     &shenzhen_application,

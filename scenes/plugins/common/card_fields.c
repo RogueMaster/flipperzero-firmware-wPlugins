@@ -99,6 +99,13 @@ void card_add_name(View* view, uint8_t page, const char* label, const char* list
     furi_string_free(name);
 }
 
+void card_add_line(View* view, uint8_t page, const FuriString* text) {
+    const char* line = furi_string_get_cstr(text);
+    size_t size = strcspn(line, ",");
+    card_add(view, page, "Line", "%.*s", (int)size, line);
+    card_add(view, page, "Station", "%s", line[size] ? &line[size + 1] : "");
+}
+
 uint8_t card_luhn_digit(const char* number) {
     uint8_t sum = 0;
     bool twice = true; // from the last digit, every other one

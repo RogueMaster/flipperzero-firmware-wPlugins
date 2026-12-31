@@ -347,10 +347,7 @@ static void
 
     FuriString* name = furi_string_alloc();
     if(card_find_start(list, digits, name) && (!is_bus || furi_string_start_with(name, "BRT"))) {
-        size_t line_size = furi_string_search_char(name, ',', 0);
-        const char* text = furi_string_get_cstr(name);
-        card_add(view, page, "Line", "%.*s", (int)line_size, text);
-        card_add(view, page, "Station", "%s", &text[line_size + 1]);
+        card_add_line(view, page, name);
     } else {
         card_add(view, page, "Stop", "%s", digits);
     }

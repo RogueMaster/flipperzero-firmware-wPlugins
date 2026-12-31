@@ -1,0 +1,438 @@
+00000010,Line 1,Seoul Station
+00000020,Line 1,City Hall
+00000030,Line 1,Jonggak
+00000040,Line 1,Jongno 3-ga
+00000050,Line 1,Jongno 5-ga
+00000060,Line 1,Dongdaemun
+00000070,Line 1,Sinseoldong
+00000080,Line 1,Jegidong
+00000090,Line 1,Cheongnyangni
+00000100,Line 2,City Hall
+00000110,Line 2,Euljiro 1-ga
+00000120,Line 2,Euljiro 3-ga
+00000130,Line 2,Euljiro 4-ga
+00000140,Line 2,Dongdaemun Hist. & Cult. Park
+00000150,Line 2,Sindang
+00000160,Line 2,Sangwangsimni
+00000170,Line 2,Wangsimni
+00000180,Line 2,Hanyang Univ.
+00000190,Line 2,Ttukseom
+00000200,Line 2,Seongsu
+00000210,Line 2,Konkuk Univ.
+00000220,Line 2,Guui
+00000230,Line 2,Gangbyeon
+00000240,Line 2,Jamsillaru
+00000250,Line 2,Jamsil
+00000260,Line 2,Jamsilsaenae
+00000270,Line 2,Sports Complex
+00000280,Line 2,Samseong
+00000290,Line 2,Seolleung
+00000300,Line 2,Yeoksam
+00000310,Line 2,Gangnam
+00000320,Line 2,Seoul Nat'l Univ. of Edu.
+00000330,Line 2,Seocho
+00000340,Line 2,Bangbae
+00000350,Line 2,Sadang
+00000360,Line 2,Nakseongdae
+00000370,Line 2,Seoul Nat'l Univ.
+00000380,Line 2,Bongcheon
+00000390,Line 2,Sillim
+00000400,Line 2,Sindaebang
+00000410,Line 2,Guro Digital Complex
+00000420,Line 2,Daerim
+00000430,Line 2,Sindorim
+00000440,Line 2,Mullae
+00000450,Line 2,Yeongdeungpo-gu Office
+00000460,Line 2,Dangsan
+00000470,Line 2,Hapjeong
+00000480,Line 2,Hongik Univ.
+00000490,Line 2,Sinchon
+00000500,Line 2,Ewha Womans Univ.
+00000510,Line 2,Ahyeon
+00000520,Line 2,Chungjeongno
+00000530,Line 2,Yongdap
+00000540,Line 2,Sindap
+00000550,Line 2,Sinseoldong
+00000560,Line 3,Gupabal
+00000570,Line 3,Yeonsinnae
+00000580,Line 3,Bulgwang
+00000590,Line 3,Nokbeon
+00000600,Line 3,Hongje
+00000610,Line 3,Muakjae
+00000620,Line 3,Dongnimmun
+00000630,Line 3,Gyeongbokgung
+00000640,Line 3,Anguk
+00000650,Line 3,Jongno 3-ga
+00000660,Line 3,Euljiro 3-ga
+00000670,Line 3,Chungmuro
+00000680,Line 3,Dongguk Univ.
+00000690,Line 3,Yaksu
+00000700,Line 3,Geumho
+00000710,Line 3,Oksu
+00000720,Line 3,Apgujeong
+00000730,Line 3,Sinsa
+00000740,Line 3,Jamwon
+00000750,Line 3,Express Bus Terminal
+00000760,Line 3,Seoul Nat'l Univ. of Edu.
+00000770,Line 3,Nambu Bus Terminal
+00000780,Line 3,Yangjae
+00000790,Line 4,Sanggye
+00000800,Line 4,Nowon
+00000810,Line 4,Changdong
+00000820,Line 4,Ssangmun
+00000830,Line 4,Suyu
+00000840,Line 4,Mia
+00000850,Line 4,Mia Sageori
+00000860,Line 4,Gireum
+00000870,Line 4,Sungshin Women's Univ.
+00000880,Line 4,Hansung Univ.
+00000890,Line 4,Hyehwa
+00000900,Line 4,Dongdaemun
+00000910,Line 4,Dongdaemun Hist. & Cult. Park
+00000920,Line 4,Chungmuro
+00000930,Line 4,Myeongdong
+00000940,Line 4,Hoehyeon
+00000950,Line 4,Seoul Station
+00000960,Line 4,Sookmyung Women's Univ.
+00000970,Line 4,Samgakji
+00000980,Line 4,Sinyongsan
+00000990,Line 4,Ichon
+00001000,Line 4,Dongjak
+00001010,Line 4,Chongshin Univ. (Isu)
+00001020,Line 4,Sadang
+00001280,Gyeongbu Line,Seoul
+00001290,Gyeongbu Line,Namyeong
+00001300,Gyeongbu Line,Yongsan
+00001310,Gyeongbu Line,Noryangjin
+00001330,Gyeongbu Line,Yeongdeungpo
+00001400,Gyeongwon Line,Wangsimni
+00001420,Jungang Line,Hoegi
+00001430,Gyeongwon Line,Hankuk Univ. of Foreign Studies
+00001530,Bundang Line,Guryong
+00001550,Bundang Line,Daemosan
+00001560,Bundang Line,Suseo
+00002560,Line 5,Banghwa
+00002570,Line 5,Gaehwasan
+00002580,Line 5,Gimpo Int'l Airport
+00002590,Line 5,Songjeong
+00002600,Line 5,Magok
+00002610,Line 5,Balsan
+00002620,Line 5,Ujangsan
+00002630,Line 5,Hwagok
+00002640,Line 5,Kkachisan
+00002650,Line 5,Sinjeong
+00002660,Line 5,Mok-dong
+00002670,Line 5,Omokgyo
+00002680,Line 5,Yangpyeong
+00002690,Line 5,Yeongdeungpo-gu Office
+00002700,Line 5,Yeongdeungpo Market
+00002710,Line 5,Singil
+00002720,Line 5,Yeouido
+00002730,Line 5,Yeouinaru
+00002740,Line 5,Mapo
+00002750,Line 5,Gongdeok
+00002760,Line 5,Aeogae
+00002770,Line 5,Chungjeongno
+00002780,Line 5,Seodaemun
+00002790,Line 5,Gwanghwamun
+00002800,Line 5,Jongno 3-ga
+00002810,Line 5,Euljiro 4-ga
+00002820,Line 5,Dongdaemun Hist. & Cult. Park
+00002830,Line 5,Cheonggu
+00002840,Line 5,Singeumho
+00002850,Line 5,Haengdang
+00002860,Line 5,Wangsimni
+00002870,Line 5,Majang
+00002880,Line 5,Dapsimni
+00002890,Line 5,Janghanpyeong
+00002900,Line 5,Gunja
+00002910,Line 5,Achasan
+00002920,Line 5,Gwangnaru
+00002930,Line 5,Cheonho
+00002940,Line 5,Gangdong
+00002950,Line 5,Gildong
+00002960,Line 5,Gubeundari
+00002970,Line 5,Myeongil
+00002980,Line 5,Godeok
+00002990,Line 5,Sangil-dong
+00003000,Line 5,Dunchondong
+00003010,Line 5,Olympic Park
+00003020,Line 5,Bangi
+00003030,Line 5,Ogeum
+00003040,Line 5,Gaerong
+00003050,Line 5,Geoyeo
+00003060,Line 5,Macheon
+00003070,Line 6,Eungam
+00003080,Line 6,Yeokchon
+00003090,Line 6,Bulgwang
+00003100,Line 6,Dokbawi
+00003110,Line 6,Yeonsinnae
+00003120,Line 6,Gusan
+00003130,Line 6,Saejeol
+00003140,Line 6,Jeungsan
+00003150,Line 6,Digital Media City
+00003160,Line 6,World Cup Stadium
+00003170,Line 6,Mapo-gu Office
+00003180,Line 6,Mangwon
+00003190,Line 6,Hapjeong
+00003200,Line 6,Sangsu
+00003210,Line 6,Gwangheungchang
+00003220,Line 6,Daeheung
+00003230,Line 6,Gongdeok
+00003240,Line 6,Hyochang Park
+00003250,Line 6,Samgakji
+00003260,Line 6,Noksapyeong
+00003270,Line 6,Itaewon
+00003280,Line 6,Hangangjin
+00003290,Line 6,Beotigogae
+00003300,Line 6,Yaksu
+00003310,Line 6,Cheonggu
+00003320,Line 6,Sindang
+00003330,Line 6,Dongmyo
+00003340,Line 6,Changsin
+00003350,Line 6,Bomun
+00003360,Line 6,Anam
+00003370,Line 6,Korea Univ.
+00003380,Line 6,Wolgok
+00003390,Line 6,Sangwolgok
+00003400,Line 6,Dolgoji
+00003410,Line 6,Seokgye
+00003420,Line 6,Taereung
+00003430,Line 6,Hwarangdae
+00003440,Line 6,Bonghwasan
+00003450,Line 7,Jangam
+00003460,Line 7,Dobongsan
+00003470,Line 7,Suraksan
+00003480,Line 7,Madeul
+00003490,Line 7,Nowon
+00003500,Line 7,Junggye
+00003510,Line 7,Hagye
+00003520,Line 7,Gongneung
+00003530,Line 7,Taereung
+00003540,Line 7,Meokgol
+00003550,Line 7,Junghwa
+00003560,Line 7,Sangbong
+00003570,Line 7,Myeonmok
+00003580,Line 7,Sagajeong
+00003590,Line 7,Yongmasan
+00003600,Line 7,Junggok
+00003610,Line 7,Gunja
+00003620,Line 7,Children's Grand Park
+00003630,Line 7,Konkuk Univ.
+00003640,Line 7,Jayang
+00003650,Line 7,Cheongdam
+00003660,Line 7,Gangnam-gu Office
+00003670,Line 7,Hak-dong
+00003680,Line 7,Nonhyeon
+00003690,Line 7,Banpo
+00003700,Line 7,Express Bus Terminal
+00003710,Line 7,Naebang
+00003720,Line 7,Isu
+00003730,Line 7,Namseong
+00003740,Line 7,Soongsil Univ.
+00003750,Line 7,Sangdo
+00003760,Line 7,Jangseungbaegi
+00003770,Line 7,Sindaebangsamgeori
+00003780,Line 7,Boramae
+00003790,Line 7,Sinpung
+00003800,Line 7,Daerim
+00003810,Line 7,Namguro
+00003820,Line 7,Gasan Digital Complex
+00003830,Line 7,Cheolsan
+00003840,Line 7,Gwangmyeongsageori
+00003850,Line 7,Cheonwang
+00003860,Line 7,Onsu
+00003870,Line 8,Amsa
+00003880,Line 8,Cheonho
+00003890,Line 8,Gangdong-gu Office
+00003900,Line 8,Mongchontoseong
+00003910,Line 8,Jamsil
+00003920,Line 8,Seokchon
+00003930,Line 8,Songpa
+00003940,Line 8,Garak Market
+00003950,Line 8,Munjeong
+00003960,Line 8,Jangji
+00003970,Line 8,Bokjeong
+00003980,Line 8,Sanseong
+00003990,Line 8,Namhansanseong
+00004000,Line 8,Dandaeogeori
+00004010,Line 8,Sinheung
+00004020,Line 8,Sujin
+00004030,Line 8,Moran
+00006540,Shinbundang Line,Sinsa
+00006550,Shinbundang Line,Nonhyeon
+00006560,Shinbundang Line,Sinnonhyeon
+00006650,Shinbundang Line,Suji-gu Office
+00009010,Line 9,Gaehwa
+00009020,Line 9,Gimpo Int'l Airport
+00009030,Line 9,Airport Market
+00009040,Line 9,Sinbanghwa
+00009050,Line 9,Magongnaru
+00009060,Line 9,Yangcheon Hyanggyo
+00009070,Line 9,Gayang
+00009080,Line 9,Jeungmi
+00009090,Line 9,Deungchon
+00009100,Line 9,Yeomchang
+00009110,Line 9,Sinmokdong
+00009120,Line 9,Seonyudo
+00009130,Line 9,Dangsan
+00009140,Line 9,National Assembly
+00009150,Line 9,Yeouido
+00009160,Line 9,Saetgang
+00009170,Line 9,Noryangjin
+00009180,Line 9,Nodeul
+00009190,Line 9,Heukseok
+00009200,Line 9,Dongjak
+00009210,Line 9,Gubanpo
+00009220,Line 9,Sinbanpo
+00009230,Line 9,Express Bus Terminal
+00009240,Line 9,Sapyeong
+00009250,Line 9,Sinnonhyeon
+00009260,Line 9,Eonju
+00009270,Line 9,Seonjeongneung
+00009280,Line 9,Samseong Jungang
+00009290,Line 9,Bongeunsa
+00009300,Line 9,Sports Complex
+00009310,Line 9,Samjeon
+00009320,Line 9,Seokchon Gobun
+00009330,Line 9,Seokchon
+00009340,Line 9,Songpanaru
+00009350,Line 9,Hanseong Baekje
+00009360,Line 9,Olympic Park
+00009370,Line 9,Dunchon Oryun
+00009380,Line 9,VHS Medical Center
+00009710,AREX,Seoul Station
+00009720,AREX,Gongdeok
+00009730,AREX,Hongik Univ.
+00009770,AREX,Gimpo Int'l Airport
+00009810,AREX,Unseo
+00009830,AREX,Incheon Airport Terminal 1
+00009850,AREX,Incheon Airport Terminal 2
+00009870,AREX,Yeongjong
+00090010,GTX-A,Kintex
+00090040,GTX-A,Yeonsinnae
+00090050,GTX-A,Seoul Station
+00136600,Line 1,Hadan
+00136700,Line 1,Dangni
+00136800,Line 1,Saha
+00136900,Line 1,Goejeong
+00136A00,Line 1,Daeti
+00136B00,Line 1,Seodaesin
+00136C00,Line 1,Dongdaesin
+00136D00,Line 1,Toseong
+00136E00,Line 1,Jagalchi
+00136F00,Line 1,Nampo
+00137000,Line 1,Jungang
+00137100,Line 1,Busan Station
+00137200,Line 1,Choryang
+00137300,Line 1,Busanjin
+00137400,Line 1,Jwacheon
+00137500,Line 1,Beomil
+00137600,Line 1,Beomnaegol
+00137700,Line 1,Seomyeon
+00137800,Line 1,Bujeon
+00137900,Line 1,Yangjeong
+00137A00,Line 1,City Hall
+00137B00,Line 1,Yeonsan
+00137C00,Line 1,Busan Nat'l Univ. of Edu.
+00137D00,Line 1,Dongnae
+00137E00,Line 1,Myeongnyun
+00137F00,Line 1,Oncheonjang
+00138000,Line 1,Pusan Nat'l Univ.
+00138100,Line 1,Jangjeon
+00138200,Line 1,Guseo
+00138300,Line 1,Dusil
+00138400,Line 1,Namsan
+00138500,Line 1,Beomeosa
+00138600,Line 1,Nopo
+0013C900,Line 2,Jangsan
+0013CA00,Line 2,Jung-dong
+0013CB00,Line 2,Haeundae
+0013CC00,Line 2,Dongbaek
+0013CD00,Line 2,BEXCO
+0013CE00,Line 2,Centum City
+0013CF00,Line 2,Millak
+0013D000,Line 2,Suyeong
+0013D100,Line 2,Gwangan
+0013D200,Line 2,Geumnyeonsan
+0013D300,Line 2,Namcheon
+0013D400,Line 2,Kyungsung Univ.
+0013D500,Line 2,Daeyeon
+0013D600,Line 2,Motgol
+0013D700,Line 2,Jigegol
+0013D800,Line 2,Munhyeon
+0013D900,Line 2,Int'l Finance Center
+0013DA00,Line 2,Jeonpo
+0013DB00,Line 2,Seomyeon
+0013DC00,Line 2,Buam
+0013DD00,Line 2,Gaya
+0013DE00,Line 2,Dongeui Univ.
+0013DF00,Line 2,Gaegeum
+0013E000,Line 2,Naengjeong
+0013E100,Line 2,Jurye
+0013E200,Line 2,Gamjeon
+0013E300,Line 2,Sasang
+01136600,Line 1,Hadan
+01136700,Line 1,Dangni
+01136800,Line 1,Saha
+01136900,Line 1,Goejeong
+01136A00,Line 1,Daeti
+01136B00,Line 1,Seodaesin
+01136C00,Line 1,Dongdaesin
+01136D00,Line 1,Toseong
+01136E00,Line 1,Jagalchi
+01136F00,Line 1,Nampo
+01137000,Line 1,Jungang
+01137100,Line 1,Busan Station
+01137200,Line 1,Choryang
+01137300,Line 1,Busanjin
+01137400,Line 1,Jwacheon
+01137500,Line 1,Beomil
+01137600,Line 1,Beomnaegol
+01137700,Line 1,Seomyeon
+01137800,Line 1,Bujeon
+01137900,Line 1,Yangjeong
+01137A00,Line 1,City Hall
+01137B00,Line 1,Yeonsan
+01137C00,Line 1,Busan Nat'l Univ. of Edu.
+01137D00,Line 1,Dongnae
+01137E00,Line 1,Myeongnyun
+01137F00,Line 1,Oncheonjang
+01138000,Line 1,Pusan Nat'l Univ.
+01138100,Line 1,Jangjeon
+01138200,Line 1,Guseo
+01138300,Line 1,Dusil
+01138400,Line 1,Namsan
+01138500,Line 1,Beomeosa
+01138600,Line 1,Nopo
+0113C900,Line 2,Jangsan
+0113CA00,Line 2,Jung-dong
+0113CB00,Line 2,Haeundae
+0113CC00,Line 2,Dongbaek
+0113CD00,Line 2,BEXCO
+0113CE00,Line 2,Centum City
+0113CF00,Line 2,Millak
+0113D000,Line 2,Suyeong
+0113D100,Line 2,Gwangan
+0113D200,Line 2,Geumnyeonsan
+0113D300,Line 2,Namcheon
+0113D400,Line 2,Kyungsung Univ.
+0113D500,Line 2,Daeyeon
+0113D600,Line 2,Motgol
+0113D700,Line 2,Jigegol
+0113D800,Line 2,Munhyeon
+0113D900,Line 2,Int'l Finance Center
+0113DA00,Line 2,Jeonpo
+0113DB00,Line 2,Seomyeon
+0113DC00,Line 2,Buam
+0113DD00,Line 2,Gaya
+0113DE00,Line 2,Dongeui Univ.
+0113DF00,Line 2,Gaegeum
+0113E000,Line 2,Naengjeong
+0113E100,Line 2,Jurye
+0113E200,Line 2,Gamjeon
+0113E300,Line 2,Sasang
+22100000,Line 2,Seongseo Industrial Complex
+22102290,Line 2,Cheongna Hill
+23000000,Line 2,Banwoldang
+23002210,Line 2,Seongseo Industrial Complex

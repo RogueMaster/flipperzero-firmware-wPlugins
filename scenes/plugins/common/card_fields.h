@@ -40,12 +40,10 @@ bool card_find_name(const char* list, const char* id, FuriString* name);
 bool card_find_start(const char* list, const char* number, FuriString* name);
 
 // The same as card_add_station for a list with a text instead of the number
-void card_add_name(
-    View* view,
-    uint8_t page,
-    const char* label,
-    const char* list,
-    const char* id);
+void card_add_name(View* view, uint8_t page, const char* label, const char* list, const char* id);
+
+// Add a line and a station that are separated by a comma, as in the lists of the metro stations
+void card_add_line(View* view, uint8_t page, const FuriString* text);
 
 // The last digit of a card number, from the other ones. Spaces do not count
 uint8_t card_luhn_digit(const char* number);
