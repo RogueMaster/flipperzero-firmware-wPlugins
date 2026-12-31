@@ -6,17 +6,23 @@
 #define TICKETING_EVENT_COUNT         6
 #define TICKETING_SPECIAL_EVENT_COUNT 4
 #define TICKETING_COUNTER_COUNT       4
+#define TICKETING_PAYMENT_COUNT       3
 
 /* The ticketing files of a card, as they are on it: some networks are only decoded when they are
  * shown. A record that is all zeros is empty, or the card does not have it */
 struct CalypsoTicketing {
     uint8_t icc[CALYPSO_RECORD_SIZE];
     uint8_t environment[CALYPSO_RECORD_SIZE];
+    uint8_t second_environment[CALYPSO_RECORD_SIZE];
     uint8_t contract_list[CALYPSO_RECORD_SIZE];
     uint8_t contracts[TICKETING_CONTRACT_COUNT][CALYPSO_RECORD_SIZE];
     uint8_t events[TICKETING_EVENT_COUNT][CALYPSO_RECORD_SIZE];
     uint8_t special_events[TICKETING_SPECIAL_EVENT_COUNT][CALYPSO_RECORD_SIZE];
     int counters[TICKETING_COUNTER_COUNT]; // of the first contracts, -1 when the card has none
+
+    // The logs of the purse
+    uint8_t topup[CALYPSO_RECORD_SIZE];
+    uint8_t payments[TICKETING_PAYMENT_COUNT][CALYPSO_RECORD_SIZE];
 };
 
 /* How a network is shown. The functions append "Label: value" lines, a leading star highlights one.
@@ -26,11 +32,35 @@ typedef struct {
     void (*card)(const CalypsoTicketing* card, FuriString* text);
     void (*contract)(const CalypsoTicketing* card, size_t index, FuriString* text);
     void (*event)(const CalypsoTicketing* card, const uint8_t* event, FuriString* text);
+    const char* currency; // of the purse. NULL: the cards of this network have none
 } CalypsoDecoder;
 
 extern const CalypsoDecoder intercode_decoder; // the networks of France, but Navigo
+extern const CalypsoDecoder mexico_decoder;
 extern const CalypsoDecoder mobib_decoder;
+extern const CalypsoDecoder pisa_decoder;
+extern const CalypsoDecoder venezia_decoder;
 extern const CalypsoDecoder viva_decoder;
+
+/* An entry of the purse. All Calypso cards that have a purse log the last top-up and the last payments
+ * in the same way, whatever the network is */
+typedef struct {
+    uint32_t minutes; // since 1997
+    int32_t amount; // negative for a payment
+    int32_t balance; // after it
+    uint16_t number;
+} PurseEntry;
+
+/* Returns false if there is no such entry. The payments start with the last one */
+bool purse_get_topup(const CalypsoTicketing* card, PurseEntry* entry);
+bool purse_get_payment(const CalypsoTicketing* card, size_t index, PurseEntry* entry);
+
+/* A line for the money on the card, if it was ever used */
+void purse_add_balance(FuriString* text, const CalypsoTicketing* card, const char* currency);
+
+/* A line for an amount of money, in cents. If the currency is not known (""), it is shown as it is on
+ * the card */
+void purse_add_money(FuriString* text, const char* label, const char* currency, int32_t amount);
 
 /* A line for a field, if the record has it and it is not 0. The price is in cents */
 void ticketing_add_number(

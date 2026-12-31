@@ -222,6 +222,12 @@ const char* get_network_string(CALYPSO_CARD_TYPE card_type) {
         return "Rav-Kav";
     case CALYPSO_CARD_GTT:
         return "GTT";
+    case CALYPSO_CARD_MEXICO:
+        return "Movilidad Integrada";
+    case CALYPSO_CARD_PISA:
+        return "Carta Mobile";
+    case CALYPSO_CARD_VENEZIA:
+        return "Venezia Unica";
     default:
         return "Unknown";
     }

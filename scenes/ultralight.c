@@ -21,5 +21,15 @@ const char* ultralight_type(const MfUltralightData* data) {
         return "hsl";
     }
 
+    // Venice writes one of these to the page that can only be written once
+    static const uint16_t venezia_marks[] = {0x30DE, 0x3186, 0x4CA8, 0x6221};
+    uint16_t mark = bit_lib_bytes_to_num_be(data->page[3].data, 2);
+    for(size_t i = 0; i < COUNT_OF(venezia_marks); i++) {
+        if(mark == venezia_marks[i]) return "italy_ticket";
+    }
+
+    // Pisa, the number of its network: Italy, 100
+    if(header[0] == 0x38 && header[1] == 0x01 && header[2] == 0x00) return "italy_ticket";
+
     return "trt"; // it has no header, the plugin has a look at the rest of the data
 }

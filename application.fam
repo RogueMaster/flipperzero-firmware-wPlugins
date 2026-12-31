@@ -57,9 +57,12 @@ App(
         "api/calypso/cards/ravkav.c",
         "api/calypso/cards/viva.c",
         "api/calypso/transit/france.c",
+        "api/calypso/transit/italy.c",
+        "api/calypso/transit/mexico.c",
         "api/calypso/transit/mobib.c",
         "api/calypso/transit/navigo.c",
         "api/calypso/transit/opus.c",
+        "api/calypso/transit/purse.c",
         "api/calypso/transit/ravkav.c",
         "api/calypso/transit/ticketing.c",
         "api/calypso/transit/viva.c",
@@ -96,6 +99,15 @@ App(
         "scenes/plugins/common/card_*.c",
         "scenes/plugins/common/troika_pages.c",
     ],
+    fal_embedded=True,
+)
+
+App(
+    appid="italy_ticket_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=["scenes/plugins/italy_ticket.c", "scenes/plugins/common/card_*.c"],
     fal_embedded=True,
 )
 

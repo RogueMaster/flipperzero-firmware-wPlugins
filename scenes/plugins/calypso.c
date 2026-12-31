@@ -32,6 +32,9 @@ static const char* const calypso_application_names[] = {"1TIC.ICA", "3MTR.ICA"};
 typedef enum {
     CalypsoFileIcc = 0x0002, // Serial number of the card
     CalypsoFileMobibEvents = 0x0017, // Only read by its short number, there is no other
+    CalypsoFilePurse = 0x1000, // The directory that holds the two logs of the purse
+    CalypsoFilePurseTopup = 0x1014,
+    CalypsoFilePursePayments = 0x1015,
     CalypsoFileTicketing = 0x2000, // The directory that holds the files below
     CalypsoFileEnvironment = 0x2001,
     CalypsoFileEvents = 0x2010,
@@ -141,9 +144,14 @@ static uint8_t calypso_short_number(CalypsoFile file) {
     }
 }
 
+/* The logs of the purse are never read by a short number: a card may have one, and still refuse it */
+static bool calypso_uses_short_number(const CalypsoReader* reader, CalypsoFile file) {
+    return reader->short_numbers && file >> 8 != CalypsoFilePurse >> 8;
+}
+
 static CalypsoStatus calypso_select(CalypsoReader* reader, CalypsoFile file) {
     // In a saved file, the records are found by their name
-    if(!reader->poller || reader->short_numbers) return CalypsoStatusOk;
+    if(!reader->poller || calypso_uses_short_number(reader, file)) return CalypsoStatusOk;
 
     const uint8_t command[] = {
         reader->class_byte, 0xA4, reader->select_mode, 0x00, 0x02, file >> 8, file & 0xFF, 0x00};
@@ -165,7 +173,7 @@ static CalypsoStatus calypso_read(CalypsoReader* reader, CalypsoFile file, uint8
     }
 
     // 4: the number is the one of a record
-    uint8_t mode = reader->short_numbers ? calypso_short_number(file) << 3 | 4 : 4;
+    uint8_t mode = calypso_uses_short_number(reader, file) ? calypso_short_number(file) << 3 | 4 : 4;
     const uint8_t command[] = {reader->class_byte, 0xB2, number, mode, CALYPSO_RECORD_SIZE};
     CalypsoStatus status = calypso_command(reader, command, sizeof(command));
     if(status != CalypsoStatusOk) return status;
@@ -355,8 +363,14 @@ static void calypso_show_gtt(const CalypsoContext* card, View* view, FuriString*
 /* How the networks without a function above are decoded. NULL: not at all */
 static const CalypsoDecoder* calypso_get_decoder(const CalypsoContext* card) {
     switch(card->card_type) {
+    case CALYPSO_CARD_MEXICO:
+        return &mexico_decoder;
     case CALYPSO_CARD_MOBIB:
         return &mobib_decoder;
+    case CALYPSO_CARD_PISA:
+        return &pisa_decoder;
+    case CALYPSO_CARD_VENEZIA:
+        return &venezia_decoder;
     case CALYPSO_CARD_VIVA:
         return &viva_decoder;
     default:
@@ -382,7 +396,30 @@ static void calypso_show_events(
     for(size_t i = 0; i < count; i++) {
         if(calypso_is_empty(events[i])) continue;
         decoder->event(card, events[i], text);
-        calypso_add_numbered_page(view, name, i + 1, text);
+        if(!furi_string_empty(text)) calypso_add_numbered_page(view, name, i + 1, text);
+    }
+}
+
+static void calypso_show_purse(
+    const CalypsoTicketing* card,
+    const char* currency,
+    View* view,
+    FuriString* text) {
+    PurseEntry entry;
+    if(purse_get_topup(card, &entry)) {
+        ticketing_add_time(text, "Date", entry.minutes);
+        purse_add_money(text, "Amount", currency, entry.amount);
+        purse_add_money(text, "Balance", currency, entry.balance);
+        calypso_add_page(view, "Last Top-up", text);
+    }
+    for(size_t i = 0; i < TICKETING_PAYMENT_COUNT; i++) {
+        if(!purse_get_payment(card, i, &entry)) continue;
+        ticketing_add_time(text, "Date", entry.minutes);
+        // One that was cancelled gives the money back
+        purse_add_money(
+            text, entry.amount > 0 ? "Refund" : "Amount", currency, abs(entry.amount));
+        purse_add_money(text, "Balance", currency, entry.balance);
+        calypso_add_numbered_page(view, "Payment", i + 1, text);
     }
 }
 
@@ -395,6 +432,7 @@ static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriS
                                                              get_network_string(card->card_type));
 
     if(!decoder) {
+        purse_add_balance(text, ticketing, "");
         furi_string_cat_printf(
             text,
             "Number: %u\nCountry: %s\nNetwork: %d\n",
@@ -402,13 +440,15 @@ static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriS
             get_country_string(card->country_num),
             card->network_num);
         calypso_add_page(view, "Card Info", text);
+        calypso_show_purse(ticketing, "", view, text);
         return;
     }
 
     decoder->card(ticketing, text);
     calypso_add_page(view, "Card Info", text);
+    if(decoder->currency) calypso_show_purse(ticketing, decoder->currency, view, text);
 
-    for(size_t i = 0; i < TICKETING_CONTRACT_COUNT; i++) {
+    for(size_t i = 0; decoder->contract && i < TICKETING_CONTRACT_COUNT; i++) {
         if(calypso_is_empty(ticketing->contracts[i])) continue;
         decoder->contract(ticketing, i, text);
         if(!furi_string_empty(text)) calypso_add_numbered_page(view, "Contract", i + 1, text);
@@ -591,7 +631,14 @@ static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) 
     memcpy(data->icc, card->icc, sizeof(data->icc));
     memcpy(data->environment, reader->record, sizeof(data->environment));
 
+    const CalypsoDecoder* decoder = calypso_get_decoder(card);
     CalypsoStatus status = CalypsoStatusOk;
+    if(!decoder || card->card_type == CALYPSO_CARD_PISA) {
+        status = calypso_read(reader, CalypsoFileEnvironment, 2);
+        if(status == CalypsoStatusOk) {
+            memcpy(data->second_environment, reader->record, sizeof(data->second_environment));
+        }
+    }
     calypso_read_records(reader, CalypsoFileContractList, &data->contract_list, 1, &status);
     size_t count = calypso_read_records(
         reader, CalypsoFileContracts, data->contracts, TICKETING_CONTRACT_COUNT, &status);
@@ -630,6 +677,18 @@ static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) 
         data->special_events,
         TICKETING_SPECIAL_EVENT_COUNT,
         &status);
+
+    // The purse has a directory of its own. It is not found on all cards, but its files may be
+    if((!decoder || decoder->currency) && status != CalypsoStatusLost &&
+       calypso_select(reader, CalypsoFilePurse) != CalypsoStatusLost) {
+        calypso_read_records(reader, CalypsoFilePurseTopup, &data->topup, 1, &status);
+        calypso_read_records(
+            reader,
+            CalypsoFilePursePayments,
+            data->payments,
+            TICKETING_PAYMENT_COUNT,
+            &status);
+    }
 }
 
 /* Unix time of 01:00 UTC on the last Sunday of a 31-day month, when EU
@@ -748,6 +807,19 @@ static CalypsoStatus calypso_read_named(CalypsoReader* reader, CalypsoContext* c
     return status;
 }
 
+/* The networks whose environment starts in a way of its own: at this bit are these ones */
+static const struct {
+    uint8_t position;
+    uint8_t length;
+    uint32_t bits;
+    CALYPSO_CARD_TYPE card_type;
+} calypso_environments[] = {
+    {3, 12, 0x376, CALYPSO_CARD_RAVKAV}, // the country, after a shorter version number
+    {4, 12, 0x484, CALYPSO_CARD_MEXICO},
+    {5, 24, 0x380100, CALYPSO_CARD_PISA},
+    {0, 32, 0x7D0, CALYPSO_CARD_VENEZIA},
+};
+
 /* Read the card far enough to tell its network. The environment is left in reader->record. */
 static CalypsoStatus calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
     // Try selecting the Calypso application by AID first (must be the first command
@@ -772,21 +844,26 @@ static CalypsoStatus calypso_identify_card(CalypsoReader* reader, CalypsoContext
     card->country_num = calypso_get_digits(reader->record, 13, 3);
     card->network_num = calypso_get_digits(reader->record, 25, 3);
     card->card_type = guess_card_type(card->country_num, card->network_num);
+    if(card->country_num == 250) return CalypsoStatusOk;
+    for(size_t i = 0;
+        i < COUNT_OF(calypso_environments) && card->card_type == CALYPSO_CARD_UNKNOWN;
+        i++) {
+        if(calypso_get_bits(
+               reader->record, calypso_environments[i].position, calypso_environments[i].length) ==
+           calypso_environments[i].bits) {
+            card->card_type = calypso_environments[i].card_type;
+        }
+    }
 
     // BIP Piemonte stores the country (0x0380, Italy) in ICC bytes 20-21; its
     // environment does not follow the Intercode layout.
     bool icc_italy = card->icc[20] == 0x03 && card->icc[21] == 0x80;
-    if(card->card_type == CALYPSO_CARD_UNKNOWN && icc_italy && card->country_num != 250) {
+    if(card->card_type == CALYPSO_CARD_UNKNOWN && icc_italy) {
         // The ICC country code says Italy, not GTT specifically. Only claim
         // Turin's layout when the standard parse came up blank, so another
         // Italian Calypso network is never decoded with the wrong byte offsets.
         card->card_type = CALYPSO_CARD_GTT;
         card->country_num = 380;
-    } else if(
-        card->card_type == CALYPSO_CARD_UNKNOWN &&
-        calypso_get_digits(reader->record, 3, 3) == 376) {
-        // The version number is shorter on Rav-Kav, so its country comes earlier
-        card->card_type = CALYPSO_CARD_RAVKAV;
     }
     return CalypsoStatusOk;
 }
