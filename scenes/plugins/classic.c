@@ -15,6 +15,7 @@ static const ClassicCard* const classic_cards[] = {
     &warsaw_card,
     &oyster_card,
     &bilhete_card,
+    &cadiz_card,
 };
 
 static bool classic_show(View* view, const NfcDeviceData* data) {

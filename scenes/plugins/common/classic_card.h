@@ -14,6 +14,7 @@ typedef struct {
 } ClassicCard;
 
 extern const ClassicCard bilhete_card;
+extern const ClassicCard cadiz_card;
 extern const ClassicCard kazan_card;
 extern const ClassicCard korona_card;
 extern const ClassicCard metro_q_card;
