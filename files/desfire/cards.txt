@@ -2,6 +2,7 @@
 000002,MNL beep,1
 000003,MNL beep,1
 000004,MNL beep,1
+0010AB,hsl,0
 0011F2,myki,0
 0014F2,GEG Connect,1
 002000,number,0

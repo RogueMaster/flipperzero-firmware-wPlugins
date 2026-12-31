@@ -1,11 +1,11 @@
 /* HSL, the public transport of the Helsinki region: the travel cards (MIFARE DESFire, the green one
  * from before 2019 and the blue one), and the paper tickets (MIFARE Ultralight), which are also
- * used in Tampere.
+ * used in Tampere. Waltti, the card of the other cities of Finland, is a variant of the green one.
  *
  * Where the data is comes from the description that HSL published for developers
- * (https://github.com/HSLdevcom/hsl-card-java). What the lines are and how Tampere writes its
- * tickets comes from Metrodroid (GPLv3+), Copyright 2013 Lauri Andler, 2018 Michael Farrell,
- * 2019 Google. */
+ * (https://github.com/HSLdevcom/hsl-card-java). What the lines are, how Tampere writes its tickets
+ * and all about Waltti comes from Metrodroid (GPLv3+), Copyright 2013 Lauri Andler,
+ * 2018 Michael Farrell, 2019 Google. */
 #include "common/card_plugin.h"
 #include "common/card_file.h"
 
@@ -16,17 +16,33 @@
 #define HSL_PAYMENTS_MAX 8
 #define HSL_TRIPS_MAX    (HSL_PAYMENTS_MAX + 2)
 
-// In bits
+// What a card says when there is no season ticket: a day that was long over, and all bits set
+#define WALTTI_NO_PASS   999
+#define PASS_NO_DAYS     511
+#define WALTTI_ZONES     10
+#define WALTTI_AREAS_MAX 55
+
+// In bits. The length is 0 if the card does not have it
 typedef struct {
     uint16_t position;
     uint8_t length;
 } Field;
 
-// The area is the only thing whose place in the data of a trip depends on the version
+// Where a ticket is valid is written in three ways
+typedef enum {
+    HslAreaHelsinki, // the type of the area, and its number or two zones
+    HslAreaTampere, // the same, but the number is two zones
+    HslAreaWaltti, // instead of the type there is the city. The number is one zone or two
+} HslAreaKind;
+
+// What is not in the same place in all trips
 typedef struct {
+    Field place; // two bits for what it is, and its number
     Field area_type;
     Field area;
 } HslTripLayout;
+
+#define HSL_PLACE {39, 16}
 
 typedef struct {
     Field child;
@@ -46,6 +62,7 @@ typedef struct {
 
 typedef struct {
     uint32_t application;
+    HslAreaKind area_kind;
     HslTicketLayout ticket;
 
     // The two season tickets: the size of one, and what is where in it
@@ -59,6 +76,7 @@ typedef struct {
     Field loaded_days;
     Field loaded_price;
     uint16_t pass_trip;
+    HslTripLayout pass_trip_layout;
 
     Field payment_passengers;
     Field payment_balance;
@@ -80,7 +98,7 @@ static const HslCardLayout hsl_cards[] = {
                 .start = 88,
                 .end = 113,
                 .trip = 144,
-                .trip_layout = {.area = {56, 4}},
+                .trip_layout = {.place = HSL_PLACE, .area = {56, 4}},
             },
         .pass_size = 48,
         .pass_area_type = {14, 1},
@@ -91,6 +109,7 @@ static const HslCardLayout hsl_cards[] = {
         .loaded_days = {135, 9},
         .loaded_price = {144, 20},
         .pass_trip = 192,
+        .pass_trip_layout = {.place = HSL_PLACE, .area = {56, 4}},
         .payment_passengers = {65, 5},
         .payment_balance = {70, 20},
     },
@@ -109,7 +128,7 @@ static const HslCardLayout hsl_cards[] = {
                 .start = 205,
                 .end = 230,
                 .trip = 286,
-                .trip_layout = {.area_type = {56, 2}, .area = {58, 6}},
+                .trip_layout = {.place = HSL_PLACE, .area_type = {56, 2}, .area = {58, 6}},
             },
         .pass_size = 56,
         .pass_area_type = {15, 2},
@@ -120,8 +139,40 @@ static const HslCardLayout hsl_cards[] = {
         .loaded_days = {152, 9},
         .loaded_price = {161, 20},
         .pass_trip = 208,
+        .pass_trip_layout = {.place = HSL_PLACE, .area_type = {56, 2}, .area = {58, 6}},
         .payment_passengers = {65, 6},
         .payment_balance = {71, 20},
+    },
+    {
+        .application = 0x0010AB,
+        .area_kind = HslAreaWaltti,
+        .ticket =
+            {
+                .customer = {22, 5},
+                .period_unit = {34, 2},
+                .period = {36, 8},
+                .area_type = {0, 8},
+                .area = {44, 6},
+                .sold = 50,
+                .price = {86, 14},
+                .passengers = {100, 6},
+                .start = 112,
+                .end = 137,
+                .trip = 168,
+                .trip_layout = {.area = {40, 4}}, // the city is the one of the ticket
+            },
+        .pass_size = 80,
+        .pass_area_type = {0, 8},
+        .pass_area = {27, 6},
+        .pass_start = 33,
+        .pass_end = 47,
+        .loaded = 174,
+        .loaded_days = {199, 9},
+        .loaded_price = {208, 20},
+        .pass_trip = 280,
+        .pass_trip_layout = {.area_type = {39, 8}, .area = {48, 4}},
+        .payment_passengers = {65, 5},
+        .payment_balance = {70, 20},
     },
 };
 
@@ -138,7 +189,7 @@ static const HslTicketLayout hsl_paper_tickets[] = {
         .start = 136,
         .end = 161,
         .trip = 264,
-        .trip_layout = {.area = {56, 4}},
+        .trip_layout = {.place = HSL_PLACE, .area = {56, 4}},
     },
     {
         .child = {10, 1},
@@ -152,7 +203,7 @@ static const HslTicketLayout hsl_paper_tickets[] = {
         .start = 136,
         .end = 161,
         .trip = 264,
-        .trip_layout = {.area_type = {56, 2}, .area = {58, 6}},
+        .trip_layout = {.place = HSL_PLACE, .area_type = {56, 2}, .area = {58, 6}},
     },
 };
 
@@ -223,17 +274,37 @@ static void hsl_add_zones(View* view, uint8_t page, uint8_t first, uint8_t last)
     if(zones[0]) card_add(view, page, zones[1] ? "Zones" : "Zone", "%s", zones);
 }
 
+// The areas 1 to 10 are one zone, and then come the pairs, from A and B to I and J
+static void waltti_add_area(View* view, uint8_t page, uint8_t city, uint8_t area) {
+    if(city) card_add_station(view, page, "Region", APP_ASSETS_PATH("waltti/regions.txt"), city);
+    // These two had other names for their zones, and have given them up since
+    bool has_zones = city != 223 /* Lahti */ && city != 229 /* Oulu */;
+    if(!has_zones || area == 0 || area > WALTTI_AREAS_MAX) return;
+
+    uint8_t first = area, last = area;
+    if(area > WALTTI_ZONES) {
+        uint8_t pair = area - WALTTI_ZONES;
+        for(first = 1; pair > WALTTI_ZONES - first; first++) {
+            pair -= WALTTI_ZONES - first;
+        }
+        last = first + pair;
+    }
+    hsl_add_zones(view, page, first - 1, last - 1);
+}
+
 // Where a ticket is valid or, if it is a trip, where it started
 static void hsl_add_area(
     View* view,
     uint8_t page,
+    HslAreaKind kind,
     uint8_t type,
     uint8_t area,
-    bool is_trip,
-    bool is_tampere) {
-    if(type == 2) {
+    bool is_trip) {
+    if(kind == HslAreaWaltti) {
+        waltti_add_area(view, page, type, area);
+    } else if(type == 2) {
         hsl_add_zones(view, page, is_trip ? area & 7 : area >> 3, area & 7);
-    } else if(type == 0 && is_tampere) {
+    } else if(type == 0 && kind == HslAreaTampere) {
         if(area) hsl_add_zones(view, page, area % 6, is_trip ? area % 6 : area / 6);
     } else {
         const char* name = hsl_get_area_name(type, area);
@@ -263,10 +334,10 @@ static HslTrip* hsl_new_trip(HslTrips* trips, uint32_t time) {
 
 /* The last trip with a ticket or a pass: where it started. What was paid for it is in the list of
  * payments, unless it was a transfer */
-static void
+static HslTrip*
     hsl_read_trip(HslTrips* trips, CardFile file, size_t start, const HslTripLayout* layout) {
     uint32_t time = card_file_get_minutes(file, start);
-    if(time == 0) return;
+    if(time == 0) return NULL;
 
     HslTrip* trip = NULL;
     for(size_t i = 0; i < trips->count && trip == NULL; i++) {
@@ -276,13 +347,15 @@ static void
 
     trip->boarded = true;
     trip->vehicle = card_file_get_bits(file, start + 25, 14);
-    trip->place_type = card_file_get_bits(file, start + 39, 2);
-    trip->place = card_file_get_bits(file, start + 41, 14);
+    uint16_t place = hsl_get(file, start, layout->place);
+    trip->place_type = place >> 14;
+    trip->place = place & 0x3FFF;
     trip->area_type = hsl_get(file, start, layout->area_type);
     trip->area = hsl_get(file, start, layout->area);
+    return trip;
 }
 
-static void hsl_show_trips(View* view, const HslTrips* trips, bool is_tampere) {
+static void hsl_show_trips(View* view, const HslTrips* trips, HslAreaKind area_kind) {
     for(size_t i = 0; i < trips->count; i++) {
         const HslTrip* trip = &trips->list[i];
         bool has_line = trip->boarded && trip->place_type == 1 && trip->place != 0;
@@ -294,7 +367,8 @@ static void hsl_show_trips(View* view, const HslTrips* trips, bool is_tampere) {
         }
 
         char header[METROFLIP_CARD_VIEW_HEADER_LEN];
-        snprintf(header, sizeof(header), "Trip %u%s%s", i + 1, mode ? " - " : "", mode ? mode : "");
+        snprintf(
+            header, sizeof(header), "Trip %u%s%s", i + 1, mode ? " - " : "", mode ? mode : "");
         uint8_t p = metroflip_card_view_add_page(view, header);
         card_add_minutes(view, p, "When", trip->time, true);
         if(trip->boarded) {
@@ -306,7 +380,7 @@ static void hsl_show_trips(View* view, const HslTrips* trips, bool is_tampere) {
                 static const char* const labels[] = {"Gate", NULL, "Train", "Device"};
                 card_add(view, p, labels[trip->place_type], "%u", trip->place);
             }
-            hsl_add_area(view, p, trip->area_type, trip->area, true, is_tampere);
+            hsl_add_area(view, p, area_kind, trip->area_type, trip->area, true);
         }
         if(trip->paid) {
             card_add_money(view, p, "Fare", " EUR", trip->fare);
@@ -338,7 +412,7 @@ static void hsl_show_ticket(
     const char* header,
     CardFile file,
     const HslTicketLayout* layout,
-    bool is_tampere) {
+    HslAreaKind area_kind) {
     // The product, the first thing in the data, is there even if the ticket was not used yet
     if(card_file_get_bits(file, 0, 32) == 0) return;
 
@@ -346,10 +420,10 @@ static void hsl_show_ticket(
     hsl_add_area(
         view,
         p,
+        area_kind,
         hsl_get(file, 0, layout->area_type),
         hsl_get(file, 0, layout->area),
-        false,
-        is_tampere);
+        false);
 
     uint8_t period = hsl_get(file, 0, layout->period);
     if(period) {
@@ -379,18 +453,20 @@ static void hsl_show_ticket(
 }
 
 static void hsl_show_passes(View* view, CardFile file, const HslCardLayout* layout) {
+    bool has_pass = false;
     for(size_t start = 0; start < 2 * layout->pass_size; start += layout->pass_size) {
         uint32_t from = card_file_get_bits(file, start + layout->pass_start, 14);
         uint32_t until = card_file_get_bits(file, start + layout->pass_end, 14);
-        if(from == 0 && until == 0) continue;
+        if((from == 0 || from == WALTTI_NO_PASS) && until == 0) continue;
 
+        has_pass = true;
         uint8_t p = metroflip_card_view_add_page(view, "Season Ticket");
         hsl_add_area(
             view,
             p,
+            layout->area_kind,
             hsl_get(file, start, layout->pass_area_type),
             hsl_get(file, start, layout->pass_area),
-            false,
             false);
         card_add_minutes(view, p, "Valid From", from * MINUTES_PER_DAY, false);
         if(until) {
@@ -401,10 +477,11 @@ static void hsl_show_passes(View* view, CardFile file, const HslCardLayout* layo
     }
 
     uint32_t bought = card_file_get_minutes(file, layout->loaded);
-    if(bought) {
+    uint32_t days = hsl_get(file, 0, layout->loaded_days);
+    if(bought && (has_pass || days != PASS_NO_DAYS)) {
         uint8_t p = metroflip_card_view_add_page(view, "Season Ticket Sold");
         card_add_minutes(view, p, "When", bought, true);
-        card_add(view, p, "Days", "%lu", hsl_get(file, 0, layout->loaded_days));
+        if(days != PASS_NO_DAYS) card_add(view, p, "Days", "%lu", days);
         card_add_money(view, p, "Price", " EUR", hsl_get(file, 0, layout->loaded_price));
     }
 }
@@ -419,6 +496,7 @@ static bool hsl_show_card(View* view, const NfcDeviceData* data) {
     }
     if(layout == NULL) return false;
 
+    if(layout->area_kind == HslAreaWaltti) metroflip_card_view_set_title(view, "Waltti");
     uint8_t p = metroflip_card_view_add_page(view, "Overview");
     if(value.size) {
         card_add_money(view, p, "Balance", " EUR", card_file_get_bits(value, 0, 20));
@@ -430,14 +508,22 @@ static bool hsl_show_card(View* view, const NfcDeviceData* data) {
             p,
             "Number",
             "%02X%02X%02X %02X%02X %02X%02X %02X%02X",
-            n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8]);
+            n[0],
+            n[1],
+            n[2],
+            n[3],
+            n[4],
+            n[5],
+            n[6],
+            n[7],
+            n[8]);
     }
 
     CardFile passes = card_file_get(data, layout->application, 1);
     CardFile ticket = card_file_get(data, layout->application, 3);
     CardFile payments = card_file_get(data, layout->application, 4);
     hsl_show_passes(view, passes, layout);
-    hsl_show_ticket(view, "Value Ticket", ticket, &layout->ticket, false);
+    hsl_show_ticket(view, "Value Ticket", ticket, &layout->ticket, layout->area_kind);
 
     HslTrips trips = {.count = 0};
     size_t count = MIN(payments.size / HSL_PAYMENT_SIZE, (size_t)HSL_PAYMENTS_MAX);
@@ -452,9 +538,13 @@ static bool hsl_show_card(View* view, const NfcDeviceData* data) {
         trip->passengers = hsl_get(payments, start, layout->payment_passengers);
         trip->balance = hsl_get(payments, start, layout->payment_balance);
     }
-    hsl_read_trip(&trips, ticket, layout->ticket.trip, &layout->ticket.trip_layout);
-    hsl_read_trip(&trips, passes, layout->pass_trip, &layout->ticket.trip_layout);
-    hsl_show_trips(view, &trips, false);
+    HslTrip* trip =
+        hsl_read_trip(&trips, ticket, layout->ticket.trip, &layout->ticket.trip_layout);
+    if(trip && layout->area_kind == HslAreaWaltti) {
+        trip->area_type = hsl_get(ticket, 0, layout->ticket.area_type);
+    }
+    hsl_read_trip(&trips, passes, layout->pass_trip, &layout->pass_trip_layout);
+    hsl_show_trips(view, &trips, layout->area_kind);
 
     uint32_t topup = card_file_get_minutes(value, 20);
     if(topup) {
@@ -469,8 +559,9 @@ static bool hsl_show_paper_ticket(View* view, const MfUltralightData* data) {
     const uint8_t* header = (const uint8_t*)&data->page[4];
     if(data->pages_read < 8) return false;
 
-    bool is_tampere = header[4] == 1;
-    metroflip_card_view_set_title(view, is_tampere ? "Tampere Ticket" : "HSL Ticket");
+    HslAreaKind area_kind = header[4] == 1 ? HslAreaTampere : HslAreaHelsinki;
+    metroflip_card_view_set_title(
+        view, area_kind == HslAreaTampere ? "Tampere Ticket" : "HSL Ticket");
 
     // The number has two parts, and between them seven digits that depend on the one of the chip
     const uint8_t* chip = (const uint8_t*)&data->page[0];
@@ -480,18 +571,24 @@ static bool hsl_show_paper_ticket(View* view, const MfUltralightData* data) {
         number,
         sizeof(number),
         "%02X%02X%02X%02X%02X%07lu%X",
-        header[1], header[2], header[3], header[4], header[5], mix & 0x7FFFFF, header[6] >> 4);
+        header[1],
+        header[2],
+        header[3],
+        header[4],
+        header[5],
+        mix & 0x7FFFFF,
+        header[6] >> 4);
     uint8_t p = metroflip_card_view_add_page(view, "Overview");
     card_add(
         view, p, "Number", "%.6s %.4s %.4s %.4s", number, number + 6, number + 10, number + 14);
 
     CardFile file = {header + 7, MIN((data->pages_read - 4) * 4 - 7, 41)};
     const HslTicketLayout* layout = &hsl_paper_tickets[header[0] >> 4 == 2];
-    hsl_show_ticket(view, "Ticket", file, layout, is_tampere);
+    hsl_show_ticket(view, "Ticket", file, layout, area_kind);
 
     HslTrips trips = {.count = 0};
     hsl_read_trip(&trips, file, layout->trip, &layout->trip_layout);
-    hsl_show_trips(view, &trips, is_tampere);
+    hsl_show_trips(view, &trips, area_kind);
     return true;
 }
 
