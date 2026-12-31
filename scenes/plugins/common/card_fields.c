@@ -2,7 +2,6 @@
 
 #include <locale/locale.h>
 #include <storage/storage.h>
-#include <toolbox/stream/buffered_file_stream.h>
 
 void card_add(View* view, uint8_t page, const char* label, const char* format, ...) {
     char value[METROFLIP_CARD_VIEW_VALUE_LEN];
@@ -60,28 +59,58 @@ void card_add_station(
     card_add_name(view, page, label, list, id);
 }
 
-static bool find_name(const char* list, const char* id, bool is_start, FuriString* name) {
-    size_t size = 0;
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    Stream* stream = buffered_file_stream_alloc(storage);
-    bool found = false;
+// The lists are read in pieces of this size
+#define BLOCK_SIZE 1024
 
-    if(buffered_file_stream_open(stream, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        while(!found && stream_read_line(stream, name)) {
-            const char* text = furi_string_get_cstr(name);
-            size = strcspn(text, ",");
-            found = size && !strncmp(text, id, size) && (is_start || id[size] == '\0');
+/* What comes after the comma if the line begins with the id, or else NULL. With is_start, it can also
+ * begin with only the first characters of the id. */
+static const char* match_line(const char* line, const char* id, bool is_start) {
+    size_t size = 0;
+    while(id[size] && line[size] == id[size])
+        size++;
+    bool is_match = size && line[size] == ',' && (is_start || id[size] == '\0');
+    return is_match ? &line[size + 1] : NULL;
+}
+
+// Some lists are long and the cards have many trips, so this has to be fast
+static bool find_name(const char* list, const char* id, bool is_start, FuriString* name) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    char* block = malloc(BLOCK_SIZE + 1);
+    const char* found = NULL;
+
+    if(storage_file_open(file, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        size_t size = 0; // the beginning of a line can be left from the block before
+        bool is_end = false;
+        while(!found && !is_end) {
+            size_t count = storage_file_read(file, &block[size], BLOCK_SIZE - size);
+            size += count;
+            is_end = count == 0;
+            if(is_end) block[size++] = '\n';
+
+            char* line = block;
+            char* line_end;
+            while(!found && (line_end = memchr(line, '\n', &block[size] - line))) {
+                *line_end = '\0';
+                found = match_line(line, id, is_start);
+                line = line_end + 1;
+            }
+            if(!found) {
+                size = &block[size] - line;
+                memmove(block, line, size);
+            }
         }
     }
     if(found) {
-        furi_string_right(name, size + 1);
+        furi_string_set(name, found);
         furi_string_trim(name);
     }
 
-    buffered_file_stream_close(stream);
-    stream_free(stream);
+    free(block);
+    storage_file_close(file);
+    storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
-    return found;
+    return found != NULL;
 }
 
 bool card_find_name(const char* list, const char* id, FuriString* name) {
