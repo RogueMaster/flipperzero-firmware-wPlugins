@@ -93,13 +93,6 @@
 #define CHARLIE_N_TRANSACTION_HISTORY 10
 #define CHARLIE_N_PASSES              4
 
-// always from the same set of keys (cf. default keys dict for list w/o multiplicity)
-// we only care about the data in the first half of the sectors
-// second half sectors keys seemingly change position sometimes across cards?
-// no data stored there, but might want to impl some custom read function
-// accounting for this such that reading is faster (else it seems to fall back on dict
-// approach for remaining keys)...
-
 typedef struct {
     uint16_t dollars;
     uint8_t cents;
@@ -145,6 +138,7 @@ typedef struct {
 
 typedef struct {
     Money balance;
+    bool is_negative;
     uint16_t type;
     DateTime issued;
     DateTime end_validity;
@@ -639,10 +633,6 @@ static bool get_map_item(uint16_t id, const IdMapping* map, size_t sz, const cha
     return false;
 }
 
-uint32_t time_now() {
-    return furi_hal_rtc_get_timestamp();
-}
-
 static bool is_debug() {
     return furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
 }
@@ -852,8 +842,10 @@ static BalanceSector balance_sector_parse(const MfClassicData* data, uint8_t act
     // bitshift (2bytes = 16 bits) by 6bits for just first 10bits
     const uint16_t type = pos_to_num(data, active_sector, 1, 0, 2) >> 6;
     const Money bal = money_parse(data, active_sector, 1, 5);
+    // The last trip may take the balance below zero: the first bit is its sign (from Metrodroid)
+    const bool is_negative = *pos_to_ptr(data, active_sector, 1, 5) & 0x80;
 
-    return (BalanceSector){bal, type, issued, end_validity};
+    return (BalanceSector){bal, is_negative, type, issued, end_validity};
 }
 
 static Pass* passes_parse(const MfClassicData* data) {
@@ -970,11 +962,6 @@ static void charlie_type_to_str(uint16_t type, char* out, size_t len) {
     }
 }
 
-/* Format money value into string */
-static void charlie_money_to_str(Money money, char* out, size_t len) {
-    snprintf(out, len, "$%u.%02u", money.dollars, money.cents);
-}
-
 /* Get location string for a transaction */
 static void charlie_location_to_str(Transaction* t, char* out, size_t len) {
     const char* sta;
@@ -1023,7 +1010,15 @@ static bool charliecard_show(View* view, const NfcDeviceData* device_data) {
     snprintf(val, sizeof(val), "5-%lu", card_number);
     metroflip_card_view_add_field(view, p, "Serial", val, false);
 
-    charlie_money_to_str(balance_sector.balance, val, sizeof(val));
+    const Money balance = balance_sector.balance;
+    const bool is_negative = balance_sector.is_negative && (balance.dollars || balance.cents);
+    snprintf(
+        val,
+        sizeof(val),
+        "%s$%u.%02u",
+        is_negative ? "-" : "",
+        balance.dollars,
+        balance.cents);
     metroflip_card_view_add_field(view, p, "Balance", val, true);
 
     charlie_type_to_str(balance_sector.type, val, sizeof(val));
@@ -1034,6 +1029,13 @@ static bool charliecard_show(View* view, const NfcDeviceData* device_data) {
 
     /* Page: Card Details */
     p = metroflip_card_view_add_page(view, "Card Details");
+
+    // Some cards have a second number (Sector 8, from Metrodroid)
+    const uint32_t second_number = pos_to_num(data, 8, 0, 0, 4);
+    if(second_number != 0 && second_number != 0xFFFFFFFF) {
+        snprintf(val, sizeof(val), "A%010lu", second_number);
+        metroflip_card_view_add_field(view, p, "2nd Number", val, false);
+    }
 
     charlie_format_datetime(&balance_sector.issued, val, sizeof(val));
     metroflip_card_view_add_field(view, p, "Issued", val, false);
@@ -1046,6 +1048,9 @@ static bool charliecard_show(View* view, const NfcDeviceData* device_data) {
 
     /* Transaction history pages (one transaction per page) */
     for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
+        // The rest of the history was never used
+        if(dt_eq(transactions[i].date, CHARLIE_EPOCH)) break;
+
         char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
         snprintf(hdr, sizeof(hdr), "Transaction %d", i + 1);
 
