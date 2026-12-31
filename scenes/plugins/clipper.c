@@ -19,10 +19,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "common/card_plugin.h"
+#include "common/pacific_time.h"
 
 #include <nfc/protocols/mf_desfire/mf_desfire.h>
 #include <bit_lib.h>
-#include <inttypes.h>
 
 //
 // Table of application ids observed in the wild, and their sources.
@@ -55,11 +55,27 @@ static const IdMapping agency_names[] = {
     {.id = 0x0006, .name = "Caltrain"},
     {.id = 0x0008, .name = "CCTA"},
     {.id = 0x000b, .name = "GGT"},
+    {.id = 0x000c, .name = "SMART"},
     {.id = 0x000f, .name = "SamTrans"},
     {.id = 0x0011, .name = "VTA"},
     {.id = 0x0012, .name = "Muni"},
     {.id = 0x0019, .name = "GG Ferry"},
     {.id = 0x001b, .name = "SF Bay Ferry"},
+    // Only for top-ups
+    {.id = 0x003d, .name = "Bay Crossings"},
+    {.id = 0x003f, .name = "Customer Service"},
+    {.id = 0x0155, .name = "UCSF Parnassus"},
+    {.id = 0x0156, .name = "UCSF Mission Bay"},
+    {.id = 0x0173, .name = "Caltrain 8-Rides"},
+    {.id = 0x01bc, .name = "Walgreens"},
+    {.id = 0x01be, .name = "Walgreens"},
+    {.id = 0x01db, .name = "Walgreens"},
+    {.id = 0x01de, .name = "Walgreens"},
+    {.id = 0x01fe, .name = "Walgreens"},
+    {.id = 0x01ff, .name = "Walgreens"},
+    {.id = 0x0248, .name = "SFO info booth"},
+    {.id = 0x02ab, .name = "Whole Foods"},
+    {.id = 0x02cf, .name = "Whole Foods"},
 };
 static const size_t kNumAgencies = COUNT(agency_names);
 
@@ -136,16 +152,6 @@ static const IdMapping actransit_zones[] = {
 };
 static const size_t kNumACTransitZones = COUNT(actransit_zones);
 
-static const IdMapping caltrain_zones[] = {
-    {.id = 0x0001, .name = "Zone 1"},
-    {.id = 0x0002, .name = "Zone 2"},
-    {.id = 0x0003, .name = "Zone 3"},
-    {.id = 0x0004, .name = "Zone 4"},
-    {.id = 0x0005, .name = "Zone 5"},
-    {.id = 0x0006, .name = "Zone 6"},
-};
-static const size_t kNumCaltrainZones = COUNT(caltrain_zones);
-
 static const struct {
     uint16_t agency_id;
     const IdMapping* zone_map;
@@ -153,25 +159,22 @@ static const struct {
 } agency_zone_map[] = {
     {.agency_id = 0x0001, .zone_map = actransit_zones, .zone_count = kNumACTransitZones},
     {.agency_id = 0x0004, .zone_map = bart_zones, .zone_count = kNumBARTZones},
-    {.agency_id = 0x0006, .zone_map = caltrain_zones, .zone_count = kNumCaltrainZones},
     {.agency_id = 0x0012, .zone_map = muni_zones, .zone_count = kNumMUNIZones}};
 static const size_t kNumAgencyZoneMaps = COUNT(agency_zone_map);
 
 // File ids of important files on the card.
+static const MfDesfireFileId clipper_expiry_file_id = 1;
 static const MfDesfireFileId clipper_ecash_file_id = 2;
+static const MfDesfireFileId clipper_topup_file_id = 4;
 static const MfDesfireFileId clipper_histidx_file_id = 6;
 static const MfDesfireFileId clipper_identity_file_id = 8;
 static const MfDesfireFileId clipper_history_file_id = 14;
 
-struct ClipperCardInfo_struct {
-    uint32_t serial_number;
-    uint16_t counter;
-    uint16_t last_txn_id;
-    uint32_t last_updated_tm_1900;
-    uint16_t last_terminal_id;
-    int16_t balance_cents;
-};
-typedef struct ClipperCardInfo_struct ClipperCardInfo;
+// Both the rides and the top-ups have records of this size
+#define RECORD_SIZE 32
+
+#define DAYS_1900_TO_1970    25567
+#define SECONDS_1900_TO_1970 (DAYS_1900_TO_1970 * 86400u)
 
 // Unmarshal helpers
 static inline uint32_t get_u32be(const uint8_t* field) {
@@ -182,88 +185,78 @@ static uint16_t get_u16be(const uint8_t* field) {
     return bit_lib_bytes_to_num_be(field, 2);
 }
 
-static int16_t get_i16be(const uint8_t* field) {
-    uint16_t raw = get_u16be(field);
-    if(raw > 0x7fff)
-        return -((uint32_t)0x10000 - raw);
-    else
-        return raw;
-}
-
-static bool get_map_item(uint16_t id, const IdMapping* map, size_t sz, const char** out) {
+static const char* get_map_item(uint16_t id, const IdMapping* map, size_t sz) {
     for(size_t i = 0; i < sz; i++) {
-        if(map[i].id == id) {
-            *out = map[i].name;
-            return true;
-        }
+        if(map[i].id == id) return map[i].name;
     }
-    return false;
+    return NULL;
 }
 
-static bool get_agency_zone_name(uint16_t agency_id, uint16_t zone_id, const char** out) {
-    for(size_t i = 0; i < kNumAgencyZoneMaps; i++) {
-        if(agency_zone_map[i].agency_id == agency_id) {
-            return get_map_item(
-                zone_id, agency_zone_map[i].zone_map, agency_zone_map[i].zone_count, out);
-        }
-    }
-    return false;
-}
-
-static void
-    decode_usd(int16_t amount_cents, bool* out_is_negative, int16_t* out_usd, uint16_t* out_cents) {
-    *out_usd = amount_cents / 100;
-    if(amount_cents >= 0) {
-        *out_is_negative = false;
-        *out_cents = amount_cents % 100;
-    } else {
-        *out_is_negative = true;
-        *out_cents = (amount_cents * -1) % 100;
-    }
-}
-
-static bool get_file_contents(
-    const MfDesfireApplication* app,
-    const MfDesfireFileId* id,
-    MfDesfireFileType type,
-    size_t min_size,
-    const uint8_t** out) {
-    const MfDesfireFileSettings* settings = mf_desfire_get_file_settings(app, id);
-    if(settings == NULL) return false;
-    if(settings->type != type) return false;
+// Returns NULL when the card does not have the file, or not this much of it
+static const uint8_t*
+    get_file(const MfDesfireApplication* app, const MfDesfireFileId* id, size_t min_size, size_t* size) {
     const MfDesfireFileData* file_data = mf_desfire_get_file_data(app, id);
-    if(file_data == NULL) return false;
-    if(simple_array_get_count(file_data->data) < min_size) return false;
-    *out = simple_array_cget_data(file_data->data);
-    return true;
+    if(file_data == NULL) return NULL;
+    size_t count = simple_array_get_count(file_data->data);
+    if(count == 0 || count < min_size) return NULL;
+    if(size) *size = count;
+    return simple_array_cget_data(file_data->data);
 }
 
-static bool decode_id_file(const uint8_t* ef8_data, ClipperCardInfo* info) {
-    info->serial_number = bit_lib_bytes_to_num_be(&ef8_data[1], 4);
-    return true;
-}
-
-static bool decode_cash_file(const uint8_t* ef2_data, ClipperCardInfo* info) {
-    info->counter = get_u16be(&ef2_data[2]);
-    info->last_updated_tm_1900 = get_u32be(&ef2_data[4]);
-    info->last_terminal_id = get_u16be(&ef2_data[8]);
-    info->last_txn_id = get_u16be(&ef2_data[0x10]);
-    info->balance_cents = get_i16be(&ef2_data[0x12]);
-    return true;
-}
-
-/* Format a 1900-epoch timestamp into a short string for card view fields */
-static void format_ts_1900(uint32_t ts, char* out, size_t len) {
+/* Add the local time of a number of seconds since 1900 (UTC) */
+static void add_time(View* view, uint8_t page, const char* label, uint32_t ts) {
     DateTime tm;
-    ts -= 2208988800;
-    datetime_timestamp_to_datetime(ts, &tm);
-    FuriString* d = furi_string_alloc();
-    locale_format_date(d, &tm, locale_get_date_format(), "-");
-    FuriString* t = furi_string_alloc();
-    locale_format_time(t, &tm, locale_get_time_format(), true);
-    snprintf(out, len, "%s %s (UTC)", furi_string_get_cstr(d), furi_string_get_cstr(t));
-    furi_string_free(d);
-    furi_string_free(t);
+    pacific_time(ts - SECONDS_1900_TO_1970, &tm);
+    card_add_date(view, page, label, &tm, true);
+}
+
+static void add_zone(View* view, uint8_t page, const char* label, uint16_t agency_id, uint16_t zone_id) {
+    for(size_t i = 0; i < kNumAgencyZoneMaps; i++) {
+        if(agency_zone_map[i].agency_id != agency_id) continue;
+        const char* name =
+            get_map_item(zone_id, agency_zone_map[i].zone_map, agency_zone_map[i].zone_count);
+        if(name) {
+            card_add(view, page, label, "%s (%04x)", name, zone_id);
+            return;
+        }
+    }
+
+    switch(agency_id) {
+    case 0x0006: // Caltrain
+    case 0x000b: // GGT
+    case 0x000c: // SMART
+        if(zone_id == 0xffff) {
+            card_add(view, page, label, "End of line");
+        } else {
+            card_add(view, page, label, "Zone %u", zone_id);
+        }
+        break;
+    default:
+        // Without a name, 0 and ffff only mean that it was not recorded
+        if(zone_id != 0 && zone_id != 0xffff) card_add(view, page, label, "%04x", zone_id);
+        break;
+    }
+}
+
+static const char* get_mode(uint16_t agency_id, uint16_t code) {
+    switch(code) {
+    case 0x61:
+    case 0x75:
+    case 0x77:
+        return "Bus";
+    case 0x62:
+        if(agency_id == 0x0019 || agency_id == 0x001b) return "Ferry";
+        if(agency_id == 0x0006 || agency_id == 0x000c) return "Train";
+        return "Light rail";
+    case 0x6f:
+        return "Metro";
+    case 0x73:
+        return "Ferry";
+    case 0x78:
+        return "Train";
+    default:
+        return NULL;
+    }
 }
 
 /* Add a ride record as a card-view page */
@@ -273,62 +266,50 @@ static bool clipper_add_ride_page(View* view, const uint8_t* record, uint8_t rid
     uint16_t agency_id = get_u16be(&record[2]);
     if(agency_id == 0) return false;
 
-    const char* agency_name;
-    if(!get_map_item(agency_id, agency_names, kNumAgencies, &agency_name))
-        agency_name = "Unknown";
-
-    uint16_t vehicle_id = get_u16be(&record[0x0a]);
-
-    int16_t fare_raw = get_i16be(&record[6]);
-    bool _neg;
-    int16_t fare_usd;
-    uint16_t fare_cents;
-    decode_usd(fare_raw, &_neg, &fare_usd, &fare_cents);
-
-    uint32_t time_on = get_u32be(&record[0x0c]);
-    uint32_t time_off = get_u32be(&record[0x10]);
-    uint16_t zone_on_id = get_u16be(&record[0x14]);
-    uint16_t zone_off_id = get_u16be(&record[0x16]);
-
-    const char* zone_on;
-    const char* zone_off;
-    if(!get_agency_zone_name(agency_id, zone_on_id, &zone_on)) zone_on = "Unknown";
-    if(!get_agency_zone_name(agency_id, zone_off_id, &zone_off)) zone_off = "Unknown";
+    const char* agency_name = get_map_item(agency_id, agency_names, kNumAgencies);
+    if(!agency_name) agency_name = "Unknown";
 
     char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
     snprintf(hdr, sizeof(hdr), "Ride %d - %s", ride_num, agency_name);
-
     uint8_t p = metroflip_card_view_add_page(view, hdr);
-    if(p == UINT8_MAX) return false;
 
-    char val[METROFLIP_CARD_VIEW_VALUE_LEN];
+    add_time(view, p, "When", get_u32be(&record[0x0c]));
+    card_add_money(view, p, "Fare", "$", (int16_t)get_u16be(&record[6]));
+    card_add(view, p, "Agency", "%s (%04x)", agency_name, agency_id);
 
-    format_ts_1900(time_on, val, sizeof(val));
-    metroflip_card_view_add_field(view, p, "When", val, false);
+    const char* mode = get_mode(agency_id, get_u16be(&record[0x1e]));
+    if(mode) card_add(view, p, "Mode", "%s", mode);
+    add_zone(view, p, "Board", agency_id, get_u16be(&record[0x14]));
 
-    snprintf(val, sizeof(val), "$%d.%02u", fare_usd, fare_cents);
-    metroflip_card_view_add_field(view, p, "Fare", val, true);
-
-    snprintf(val, sizeof(val), "%s (%04x)", agency_name, agency_id);
-    metroflip_card_view_add_field(view, p, "Agency", val, false);
-
-    snprintf(val, sizeof(val), "%s (%04x)", zone_on, zone_on_id);
-    metroflip_card_view_add_field(view, p, "Board", val, false);
-
-    if(vehicle_id != 0) {
-        snprintf(val, sizeof(val), "%u", vehicle_id);
-        metroflip_card_view_add_field(view, p, "Vehicle", val, false);
+    // The last digit of a longer number is a letter: 20461 is the car 2046A
+    uint16_t vehicle_id = get_u16be(&record[0x0a]);
+    if(vehicle_id > 9999 && vehicle_id != 0xffff && vehicle_id % 10 != 0) {
+        card_add(view, p, "Vehicle", "%u%c", vehicle_id / 10, 'A' + vehicle_id % 10 - 1);
+    } else if(vehicle_id != 0 && vehicle_id != 0xffff) {
+        card_add(view, p, "Vehicle", "%u", vehicle_id);
     }
 
+    uint32_t time_off = get_u32be(&record[0x10]);
     if(time_off != 0) {
-        snprintf(val, sizeof(val), "%s (%04x)", zone_off, zone_off_id);
-        metroflip_card_view_add_field(view, p, "Exit", val, false);
-
-        format_ts_1900(time_off, val, sizeof(val));
-        metroflip_card_view_add_field(view, p, "Exit time", val, false);
+        add_zone(view, p, "Exit", agency_id, get_u16be(&record[0x16]));
+        add_time(view, p, "Exit time", time_off);
     }
 
     return true;
+}
+
+static void clipper_add_topup_page(View* view, const uint8_t* record, uint8_t number) {
+    char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
+    snprintf(hdr, sizeof(hdr), "Top-Up %d", number);
+    uint8_t p = metroflip_card_view_add_page(view, hdr);
+
+    add_time(view, p, "When", get_u32be(&record[4]));
+    card_add_money(view, p, "Amount", "$", get_u16be(&record[0x0e]));
+
+    uint16_t agency_id = get_u16be(&record[2]);
+    const char* agency_name = get_map_item(agency_id, agency_names, kNumAgencies);
+    card_add(view, p, "At", "%s (%04x)", agency_name ? agency_name : "Unknown", agency_id);
+    card_add(view, p, "Machine", "%08lx", get_u32be(&record[8]));
 }
 
 /* Parse DESFire data and populate card view */
@@ -344,70 +325,60 @@ static bool clipper_show(View* view, const NfcDeviceData* device_data) {
     }
     if(mf_app == NULL) return false;
 
-    ClipperCardInfo info;
-    const uint8_t* id_data;
-    if(!get_file_contents(
-           mf_app, &clipper_identity_file_id, MfDesfireFileTypeStandard, 5, &id_data))
-        return false;
-    if(!decode_id_file(id_data, &info)) return false;
-
-    const uint8_t* cash_data;
-    if(!get_file_contents(mf_app, &clipper_ecash_file_id, MfDesfireFileTypeBackup, 32, &cash_data))
-        return false;
-    if(!decode_cash_file(cash_data, &info)) return false;
-
-    int16_t bal_usd;
-    uint16_t bal_cents;
-    bool _neg;
-    decode_usd(info.balance_cents, &_neg, &bal_usd, &bal_cents);
+    const uint8_t* id_data = get_file(mf_app, &clipper_identity_file_id, 5, NULL);
+    const uint8_t* cash_data = get_file(mf_app, &clipper_ecash_file_id, 20, NULL);
+    if(id_data == NULL || cash_data == NULL) return false;
 
     /* Page: Overview */
     uint8_t p = metroflip_card_view_add_page(view, "Overview");
-    char val[METROFLIP_CARD_VIEW_VALUE_LEN];
+    card_add(view, p, "Serial", "%lu", get_u32be(&id_data[1]));
+    card_add_money(view, p, "Balance", "$", (int16_t)get_u16be(&cash_data[0x12]));
+    card_add(view, p, "Type", "%s", device_desc);
 
-    snprintf(val, sizeof(val), "%" PRIu32, info.serial_number);
-    metroflip_card_view_add_field(view, p, "Serial", val, false);
-
-    snprintf(val, sizeof(val), "$%d.%02u", bal_usd, bal_cents);
-    metroflip_card_view_add_field(view, p, "Balance", val, true);
-
-    metroflip_card_view_add_field(view, p, "Type", device_desc, false);
-
-    if(info.last_updated_tm_1900 != 0) {
-        format_ts_1900(info.last_updated_tm_1900, val, sizeof(val));
-        metroflip_card_view_add_field(view, p, "Updated", val, false);
+    uint32_t last_updated = get_u32be(&cash_data[4]);
+    if(last_updated != 0) {
+        add_time(view, p, "Updated", last_updated);
     } else {
-        metroflip_card_view_add_field(view, p, "Updated", "Never", false);
+        card_add(view, p, "Updated", "Never");
+    }
+
+    const uint8_t* expiry_data = get_file(mf_app, &clipper_expiry_file_id, 10, NULL);
+    uint32_t expiry = expiry_data ? get_u16be(&expiry_data[8]) : 0; // in days since 1900
+    if(expiry > DAYS_1900_TO_1970) {
+        DateTime date;
+        datetime_timestamp_to_datetime((expiry - DAYS_1900_TO_1970) * 86400, &date);
+        card_add_date(view, p, "Valid until", &date, false);
     }
 
     /* Page: Details */
     p = metroflip_card_view_add_page(view, "Details");
-
-    snprintf(val, sizeof(val), "0x%04X", info.last_terminal_id);
-    metroflip_card_view_add_field(view, p, "Terminal", val, false);
-
-    snprintf(val, sizeof(val), "%u", info.last_txn_id);
-    metroflip_card_view_add_field(view, p, "Txn ID", val, false);
-
-    snprintf(val, sizeof(val), "%u", info.counter);
-    metroflip_card_view_add_field(view, p, "Counter", val, false);
+    card_add(view, p, "Terminal", "0x%04X", get_u16be(&cash_data[8]));
+    card_add(view, p, "Txn ID", "%u", get_u16be(&cash_data[0x10]));
+    card_add(view, p, "Counter", "%u", get_u16be(&cash_data[2]));
 
     /* Ride history pages */
-    const uint8_t *history_index, *history;
-    if(get_file_contents(
-           mf_app, &clipper_histidx_file_id, MfDesfireFileTypeBackup, 16, &history_index) &&
-       get_file_contents(
-           mf_app, &clipper_history_file_id, MfDesfireFileTypeStandard, 512, &history)) {
-        static const size_t kRideSize = 0x20;
+    size_t history_size;
+    const uint8_t* history =
+        get_file(mf_app, &clipper_history_file_id, RECORD_SIZE, &history_size);
+    if(history) {
+        // The order of the records, the last ride first
+        const uint8_t* history_index = get_file(mf_app, &clipper_histidx_file_id, 16, NULL);
         uint8_t ride_num = 1;
         for(size_t i = 0; i < 16; i++) {
-            uint8_t rec = history_index[i];
-            if(rec == 0xff) break;
-            size_t off = rec * kRideSize;
-            if(off + kRideSize > 512) break;
-            if(!clipper_add_ride_page(view, &history[off], ride_num)) continue;
+            size_t rec = history_index ? history_index[i] : i;
+            if((rec + 1) * RECORD_SIZE > history_size) break;
+            if(!clipper_add_ride_page(view, &history[rec * RECORD_SIZE], ride_num)) continue;
             ride_num++;
         }
+    }
+
+    /* Top-up pages, the last one first */
+    size_t topup_size = 0;
+    const uint8_t* topups = get_file(mf_app, &clipper_topup_file_id, RECORD_SIZE, &topup_size);
+    uint8_t topup_num = 1;
+    for(size_t rec = topup_size / RECORD_SIZE; rec > 0; rec--) {
+        const uint8_t* record = &topups[(rec - 1) * RECORD_SIZE];
+        if(get_u32be(&record[4]) != 0) clipper_add_topup_page(view, record, topup_num++);
     }
 
     return true;
