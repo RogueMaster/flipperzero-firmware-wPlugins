@@ -21,14 +21,16 @@ void card_add_money(
     int32_t cents) {
     char value[METROFLIP_CARD_VIEW_VALUE_LEN];
     uint32_t amount = labs(cents);
+    bool is_after = currency[0] == ' ';
     snprintf(
         value,
         sizeof(value),
-        "%s%s%lu.%02lu",
+        "%s%s%lu.%02lu%s",
         cents < 0 ? "-" : "",
-        currency,
+        is_after ? "" : currency,
         amount / 100,
-        amount % 100);
+        amount % 100,
+        is_after ? currency : "");
     metroflip_card_view_add_field(view, page, label, value, true);
 }
 

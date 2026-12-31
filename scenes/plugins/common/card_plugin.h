@@ -1,6 +1,7 @@
 #pragma once
 
 #include <flipper_application.h>
+#include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include "../../../metroflip_plugins.h"
 #include "card_fields.h"
 
@@ -15,6 +16,8 @@ typedef struct {
     // Add the pages of the card. Returns false if it turns out to be another card, or if there is
     // nothing to show because its data could not be read
     bool (*show)(View* view, const NfcDeviceData* data);
+    // The same for a MIFARE Ultralight ticket, if there are any
+    bool (*show_paper_ticket)(View* view, const MfUltralightData* data);
 } CardPlugin;
 
 // Defined by the plugin

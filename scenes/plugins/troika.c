@@ -280,12 +280,7 @@ static void troika_add_time(
 
 // What the overview and the page of the ticket have in common
 static void troika_add_value(View* view, uint8_t page, const TroikaTicket* ticket) {
-    if(ticket->has_balance) {
-        char value[METROFLIP_CARD_VIEW_VALUE_LEN];
-        uint32_t kopeks = ticket->balance;
-        snprintf(value, sizeof(value), "%lu.%02lu rub", kopeks / 100, kopeks % 100);
-        metroflip_card_view_add_field(view, page, "Balance", value, true);
-    }
+    if(ticket->has_balance) card_add_money(view, page, "Balance", " rub", ticket->balance);
     if(ticket->has_trips_left) card_add(view, page, "Trips Left", "%u", ticket->trips_left);
 }
 

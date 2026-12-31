@@ -91,6 +91,15 @@ App(
 )
 
 App(
+    appid="hsl_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=["scenes/plugins/hsl.c", "scenes/plugins/common/card_*.c"],
+    fal_embedded=True,
+)
+
+App(
     appid="itso_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",

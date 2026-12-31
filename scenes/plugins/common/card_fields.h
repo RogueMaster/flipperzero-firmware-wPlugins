@@ -9,7 +9,7 @@
 void card_add(View* view, uint8_t page, const char* label, const char* format, ...)
     _ATTRIBUTE((__format__(__printf__, 4, 5)));
 
-// Add an amount in bold, for example "-A$1.50"
+// Add an amount in bold, for example "-A$1.50", or "1.50 EUR" if the currency starts with a space
 void card_add_money(
     View* view,
     uint8_t page,

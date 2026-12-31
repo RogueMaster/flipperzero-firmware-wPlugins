@@ -15,5 +15,11 @@ const char* ultralight_type(const MfUltralightData* data) {
     uint16_t department = bit_lib_get_bits_16(header, 0, 10);
     if(department == 0x106 || department == 0x108 || department == 0x117) return "troika";
 
+    // Helsinki and Tampere, the version of the data and the first digits of the number
+    if((header[0] >> 4 == 1 || header[0] >> 4 == 2) && header[1] == 0x92 && header[2] == 0x46 &&
+       header[3] == 0x21) {
+        return "hsl";
+    }
+
     return "trt"; // it has no header, the plugin has a look at the rest of the data
 }

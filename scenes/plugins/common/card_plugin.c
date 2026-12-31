@@ -3,12 +3,20 @@
 #include <dolphin/dolphin.h>
 #include <nfc/nfc_device.h>
 
+static bool card_plugin_show(Metroflip* app, View* view) {
+    if(app->protocol == NfcProtocolMfUltralight && card_plugin.show_paper_ticket) {
+        return card_plugin.show_paper_ticket(
+            view, nfc_device_get_data(app->nfc_device, NfcProtocolMfUltralight));
+    }
+    return card_plugin.show(view, nfc_device_get_data(app->nfc_device, card_plugin.protocol));
+}
+
 static void card_plugin_on_enter(Metroflip* app) {
     dolphin_deed(DolphinDeedNfcRead);
 
     View* view = metroflip_card_view_alloc(app);
     metroflip_card_view_set_title(view, card_plugin.title);
-    if(card_plugin.show(view, nfc_device_get_data(app->nfc_device, card_plugin.protocol))) {
+    if(card_plugin_show(app, view)) {
         if(app->data_loaded) {
             metroflip_card_view_set_delete(view, true);
         } else {
