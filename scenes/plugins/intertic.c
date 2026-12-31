@@ -573,6 +573,9 @@ static NfcCommand intertic_poller_callback(NfcGenericEvent event, void* context)
             app->nfc_device, NfcProtocolSt25tb, nfc_poller_get_data(app->poller));
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
         return NfcCommandStop;
+    } else if(st25tb_event->type == St25tbPollerEventTypeFailure) {
+        // The ticket ignores the greeting once it was selected, until it is without power
+        return NfcCommandReset;
     }
 
     return NfcCommandContinue;

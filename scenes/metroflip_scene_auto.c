@@ -183,7 +183,9 @@ static NfcCommand
         return NfcCommandStop;
     }
 
-    return NfcCommandContinue;
+    /* The card may have heard the greeting, and only its answer was lost. Then it does not listen
+       to another one until it was without power */
+    return NfcCommandReset;
 }
 
 /* Only the cards of Jakarta have one of these purses, for the trains and for the metro. All others

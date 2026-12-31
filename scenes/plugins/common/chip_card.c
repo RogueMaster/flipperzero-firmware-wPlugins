@@ -252,13 +252,15 @@ static bool chip_read_card(Metroflip* app, NfcGenericInstance* poller) {
 
 static NfcCommand chip_poller_callback(NfcGenericEvent event, void* context) {
     Metroflip* app = context;
+    bool is_ready;
     if(event.protocol == NfcProtocolIso14443_4b) {
         const Iso14443_4bPollerEvent* poller_event = event.event_data;
-        if(poller_event->type != Iso14443_4bPollerEventTypeReady) return NfcCommandContinue;
+        is_ready = poller_event->type == Iso14443_4bPollerEventTypeReady;
     } else {
         const Iso14443_4aPollerEvent* poller_event = event.event_data;
-        if(poller_event->type != Iso14443_4aPollerEventTypeReady) return NfcCommandContinue;
+        is_ready = poller_event->type == Iso14443_4aPollerEventTypeReady;
     }
+    if(!is_ready) return chip_greet_again(&chip_retry);
 
     // The rest is done by the main thread
     bool success = chip_read_card(app, event.instance);

@@ -11,3 +11,8 @@ bool chip_is_stuck(ChipRetry* retry, size_t position) {
     retry->attempts++;
     return retry->attempts >= MIN_ATTEMPTS && now - retry->start >= furi_ms_to_ticks(MIN_TIME_MS);
 }
+
+NfcCommand chip_greet_again(ChipRetry* retry) {
+    retry->attempts = 0; // it does not go silent at the same place, it is still being moved
+    return NfcCommandReset;
+}

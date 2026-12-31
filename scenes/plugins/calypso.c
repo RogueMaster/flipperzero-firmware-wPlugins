@@ -1018,7 +1018,7 @@ static NfcCommand calypso_poller_callback(NfcGenericEvent event, void* context) 
         return NfcCommandStop;
     }
 
-    return NfcCommandContinue;
+    return chip_greet_again(&calypso_retry);
 }
 
 static void calypso_start_poller(Metroflip* app) {
