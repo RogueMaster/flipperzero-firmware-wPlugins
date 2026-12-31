@@ -2,8 +2,8 @@
 #include <ctype.h>
 #include <string.h>
 
-#define AMI_TOOL_PINS_PATH APP_DATA_PATH(AMI_TOOL_PINS_FILENAME)
-#define AMI_TOOL_PINS_READ_BUFFER 64
+#define AMI_TOOL_PINS_PATH          APP_DATA_PATH(AMI_TOOL_PINS_FILENAME)
+#define AMI_TOOL_PINS_READ_BUFFER   64
 /* Generous upper bound for the pin file; anything past this is ignored. */
 #define AMI_TOOL_PINS_MAX_FILE_SIZE (AMI_TOOL_PINS_MAX * 32U)
 
