@@ -95,7 +95,10 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
             FURI_LOG_I(TAG, "Wrong card event received - switching to unknown scene");
             // The plugin has found out that it is not its card after all. A DESFire card is still
             // the one that its applications say, only the data can not be read
-            if(app->plugin_manager && !app->is_desfire) app->card_type = "Unknown Card";
+            if(!app->is_desfire &&
+               (app->plugin_manager || app->protocol == NfcProtocolMfClassic)) {
+                app->card_type = "Unknown Card";
+            }
             scene_manager_next_scene(app->scene_manager, MetroflipSceneUnknown);
             return true;
         } else if(event.event == MetroflipCustomEventTick) {

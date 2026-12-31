@@ -1,0 +1,87 @@
+Filetype: Flipper NFC keys
+Version: 1
+# Social card of Moscow
+# From the parser of the official firmware (GPLv3)
+Mifare Classic type: 4K
+Key A map: 000000FFFFFFFFFF
+Key B map: 000000FFFFFFFFFF
+Key A sector 0: A0 A1 A2 A3 A4 A5
+Key B sector 0: 7D E0 2A 7F 60 25
+Key A sector 1: 27 35 FC 18 18 07
+Key B sector 1: BF 23 A5 3C 1F 63
+Key A sector 2: 2A BA 95 19 F5 74
+Key B sector 2: CB 9A 1F 2D 73 68
+Key A sector 3: 84 FD 7F 7A 12 B6
+Key B sector 3: C7 C0 AD B3 28 4F
+Key A sector 4: 73 06 8F 11 8C 13
+Key B sector 4: 2B 7F 32 53 FA C5
+Key A sector 5: 18 6D 8C 4B 93 F9
+Key B sector 5: 9F 13 1D 8C 20 57
+Key A sector 6: 3A 4B BA 8A DA F0
+Key B sector 6: 67 36 2D 90 F9 73
+Key A sector 7: 87 65 B1 79 68 A2
+Key B sector 7: 62 02 A3 8F 69 E2
+Key A sector 8: 40 EA D8 07 21 CE
+Key B sector 8: 10 05 33 B8 93 31
+Key A sector 9: 0D B5 E6 52 3F 7C
+Key B sector 9: 65 3A 87 59 40 79
+Key A sector 10: 51 11 9D AE 52 16
+Key B sector 10: D8 A2 74 B2 E0 26
+Key A sector 11: 51 11 9D AE 52 16
+Key B sector 11: D8 A2 74 B2 E0 26
+Key A sector 12: 51 11 9D AE 52 16
+Key B sector 12: D8 A2 74 B2 E0 26
+Key A sector 13: A0 A1 A2 A3 A4 A5
+Key B sector 13: 7D E0 2A 7F 60 25
+Key A sector 14: A0 A1 A2 A3 A4 A5
+Key B sector 14: 7D E0 2A 7F 60 25
+Key A sector 15: A0 A1 A2 A3 A4 A5
+Key B sector 15: 7D E0 2A 7F 60 25
+Key A sector 16: A2 29 E6 8A D9 E5
+Key B sector 16: 49 C2 B5 29 6E F4
+Key A sector 17: 2A BA 95 19 F5 74
+Key B sector 17: CB 9A 1F 2D 73 68
+Key A sector 18: 84 FD 7F 7A 12 B6
+Key B sector 18: C7 C0 AD B3 28 4F
+Key A sector 19: 2A BA 95 19 F5 74
+Key B sector 19: CB 9A 1F 2D 73 68
+Key A sector 20: 84 FD 7F 7A 12 B6
+Key B sector 20: C7 C0 AD B3 28 4F
+Key A sector 21: A2 29 E6 8A D9 E5
+Key B sector 21: 49 C2 B5 29 6E F4
+Key A sector 22: A2 29 E6 8A D9 E5
+Key B sector 22: 49 C2 B5 29 6E F4
+Key A sector 23: A2 29 E6 8A D9 E5
+Key B sector 23: 49 C2 B5 29 6E F4
+Key A sector 24: A2 29 E6 8A D9 E5
+Key B sector 24: 49 C2 B5 29 6E F4
+Key A sector 25: A2 29 E6 8A D9 E5
+Key B sector 25: 49 C2 B5 29 6E F4
+Key A sector 26: A2 29 E6 8A D9 E5
+Key B sector 26: 49 C2 B5 29 6E F4
+Key A sector 27: A2 29 E6 8A D9 E5
+Key B sector 27: 49 C2 B5 29 6E F4
+Key A sector 28: A2 29 E6 8A D9 E5
+Key B sector 28: 49 C2 B5 29 6E F4
+Key A sector 29: A2 29 E6 8A D9 E5
+Key B sector 29: 49 C2 B5 29 6E F4
+Key A sector 30: A2 29 E6 8A D9 E5
+Key B sector 30: 49 C2 B5 29 6E F4
+Key A sector 31: A2 29 E6 8A D9 E5
+Key B sector 31: 49 C2 B5 29 6E F4
+Key A sector 32: A2 29 E6 8A D9 E5
+Key B sector 32: 49 C2 B5 29 6E F4
+Key A sector 33: A2 29 E6 8A D9 E5
+Key B sector 33: 49 C2 B5 29 6E F4
+Key A sector 34: A2 29 E6 8A D9 E5
+Key B sector 34: 49 C2 B5 29 6E F4
+Key A sector 35: A2 29 E6 8A D9 E5
+Key B sector 35: 49 C2 B5 29 6E F4
+Key A sector 36: A2 29 E6 8A D9 E5
+Key B sector 36: 49 C2 B5 29 6E F4
+Key A sector 37: A2 29 E6 8A D9 E5
+Key B sector 37: 49 C2 B5 29 6E F4
+Key A sector 38: A2 29 E6 8A D9 E5
+Key B sector 38: 49 C2 B5 29 6E F4
+Key A sector 39: A2 29 E6 8A D9 E5
+Key B sector 39: 49 C2 B5 29 6E F4

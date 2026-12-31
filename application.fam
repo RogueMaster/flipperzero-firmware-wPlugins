@@ -86,6 +86,20 @@ App(
 )
 
 App(
+    appid="classic_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=[
+        "scenes/plugins/classic.c",
+        "scenes/plugins/common/classic_*.c",
+        "scenes/plugins/common/card_*.c",
+        "scenes/plugins/common/troika_pages.c",
+    ],
+    fal_embedded=True,
+)
+
+App(
     appid="nextfare_ticket_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",

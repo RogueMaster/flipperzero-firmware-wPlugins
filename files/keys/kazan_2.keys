@@ -1,0 +1,39 @@
+Filetype: Flipper NFC keys
+Version: 1
+# Card of Kazan, second and third version (which has other keys in most sectors)
+# From the parser of the Momentum firmware (GPLv3)
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 000000000000FFFF
+Key A sector 0: 16 5D 3B 52 80 C0
+Key B sector 0: FC 7C 2B B3 4E 0F
+Key A sector 1: C1 78 E3 DA 7A 39
+Key B sector 1: C7 0F B7 8B 49 34
+Key A sector 2: 1B DF 96 08 9D 2F
+Key B sector 2: 95 00 F0 58 AB C5
+Key A sector 3: B6 5A A7 0A D5 24
+Key B sector 3: 73 3A 63 B8 B7 F3
+Key A sector 4: 8B DB 8F EC DC AF
+Key B sector 4: B0 04 8E E7 1C 0F
+Key A sector 5: BC 10 46 8A BF 05
+Key B sector 5: 17 00 A7 D5 C0 34
+Key A sector 6: E7 F3 28 2E 0C 7D
+Key B sector 6: 65 90 9B 89 BD A5
+Key A sector 7: 98 6C 63 DD 03 55
+Key B sector 7: 90 1C 12 5E D3 7D
+Key A sector 8: 20 58 EA EE 84 46
+Key B sector 8: CB 9B 23 81 5F 87
+Key A sector 9: 49 2F 37 44 A1 DC
+Key B sector 9: 6B 77 0A AD A2 74
+Key A sector 10: 87 EB 93 3B 9B F7
+Key B sector 10: FC 98 A9 46 0E E5
+Key A sector 11: 7E BC 83 37 F8 F0
+Key B sector 11: 88 7C 97 E5 3D BC
+Key A sector 12: A3 69 BF 6D 44 52
+Key B sector 12: 03 BB A7 CA 2F 24
+Key A sector 13: 37 56 9D 79 92 EF
+Key B sector 13: 71 0B BD 01 B3 B8
+Key A sector 14: D4 AA 94 C4 B5 E8
+Key B sector 14: 7F 5C 4D 21 0F 0B
+Key A sector 15: 52 1B 8C 4B 21 23
+Key B sector 15: 2D 23 92 CC 43 A7

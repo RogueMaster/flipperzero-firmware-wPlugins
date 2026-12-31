@@ -1,0 +1,17 @@
+1-817,Lampugnano
+1-868,Caiazzo
+1-876,Porta Genova
+1-884,Maciachini
+1-906,Affori centro
+1-923,Duomo
+1-925,Duomo
+1-927,Centrale
+1-928,Centrale
+1-931,Loreto
+1-949,Istria
+1-950,Marche
+1-951,Zara
+7-1345,Sesto 1 Maggio FS
+9-1190,Malpensa T1
+9-1208,Galliate FN
+9-1306,Garibaldi FS

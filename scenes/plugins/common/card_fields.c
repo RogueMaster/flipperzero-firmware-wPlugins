@@ -60,36 +60,39 @@ void card_add_station(
     card_add_name(view, page, label, list, id);
 }
 
+bool card_find_name(const char* list, const char* id, FuriString* name) {
+    size_t size = strlen(id);
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    Stream* stream = buffered_file_stream_alloc(storage);
+    bool found = false;
+
+    if(buffered_file_stream_open(stream, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        while(!found && stream_read_line(stream, name)) {
+            const char* text = furi_string_get_cstr(name);
+            found = strncmp(text, id, size) == 0 && text[size] == ',';
+        }
+    }
+    if(found) {
+        furi_string_right(name, size + 1);
+        furi_string_trim(name);
+    }
+
+    buffered_file_stream_close(stream);
+    stream_free(stream);
+    furi_record_close(RECORD_STORAGE);
+    return found;
+}
+
 void card_add_name(
     View* view,
     uint8_t page,
     const char* label,
     const char* list,
     const char* id) {
-    size_t size = strlen(id);
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    Stream* stream = buffered_file_stream_alloc(storage);
-    FuriString* line = furi_string_alloc();
-    bool found = false;
-
-    if(buffered_file_stream_open(stream, list, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        while(!found && stream_read_line(stream, line)) {
-            const char* text = furi_string_get_cstr(line);
-            found = strncmp(text, id, size) == 0 && text[size] == ',';
-        }
-    }
-    if(found) {
-        furi_string_right(line, size + 1);
-        furi_string_trim(line);
-    } else {
-        furi_string_set(line, id);
-    }
-    metroflip_card_view_add_field(view, page, label, furi_string_get_cstr(line), false);
-
-    furi_string_free(line);
-    buffered_file_stream_close(stream);
-    stream_free(stream);
-    furi_record_close(RECORD_STORAGE);
+    FuriString* name = furi_string_alloc();
+    if(!card_find_name(list, id, name)) furi_string_set(name, id);
+    metroflip_card_view_add_field(view, page, label, furi_string_get_cstr(name), false);
+    furi_string_free(name);
 }
 
 uint8_t card_luhn_digit(const char* number) {

@@ -1,0 +1,87 @@
+Filetype: Flipper NFC keys
+Version: 1
+# SKPPK, suburban trains of the North Caucasus
+# From the parser of the Momentum firmware (GPLv3)
+Mifare Classic type: 4K
+Key A map: 000000FFFFFFFFFF
+Key B map: 000000FFFFFFFFFF
+Key A sector 0: FF FF FF FF FF FF
+Key B sector 0: B0 B4 B2 B1 B3 B6
+Key A sector 1: FF FF FF FF FF FF
+Key B sector 1: B0 B5 B2 B4 B9 B0
+Key A sector 2: FF FF FF FF FF FF
+Key B sector 2: B0 B8 B4 B6 B1 B3
+Key A sector 3: FF FF FF FF FF FF
+Key B sector 3: B0 B0 B3 B8 B5 B7
+Key A sector 4: FF FF FF FF FF FF
+Key B sector 4: B0 B0 B6 B4 B2 B8
+Key A sector 5: FF FF FF FF FF FF
+Key B sector 5: B0 B1 B4 B5 B3 B8
+Key A sector 6: FF FF FF FF FF FF
+Key B sector 6: B0 B0 B8 B1 B7 B8
+Key A sector 7: FF FF FF FF FF FF
+Key B sector 7: B0 B1 B5 B1 B8 B1
+Key A sector 8: FF FF FF FF FF FF
+Key B sector 8: B0 B0 B6 B4 B8 B7
+Key A sector 9: FF FF FF FF FF FF
+Key B sector 9: B0 B9 B2 B9 B2 B4
+Key A sector 10: FF FF FF FF FF FF
+Key B sector 10: B0 B1 B1 B8 B0 B6
+Key A sector 11: FF FF FF FF FF FF
+Key B sector 11: B0 B7 B8 B9 B5 B5
+Key A sector 12: FF FF FF FF FF FF
+Key B sector 12: B0 B0 B7 B1 B0 B0
+Key A sector 13: FF FF FF FF FF FF
+Key B sector 13: B0 B9 B2 B8 B3 B2
+Key A sector 14: FF FF FF FF FF FF
+Key B sector 14: B0 B4 B1 B0 B4 B6
+Key A sector 15: FF FF FF FF FF FF
+Key B sector 15: B0 B4 B2 B5 B4 B8
+Key A sector 16: 68 4C E8 37 7A B8
+Key B sector 16: 91 88 8D 72 8D 9E
+Key A sector 17: F4 62 ED 25 5B 44
+Key B sector 17: 0D 40 62 0A C6 10
+Key A sector 18: F1 E8 FD 5B 5C 9F
+Key B sector 18: AB B5 76 35 50 B0
+Key A sector 19: E9 E3 26 5B 45 B1
+Key B sector 19: 11 D8 48 B2 60 34
+Key A sector 20: AE A3 75 5D FA 82
+Key B sector 20: 36 D1 BA C1 39 5E
+Key A sector 21: 83 F5 8B 20 58 54
+Key B sector 21: 96 7D AF CF 26 74
+Key A sector 22: 5C DF 18 E6 8A 75
+Key B sector 22: 16 89 C1 75 B1 4E
+Key A sector 23: 12 6D C2 5C 5D 53
+Key B sector 23: 34 6B 03 AF 1F F3
+Key A sector 24: F1 B0 13 C4 49 5C
+Key B sector 24: 74 CE 14 DB C7 1F
+Key A sector 25: A5 FE 4F AD 02 69
+Key B sector 25: 00 25 FE A8 45 E5
+Key A sector 26: 43 08 04 28 04 9C
+Key B sector 26: 2E 91 BB 6F 51 1E
+Key A sector 27: 4F 44 A0 8C 51 BC
+Key B sector 27: E4 4C C5 8D F8 33
+Key A sector 28: 3F EC 92 F6 52 BE
+Key B sector 28: 94 20 39 00 6B 83
+Key A sector 29: 3A 3B E5 B6 35 FA
+Key B sector 29: FC 56 44 25 A9 BA
+Key A sector 30: 78 C9 E1 C6 88 BB
+Key B sector 30: A2 9E 36 2B 22 F3
+Key A sector 31: FF FF FF FF FF FF
+Key B sector 31: B0 B1 B2 B3 B4 B5
+Key A sector 32: FF FF FF FF FF FF
+Key B sector 32: B0 B1 B2 B3 B4 B5
+Key A sector 33: FF FF FF FF FF FF
+Key B sector 33: B0 B1 B2 B3 B4 B5
+Key A sector 34: FF FF FF FF FF FF
+Key B sector 34: B0 B1 B2 B3 B4 B5
+Key A sector 35: FF FF FF FF FF FF
+Key B sector 35: B0 B1 B2 B3 B4 B5
+Key A sector 36: FF FF FF FF FF FF
+Key B sector 36: B0 B1 B2 B3 B4 B5
+Key A sector 37: FF FF FF FF FF FF
+Key B sector 37: B0 B1 B2 B3 B4 B5
+Key A sector 38: FF FF FF FF FF FF
+Key B sector 38: B0 B1 B2 B3 B4 B5
+Key A sector 39: FF FF FF FF FF FF
+Key B sector 39: B0 B1 B2 B3 B4 B5

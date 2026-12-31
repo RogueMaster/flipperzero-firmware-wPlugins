@@ -1,0 +1,351 @@
+2004001,Moskovsky Vokzal
+2004003,Vitebsky Vokzal
+2004004,Finlyandsky Vokzal
+2004005,Baltiysky Vokzal
+2004006,Ladozhsky Vokzal
+2004072,Kulishki
+2004073,Krasnoe
+2004107,Im.Morozova
+2004148,Tosno
+2004149,Sablino
+2004158,Gory
+2004160,Izhory
+2004161,Rybatskoe
+2004162,Obukhovo
+2004163,Slavyanka
+2004164,Kolpino
+2004169,Mshinskaya
+2004172,Stroganovo
+2004173,Suyda
+2004174,Gatchina Blt.
+2004180,Vyritsa
+2004181,Pavlovsk
+2004182,Tsarskoe Selo
+2004194,Kalishche
+2004195,Lebyazhye
+2004196,Bolsh.Izhora
+2004231,Beloostrov
+2004232,Zelenogorsk
+2004241,Ruch'i
+2004242,Toksovo
+2004243,Osel'ki
+2004244,Peri
+2004245,Gruzino
+2004246,Vaskelovo
+2004247,Orekhovo
+2004248,Petyajarvi
+2004249,Losevo
+2004250,Gromovo
+2004255,Kuznechnoe
+2004419,Kapitolovo
+2004620,Uglich
+2004634,Mga
+2004636,Luga
+2004637,Tolmachevo
+2004638,Siverskaya
+2004639,Gatchina Vrsh.
+2004641,Oredezh
+2004643,Slantsy
+2004645,Oranienbaum 1
+2004648,Volosovo
+2004669,Tikhvin
+2004672,Volkhovstroy 1
+2004673,Volkhovstroy 2
+2004682,Vyborg
+2004683,Sosnovo
+2004684,Priozyorsk
+2004746,Bolotistoe
+2004765,Star.Derevnya
+2004769,54 km
+2004771,Koloskovo (79 km)
+2004780,Paravozny Muzei
+2004801,Borovaya
+2004903,40 km
+2004923,Detskoselskaya
+2005001,Kupchino
+2005008,Petrokrepost'
+2005009,Aleksandrovsk.F
+2005015,Berngardovka
+2005020,Prospekt Slavy
+2005030,Sosnovaya Pol.
+2005033,Pudost'
+2005035,Leninsky Pr.
+2005037,Pavlovo-na-Neve
+2005045,Lanskaya
+2005048,Kannelyarvi
+2005050,Meln.Ruchei
+2005055,Piskaryovka
+2005065,Udel'naya
+2005074,Bronka
+2005075,Vsevolozhsk.
+2005085,Farforovskaya
+2005095,Rzhevka
+2005096,Kobralovo
+2005099,Aeroport
+2005105,Bronevaya
+2005115,Sestroretsk
+2005120,Tatianino
+2005130,Kushelevka
+2005136,Rakh'ya
+2005140,Ul'yanka
+2005145,Pesochnaya
+2005146,Navalochnaya
+2005150,Strel'na
+2005155,St.Petergof
+2005157,Koltushi
+2005160,Kuz'molovo
+2005165,Krasn. Selo
+2005166,Shushary
+2005175,Sergievo
+2005180,Gorelovo
+2005185,Roshchino
+2005195,Lisiy Nos
+2005205,Dachnoye
+2005206,Predportovaya
+2005220,Novaya Okhta
+2005225,Repino
+2005235,Levashovo
+2005245,Nov.Derevnya
+2005246,Izhorsk.Zavod
+2005256,Vaganovo
+2005260,Shuvalovo
+2005265,Dunay
+2005270,Irinovka
+2005276,Tarkhovka
+2005283,Pupyshevo
+2005285,Taytsy
+2005286,Lavriki
+2005290,Ladozhsk.Oz.
+2005293,Romanovka
+2005302,Razliv
+2005304,Kirillovskoe
+2005305,Ol'gino
+2005309,Metallostroy
+2005310,Kavgolovo
+2005315,Vozd.Park
+2005316,Post Kovalevo
+2005321,Lappelovo
+2005325,Kornevo
+2005330,Solnechnoye
+2005334,Myaglovo
+2005335,Lakhta
+2005339,Ozerki
+2005340,Komarovo
+2005353,Proba
+2005354,Kirpich.Zavod
+2005360,Kurort
+2005365,67 km
+2005366,Ushkovo
+2005377,Dudergof
+2005385,Universitetsk.
+2005394,Yakhtennaya
+2005398,Kovalevo
+2005399,Dibuny
+2005423,Manushkino
+2005455,Pargolovo
+2005460,Ligovo
+2006025,Devyatkino
+2006104,Nev.Dubrovka
+2006106,Aleksandrovsk.
+2006107,Gorskaya
+2006113,29 km
+2006300,Nov.Petergof
+2007004,Borisova Griva
+2010001,Yaroslavl-Gl.
+2010002,Yaroslavl-Pass
+2010003,Privolzhye
+2010004,Filino
+2010069,300 km
+2010111,4 km
+2010189,Skalino
+2010191,Marfino
+2010192,Prechistoe
+2010193,Makarovo
+2010195,Purshevo
+2010196,Rodionovo
+2010197,Maslovo
+2010198,Nekouz
+2010199,Shestikhino
+2010201,Volga
+2010202,Kobostovo
+2010203,Tikhmenevo
+2010204,Lom
+2010205,Vaulovo
+2010206,Chebakovo
+2010212,Lyutovo
+2010213,Toschikha
+2010214,Burmakino
+2010216,Panteleevo
+2010217,Putyatino
+2010218,Puchkovskiy
+2010219,Utkino
+2010223,Kozmodemnsk
+2010224,Koromyslovo
+2010225,Semibratovo
+2010226,Rostov-Yarslv.
+2010227,Petrovsk
+2010228,Sil'nitsy
+2010229,Itlar'
+2010231,Beklemishevo
+2010232,Ryazantsevo
+2010233,Shushkovo
+2010234,Berendeevo
+2010250,Rybinsk-Pass.
+2010278,Seksha
+2010279,Lyubim
+2010281,Zharok
+2010282,Sot'
+2010283,Lunka
+2010324,Danilov
+2010345,Dunaika
+2010346,Lipovaya Gora
+2010371,155 km
+2010372,147 km
+2010374,187 km
+2010375,231 km
+2010376,259 km
+2010377,268 km
+2010378,274 km
+2010379,Depo
+2010380,310 km
+2010381,322 km
+2010382,331 km
+2010383,343 km
+2010384,351 km
+2010437,361 km
+2010438,370 km
+2010439,378 km
+2010440,388 km
+2010442,399 km
+2010443,409 km
+2010444,419 km
+2010801,Kochenyatino
+2010803,Bagrimovo
+2010804,Reka
+2010805,Sosnovtsy
+2010809,Dogadtsevo
+2010813,Kudryavtsevo
+2010815,Prosvet
+2010817,Gavrilov Yam
+2010819,Levtsovo
+2010823,Hozhaevo
+2010826,Tsybrino
+2010827,Roksha
+2010868,69 km
+2010869,56 km
+2010870,323 km
+2010874,287 km
+2010875,296 km
+2010876,305 km
+2010877,310 km
+2010878,318 km
+2010894,265 km
+2010895,285 km
+2011223,Makarovskaya
+2011226,Ushakovo
+2011231,Varegovo
+2011258,306 km
+2011259,296 km
+2011260,Yurinskiy
+2011261,Toropovo
+2011262,Pinyagi
+2011263,Chizhovo
+2011264,Klintsevo
+2011265,Tenino
+2011266,Molot
+2011267,Telischevo
+2011268,Suharezh
+2011270,324 km
+2011271,Polyanki
+2011274,Debolovskaya
+2011275,2 km
+2011280,Rusha
+2011308,Kotorosl'
+2011345,403 km
+2011346,Sholosovo
+2011347,Murinskoe
+2011348,Onan'jino
+2011349,L'nozavod
+2011379,359 km
+2064021,Ovechka
+2064022,Boglovskaia
+2064026,Zelenchuk
+2064027,Kian
+2064029,Kursavka
+2064031,Nagutskaia
+2064034,Kumagorsk
+2064036,Vinogradnaia
+2064037,Zolskii
+2064038,Apollonskaia
+2064050,Kislovodsk
+2064060,Piatigorsk
+2064080,Essentuki
+2064125,Rasshevatka
+2064151,Beshtau
+2064155,Zheleznovodsk
+2064170,Min.Vody
+2064171,Inozemtsevo
+2064220,Nevinnomyssk.
+2064228,Krasnokubansk.
+2064229,Grigoropolissk.
+2064232,Peredovaia
+2064233,Ryzdvianaia
+2064234,Palagiada
+2064275,Izobilnaia
+2064279,Chukotskii
+2064283,Budennovsk
+2064289,Maiak
+2064292,Yagodka
+2064293,Bermedskii
+2064294,Viazniki
+2064310,Georgievsk
+2064311,Kuma
+2064312,Zelenokumsk
+2064313,Maslov Kut
+2064314,Plakseika
+2064367,Minutka
+2064368,Podkumok
+2064369,Belyi Ugol'
+2064370,Zolotushka
+2064371,Skachki
+2064372,Novopiatigorsk
+2064373,Lermontovskii
+2064374,Mashuk
+2064376,Zmeika
+2064510,Mihailovskaia
+2064516,Krasn.Derevnia
+2064644,Karmalinovskii
+2064700,Stavropol
+2064727,Niny
+2064728,Obil'nyi
+2064731,Chistaia
+2064733,Etoka
+2064735,Dzhemuha
+2064736,OP 1814 km
+2064737,Orbel'yanovo
+2064738,Kurshava
+2064740,Pioner
+2064741,Dvortsovyi
+2064757,Teplaya Rechka
+2064758,Krasnaya
+2064759,Terskii
+2064765,OP 1823 km
+2064766,Surkul
+2064770,Kochubeevskii
+2064771,OP 1741 km
+2064773,Niva
+2064776,Neskuchnyi
+2065032,Suvorovskaya
+2065158,Degtiarevski
+2065219,OP 129 km
+2065220,OP 44 km
+2065223,OP 1806 km
+2065224,OP 1832 km
+2065225,OP 1842 km
+2065226,OP 1856 km
+2065227,OP 1861 km
+2065229,Kangly
+2065231,Selhoztechnika
+2065232,Stekol'nyi
+2065271,OP 1725 km
+2065326,Debri

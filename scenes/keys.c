@@ -48,6 +48,16 @@ static const SimpleCardCheck simple_checks[] = {
     {CARD_TYPE_CHARLIECARD, 0x5EC39B022F2B, 1, 1},
 };
 
+// These are the last ones, so that nobody else has to wait for them
+static const SimpleCardCheck last_checks[] = {
+    {CARD_TYPE_MOSCOW_SOCIAL, 0x2735FC181807, 1, 0},
+    {CARD_TYPE_KAZAN, 0xE954024EE754, 8, 0},
+    {CARD_TYPE_KAZAN_2, 0x2058EAEE8446, 8, 0},
+    {CARD_TYPE_SZPPK, 0x2EA9493CAA7C, 19, 0},
+    {CARD_TYPE_SEVPPK, 0x9AC9A9B5E809, 19, 0},
+    {CARD_TYPE_SKPPK, 0xE9E3265B45B1, 19, 0},
+};
+
 // Troika: same key, different sector for 1k vs 4k
 static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
     const uint64_t troika_key = 0x08b386463229;
@@ -161,6 +171,7 @@ static bool renfe_regular_verify(const MfClassicData* mfc_data) {
 static const struct {
     const char* plugin;
     const char* popup_text;
+    const char* keys; // the file with the keys, if it has not the name of the plugin
 } card_types[] = {
     [CARD_TYPE_BIP] = {"bip", "Bip!\ndetected!"},
     [CARD_TYPE_METROMONEY] = {"metromoney", "MetroMoney\ndetected!"},
@@ -174,7 +185,14 @@ static const struct {
     [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},
     [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
     [CARD_TYPE_SANTO_DOMINGO] = {"santo_domingo", "Santo Domingo\ndetected!"},
-    [CARD_TYPE_UNKNOWN] = {"Unknown Card", "MIFARE Classic\nUnknown card"},
+    [CARD_TYPE_MOSCOW_SOCIAL] = {"classic", "Moscow Social\ncard detected!", "moscow_social"},
+    [CARD_TYPE_KAZAN] = {"classic", "Kazan card\ndetected!", "kazan"},
+    [CARD_TYPE_KAZAN_2] = {"classic", "Kazan card\ndetected!", "kazan_2"},
+    [CARD_TYPE_SZPPK] = {"classic", "SZPPK card\ndetected!", "szppk"},
+    [CARD_TYPE_SEVPPK] = {"classic", "SevPPK card\ndetected!", "sevppk"},
+    [CARD_TYPE_SKPPK] = {"classic", "SKPPK card\ndetected!", "skppk"},
+    // This plugin has all the cards that can only be told apart by their data
+    [CARD_TYPE_UNKNOWN] = {"classic", "MIFARE Classic\nUnknown card"},
 };
 
 const char* card_type_get_plugin_name(CardType card_type) {
@@ -185,19 +203,31 @@ const char* card_type_get_popup_text(CardType card_type) {
     return card_types[card_type].popup_text;
 }
 
-CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
-    // Check simple key-based cards first
-    for(size_t i = 0; i < COUNT_OF(simple_checks); i++) {
+static CardType check_keys(
+    Nfc* nfc,
+    MfClassicData* mfc_data,
+    bool data_loaded,
+    const SimpleCardCheck* checks,
+    size_t count) {
+    for(size_t i = 0; i < count; i++) {
         if(verify_mfc_key(
                nfc,
                mfc_data,
                data_loaded,
-               simple_checks[i].key,
-               simple_checks[i].sector,
-               simple_checks[i].block_offset)) {
-            return simple_checks[i].type;
+               checks[i].key,
+               checks[i].sector,
+               checks[i].block_offset)) {
+            return checks[i].type;
         }
     }
+    return CARD_TYPE_UNKNOWN;
+}
+
+CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
+    // Check simple key-based cards first
+    CardType type =
+        check_keys(nfc, mfc_data, data_loaded, simple_checks, COUNT_OF(simple_checks));
+    if(type != CARD_TYPE_UNKNOWN) return type;
 
     // A Podorozhnik, or with the second key a Troika as well: the card called Two Cities
     if(verify_mfc_key(nfc, mfc_data, data_loaded, 0xe56ac127dd45, 4, 0)) {
@@ -219,7 +249,7 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
     }
     if(renfe || renfe_regular_verify(mfc_data)) return CARD_TYPE_RENFE_REGULAR;
 
-    return CARD_TYPE_UNKNOWN;
+    return check_keys(nfc, mfc_data, data_loaded, last_checks, COUNT_OF(last_checks));
 }
 
 // Adds the keys of such a file, the NFC app writes one for each card that it reads
@@ -254,6 +284,26 @@ static bool load_keys(const char* path, MfClassicDeviceKeys* keys) {
     return loaded;
 }
 
+/* A card with 2 KB is one with 1 KB to the firmware, which does not read the other half of it. It
+ * is stored as a card with 4 KB, because there is no type for it */
+static void read_second_half(Nfc* nfc, const MfClassicDeviceKeys* keys, MfClassicData* data) {
+    const uint8_t first_sector = mf_classic_get_total_sectors_num(MfClassicType1k);
+    for(uint8_t i = 4 * first_sector; i < 8 * first_sector; i++) {
+        uint8_t sector = mf_classic_get_sector_by_block(i);
+        if(!FURI_BIT(keys->key_a_mask, sector)) continue;
+        MfClassicKey key = keys->key_a[sector];
+        MfClassicBlock block;
+        if(mf_classic_poller_sync_read_block(nfc, i, &key, MfClassicKeyTypeA, &block) !=
+           MfClassicErrorNone) {
+            return;
+        }
+        data->type = MfClassicType4k;
+        mf_classic_set_key_found(
+            data, sector, MfClassicKeyTypeA, bit_lib_bytes_to_num_be(key.data, sizeof(key.data)));
+        mf_classic_set_block_read(data, i, &block);
+    }
+}
+
 bool read_classic_card(Metroflip* app) {
     Iso14443_3aData card;
     if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone) return false;
@@ -271,7 +321,8 @@ bool read_classic_card(Metroflip* app) {
             path,
             sizeof(path),
             APP_ASSETS_PATH("keys/%s%s.keys"),
-            card_type_get_plugin_name(app->mfc_card_type),
+            card_types[app->mfc_card_type].keys ? card_types[app->mfc_card_type].keys :
+                                                  card_type_get_plugin_name(app->mfc_card_type),
             type == MfClassicType4k ? "_4k" : "");
         load_keys(path, keys);
     }
@@ -300,6 +351,9 @@ bool read_classic_card(Metroflip* app) {
             is_there = iso14443_3a_poller_sync_read(app->nfc, &card) == Iso14443_3aErrorNone;
         }
         is_read = error != MfClassicErrorNotPresent;
+        if(is_there && is_read && data->type == MfClassicType1k) {
+            read_second_half(app->nfc, keys, data);
+        }
     }
 
     if(is_there && is_read && !same_keys) {
