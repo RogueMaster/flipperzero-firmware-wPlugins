@@ -1,0 +1,305 @@
+# Terminals of Shenzhen, from the Trip Reader data (CC BY 4.0), romanised
+518040011,10,Futian Kou'an
+518040012,10,Fumin
+518040013,10,Gangsha
+518040014,10,Gangsha Bei
+518040015,10,Lianhuacun
+518040016,10,Donggualing
+518040017,10,Maling
+518040018,10,Yabao
+518040019,10,Nankeng
+518040020,10,Guangyayuan
+518040021,10,Wuhe
+518040022,10,Bantian Bei
+518040023,10,Bei'er Lu
+518040024,10,Huawei
+518040025,10,Gangtou
+518040026,10,Xuexiang
+518040027,10,Gankeng
+518040028,10,Liangmaoshan
+518040029,10,Shanglilang
+518040030,10,Mugu
+518040031,10,Huanancheng
+518040032,10,Hehua
+518040033,10,Pinghu
+518040034,10,Shuangyong Jie
+518041011,11,Futian
+518041012,11,Chegongmiao
+518041013,11,Hongshuwan Nan
+518041014,11,Houhai
+518041015,11,Nanshan
+518041016,11,Qianhaiwan
+518041017,11,Bao'an
+518041018,11,Bihaiwan
+518041019,11,Jichang
+518041020,11,Jichang Bei
+518041021,11,Fuyong
+518041022,11,Qiaotou
+518041023,11,Tangwei
+518041024,11,Ma'anshan
+518041025,11,Shajing
+518041026,11,Houting
+518041027,11,Songgang
+518041028,11,Bitou
+518060011,2,Chiwan
+518060012,2,Shekougang
+518060013,2,Haishangshijie
+518060014,2,Shuiwan
+518060015,2,Dongjiaotou
+518060016,2,Wansha
+518060017,2,Haiyue
+518060018,2,Dengliang
+518060019,2,Houhai
+518060020,2,Keyuan
+518060021,2,Hongshuwan
+518060022,2,Shijiezhichuang
+518060023,2,Qiaocheng Bei
+518060024,2,Shenkang
+518060025,2,Antuoshan
+518060026,2,Qiaoxiang
+518060027,2,Xiangmi
+518060028,2,Xiangmei Bei
+518060029,2,Jingtian
+518060030,2,Lianhua Xi
+518060031,2,Futian
+518060032,2,Shimin Zhongxin
+518060033,2,Gangsha Bei
+518060034,2,Huaqiang Bei
+518060035,2,Yannan
+518060036,2,Dajuyuan
+518060037,2,Hubei
+518060038,2,Huangbeiling
+518060039,2,Xinxiu
+518060040,2,Liantang Kou'an
+518060041,2,Xianhu Lu
+518060042,2,Liantang
+518061002,3,Fubao
+518061003,3,Yitian
+518061004,3,Shisha
+518061005,3,Gouwu Gongyuan
+518061006,3,Futian
+518061007,3,Shaonian Gong
+518061008,3,Lianhuacun
+518061009,3,Huaxin
+518061010,3,Tongxinling
+518061011,3,Hongling
+518061012,3,Laojie
+518061013,3,Shaibu
+518061014,3,Cuizhu
+518061015,3,Tianbei
+518061016,3,Shuibei
+518061017,3,Caopu
+518061018,3,Buji
+518061019,3,Mumianwan
+518061020,3,Dafen
+518061021,3,Danzhutou
+518061022,3,Liuyue
+518061023,3,Tangkeng
+518061024,3,Henggang
+518061025,3,Yonghu
+518061026,3,He'ao
+518061027,3,Dayun
+518061028,3,Ailian
+518061029,3,Jixiang
+518061030,3,Longcheng Guangchang
+518061031,3,Nanlian
+518061032,3,Shuanglong
+518062003,4,Niuhu
+518062004,4,Guanlanhu
+518062005,4,Songyuansha
+518062006,4,Guanlan
+518062007,4,Changhu
+518062008,4,Qiankeng
+518062009,4,Zhucun
+518062010,4,Qinghu Bei
+518062011,4,Qinghu
+518062012,4,Longhua
+518062013,4,Longsheng
+518062014,4,Shangtang
+518062015,4,Hongshan
+518062016,4,Shenzhen Beizhan
+518062017,4,Baishilong
+518062018,4,Minle
+518062019,4,Shangmeilin
+518062020,4,Lianhua Bei
+518063004,5,Chiwan
+518063005,5,Liwan
+518063006,5,Tielu Gongyuan
+518063007,5,Mawan
+518063008,5,Qianwan Gongyuan
+518063009,5,Qianwan
+518063010,5,Guiwan
+518063011,5,Qianhaiwan
+518063012,5,Linhai
+518063013,5,Baohua
+518063014,5,Bao'an Zhongxin
+518063015,5,Fanshen
+518063016,5,Lingzhi
+518063017,5,Honglang Bei
+518063018,5,Xingdong
+518063019,5,Liuxiandong
+518063020,5,Xili
+518063021,5,Daxuecheng
+518063022,5,Tanglang
+518063023,5,Changlingpi
+518063024,5,Shenzhen Beizhan
+518063025,5,Minzhi
+518063026,5,Wuhe
+518063027,5,Bantian
+518063028,5,Yangmei
+518063029,5,Shangshuijing
+518063030,5,Xiashuijing
+518063031,5,Changlong
+518063032,5,Buji
+518063033,5,Baigelong
+518063034,5,Buxin
+518063035,5,Tai'an
+518063036,5,Yijing
+518063037,5,Huangbeiling
+518064011,6,Kexue Guan
+518064012,6,Tongxinling
+518064013,6,Tiyu Zhongxin
+518064014,6,Bagualing
+518064015,6,Yinhu
+518064016,6,Hanling
+518064017,6,Meilinguan
+518064018,6,Shenzhen Beizhan
+518064019,6,Hongshan
+518064020,6,Shangfen
+518064021,6,Yuanfen
+518064022,6,Yangtaishan Dong
+518064023,6,Guantian
+518064024,6,Shangwu
+518064025,6,Changzhen
+518064026,6,Fenghuangcheng
+518064027,6,Guangming Dajie
+518064028,6,Guangming
+518064029,6,Kexue Gongyuan
+518064030,6,Loucun
+518064031,6,Honghuashan
+518064032,6,Gongming Guangchang
+518064033,6,Heshuikou
+518064034,6,Shutianpu
+518064035,6,Songgang Gongyuan
+518064036,6,Xitou
+518064037,6,Songgang
+518065011,7,Xilihu
+518065012,7,Xili
+518065013,7,Chaguang
+518065014,7,Zhuguang
+518065015,7,Longjing
+518065016,7,Taoyuancun
+518065017,7,Shenyun
+518065018,7,Antuoshan
+518065019,7,Nonglin
+518065020,7,Chegongmiao
+518065021,7,Shangsha
+518065022,7,Shawei
+518065023,7,Shisha
+518065024,7,Huanggangcun
+518065025,7,Fumin
+518065026,7,Huanggang Kou'an
+518065027,7,Fulin
+518065028,7,Chiwei
+518065029,7,Huaqiang Nan
+518065030,7,Huaqiang Bei
+518065031,7,Huaxin
+518065032,7,Huangmugang
+518065033,7,Bagualing
+518065034,7,Hongling Bei
+518065035,7,Sungang
+518065036,7,Honghu
+518065037,7,Tianbei
+518065038,7,Tai'an
+518066011,8,Wutongshan Nan
+518066012,8,Shatoujiao
+518066013,8,Haishan
+518066014,8,Yantiangang Xi
+518066015,8,Shenwaigaozhong
+518066016,8,Yantian Lu
+518067001,9,Qianwan
+518067002,9,Menghai
+518067003,9,Yihai
+518067004,9,Lilin
+518067005,9,Nanyou Xi
+518067006,9,Nanyou
+518067007,9,Nanshanshucheng
+518067008,9,Shenda Nan
+518067009,9,Yuehaimen
+518067010,9,Gaoxin Nan
+518067011,9,Hongshuwan Nan
+518067012,9,Shenwan
+518067013,9,Shenzhenwan Gongyuan
+518067014,9,Xiasha
+518067015,9,Chegongmiao
+518067016,9,Xiangmei
+518067017,9,Jingtian
+518067018,9,Meijing
+518067019,9,Xiameilin
+518067020,9,Meicun
+518067021,9,Shangmeilin
+518067022,9,Maling
+518067023,9,Yinhu
+518067024,9,Nigang
+518067025,9,Hongling Bei
+518067026,9,Yuanling
+518067027,9,Hongling
+518067028,9,Hongling Nan
+518067029,9,Ludancun
+518067030,9,Renmin Nan
+518067031,9,Xiangxicun
+518067032,9,Wenjin
+518068001,1,Luohu
+518068002,1,Guomao
+518068003,1,Laojie
+518068004,1,Dajuyuan
+518068005,1,Kexue Guan
+518068006,1,Huaqiang Lu
+518068007,1,Gangsha
+518068008,1,Huizhan Zhongxin
+518068009,1,Gouwu Gongyuan
+518068011,1,Xiangmihu
+518068012,1,Chegongmiao
+518068013,1,Zhuzilin
+518068014,1,Qiaocheng Dong
+518068015,1,Huaqiaocheng
+518068016,1,Shijiezhichuang
+518068017,4,Futian Kou'an
+518068018,4,Fumin
+518068019,4,Shimin Zhongxin
+518068021,4,Shaonian Gong
+518068022,1,Baishizhou
+518068023,1,Gaoxinyuan
+518068024,1,Shenda
+518068025,1,Taoyuan
+518068026,1,Daxin
+518068027,1,Liyumen
+518068028,1,Qianhaiwan
+518068029,1,Xin'an
+518068030,1,Bao'an Zhongxin
+518068031,1,Baoti
+518068032,1,Pingzhou
+518068033,1,Xixiang
+518068034,1,Gushu
+518068035,1,Hourui
+518068036,1,Jichang Dong
+518036,Tram
+518040,Metro 10
+518041,Metro 11
+518060,Metro 2
+518061,Metro 3
+518062,Metro 4
+518063,Metro 5
+518064,Metro 6
+518065,Metro 7
+518066,Metro 8
+518067,Metro 9
+518068,Metro 1
+518084,Shop
+518085,Shop
+518096,Shop
+51802,Bus
+51803,Bus
+51804,Metro
+51805,Bus
+51806,Metro

@@ -28,7 +28,7 @@
 03000308,3,Houjiatang
 03000309,3,Dongtang
 0300030A,3,Guihua Gongyuan
-0300030B,3,Amiling
+0300030B,3,Emiling
 0300030C,3,Chaoyangcun
 0300030D,3,Changsha Huochezhan
 0300030E,3,Lieshi Gongyuan Dong
@@ -113,7 +113,7 @@
 030008,3,Houjiatang
 030009,3,Dongtang
 030010,3,Guihua Gongyuan
-030011,3,Amiling
+030011,3,Emiling
 030012,3,Chaoyangcun
 030013,3,Changsha Huochezhan
 030014,3,Lieshi Gongyuan Dong

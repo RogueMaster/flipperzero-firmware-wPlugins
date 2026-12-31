@@ -126,7 +126,7 @@ B3B40013,BRT 4,Fuchengmen
 030017,3,Gongren Tiyuchang
 030019,3,Tuanjiehu
 03001B,3,Chaoyang Gongyuan
-03001D,3,Shifuying
+03001D,3,Shifoying
 03001F,3,Chaoyangzhan
 030021,3,Yao Jiayuan
 030023,3,Dongba Nan
@@ -313,7 +313,7 @@ B3B40013,BRT 4,Fuchengmen
 0A0025,10,Jintaixizhao
 0A0027,10,Guomao
 0A0029,10,Shuangjing
-0A002B,10,Jingsong
+0A002B,10,Jinsong
 0B0015,11,Moshikou
 0B0017,11,Jin'anqiao
 0B0019,11,Beixin'an
@@ -479,7 +479,7 @@ B3B40013,BRT 4,Fuchengmen
 4F001B,Yizhuang T1,Yichuang Huizhan Zhongxin
 4F001D,Yizhuang T1,Rongchang Dongjie
 4F001F,Yizhuang T1,Yizhuangtongren
-4F0021,Yizhuang T1,Luquan Dong
+4F0021,Yizhuang T1,Lujuan Dong
 4F0023,Yizhuang T1,Taihe Lu
 4F0025,Yizhuang T1,Jiuhaocun
 4F0027,Yizhuang T1,Sihaizhuang

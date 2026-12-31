@@ -21,9 +21,9 @@
 020010,2,Shengchan Lu
 020011,2,Beiyuan
 020012,2,Lishan Lu
-020013,2,Qilibao
+020013,2,Qilipu
 020014,2,Zhudian
-020015,2,Bajianbao
+020015,2,Bajianpu
 020016,2,Jiangjiazhuang
 020017,2,Fenghuang Lu
 020018,2,Baoshan
@@ -35,7 +35,7 @@
 030005,3,Ancheng Jie
 030006,3,Dingjiazhuang
 030007,3,Huayuan Donglu
-030008,3,Bajianbao
+030008,3,Bajianpu
 030009,3,Zhangmatun
 030010,3,Wangsheren
 030011,3,Peijiaying

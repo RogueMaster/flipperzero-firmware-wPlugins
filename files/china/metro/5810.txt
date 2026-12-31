@@ -87,7 +87,7 @@
 00050006,5,Guangzhou Huochezhan
 00050007,5,Xiaobei
 00050008,5,Taojin
-00050009,5,Quzhuang
+00050009,5,Ouzhuang
 00050010,5,Dongwuyuan
 00050011,5,Yangji
 00050012,5,Wuyangcun
@@ -117,7 +117,7 @@
 00060012,6,Tuanyida Guangchang
 00060013,6,Donghu
 00060014,6,Dongshankou
-00060015,6,Quzhuang
+00060015,6,Ouzhuang
 00060016,6,Huanghuagang
 00060017,6,Shaheding
 00060018,6,Shahe
@@ -129,7 +129,7 @@
 00060024,6,Longdong
 00060025,6,Kemulang
 00060026,6,Gaotangshi
-00060027,6,Huangpi
+00060027,6,Huangbei
 00060028,6,Jinfeng
 00060029,6,Xiangang
 00060030,6,Suyuan
@@ -144,9 +144,9 @@
 00070007,7,Yuangang
 00070008,7,Banqiao
 00070009,7,Daxuecheng Nan
-00070025,7,Meide Dadao
+00070025,7,Meidi Dadao
 00070026,7,Beijiao Gongyuan
-00070027,7,Meide
+00070027,7,Meidi
 00070028,7,Nanchong
 00070029,7,Jinlong
 00070030,7,Chencun
@@ -305,31 +305,31 @@
 00320008,14,Tangcun
 00320009,14,Zhenlong Bei
 00320010,14,Zhenlong
-00600001,Guangfu,Kuiqi Lu
-00600002,Guangfu,Jihuayuan
-00600003,Guangfu,Tongji Lu
-00600004,Guangfu,Zumiao
-00600005,Guangfu,Pujun Beilu
-00600006,Guangfu,Chao'an
-00600007,Guangfu,Guicheng
-00600008,Guangfu,Nangui Lu
-00600009,Guangfu,Leigang
-00600010,Guangfu,Qiandenghu
-00600011,Guangfu,Jinrong Gaoxinqu
-00600012,Guangfu,Longxi
-00600013,Guangfu,Jushu
-00600014,Guangfu,Xilang
-00600015,Guangfu,Hedong
-00600016,Guangfu,Shachong
-00600017,Guangfu,Shayuan
-00600018,Guangfu,Yangang
-00600019,Guangfu,Shixi
-00600020,Guangfu,Nanzhou
-00600021,Guangfu,Lijiao
-00600022,Guangfu,Lanshi
-00600023,Guangfu,Shiji Lian
-00600024,Guangfu,Dongping
-00600025,Guangfu,Xincheng Dong
+00600001,Guangfo,Kuiqi Lu
+00600002,Guangfo,Jihuayuan
+00600003,Guangfo,Tongji Lu
+00600004,Guangfo,Zumiao
+00600005,Guangfo,Pujun Beilu
+00600006,Guangfo,Chao'an
+00600007,Guangfo,Guicheng
+00600008,Guangfo,Nangui Lu
+00600009,Guangfo,Leigang
+00600010,Guangfo,Qiandenghu
+00600011,Guangfo,Jinrong Gaoxinqu
+00600012,Guangfo,Longxi
+00600013,Guangfo,Jushu
+00600014,Guangfo,Xilang
+00600015,Guangfo,Hedong
+00600016,Guangfo,Shachong
+00600017,Guangfo,Shayuan
+00600018,Guangfo,Yangang
+00600019,Guangfo,Shixi
+00600020,Guangfo,Nanzhou
+00600021,Guangfo,Lijiao
+00600022,Guangfo,Lanshi
+00600023,Guangfo,Shiji Lian
+00600024,Guangfo,Dongping
+00600025,Guangfo,Xincheng Dong
 00680001,APM,Linhe Xi
 00680002,APM,Tiyu Zhongxin Nan
 00680003,APM,Tianhe Nan

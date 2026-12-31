@@ -42,7 +42,7 @@
 00020009,2,Zhenning Lu
 00020010,2,Feihong Lu
 00020011,2,Yingfeng Lu
-00020012,2,Qianjiang Shiji Cheng
+00020012,2,Qianjiang Shijicheng
 00020013,2,Qianjiang Lu
 00020014,2,Qingchun Guangchang
 00020015,2,Qingling Lu
@@ -201,7 +201,7 @@
 00060033,6,Xingmin
 00060034,6,Aoti Zhongxin
 00060035,6,Bolan Zhongxin
-00060036,6,Qianjiang Shiji Cheng
+00060036,6,Qianjiang Shijicheng
 00060037,6,Fengbei
 00060038,6,Yayuncun
 00060039,6,Sanbao
@@ -284,7 +284,7 @@
 00160003,16,Nonglin Daxue
 00160004,16,Qingshanhu
 00160005,16,Babaili
-00160006,16,Qingshanhu Keji Cheng
+00160006,16,Qingshanhu Kejicheng
 00160007,16,Nanfeng
 00160008,16,Nanhu
 00160009,16,Zhongtai

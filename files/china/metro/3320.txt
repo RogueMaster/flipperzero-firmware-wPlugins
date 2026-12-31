@@ -9,7 +9,7 @@
 00010009,1,Ximenkou
 00010010,1,Gulou
 00010011,1,Dongmenkou
-00010012,1,Jiangshaqiao Dong
+00010012,1,Jiangxiaqiao Dong
 00010013,1,Zhoumeng Beilu
 00010014,1,Yinghua Gongyuan
 00010015,1,Fuming Lu
@@ -20,7 +20,7 @@
 00010020,1,Donghuan Nanlu
 00010021,1,Qiu'ai Dong
 00010022,1,Wuxiang
-00010023,1,Baochuang
+00010023,1,Baozhuang
 00010024,1,Wu'ai
 00010025,1,Daqi
 00010026,1,Songhuajiang Lu

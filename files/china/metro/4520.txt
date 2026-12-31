@@ -17,7 +17,7 @@
 0137,1,Guanxiangshan
 0138,1,Guangrao Lu
 0139,1,Taidong
-0140,1,Haiboqiao
+0140,1,Haipoqiao
 0141,1,Xiaocunzhuang
 0142,1,Beiling
 0143,1,Shuiqinggou
@@ -65,7 +65,7 @@
 0241,2,Licun
 0242,2,Licun Gongyuan
 0243,2,Xiawangbu
-0244,2,Fu'erya
+0244,2,Fo'erya
 0245,2,Hechuan Lu
 0246,2,Hanchuan Lu
 0247,2,Binchuan Lu
@@ -99,13 +99,13 @@
 0423,4,Guanxiangshan
 0424,4,Taishan Lu
 0425,4,Changle Lu
-0426,4,Haibohe Gongyuan
-0427,4,Haiboqiao
+0426,4,Haipohe Gongyuan
+0427,4,Haipoqiao
 0428,4,Xiwujiacun
 0429,4,Cuobuling
 0430,4,Fuliaolijiaoqiao
 0431,4,Hongshanpo
-0432,4,Jingsong Sanlu
+0432,4,Jinsong Sanlu
 0433,4,Buxi
 0434,4,Dabu Dong
 0435,4,Liaoyang Donglu
@@ -130,7 +130,7 @@
 0629,6,Wangjiagang
 0630,6,Jiudingshan
 0631,6,Qiantangjiang Lu
-0632,6,Bashan
+0632,6,Pashan
 0633,6,Qingdafuyuanxihai'anyuanqu
 0634,6,Gangtou
 0635,6,Xuejiapozi
@@ -166,7 +166,7 @@
 1133,11,Aoshanwei
 1134,11,Shandong Daxue
 1135,11,Lanseguigu
-1136,11,Shuibo
+1136,11,Shuipo
 1137,11,Bolan Zhongxin
 1138,11,Wenquan Dong
 1139,11,Gaoyu

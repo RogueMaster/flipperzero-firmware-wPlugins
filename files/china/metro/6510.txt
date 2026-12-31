@@ -15,7 +15,7 @@
 0134,1,Jinrong Cheng
 0135,1,Fuhuayuan
 0136,1,Jincheng Guangchang
-0137,1,Shiji Cheng
+0137,1,Shijicheng
 0138,1,Tianfu Sanjie
 0139,1,Tianfu Wujie
 0140,1,Huafu Dadao
@@ -250,7 +250,7 @@
 0739,7,Gaopeng Dadao
 0740,7,Taipingyuan
 0741,7,Wuhou Dadao
-0742,7,Longzhaoyan
+0742,7,Longzhuayan
 0743,7,Dongpo Lu
 0744,7,Wenhuagong
 0745,7,Jinsha Bowuguan
@@ -269,7 +269,7 @@
 0821,8,Shilidian
 0822,8,Ligong Daxue
 0823,8,Dongjiaojiyi
-0824,8,Shanbanqiao
+0824,8,Shabanqiao
 0825,8,Wannian Lu
 0826,8,Shuangqiao Lu
 0827,8,Dongda Lu
@@ -328,12 +328,12 @@
 1725,17,Wenquan Dadao
 1726,17,Mingguang
 1727,17,Jiujiang Bei
-1728,17,Baifuqiao
+1728,17,Baifoqiao
 1729,17,Jitouqiao
 1821,18,Huoche Nanzhan
 1822,18,Fuhuayuan
 1823,18,Jincheng Guangchang Dong
-1824,18,Shiji Cheng
+1824,18,Shijicheng
 1825,18,Haichang Lu
 1826,18,Xibocheng
 1827,18,Xinglong
@@ -366,7 +366,7 @@
 1941,19,Tianfu Jichang T3 T4
 1942,19,Tianfu Jichang T1 T2
 1943,19,Tianfu Jichang Bei
-2721,27,Shifu
+2721,27,Shifo
 2722,27,Ciyi
 2723,27,Xingcheng Dadao
 2724,27,Zhantansi

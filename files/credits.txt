@@ -138,7 +138,9 @@ MOLIT, Seoul City
 
 Singapore: LTA
 
-China: SocialSisterYi
+China: SocialSisterYi,
+Domosekai Limited and
+contributors (CC BY 4.0)
 
 Lisbon: Opendatasoft
 

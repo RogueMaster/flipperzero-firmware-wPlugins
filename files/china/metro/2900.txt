@@ -8,7 +8,7 @@
 00010018,1,Xujiahui
 00010019,1,Hengshan Lu
 00010020,1,Changshu Lu
-00010021,1,Shanxi Nanlu
+00010021,1,Shaanxi Nanlu
 00010022,1,Huangpi Nanlu
 00010023,1,Renmin Guangchang
 00010024,1,Xinzha Lu
@@ -16,14 +16,14 @@
 00010026,1,Shanghai Huochezhan
 00010027,1,Zhongshan Beilu
 00010028,1,Yanchang Lu
-00010029,1,Shanghaimaxicheng
+00010029,1,Shanghai Maxicheng
 00010030,1,Wenshui Lu
 00010031,1,Pengpu Xincun
 00010032,1,Gongkang Lu
 00010033,1,Tonghe Xincun
 00010034,1,Hulan Lu
 00010035,1,Gongfu Xincun
-00010036,1,Bao'angong Lu
+00010036,1,Bao'an Gonglu
 00010037,1,Youyi Xilu
 00010038,1,Fujin Lu
 00020034,2,Guojia Huizhan Zhongxin
@@ -71,7 +71,7 @@
 00030023,3,Shanghai Huochezhan
 00030024,3,Baoshan Lu
 00030025,3,Dongbaoxing Lu
-00030026,3,Hongkouzuqiuchang
+00030026,3,Hongkou Zuqiuchang
 00030027,3,Chifeng Lu
 00030028,3,Dabaishu
 00030029,3,Jiangwanzhen
@@ -121,7 +121,7 @@
 00050010,5,Jinping Lu
 00050011,5,Huaning Lu
 00050012,5,Wenjing Lu
-00050013,5,Minxing Kaifaqu
+00050013,5,Minhang Kaifaqu
 00050031,5,Jiangchuan Lu
 00050032,5,Xidu
 00050033,5,Xiaotang
@@ -195,8 +195,8 @@
 00080016,8,Dongcheng Yilu
 00080017,8,Puhang Lu
 00080018,8,Minrui Lu
-00080019,8,Sanlugong Lu
-00080020,8,Shendugong Lu
+00080019,8,Sanlu Gonglu
+00080020,8,Shendu Gonglu
 00080021,8,Lianhang Lu
 00080022,8,Jiangyue Lu
 00080023,8,Pujiangzhen
@@ -215,7 +215,7 @@
 00080036,8,Qufu Lu
 00080037,8,Zhongxing Lu
 00080038,8,Xizang Beilu
-00080039,8,Hongkouzuqiuchang
+00080039,8,Hongkou Zuqiuchang
 00080040,8,Quyang Lu
 00080041,8,Siping Lu
 00080042,8,Anshan Xincun
@@ -226,7 +226,7 @@
 00080047,8,Xiangyin Lu
 00080048,8,Nenjiang Lu
 00080049,8,Shiguang Lu
-00090018,9,Shanghaisongjiangzhan
+00090018,9,Shanghai Songjiangzhan
 00090019,9,Zuibaichi
 00090020,9,Songjiang Tiyu Zhongxin
 00090021,9,Songjiang Xincheng
@@ -275,7 +275,7 @@
 00100049,10,Hongqiao Lu
 00100050,10,Jiaotong Daxue
 00100051,10,Shanghai Tushuguan
-00100052,10,Shanxi Nanlu
+00100052,10,Shaanxi Nanlu
 00100053,10,Xintiandi
 00100054,10,Laoximen
 00100055,10,Yuyuan
@@ -304,13 +304,13 @@
 00110017,11,Anting
 00110018,11,Shanghai Qichecheng
 00110019,11,Changji Donglu
-00110020,11,Shanghaisaichechang
+00110020,11,Shanghai Saichechang
 00110031,11,Jiading Bei
 00110032,11,Jiading Xi
 00110033,11,Baiyin Lu
 00110034,11,Jiading Xincheng
 00110035,11,Malu
-00110036,11,Chenxianggong Lu
+00110036,11,Chenxiang Gonglu
 00110037,11,Nanxiang
 00110038,11,Taopu Xincun
 00110039,11,Wuwei Lu
@@ -324,7 +324,7 @@
 00110047,11,Jiangsu Lu
 00110048,11,Jiaotong Daxue
 00110049,11,Xujiahui
-00110050,11,Shanghaiyouyongguan
+00110050,11,Shanghai Youyongguan
 00110051,11,Longhua
 00110052,11,Yunjin Lu
 00110053,11,Longyao Lu
@@ -336,7 +336,7 @@
 00110059,11,Yuqiao
 00110060,11,Luoshan Lu
 00110061,11,Xiuyan Lu
-00110062,11,Kangxingong Lu
+00110062,11,Kangxin Gonglu
 00110063,11,Dishini
 00120020,12,Qixin Lu
 00120021,12,Hongxin Lu
@@ -351,7 +351,7 @@
 00120030,12,Longhua Zhonglu
 00120031,12,Damuqiao Lu
 00120032,12,Jiashan Lu
-00120033,12,Shanxi Nanlu
+00120033,12,Shaanxi Nanlu
 00120034,12,Nanjing Xilu
 00120035,12,Hanzhong Lu
 00120036,12,Qufu Lu
@@ -429,7 +429,7 @@
 00140046,14,Lantian Lu
 00140047,14,Huangyang Lu
 00140048,14,Yunshun Lu
-00140049,14,Pudongzuqiuchang
+00140049,14,Pudong Zuqiuchang
 00140050,14,Jinyue Lu
 00140051,14,Guiqiao Lu
 00150021,15,Zizhu Gaoxinqu

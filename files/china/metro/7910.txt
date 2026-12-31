@@ -4,7 +4,7 @@
 00010009,1,Angu
 0001000A,1,Chenyangzhai
 0001000B,1,Baimahe
-0001000C,1,Shanxizhongyiyao Daxue
+0001000C,1,Shaanxi Zhongyiyao Daxue
 0001000D,1,Fenghe Senlin Gongyuan
 0001000F,1,Beihuai
 00010011,1,Shanglin Lu
@@ -210,9 +210,9 @@
 000A0021,10,Yangguanzhai
 000A0023,10,Jingweibandao
 000A0025,10,Shuiliu
-000A0027,10,Xibao
+000A0027,10,Xibu
 000A0029,10,Weiyanghu
-000A002B,10,Jingjiabao
+000A002B,10,Jingjiabu
 000A002D,10,Xi'angongda Wude Lu
 000A002F,10,Hongqichang
 000A0031,10,Tuanjiecun

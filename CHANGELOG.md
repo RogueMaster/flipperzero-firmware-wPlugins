@@ -17,9 +17,10 @@ made-up cards: please report how they work.
 - MIFARE DESFire, only the number: Istanbulkart, AT HOP, PRESTO, Hop Fastpass*, HOLO*, Nortic, and the cards of
   Vancouver, Atlanta, Miami and Philadelphia
 - FeliCa: Kartu Multi Trip (#96) and MRT Jakarta
-- Cards with a processor: China T-Union* with the names of 5,500 metro stations, City Union (Shanghai and
-  others), Beijing, Shenzhen, Wuhan, Suzhou, Chengdu, Lingnan Pass, Macau Pass, EZ-Link* and NETS FlashPay*,
-  Cashbee, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of Astana's Transcard* (#107)
+- Cards with a processor: China T-Union* with the names of 5,500 metro stations, City Union and Shenzhen Tong with
+  those of Shanghai, Shenzhen, Hangzhou, Shaoxing and Jiaxing, Beijing, Wuhan, Suzhou, Chengdu, Lingnan Pass, Macau
+  Pass, EZ-Link* and NETS FlashPay*, Cashbee, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of Astana's
+  Transcard* (#107)
 - Paper tickets: Compass (#84)*, Ventra*, HSL*, Moscow*, Clipper, Venice and Pisa. The one of Atlanta is
   recognised, but its data is not understood (#100)
 

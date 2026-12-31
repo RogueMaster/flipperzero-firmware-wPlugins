@@ -80,7 +80,7 @@
 00050043,S1,Xiangyu Lu Bei
 00050044,S1,Zhengfang Zhonglu
 00050045,S1,Jiyin Dadao
-00050046,S1,Hehai Daxue Fucheng Xilu
+00050046,S1,Hehai Daxue Focheng Xilu
 00050047,S1,Cuipingshan
 0005009F,S1,Konggang Xincheng Jiangning
 00060048,S8,Taishan Xincun
@@ -121,7 +121,7 @@
 00070065,3,Fuzimiao
 00070066,3,Wudingmen
 00070067,3,Yuhuamen
-00070068,3,Qiazimen
+00070068,3,Kazimen
 00070069,3,Daming Lu
 0007006A,3,Mingfa Guangchang
 0007006B,3,Hongyun Dadao

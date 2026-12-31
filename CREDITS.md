@@ -54,7 +54,7 @@ The folder `files` has them, unpacked to the SD card.
 | `china/cities.txt`, `china/metro` | T-Union Master (GPLv3) by SocialSisterYi, city codes of GB/T 13497. Written in pinyin with [pypinyin](https://github.com/mozillazg/python-pinyin) (MIT) |
 | `china/beijing.txt`, `china/city_union.txt` | NFSee (MIT) and NFCard (GPLv3 or later), checked with [chinese-postcode](https://github.com/xtu/chinese-postcode) (ISC) |
 | `china/lingnan.txt` | CardBal (BSD 3-Clause) |
-| `china/shenzhen.txt` | Metrodroid, extracted from Wikipedia (CC BY-SA) |
+| `china/terminals` | [Trip Reader data](https://github.com/domosekai/tripreader-data) by Domosekai Limited and the contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Written in pinyin, with the gates of a station taken together |
 | `compass` | © 2018 Toomas Losin, Apache License 2.0 |
 | `gocard` | GTFS feed of Translink, State of Queensland (Department of Transport and Main Roads), CC BY 4.0. Matched to the card by Metrodroid |
 | `intercode` | Metrodroid. Gironde and OùRA: Cardpeek (GPLv3 or later), © 2009-2013 L1L1, 2013-2014 kalon33, by Pascal Terjan and Nicolas Derive |

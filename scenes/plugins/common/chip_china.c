@@ -36,9 +36,9 @@
 #define CITIES     APP_ASSETS_PATH("china/cities.txt")
 #define CITY_UNION APP_ASSETS_PATH("china/city_union.txt")
 #define LINGNAN    APP_ASSETS_PATH("china/lingnan.txt")
-#define SHENZHEN   APP_ASSETS_PATH("china/shenzhen.txt")
 #define BEIJING    APP_ASSETS_PATH("china/beijing.txt")
 #define METRO      APP_ASSETS_PATH("china/metro/%04lu.txt")
+#define TERMINALS  APP_ASSETS_PATH("china/terminals/%04X.txt")
 
 // Short numbers of the files, in the commands that read them
 #define BINARY(file)  0x80 | (file)
@@ -227,15 +227,34 @@ static void add_beijing_line(View* view, uint8_t page, const uint8_t* terminal) 
     card_add_station(view, page, "Line", BEIJING, (line >> 4) * 10 + (line & 0x0F));
 }
 
-static void add_shenzhen_station(View* view, uint8_t page, const uint8_t* station) {
-    uint8_t transport = station[2] >> 4;
-    if(transport == 6) {
-        card_add(view, page, "Transport", "Metro");
-        // The last byte is the gate
-        card_add_station(view, page, "Station", SHENZHEN, get_number(&station[2]) >> 8);
-    } else if(transport == 3) {
-        card_add(view, page, "Transport", "Bus");
+#define TERMINALS_SHANGHAI 0x2000
+#define TERMINALS_SHENZHEN 0x5180
+
+/* The number of a terminal begins with a code of the city. Some cities have a list, where the first
+ * digits tell the station, or at least the kind of place. */
+static bool add_place(View* view, uint8_t page, uint16_t city, const uint8_t* terminal) {
+    char list[48];
+    Digits digits;
+    snprintf(list, sizeof(list), TERMINALS, city);
+    snprintf(digits, sizeof(digits), "%04X%08lX", city, get_number(terminal));
+
+    FuriString* name = furi_string_alloc();
+    bool found = card_find_start(list, digits, name);
+    if(found && furi_string_search_char(name, ',') != FURI_STRING_FAILURE) {
+        card_add_line(view, page, name);
+    } else if(found) {
+        card_add(view, page, "Place", "%s", furi_string_get_cstr(name));
     }
+    furi_string_free(name);
+    return found;
+}
+
+static void add_payment_place(View* view, uint8_t page, const uint8_t* payment) {
+    uint16_t city = payment[10] << 8 | payment[11];
+    uint16_t year = payment[16] << 8 | payment[17]; // in decimal digits
+    // Before that, some buses in Shanghai had the numbers of metro gates
+    if(city == TERMINALS_SHANGHAI && year < 0x2017) return;
+    add_place(view, page, city, &payment[12]);
 }
 
 // Lingnan Pass has no year there
@@ -283,8 +302,8 @@ static void add_payments(
             chip_add_date(view, page, "Date", &data[16], true);
             if(application == &tunion_application) {
                 if(type == PAYMENT_PURCHASE) card_add(view, page, "Type", "Purchase");
-            } else if(application == &shenzhen_application && !is_top_up) {
-                add_shenzhen_station(view, page, &data[10]);
+            } else if(application == &city_union_application || application == &shenzhen_application) {
+                add_payment_place(view, page, data);
             } else if(application == &beijing_purse && !is_top_up) {
                 add_beijing_line(view, page, &data[10]);
             }
@@ -313,6 +332,7 @@ static void add_month(View* view, const char* answers, const ChipCommand* comman
 
 #define CITY_HEFEI     3610
 #define CITY_GUANGZHOU 5810
+#define CITY_SHENZHEN  5840
 #define CITY_FOSHAN    5880
 
 // Some gates in Hefei count the seconds since 2000, but write the date as if it was since 1970
@@ -374,7 +394,12 @@ static void tunion_add_trip(View* view, uint8_t number, const uint8_t* trip) {
     if(trip[9] == 1) card_add(view, page, "Transport", "Metro");
     if(trip[9] == 2) card_add(view, page, "Transport", "Bus");
     add_city(view, page, CITIES, city);
-    tunion_add_stop(view, page, city, trip[9] == 2, &trip[10]);
+    bool is_bus = trip[9] == 2;
+    // The number of the stop can be the same for two stations in Shenzhen, the terminal is better
+    bool has_terminal = city == CITY_SHENZHEN && !is_bus && get_number(&trip[1]) == 2;
+    if(!has_terminal || !add_place(view, page, TERMINALS_SHENZHEN, &trip[5])) {
+        tunion_add_stop(view, page, city, is_bus, &trip[10]);
+    }
     uint32_t fare = get_number(&trip[17]);
     if(fare > MAX_FARE) fare = bit_lib_bytes_to_num_le(&trip[17], 4); // so on some buses
     if(fare > 0 && fare <= MAX_FARE) card_add_money(view, page, "Fare", YUAN, fare);
