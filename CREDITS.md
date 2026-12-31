@@ -40,7 +40,7 @@ based on [FareBot](https://github.com/codebutler/farebot) (GPLv3 or later).
 | Russia: Kazan, Moscow Social Card, suburban trains, Umarsh, Zolotaya Korona | Official Flipper Zero firmware and [Momentum](https://github.com/Next-Flip/Momentum-Firmware) (GPLv3): © 2023 Leptoptilos, with Assasinfil, krolchonok, DNZ1393 and WillyJL. Metrodroid: © 2018, 2019 Google |
 | Russia: Podorozhnik, Troika | Official Flipper Zero firmware. Metrodroid: © 2015-2016 Michael Farrell, 2018 Google |
 | SmartRider | Metrodroid: © 2016-2022 Michael Farrell |
-| South Korea, Snapper, U-Money | Justus Perlwitz. Metrodroid: © 2018 Google, 2018-2019 Michael Farrell. CardBal (BSD 3-Clause) |
+| South Korea, Snapper, U-Money | Justus Perlwitz. Metrodroid: © 2018 Google, 2018-2019 Michael Farrell. CardBal (BSD 3-Clause). Cashbee: Proxmark3 (GPLv3 or later), by zinongli. Checked with [K-Transit](https://github.com/thanhdo1110/K-Transit) (MIT) |
 | Touch 'n Go | Metrodroid: © 2019 Google |
 
 ## Stations and other lists

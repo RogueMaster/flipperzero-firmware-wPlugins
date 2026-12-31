@@ -104,6 +104,7 @@ How these cards store their data is known from other open source projects, mostl
 
 | **Card / Agency** | **City / Country** | **Card Type** | **Shows** | |
 |---|---|---|---|---|
+| **Cashbee** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations, top-ups | ✅ |
 | **EZ-Link, NETS FlashPay** | 🇸🇬 Singapore | ISO 14443-4B (CEPAS) | Balance, last trips and top-ups | ✅ |
 | **HSL**, also the paper ticket | 🇫🇮 Helsinki, Finland | MIFARE DESFire, Ultralight | Balance, tickets, last trips | ✅ |
 | **MOBIB** | 🇧🇪 Brussels / Belgium | Calypso | Tickets, last trips | ✅ blank card only |
@@ -118,12 +119,12 @@ How these cards store their data is known from other open source projects, mostl
 | **Bilhete Único** | 🇧🇷 São Paulo, Brazil | MIFARE Classic, needs keys | Balance, last trip and top-up | 🧪 |
 | **Bonobús** | 🇪🇸 Cádiz, Spain | MIFARE Classic, needs keys | Balance, last trips and top-ups | 🧪 |
 | **Carta Mobile**, also the paper ticket | 🇮🇹 Pisa, Italy | Calypso, MIFARE Ultralight | Tickets, last trips | 🧪 |
-| **Cashbee, K-Cash, MOIBA, NAMANE** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
 | **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups, in Shanghai, Shenzhen and Hangzhou with the station | 🧪 |
 | **Clipper**, paper ticket | 🇺🇸 San Francisco, CA, USA | MIFARE Ultralight | Ticket, last rides | 🧪 |
 | **Envibus, KorriGo, OùRA, Pass Pass, TaM, Tisséo (Pastel), TransGironde** | 🇫🇷 Sophia Antipolis, Brittany, Grenoble, Lille, Montpellier, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
 | **Gautrain** | 🇿🇦 Johannesburg and Pretoria, South Africa | MIFARE Classic, needs keys | Balance, trips, card number | 🧪 |
 | **Hafilat** | 🇦🇪 Abu Dhabi, UAE | MIFARE DESFire | Tickets, last trips | 🧪 |
+| **K-Cash, MOIBA, NAMANE, Rail+** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
 | **Kartu Multi Trip, MRT Jakarta** | 🇮🇩 Jakarta, Indonesia | FeliCa | Balance, last trips | 🧪 |
 | **Kazan** | 🇷🇺 Kazan, Russia | MIFARE Classic | Balance or ticket, last trip | 🧪 |
 | **Lisboa Viva** | 🇵🇹 Lisbon, Portugal | Calypso | Tickets, Zapping balance, last trips | 🧪 |

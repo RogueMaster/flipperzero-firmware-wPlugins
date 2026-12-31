@@ -21,8 +21,8 @@ made-up cards: please report how they work.
 - FeliCa: Kartu Multi Trip (#96) and MRT Jakarta
 - Cards with a processor: China T-Union* with the names of 5,500 metro stations, City Union and Shenzhen Tong with
   those of Shanghai, Shenzhen, Hangzhou, Shaoxing and Jiaxing, Beijing, Wuhan, Suzhou, Chengdu, Lingnan Pass, Macau
-  Pass, EZ-Link* and NETS FlashPay*, Cashbee, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of Astana's
-  Transcard* (#107)
+  Pass, EZ-Link* and NETS FlashPay*, Cashbee*, Rail+, NAMANE, MOIBA, K-Cash, Snapper, U-Money, and the number of
+  Astana's Transcard* (#107)
 - Paper tickets: Compass (#84)*, Ventra*, HSL*, Moscow*, Clipper, Venice and Pisa. The one of Atlanta is
   recognised, but its data is not understood (#100)
 
@@ -34,8 +34,8 @@ made-up cards: please report how they work.
 - go card: whole trips and top-ups with the names of the stations, and the travel pass
 - ITSO: tickets, passes, purse, prices, zones and the last trips, with the names of the railway stations. The
   name, number and birthday of the holder stay hidden
-- T-Money: last trips with entry, exit, station or stop, distance and fare, last top-ups, number, type, issuer
-  and dates. It can be saved now
+- T-Money: last trips with entry, exit, station or stop, distance, fare and the balance after it, last top-ups,
+  number, type, issuer and dates. It can be saved now
 - Clipper: top-ups (also of a card at the antenna, see below), kind of transport, letters of the vehicles, expiry
   date, and the local time
 - CharlieCard: second number (the one with an A). SmartRider: whole trips with start, end, fare and zones, names of
@@ -100,7 +100,7 @@ made-up cards: please report how they work.
 
 - Calypso plugin: 30.6 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 29.0 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 28.9 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 

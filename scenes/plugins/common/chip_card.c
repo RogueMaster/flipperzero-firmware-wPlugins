@@ -118,6 +118,7 @@ const uint8_t*
     int i = 0;
     while(i + 3 < length) {
         uint16_t found = description[i++];
+        if(found == 0) continue; // filled up with zeros
         bool has_elements = found & 0x20;
         if((found & 0x1F) == 0x1F) found = found << 8 | description[i++];
         int element_size = description[i++];
@@ -187,9 +188,7 @@ ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size) {
     return is_ok ? ChipStatusOk : ChipStatusRefused;
 }
 
-/* Read an application. Refused if the card does not have it. Some cards accept any name, they do
- * not have it either when they refuse all of its commands, if it has some. */
-static ChipStatus chip_read_part(ChipReader* reader, const ChipApplication* application) {
+ChipStatus chip_read(ChipReader* reader, const ChipApplication* application) {
     uint8_t select[CHIP_COMMAND_SIZE];
     reader->start = furi_string_size(reader->text);
     ChipStatus status = chip_send(reader, select, chip_make_select(application, select));
@@ -213,10 +212,10 @@ static ChipStatus chip_read_part(ChipReader* reader, const ChipApplication* appl
 }
 
 static ChipStatus chip_read_application(ChipReader* reader, const ChipApplication* application) {
-    ChipStatus status = chip_read_part(reader, application);
+    ChipStatus status = chip_read(reader, application);
     while(status == ChipStatusOk && application->next) {
         application = application->next;
-        if(chip_read_part(reader, application) == ChipStatusLost) status = ChipStatusLost;
+        if(chip_read(reader, application) == ChipStatusLost) status = ChipStatusLost;
     }
     return status;
 }

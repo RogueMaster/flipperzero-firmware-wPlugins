@@ -26,14 +26,18 @@ ChipStatus chip_send(ChipReader* reader, const uint8_t* command, size_t size);
 // The commands and answers of this application up to now
 const char* chip_get_answers(const ChipReader* reader);
 
+typedef struct ChipApplication ChipApplication;
+
+/* Read an application. Refused if the card does not have it. Some cards accept any name, they do
+ * not have it either when they refuse all of its commands, if it has some. */
+ChipStatus chip_read(ChipReader* reader, const ChipApplication* application);
+
 typedef struct {
     uint8_t command[5]; // class, instruction, P1, P2 and the length of the answer
     // 0 for a single command. Otherwise it reads the records of a file: P1 is counted from 1 up to
     // this number, or to the last record that the card has
     uint8_t records;
 } ChipCommand;
-
-typedef struct ChipApplication ChipApplication;
 
 struct ChipApplication {
     const char* title;

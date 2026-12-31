@@ -81,6 +81,7 @@ static const char* const supported_cards[] = {
     "Cashbee (South Korea)",
     "MOIBA, K-Cash (Korea)",
     "NAMANE (South Korea)",
+    "Rail+ (South Korea)",
     "Snapper (Wellington)",
     "U-Money (Ulaanbaatar)",
     "T-Union (China)",

@@ -9,6 +9,9 @@
  * The list of the taps, U-Money and NAMANE are based on CardBal (BSD 3-Clause)
  * Copyright (c) 2026, Kitta Ltd
  *
+ * The payments and taps of Cashbee, and the first application of the other cards, are described in
+ * the Proxmark3 client (GPLv3+), Copyright (C) Proxmark3 contributors
+ *
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -32,12 +35,20 @@
 #define PAYMENT_TIME   26 // a payment with 33 bytes has a time
 #define FIRST_YEAR     2004 // of T-Money
 #define TAP_SIZE       52
+#define TAP_STOP       5
 #define TAP_TIME       11
+#define TAP_FARE       21
 #define NO_SHORT_TIME  0xFBF000
 #define MAX_RECORDS    20
 #define ISSUER_KFTC    0x01
 #define ISSUER_SNAPPER 0x02
+#define ISSUER_KORAIL  0x09
+#define PAYMENT_EMPTY  0
 #define PAYMENT_TOP_UP 2
+#define COST_UNKNOWN   -1
+#define NAME_TAG       0x4F
+#define NAME_MIN_SIZE  5
+#define NAME_MAX_SIZE  16
 
 #define STATIONS   APP_ASSETS_PATH("korea/stations.txt")
 #define STOPS      APP_ASSETS_PATH("korea/stops.txt")
@@ -74,7 +85,7 @@ static const Name issuers[] = {
     {0x06, "Mondex Korea"},
     {0x07, "Korea Expressway Corp."},
     {0x08, "Korea Smart Card Corp."},
-    {0x09, "KORAIL Networks"},
+    {ISSUER_KORAIL, "KORAIL Networks"},
     {0x0B, "EB Card"},
     {0x0C, "Seoul Bus Association"},
     {0x0D, "Cardnet"},
@@ -83,9 +94,11 @@ static const Name issuers[] = {
 static const Name holders[] = {
     {0x01, "Regular"},
     {0x02, "Child"},
-    {0x03, "Youth"},
-    {0x04, "Senior"},
+    // T-Money and the standard have different numbers for these two
+    {0x03, "Youth or senior"},
+    {0x04, "Youth or senior"},
     {0x05, "Disabled"},
+    {0x06, "Senior"},
     {0x0F, "Test"},
     {0x11, "Bus (road toll)"},
     {0x12, "Lorry (road toll)"},
@@ -147,8 +160,10 @@ static const struct {
 
 typedef struct {
     DateTime time; // the year is 0 if it is not known
+    int32_t cost; // of this tap alone
+    uint8_t payment; // the number of its payment, or 0
     bool has_seconds;
-    bool is_shown;
+    bool is_hidden; // it is empty, or the same as the one after it: held to the gate twice
 } Tap;
 
 static uint16_t get_transport(const uint8_t* tap) {
@@ -161,6 +176,15 @@ static Clock get_clock(const uint8_t* tap) {
         if(transport >= clocks[i].first && transport <= clocks[i].last) return clocks[i].clock;
     }
     return ClockStandard;
+}
+
+// Of an exit, and after a change to another vehicle, it is the fare of the whole trip up to there
+static uint32_t get_fare(const uint8_t* tap) {
+    return bit_lib_bytes_to_num_be(&tap[TAP_FARE], 3);
+}
+
+static bool is_continued(const uint8_t* tap) {
+    return tap[2] & 1 || tap[3];
 }
 
 // Of a short time, only the last 4 bits of the year are right
@@ -199,22 +223,42 @@ static bool get_tap_time(const uint8_t* tap, uint16_t first_year, Tap* result) {
            time->minute <= 59 && time->second <= 59;
 }
 
+static int get_payment(
+    const char* answers,
+    const ChipApplication* application,
+    uint8_t number,
+    uint8_t payment[CHIP_ANSWER_SIZE]) {
+    int size = chip_get_answer(answers, &application->commands[CommandPayments], number, payment);
+    return size < PAYMENT_SIZE ? 0 : size;
+}
+
+static bool get_payment_time(const uint8_t* payment, int size, DateTime* time) {
+    return size >= PAYMENT_TIME + 7 && chip_get_date(&payment[PAYMENT_TIME], true, time);
+}
+
+static uint32_t get_amount(const uint8_t* payment) {
+    return bit_lib_bytes_to_num_be(&payment[10], 4);
+}
+
+// The one after the payment
+static uint32_t get_balance(const uint8_t* payment) {
+    return bit_lib_bytes_to_num_be(&payment[2], 4);
+}
+
 // The year of the newest payment, or 0 if none of them has a time
 static uint16_t get_last_payment_year(const char* answers, const ChipApplication* application) {
     uint8_t payment[CHIP_ANSWER_SIZE];
     uint16_t last = 0;
     DateTime time;
     for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
-        int size = chip_get_answer(answers, &application->commands[CommandPayments], i, payment);
-        if(size < PAYMENT_SIZE) break;
-        if(size >= PAYMENT_TIME + 7 && chip_get_date(&payment[PAYMENT_TIME], true, &time)) {
-            last = MAX(last, time.year);
-        }
+        int size = get_payment(answers, application, i, payment);
+        if(!size) break;
+        if(get_payment_time(payment, size, &time)) last = MAX(last, time.year);
     }
     return last;
 }
 
-// Get the times of all the taps. Returns how many there are
+// Get the times and the costs of all the taps. Returns how many there are
 static uint8_t get_taps(
     const char* answers,
     const ChipApplication* application,
@@ -224,16 +268,31 @@ static uint8_t get_taps(
     uint16_t last = get_last_payment_year(answers, application);
     uint8_t tap[CHIP_ANSWER_SIZE];
     uint8_t count = 0;
+    uint8_t after[TAP_TIME] = {0}; // the tap after this one
+    Tap* result_after = NULL;
     while(count < MAX_RECORDS &&
           chip_get_answer(answers, &application->commands[CommandTaps], count + 1, tap) >=
               TAP_SIZE) {
         Tap* result = &taps[count++];
-        *result = (Tap){0};
+        *result = (Tap){.cost = COST_UNKNOWN};
         if(!get_tap_time(tap, first, result)) result->time.year = 0;
         if(result->has_seconds) last = MAX(last, result->time.year);
-        // An empty record
-        if(!result->time.year && !bit_lib_bytes_to_num_be(&tap[5], 6)) result->is_shown = true;
+
+        bool is_empty = !result->time.year && !bit_lib_bytes_to_num_be(&tap[TAP_STOP], 6);
+        bool is_same = result_after && memcmp(&after[2], &tap[2], sizeof(after) - 2) == 0;
+        result->is_hidden = is_empty || is_same;
+        if(result->is_hidden) continue;
+
+        if(get_clock(tap) == ClockStandard) result->cost = get_fare(tap);
+        if(result_after && is_continued(after)) {
+            bool is_known = tap[4] == after[4] && result->cost != COST_UNKNOWN;
+            result_after->cost = is_known ? result_after->cost - result->cost : COST_UNKNOWN;
+        }
+        memcpy(after, tap, sizeof(after));
+        result_after = result;
     }
+    // The tap before it is no longer in the list
+    if(result_after && is_continued(after)) result_after->cost = COST_UNKNOWN;
 
     // The years of the short times: not much after everything else on the card, but not before the
     // card was issued
@@ -257,21 +316,68 @@ static bool is_same_time(const Tap* tap, const DateTime* time) {
            (!tap->has_seconds || tap->time.second == time->second);
 }
 
+/* Find the payments that belong to the taps, by their time. Those of Cashbee and many of T-Money
+ * have none. But a tap has a payment even if it was free, and both lists begin with the last one,
+ * so they are compared from there on. This ends at the first one that does not fit, for example
+ * because it was in a shop: the days of a commuter look the same, so all the others could fit to
+ * the wrong day. */
+static void find_payments(
+    const char* answers,
+    const ChipApplication* application,
+    Tap* taps,
+    uint8_t count) {
+    uint8_t payment[CHIP_ANSWER_SIZE];
+    DateTime time;
+    uint8_t first = 0; // the taps from here on up to the next one are compared by their cost
+    uint8_t next = 0;
+    bool fits = true;
+    for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
+        int size = get_payment(answers, application, i, payment);
+        if(!size) break;
+        if(payment[0] == PAYMENT_EMPTY || payment[0] == PAYMENT_TOP_UP) continue;
+        if(get_payment_time(payment, size, &time)) {
+            for(uint8_t tap = 0; tap < count; tap++) {
+                if(!is_same_time(&taps[tap], &time)) continue;
+                uint8_t shown = tap;
+                while(taps[shown].is_hidden)
+                    shown--;
+                if(taps[shown].payment) continue;
+                taps[shown].payment = i;
+                first = next = tap + 1;
+                fits = true;
+                break;
+            }
+        } else if(fits) {
+            int64_t amount = get_amount(payment);
+            while(next < count && taps[next].is_hidden)
+                next++;
+            fits = next < count && !taps[next].payment && taps[next].cost == amount;
+            if(fits) {
+                taps[next++].payment = i;
+                continue;
+            }
+            // If the one before it has the same amount, that one could be from the shop too
+            while(next > first && (taps[next - 1].is_hidden || taps[next - 1].cost == amount)) {
+                taps[--next].payment = 0;
+            }
+        }
+    }
+}
+
 static bool is_rail(uint16_t transport) {
     return (transport >= 200 && transport < 300) || (transport >= 850 && transport < 880) ||
            transport == 440 || transport == 691 || transport == 699;
 }
 
-// Where it was. The fare of an exit is the one of the whole trip, without the part paid at the entry
-static void
-    add_tap(View* view, uint8_t page, const uint8_t* tap, uint32_t paid, Currency currency) {
-    if(tap[2] <= 1) card_add(view, page, "Type", tap[2] ? "Exit" : "Entry");
+// Where it was. Returns the fare, or 0 if it is not known
+static uint32_t add_tap(View* view, uint8_t page, const uint8_t* tap, Currency currency) {
+    if(tap[2] <= 3) card_add(view, page, "Type", tap[2] & 1 ? "Exit" : "Entry");
 
     char stop[9];
     snprintf(stop, sizeof(stop), "%02X%02X%02X%02X", tap[5], tap[6], tap[7], tap[8]);
     if(currency != CurrencyWon) { // the numbers of another country
         card_add(view, page, "Stop", "%s", stop);
-        return;
+        return 0;
     }
 
     uint16_t transport = get_transport(tap);
@@ -288,32 +394,45 @@ static void
         card_add_name(view, page, "Stop", STOPS, stop);
     }
 
-    if(get_clock(tap) != ClockStandard) return; // the other ones have something else there
-    uint32_t distance = bit_lib_bytes_to_num_be(&tap[19], 2);
+    if(get_clock(tap) != ClockStandard) return 0; // the other ones have something else there
+    uint32_t distance = bit_lib_bytes_to_num_be(&tap[18], 3);
     if(distance) {
         card_add(view, page, "Distance", "%lu.%lu km", distance / 1000, distance % 1000 / 100);
     }
-    uint32_t fare = bit_lib_bytes_to_num_be(&tap[22], 2);
-    if(fare > paid) add_amount(view, page, paid ? "Whole Trip" : "Fare", fare, currency);
+    return get_fare(tap);
 }
 
 /* ── The card ── */
 
 // The payments of Snapper have no time, it is only in the list of the taps
-static bool has_times(const char* answers) {
+static bool is_snapper(const char* answers, const ChipApplication* application, uint8_t issuer) {
+    if(application != &tmoney_application || issuer != ISSUER_SNAPPER) return false;
     uint8_t payment[CHIP_ANSWER_SIZE];
     for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
-        int size = chip_get_answer(answers, &commands[CommandPayments], i, payment);
-        if(size < PAYMENT_SIZE) break;
-        if(size >= PAYMENT_TIME + 7 && payment[PAYMENT_TIME] != 0xFF) return true;
+        int size = get_payment(answers, application, i, payment);
+        if(!size) break;
+        if(size >= PAYMENT_TIME + 7 && payment[PAYMENT_TIME] != 0xFF) return false;
     }
-    return false;
+    return true;
+}
+
+static uint8_t add_numbered_page(View* view, const char* title, uint8_t number) {
+    char header[METROFLIP_CARD_VIEW_HEADER_LEN];
+    snprintf(header, sizeof(header), "%s %u", title, number);
+    return metroflip_card_view_add_page(view, header);
 }
 
 static bool tmoney_show(View* view, const char* answers, const ChipApplication* application) {
     uint8_t data[CHIP_ANSWER_SIZE];
-    if(chip_get_answer(answers, &application->commands[CommandBalance], 0, data) < 4) return false;
-    uint32_t balance = bit_lib_bytes_to_num_be(data, 4);
+    bool has_balance = true;
+    uint32_t balance = 0;
+    if(chip_get_answer(answers, &application->commands[CommandBalance], 0, data) >= 4) {
+        balance = bit_lib_bytes_to_num_be(data, 4);
+    } else if(get_payment(answers, application, 1, data) && data[0] != PAYMENT_EMPTY) {
+        balance = get_balance(data);
+    } else {
+        has_balance = false;
+    }
     int size = chip_get_description(answers, application, data);
     const uint8_t* purse = chip_find_element(data, size, PURSE_TAG, PURSE_SIZE);
     if(!purse) return false;
@@ -322,17 +441,19 @@ static bool tmoney_show(View* view, const char* answers, const ChipApplication* 
     const uint8_t* n = &purse[4];
     const char* title = application->title;
     Currency currency = CurrencyWon;
-    if(issuer == ISSUER_SNAPPER && !has_times(answers)) {
+    if(is_snapper(answers, application, issuer)) {
         title = "Snapper";
         currency = CurrencyDollar;
-    } else if(issuer == ISSUER_KFTC && n[0] == 0x16) {
+    } else if(application == &tmoney_application && issuer == ISSUER_KFTC && n[0] == 0x16) {
         title = "U-Money";
         currency = CurrencyTugrik;
+    } else if(!title) {
+        title = issuer == ISSUER_KORAIL ? "Rail+" : "Korean Card";
     }
     bool is_pass = currency == CurrencyWon && (purse[0] & 0xB0) == 0xB0; // for all the trips
 
     uint8_t page = chip_add_card_page(view, title);
-    if(!is_pass) add_amount(view, page, "Balance", balance, currency);
+    if(has_balance && !is_pass) add_amount(view, page, "Balance", balance, currency);
     card_add(
         view,
         page,
@@ -357,66 +478,59 @@ static bool tmoney_show(View* view, const char* answers, const ChipApplication* 
     chip_add_date(view, page, "Issued on", &purse[17], false);
     chip_add_date(view, page, "Valid until", &purse[21], false);
 
+    // The trips, the last one comes first. What they have cost is in the list of the payments
     DateTime time;
     Tap taps[MAX_RECORDS];
-    uint16_t issued = chip_get_date(&purse[17], false, &time) ? time.year : 0;
-    uint8_t taps_count = currency == CurrencyDollar ? 0 :
-                                                      get_taps(answers, application, issued, taps);
-
-    // The last one comes first
-    for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
-        uint8_t* payment = data;
-        size = chip_get_answer(answers, &application->commands[CommandPayments], i, payment);
-        if(size < PAYMENT_SIZE) break;
-        bool has_time = size >= PAYMENT_TIME + 7 &&
-                        chip_get_date(&payment[PAYMENT_TIME], true, &time);
-        bool is_top_up = payment[0] == PAYMENT_TOP_UP;
-        uint32_t amount = bit_lib_bytes_to_num_be(&payment[10], 4);
-        if(amount == 0 && !has_time && currency != CurrencyDollar) continue;
-
-        // The place is in the list of the taps
-        uint8_t tap = 0;
-        while(tap < taps_count &&
-              (!has_time || taps[tap].is_shown || !is_same_time(&taps[tap], &time))) {
-            tap++;
-        }
-        bool is_trip = tap < taps_count || currency == CurrencyDollar;
-
-        char header[METROFLIP_CARD_VIEW_HEADER_LEN];
-        snprintf(
-            header,
-            sizeof(header),
-            "%s %u",
-            is_top_up ? "Top-up" :
-            is_trip   ? "Trip" :
-                        "Payment",
-            i);
-        page = metroflip_card_view_add_page(view, header);
-        add_amount(view, page, is_trip && !is_top_up ? "Fare" : "Amount", amount, currency);
-        add_amount(view, page, "Balance", bit_lib_bytes_to_num_be(&payment[2], 4), currency);
-        if(has_time) card_add_date(view, page, "Date", &time, true);
-
-        const ChipCommand* command = &application->commands[CommandTaps];
-        if(currency == CurrencyDollar) {
-            if(chip_get_answer(answers, command, i, data) < TAP_SIZE) continue;
-            chip_add_date(view, page, "Date", &data[13], true);
-            if(!is_top_up) card_add(view, page, "Tap", data[51] & 0x10 ? "On" : "Off");
-        } else if(tap < taps_count) {
-            taps[tap].is_shown = true;
-            chip_get_answer(answers, command, tap + 1, data);
-            add_tap(view, page, data, amount, currency);
+    uint8_t taps_count = 0;
+    const ChipCommand* read_tap = &application->commands[CommandTaps];
+    if(currency != CurrencyDollar) {
+        uint16_t issued = chip_get_date(&purse[17], false, &time) ? time.year : 0;
+        taps_count = get_taps(answers, application, issued, taps);
+        find_payments(answers, application, taps, taps_count);
+    }
+    for(uint8_t i = 0; i < taps_count; i++) {
+        const Tap* tap = &taps[i];
+        if(tap->is_hidden) continue;
+        page = add_numbered_page(view, "Trip", i + 1);
+        if(tap->time.year) card_add_date(view, page, "Date", &tap->time, true);
+        chip_get_answer(answers, read_tap, i + 1, data);
+        uint32_t fare = add_tap(view, page, data, currency);
+        bool is_total = is_continued(data);
+        if(tap->payment) {
+            get_payment(answers, application, tap->payment, data);
+            uint32_t paid = get_amount(data);
+            add_amount(view, page, "Fare", paid, currency);
+            if(fare > paid) add_amount(view, page, "Whole Trip", fare, currency);
+            add_amount(view, page, "Balance", get_balance(data), currency);
+        } else if(fare) {
+            add_amount(view, page, is_total ? "Whole Trip" : "Fare", fare, currency);
         }
     }
 
-    // Those that did not cost anything, or whose payment is no longer in the list
-    for(uint8_t tap = 0; tap < taps_count; tap++) {
-        if(taps[tap].is_shown) continue;
-        char header[METROFLIP_CARD_VIEW_HEADER_LEN];
-        snprintf(header, sizeof(header), "Tap %u", tap + 1);
-        page = metroflip_card_view_add_page(view, header);
-        if(taps[tap].time.year) card_add_date(view, page, "Date", &taps[tap].time, true);
-        chip_get_answer(answers, &application->commands[CommandTaps], tap + 1, data);
-        add_tap(view, page, data, 0, currency);
+    // Top-ups, shops, and the trips that are no longer in the other list, or not certain
+    for(uint8_t i = 1; i <= MAX_RECORDS; i++) {
+        size = get_payment(answers, application, i, data);
+        if(!size) break;
+        uint8_t tap = 0;
+        while(tap < taps_count && taps[tap].payment != i)
+            tap++;
+        if(tap < taps_count) continue; // it was shown there
+        bool has_time = get_payment_time(data, size, &time);
+        bool is_top_up = data[0] == PAYMENT_TOP_UP;
+        bool is_trip = currency == CurrencyDollar && !is_top_up;
+        uint32_t amount = get_amount(data);
+        bool is_empty = data[0] == PAYMENT_EMPTY || (amount == 0 && !has_time);
+        if(is_empty && currency != CurrencyDollar) continue;
+
+        uint32_t after = get_balance(data);
+        page = add_numbered_page(view, is_top_up ? "Top-up" : is_trip ? "Trip" : "Payment", i);
+        if(has_time) card_add_date(view, page, "Date", &time, true);
+        if(currency == CurrencyDollar && chip_get_answer(answers, read_tap, i, data) >= TAP_SIZE) {
+            chip_add_date(view, page, "Date", &data[13], true);
+            if(is_trip) card_add(view, page, "Tap", data[51] & 0x10 ? "On" : "Off");
+        }
+        add_amount(view, page, is_trip ? "Fare" : "Amount", amount, currency);
+        add_amount(view, page, "Balance", after, currency);
     }
     return true;
 }
@@ -454,4 +568,49 @@ const ChipApplication kcash_application = {
     CHIP_NAME("\xD4\x10\x65\x09\x90\x00\x20"),
     CHIP_COMMANDS(commands),
     .show = tmoney_show,
+};
+
+/* ── Any other card of the standard ── */
+
+// Its first application has the name of the one with the purse
+static bool
+    get_purse_application(const char* answers, char name[NAME_MAX_SIZE], ChipApplication* purse) {
+    uint8_t data[CHIP_ANSWER_SIZE];
+    int size = chip_get_description(answers, &korea_application, data);
+    const uint8_t* element = chip_find_element(data, size, NAME_TAG, NAME_MIN_SIZE);
+    if(!element) return false;
+    uint8_t name_size = element[-1];
+    if(name_size > NAME_MAX_SIZE) return false;
+    memcpy(name, element, name_size);
+    *purse = (ChipApplication){.name = name, .name_size = name_size, CHIP_COMMANDS(commands)};
+    return true;
+}
+
+static ChipStatus korea_read(ChipReader* reader) {
+    char name[NAME_MAX_SIZE];
+    ChipApplication purse;
+    if(!get_purse_application(chip_get_answers(reader), name, &purse)) return ChipStatusRefused;
+    return chip_read(reader, &purse);
+}
+
+static bool korea_show(View* view, const char* answers, const ChipApplication* application) {
+    UNUSED(application);
+    char name[NAME_MAX_SIZE];
+    ChipApplication purse;
+    if(!get_purse_application(answers, name, &purse)) return false;
+    for(size_t i = 0; chip_applications[i]; i++) {
+        const ChipApplication* known = chip_applications[i];
+        if(known->name_size == purse.name_size &&
+           memcmp(known->name, purse.name, purse.name_size) == 0) {
+            return false; // it is shown with its own title
+        }
+    }
+    answers = chip_find_application(answers, &purse);
+    return answers && tmoney_show(view, answers, &purse);
+}
+
+const ChipApplication korea_application = {
+    CHIP_NAME("\xA0\x00\x00\x04\x52\x00\x01"),
+    .read = korea_read,
+    .show = korea_show,
 };

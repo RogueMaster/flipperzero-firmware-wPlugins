@@ -79,6 +79,7 @@ const ChipApplication* const chip_applications[] = {
     &namane_application,
     &moiba_application,
     &kcash_application,
+    &korea_application,
     // The local Chinese cards before T-Union, some of their purses close when that is chosen
     &lingnan_application,
     &shenzhen_application,

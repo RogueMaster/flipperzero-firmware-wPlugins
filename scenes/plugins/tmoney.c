@@ -1,5 +1,5 @@
 /*
- * T-Money (Seoul, South Korea).
+ * T-Money (Seoul, South Korea), and the other Korean cards with the same kind of chip.
  *
  * This file only says what to look for on the card. The first version of this plugin, which found
  * out how to read the balance with a Flipper Zero:
@@ -20,4 +20,12 @@
  */
 #include "common/chip_tmoney.h"
 
-const ChipApplication* const chip_applications[] = {&tmoney_application, NULL};
+const ChipApplication* const chip_applications[] = {
+    &tmoney_application,
+    &cashbee_application,
+    &namane_application,
+    &moiba_application,
+    &kcash_application,
+    &korea_application,
+    NULL,
+};

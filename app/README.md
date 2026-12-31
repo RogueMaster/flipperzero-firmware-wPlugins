@@ -40,7 +40,7 @@ Made from the formats of other open source projects. Many of them could not be t
 - **MIFARE DESFire**: HSL, Waltti, ORCA, metroCARD (Adelaide), Hafilat (Abu Dhabi)
 - **Only the card number**: Istanbulkart, AT HOP, PRESTO, Hop Fastpass, HOLO, Nortic, Compass, Breeze, EASY, FREEDOM
 - **FeliCa**: Kartu Multi Trip, MRT Jakarta
-- **Cards with a processor**: China T-Union, City Union, Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, Macau Pass, EZ-Link, NETS FlashPay, Cashbee, NAMANE, MOIBA, K-Cash, Snapper, U-Money, Astana
+- **Cards with a processor**: China T-Union, City Union, Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, Macau Pass, EZ-Link, NETS FlashPay, Cashbee, Rail+, NAMANE, MOIBA, K-Cash, Snapper, U-Money, Astana
 - **Paper tickets**: Compass, Ventra, Clipper, HSL, Moscow, Venice, Pisa
 
 ## Credits:
