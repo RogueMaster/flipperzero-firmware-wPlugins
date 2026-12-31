@@ -96,7 +96,9 @@ static void smartrider_add_trip(
     if(end) smartrider_add_time(view, page, "End", end);
     smartrider_add_route(view, page, start ? start : end);
 
-    uint32_t fare = end ? smartrider_get(end, 13, 2) : 0;
+    // Both taps can cost something
+    uint32_t fare = (start ? smartrider_get(start, 13, 2) : 0) +
+                    (end ? smartrider_get(end, 13, 2) : 0);
     if(fare) {
         card_add_money(view, page, "Fare", SMARTRIDER_CURRENCY, fare);
     } else if((start ? start : end)[7] & SMARTRIDER_TRANSFER) {
