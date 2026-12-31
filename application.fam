@@ -253,6 +253,15 @@ App(
 )
 
 App(
+    appid="ovc_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=["scenes/plugins/ovc.c", "scenes/plugins/common/card_*.c"],
+    fal_embedded=True,
+)
+
+App(
     appid="trt_plugin",
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",

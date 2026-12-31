@@ -41,6 +41,14 @@ void card_add_date(View* view, uint8_t page, const char* label, const DateTime* 
     furi_string_free(text);
 }
 
+void card_add_minutes(View* view, uint8_t page, const char* label, uint32_t minutes, bool time) {
+    const uint32_t start = 852076800; // 1.1.1997
+    if(minutes == 0) return;
+    DateTime date;
+    datetime_timestamp_to_datetime(start + minutes * 60, &date);
+    card_add_date(view, page, label, &date, time);
+}
+
 void card_add_station(
     View* view,
     uint8_t page,

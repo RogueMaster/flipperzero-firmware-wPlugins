@@ -1,0 +1,51 @@
+# Stations and stops of GVB for the OV-chipkaart, from Metrodroid, made with ovc-tools
+1201,Centraal Station
+1202,Nieuwmarkt
+1203,Waterlooplein
+1204,Weesperplein
+1205,Wibautstraat
+1206,Amstelstation
+1207,Spaklerweg
+1208,Van der Madeweg
+1215,Gein
+1216,Reigersbos
+1217,Station Holendrecht
+1218,Bullewijk
+1219,Station Bijlmer Arena
+1220,Strandvliet
+1221,Duivendrecht
+1223,Sloterdijk
+1230,Amstelveenseweg
+1231,Station Zuid/WTC
+20000,Muiderpoortstation
+20002,Muiderpoortstation
+20022,Fizeaustraat
+20030,Linnaeusparkweg
+20310,Station Science Park
+20318,Station Science Park
+20334,Science Park Amsterdam
+20790,Bloemgracht
+20791,Hugo de Grootplein
+20854,Jan v. Galenstraat
+20855,Jan v. Galenstraat
+20947,Mercatorplein
+20951,Jan v. Galenstraat
+21438,Amsterdam Centraal
+21444,Dam
+21447,Muntplein
+21452,Waterlooplein
+21453,Waterlooplein
+21522,Bilderdijkstraat
+21525,Kinkerstraat
+21582,Van Baerlestraat
+21584,Museumplein
+21585,Museumplein
+21735,Station RAI
+21736,Station RAI
+22332,Amstelstation
+22337,Victorieplein
+22339,Victorieplein
+22340,Victorieplein
+22383,Ferd. Bolstraat
+22386,Ruysdaelkade
+23025,Science Park Amsterdam

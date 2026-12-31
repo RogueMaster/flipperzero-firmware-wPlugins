@@ -19,6 +19,11 @@ void card_add_money(
 
 void card_add_date(View* view, uint8_t page, const char* label, const DateTime* date, bool time);
 
+#define MINUTES_PER_DAY (24 * 60)
+
+// Add a local time in minutes since 1997, unless it is 0
+void card_add_minutes(View* view, uint8_t page, const char* label, uint32_t minutes, bool time);
+
 /* Add the name of a station or, if it is not in the list, its number. The list is an asset file
  * with a "number,name" line for each station. */
 void card_add_station(

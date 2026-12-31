@@ -1,0 +1,3 @@
+# Stations and stops of Syntus for the OV-chipkaart, from Metrodroid, made with ovc-tools
+4245,Willemsplein Pos. 1
+4247,Hoflaan Pos. 2

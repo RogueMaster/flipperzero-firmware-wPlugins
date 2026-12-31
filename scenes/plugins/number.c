@@ -5,8 +5,7 @@
 #include "common/card_file.h"
 #include "common/pacific_time.h"
 
-#define SECONDS_1970_TO_1997 852076800
-#define HONOLULU_TO_UTC      (10 * 60 * 60)
+#define HONOLULU_TO_UTC (10 * 60 * 60)
 
 typedef struct {
     uint32_t applications[4];
@@ -148,12 +147,8 @@ static bool nortic_add(View* view, uint8_t page, const MfDesfireData* data) {
 
     nortic_add_company(view, page, "Company", owner);
     nortic_add_company(view, page, "Sold By", card_file_get_bits(file, 98, 20));
-    uint32_t days = card_file_get_bits(file, 64, 14);
-    if(days) {
-        DateTime date;
-        datetime_timestamp_to_datetime(SECONDS_1970_TO_1997 + days * 24 * 60 * 60, &date);
-        card_add_date(view, page, "Valid Until", &date, false);
-    }
+    card_add_minutes(
+        view, page, "Valid Until", card_file_get_bits(file, 64, 14) * MINUTES_PER_DAY, false);
     return true;
 }
 

@@ -1,0 +1,477 @@
+# Stations and stops of NS for the OV-chipkaart, from Metrodroid, made with ovc-tools
+45,Aalten
+47,Abcoude
+49,Akkrum
+50,Alkmaar
+51,Almelo
+52,Alkmaar Noord
+53,Alphen aan den Rijn
+54,Amersfoort Schothorst
+55,Amersfoort
+56,Amsterdam RAI
+57,Amsterdam Amstel
+58,Amsterdam Centraal
+59,Amsterdam Sloterdijk
+60,Amsterdam Muiderpoort
+61,Amsterdam Zuid/WTC
+65,Anna Paulowna
+66,Apeldoorn
+67,Appingedam
+68,Arkel
+69,Arnemuiden
+71,Arnhem
+72,Arnhem Velperpoort
+73,Assen
+74,Amsterdam Bijlmer ArenA
+75,Arnhem Presikhaaf
+79,Amsterdam Lelylaan
+80,Almere Centrum
+81,Almere Buiten
+82,Almere Muziekwijk
+83,Almere Strand
+86,Baarn
+89,Baflo
+90,Barendrecht
+91,Barneveld Centrum
+92,Barneveld Noord
+94,Bedum
+96,Beek-Elsloo
+97,Beesd
+100,Beilen
+104,Almere Parkwijk
+108,Bergen op Zoom
+112,Best
+113,Beverwijk
+114,Bilthoven
+117,Blerick
+118,Bloemendaal
+121,Bodegraven
+124,Borne
+125,Boskoop
+127,Bovenkarspel-Grootebroek
+128,Boxmeer
+129,Boxtel
+131,Breda
+132,Breda Prinsenbeek
+133,Breukelen
+136,Brummen
+139,Buitenpost
+140,Bunde
+141,Bunnik
+145,Bussum Zuid
+147,Capelle Schollevaar
+151,Castricum
+152,Chevremont
+153,Coevorden
+154,Culemborg
+155,Cuijk
+161,Dalen
+163,Diemen Zuid
+164,Daarlerveen
+165,Diemen
+166,Delft Zuid
+167,Dalfsen
+168,Deinum
+169,Delden
+170,Delft
+171,Delfzijl
+172,Deurne
+173,Deventer
+174,Didam
+175,Delfzijl West
+176,Dieren
+177,Doetinchem
+179,Den Dolder
+180,Dordrecht
+181,Dordrecht Zuid
+182,Driebergen-Zeist
+183,Driehuis
+184,Doetinchem de Huet
+185,Deventer Colmschate
+186,Dordrecht Stadspolders
+188,De Vink
+192,Dronrijp
+193,Duiven
+194,Duivendrecht
+195,Echt
+196,Eindhoven Beukenlaan
+198,Dronten
+200,Ede-Wageningen
+201,Ede Centrum
+204,Emmen Bargeres
+206,Eindhoven
+207,Elst
+208,Emmen
+210,Enkhuizen
+212,Enschede
+216,Ermelo
+217,Enschede de Eschmarke
+218,Etten-Leur
+219,Eijsden
+221,Enschede Drienerlo
+226,Almere Oostvaarders
+227,Arnhem Zuid
+228,Amersfoort Vathorst
+229,Apeldoorn Osseveld
+230,Bovenkarspel Flora
+231,Amsterdam Holendrecht
+232,Franeker
+233,Apeldoorn de Maten
+234,Eygelshoven Markt
+235,Amsterdam Science Park
+236,Boven-Hardinxveld
+238,Groningen Europapark
+239,Geerdijk
+241,Gaanderen
+242,Helmond Brandevoort
+244,Geldermalsen
+245,Geldrop
+246,Geleen Oost
+248,Geleen-Lutterade
+250,Gendringen
+251,Gilze-Rijen
+253,Goes
+254,Goor
+256,Gorinchem
+257,Gouda Goverwelle
+258,Gouda
+259,Gramsbergen
+262,Glanerbrug
+263,Groningen
+264,Groningen Noord
+266,Grou-Jirnsum
+267,Grijpskerk
+270,Haarlem Spaarnwoude
+278,Den Haag Mariahoeve
+279,Den Haag Moerwijk
+280,Den Haag HS
+282,Den Haag Centraal
+285,Haarlem
+292,Hurdegaryp
+293,Hardenberg
+294,Harderwijk
+295,Hardinxveld-Giessendam
+296,Harlingen
+297,Haren
+298,Harlingen Haven
+299,Helmond Brouwhuis
+300,Helmond 't Hout
+301,Heerenveen Ijsstadion
+302,Heemstede-Aerdenhout
+303,Den Helder Zuid
+305,Heerenveen
+306,Heerhugowaard
+307,Heerlen
+308,Heeze
+309,Heiloo
+310,Heino
+311,Den Helder
+312,Hengelo Oost
+313,Helmond
+314,Hengelo FBK stadion
+315,Hemmen-Dodewaard
+316,Hengelo
+317,Heemskerk
+319,'s-Hertogenbosch
+320,'s-Hertogenbosch Oost
+322,Hilversum
+323,Hindeloopen
+324,Hilversum Noord
+325,Hoek van Holland Haven
+326,Hoensbroek
+327,Hollandsche Rading
+328,Holten
+329,Hillegom
+330,Hoogeveen
+331,Hoogezand-Sappemeer
+332,Hoofddorp
+334,Hoogkarspel
+335,Houten Castellum
+336,Hoorn Kersenboogerd
+337,Hoorn
+338,Eygelshoven
+339,Horst-Sevenum
+340,Houten
+341,Houthem-St. Gerlach
+342,Hoek van Holland Strand
+353,Kampen
+354,Kapelle-Biezelinge
+355,Kerkrade Centrum
+359,Kesteren
+360,Kampen Zuid
+361,Klarenbeek
+362,Klimmen-Ransdaal
+363,Koog Bloemwijk
+364,Koog-Zaandijk
+366,Koudum-Molkwerum
+367,Krabbendijke
+368,Krommenie-Assendelft
+369,Kropswolde
+370,Kruiningen-Yerseke
+379,Den Haag Ypenburg
+380,Den Haag Laan van NOI
+382,Lage Zwaluwe
+384,Leiden Lammenschans
+386,Leerdam
+387,Leeuwarden
+388,'t Harde
+389,Leeuwarden Camminghaburen
+390,Leiden Centraal
+393,Leidschendam-Voorburg
+394,Lelystad Centrum
+395,Lichtenvoorde-Groenlo
+398,Lisse
+399,Lochem
+400,Halfweg-Zwanenburg
+403,Loppersum
+404,Heerlen Woonboulevard
+405,Lunteren
+407,Emmen Zuid
+409,Heerlen De Kissel
+417,Maarn
+419,Maarssen
+421,Maassluis West
+422,Maassluis
+424,Maastricht
+426,Maastricht Randwijck
+427,Mantgum
+428,Marienberg
+430,Martenshoek
+432,Maarheeze
+433,Hengelo Gezondheidspark
+434,Meerssen
+435,Meppel
+436,Middelburg
+438,Hardinxveld Blauwe Zoom
+446,Mook-Molenhoek
+449,Maastricht Noord
+450,Almere Poort
+451,Nijmegen Lent
+452,Naarden-Bussum
+454,Nieuw Amsterdam
+455,Nieuwerkerk aan den Ijssel
+457,Bad Nieuweschans
+460,Nieuw Vennep
+466,Nunspeet
+467,Nuth
+468,Nijmegen Heyendaal
+469,Nijkerk
+470,Nijmegen
+475,Nijmegen Dukenburg
+480,Obdam
+482,Oisterwijk
+483,Oldenzaal
+486,Olst
+487,Ommen
+488,Nijmegen Heyendaal
+489,Oosterbeek
+490,Hoevelaken
+494,Opheusden
+495,Oss
+496,Oss West
+497,Sliedrecht Baanhoek
+498,Oudenbosch
+499,Purmerend Weidevenne
+501,Overveen
+505,Rijswijk
+506,Purmerend Overwhere
+507,Rotterdam Alexander
+508,Purmerend
+509,Putten
+510,Pijnacker
+513,Raalte
+515,Ravenstein
+517,Rhenen
+518,Reuver
+519,Rheden
+520,Almelo de Riet
+521,Rilland-Bath
+522,Berkel en Rodenrijs
+523,Roermond
+524,Rosmalen
+525,Roodeschool
+526,Roosendaal
+528,Rotterdam Bergweg
+529,Rotterdam Blaak
+530,Rotterdam Centraal
+531,Rotterdam Noord
+532,Rotterdam Hofplein
+533,Rotterdam Zuid
+534,Rotterdam Stadion
+535,Rotterdam Kleiweg
+536,Rotterdam Wilgenplas
+537,Ruurlo
+538,Rijssen
+542,Rotterdam Lombardijen
+543,Santpoort Noord
+544,Santpoort Zuid
+545,Sappemeer Oost
+547,Sauwerd
+548,Landgraaf
+549,Schagen
+551,Scheemda
+553,Schiedam Centrum
+554,Schinnen
+555,Schin op Geul
+559,Simpelveld
+561,Schiphol
+563,Schiedam Nieuwland
+564,Sittard
+565,Sliedrecht
+566,Sneek
+567,Soest
+569,Soestdijk
+570,Hilversum Sportpark
+571,Soest Zuid
+572,Spaubeek
+573,Kerkrade West
+574,Sneek Noord
+575,Stavoren
+576,Stedum
+578,Steenwijk
+582,Susteren
+583,Swalmen
+591,Tegelen
+592,Terborg
+594,Tilburg Universiteit
+596,Tiel
+597,Tilburg
+598,Tilburg Reeshof
+599,Twello
+600,Tiel Passewaaij
+603,Sassenheim
+605,Rotterdam Zuidplein
+607,Utrecht Leidsche Rijn
+613,Utrecht Zuilen
+614,Utrecht Terwijde
+615,Uitgeest
+617,Uithuizen
+618,Uithuizermeeden
+619,Usquert
+620,Utrecht Overvecht
+621,Utrecht Centraal
+622,Utrecht Westraven
+623,Utrecht Lunetten
+624,Utrecht Maliebaan
+627,Veenendaal Centrum
+628,Veenendaal West
+632,Valkenburg
+635,Varsseveld
+636,Veendam
+637,Veenendaal-De Klomp
+638,Veenwouden
+640,Velp
+642,Vlaardingen West
+644,Venlo
+646,Venray
+647,Vierlingsbeek
+649,Vlaardingen Oost
+650,Vlaardingen Centrum
+651,Vleuten
+652,Vlissingen
+653,Vlissingen Souburg
+655,Voorhout
+656,Voerendaal
+658,Voorburg
+659,Voorschoten
+660,Voorburg 't Loo
+661,Vorden
+664,Vriezenveen
+666,Vroomshoop
+667,Vught
+668,Voorst-Empe
+670,Spekholzerheide
+674,Waddinxveen Noord
+675,Waddinxveen
+679,Warffum
+684,Weert
+685,Weesp
+686,Wehl
+688,Westervoort
+690,Wezep
+691,Wierden
+696,Winschoten
+697,Winsum
+698,Winterswijk
+700,Winterswijk West
+702,Woerden
+704,Wolfheze
+705,Wolvega
+706,Workum
+707,Wormerveer
+710,Wijchen
+711,Wijhe
+722,IJlst
+728,Zaandam Kogerveld
+730,Zoetermeer Stadslijn
+731,Zaandam
+732,Zaltbommel
+733,Zandvoort aan Zee
+734,Zetten-Andelst
+735,Zevenaar
+737,Zevenbergen
+739,Zoetermeer Centrum West
+740,Zoetermeer Oost
+741,Zoetermeer
+742,Zuidbroek
+743,Zuidhorn
+744,Zutphen
+745,Zwaagwesteinde
+747,Zwolle
+752,Zwijndrecht
+755,Almelo
+756,Amsterdam Amstel
+757,Apeldoorn
+758,Assen
+759,Beverwijk
+760,Deventer
+761,Dordrecht
+762,Ede-Wageningen
+763,Enschede
+764,Gouda
+765,Heerlen
+766,Den Helder
+767,Hoorn
+768,Heerenveen
+770,Leeuwarden
+771,Middelburg
+772,Roermond
+773,Sittard
+774,Zutphen
+775,Almere Centrum
+778,Delft
+779,Zaandam
+850,Alkmaar
+853,Amersfoort
+854,Breda
+857,Hengelo
+862,'s-Hertogenbosch
+867,Hilversum
+869,Naarden-Bussum
+870,Roosendaal
+871,Tilburg
+872,Venlo
+873,Zwolle
+875,Amsterdam Centraal
+876,Amsterdam Centraal
+878,Arnhem
+880,Groningen
+881,Schiphol
+882,Den Haag HS
+883,Eindhoven
+885,Haarlem
+888,Leiden Centraal
+890,Maastricht
+892,Nijmegen
+893,Rotterdam Centraal
+894,Rotterdam Centraal
+895,Den Haag Centraal
+897,Utrecht Centraal
+996,Utrecht Maliebaan
+997,Onze Lieve Vrouwe ter Nood
+1340,Almere Oostvaarders
+5730,Helmond Brandevoort
+6840,Arnhem Zuid
+7020,Gaanderen
+7310,Apeldoorn de Maten
+7320,Apeldoorn Osseveld

@@ -1,0 +1,69 @@
+# Stations and stops of Arriva for the OV-chipkaart, from Metrodroid, made with ovc-tools
+67,Appingedam
+68,Arkel
+89,Baflo
+94,Bedum
+97,Beesd
+139,Buitenpost
+168,Deinum
+171,Delfzijl
+175,Delfzijl West
+180,Dordrecht
+186,Dordrecht Stadspolders
+192,Dronrijp
+232,Franeker
+236,Boven-Hardinxveld
+238,Groningen Europapark
+244,Geldermalsen
+256,Gorinchem
+263,Groningen
+264,Groningen Noord
+267,Grijpskerk
+292,Hurdegaryp
+295,Hardinxveld-Giessendam
+296,Harlingen
+298,Harlingen Haven
+323,Hindeloopen
+331,Hoogezand-Sappemeer
+366,Koudum-Molkwerum
+369,Kropswolde
+386,Leerdam
+387,Leeuwarden
+389,Leeuwarden Camminghaburen
+403,Loppersum
+427,Mantgum
+430,Martenshoek
+438,Hardinxveld Blauwe Zoom
+457,Nieuweschans
+497,Sliedrecht Baanhoek
+525,Roodeschool
+545,Sappemeer Oost
+547,Sauwerd
+551,Scheemda
+565,Sliedrecht
+566,Sneek
+574,Sneek Noord
+575,Stavoren
+576,Stedum
+617,Uithuizen
+618,Uithuizermeeden
+619,Usquert
+636,Veendam
+638,Veenwouden
+679,Warffum
+696,Winschoten
+697,Winsum
+706,Workum
+722,IJlst
+742,Zuidbroek
+743,Zuidhorn
+745,Zwaagwesteinde
+1062,Cornelis Edelmanstraat
+1155,Prins Hendrikkade
+1596,Centraal Station
+2368,Centraal Station IJsei
+4652,Merwekade
+4659,Erasmusbrug
+4776,Station
+4946,Station
+4951,Berghseweg

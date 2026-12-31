@@ -61,13 +61,17 @@ static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
            verify_mfc_key(nfc, mfc_data, data_loaded, troika_key, 8, 0);
 }
 
-// The go card and the other cards of the Nextfare system. Their keys are all different
-static bool gocard_verify(const MfClassicData* mfc_data) {
-    static const uint8_t nextfare_signature[] = {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F};
-    return mfc_data &&
-           memcmp(
-               &mfc_data->block[1].data[1], nextfare_signature, sizeof(nextfare_signature)) == 0;
-}
+// Each card of these has keys of its own, but they all have the same bytes in block 1
+static const struct {
+    CardType type;
+    uint8_t offset;
+    uint8_t size;
+    uint8_t bytes[11];
+} signatures[] = {
+    // The go card and the other cards of the Nextfare system
+    {CARD_TYPE_GOCARD, 1, 8, {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F}},
+    {CARD_TYPE_OVC, 0, 11, {0x84, 0, 0, 0, 0x06, 0x03, 0xA0, 0, 0x13, 0xAE, 0xE4}},
+};
 
 // RENFE Suma 10
 static const uint64_t renfe_suma10_keys[] = {0xA8844B0BCA06, 0xCB5ED0E57B08};
@@ -170,6 +174,7 @@ static const struct {
     [CARD_TYPE_SMARTRIDER] = {"smartrider", "SmartRider\ndetected!"},
     [CARD_TYPE_TROIKA] = {"troika", "Troika\ndetected!"},
     [CARD_TYPE_GOCARD] = {"gocard", "Nextfare\ncard detected!"},
+    [CARD_TYPE_OVC] = {"ovc", "OV-chipkaart\ndetected!"},
     [CARD_TYPE_TWO_CITIES] = {"two_cities", "Two Cities\ndetected!"},
     [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},
     [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
@@ -202,7 +207,10 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
 
     if(two_cities_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TWO_CITIES;
     if(troika_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TROIKA;
-    if(gocard_verify(mfc_data)) return CARD_TYPE_GOCARD;
+    for(size_t i = 0; i < COUNT_OF(signatures) && mfc_data; i++) {
+        const uint8_t* data = &mfc_data->block[1].data[signatures[i].offset];
+        if(memcmp(data, signatures[i].bytes, signatures[i].size) == 0) return signatures[i].type;
+    }
     if(santo_domingo_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_SANTO_DOMINGO;
 
     // Live, the keys of the Suma 10 are only tried on cards of RENFE

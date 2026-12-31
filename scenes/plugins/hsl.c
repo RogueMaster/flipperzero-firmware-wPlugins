@@ -11,10 +11,6 @@
 
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 
-// The dates are the number of days since 1997, the times are in minutes. Both are local
-#define SECONDS_1970_TO_1997 852076800
-#define MINUTES_PER_DAY      (24 * 60)
-
 // The list of payments on the card, the last trip with a ticket and the last one with a pass
 #define HSL_PAYMENT_SIZE 12
 #define HSL_PAYMENTS_MAX 8
@@ -188,20 +184,6 @@ static uint32_t hsl_get(CardFile file, size_t start, Field field) {
     return card_file_get_bits(file, start + field.position, field.length);
 }
 
-// In minutes, 0 if there is no date
-static uint32_t hsl_get_time(CardFile file, size_t position) {
-    uint32_t date = card_file_get_bits(file, position, 14);
-    return date ? date * MINUTES_PER_DAY + card_file_get_bits(file, position + 14, 11) : 0;
-}
-
-static void
-    hsl_add_time(View* view, uint8_t page, const char* label, uint32_t minutes, bool with_time) {
-    if(minutes == 0) return;
-    DateTime date;
-    datetime_timestamp_to_datetime(SECONDS_1970_TO_1997 + minutes * 60, &date);
-    card_add_date(view, page, label, &date, with_time);
-}
-
 static const char* hsl_get_area_name(uint8_t type, uint8_t area) {
     static const char* const regions[] = {
         [1] = "Helsinki",
@@ -283,7 +265,7 @@ static HslTrip* hsl_new_trip(HslTrips* trips, uint32_t time) {
  * payments, unless it was a transfer */
 static void
     hsl_read_trip(HslTrips* trips, CardFile file, size_t start, const HslTripLayout* layout) {
-    uint32_t time = hsl_get_time(file, start);
+    uint32_t time = card_file_get_minutes(file, start);
     if(time == 0) return;
 
     HslTrip* trip = NULL;
@@ -314,7 +296,7 @@ static void hsl_show_trips(View* view, const HslTrips* trips, bool is_tampere) {
         char header[METROFLIP_CARD_VIEW_HEADER_LEN];
         snprintf(header, sizeof(header), "Trip %u%s%s", i + 1, mode ? " - " : "", mode ? mode : "");
         uint8_t p = metroflip_card_view_add_page(view, header);
-        hsl_add_time(view, p, "When", trip->time, true);
+        card_add_minutes(view, p, "When", trip->time, true);
         if(trip->boarded) {
             if(has_line) {
                 if(trip->place % 1000 != 0 && mode[0] != 'M') {
@@ -331,7 +313,7 @@ static void hsl_show_trips(View* view, const HslTrips* trips, bool is_tampere) {
             card_add_money(view, p, "Balance", " EUR", trip->balance);
         }
         if(trip->passengers > 1) card_add(view, p, "Passengers", "%u", trip->passengers);
-        hsl_add_time(view, p, "Transfer Until", trip->transfer_until, true);
+        card_add_minutes(view, p, "Transfer Until", trip->transfer_until, true);
         if(trip->vehicle) card_add(view, p, "Vehicle", "%u", trip->vehicle);
     }
 }
@@ -375,8 +357,8 @@ static void hsl_show_ticket(
         card_add(
             view, p, "Valid For", "%u %s", period, units[hsl_get(file, 0, layout->period_unit)]);
     }
-    hsl_add_time(view, p, "Valid From", hsl_get_time(file, layout->start), true);
-    hsl_add_time(view, p, "Valid Until", hsl_get_time(file, layout->end), true);
+    card_add_minutes(view, p, "Valid From", card_file_get_minutes(file, layout->start), true);
+    card_add_minutes(view, p, "Valid Until", card_file_get_minutes(file, layout->end), true);
 
     uint32_t price = hsl_get_ticket_price(file, layout);
     if(price) card_add_money(view, p, "Price", " EUR", price);
@@ -393,7 +375,7 @@ static void hsl_show_ticket(
         }
     }
     uint32_t sold = card_file_get_bits(file, layout->sold, 14);
-    hsl_add_time(view, p, "Sold", sold * MINUTES_PER_DAY, false);
+    card_add_minutes(view, p, "Sold", sold * MINUTES_PER_DAY, false);
 }
 
 static void hsl_show_passes(View* view, CardFile file, const HslCardLayout* layout) {
@@ -410,18 +392,18 @@ static void hsl_show_passes(View* view, CardFile file, const HslCardLayout* layo
             hsl_get(file, start, layout->pass_area),
             false,
             false);
-        hsl_add_time(view, p, "Valid From", from * MINUTES_PER_DAY, false);
+        card_add_minutes(view, p, "Valid From", from * MINUTES_PER_DAY, false);
         if(until) {
-            hsl_add_time(view, p, "Valid Until", until * MINUTES_PER_DAY, false);
+            card_add_minutes(view, p, "Valid Until", until * MINUTES_PER_DAY, false);
         } else {
             card_add(view, p, "Valid Until", "No end");
         }
     }
 
-    uint32_t bought = hsl_get_time(file, layout->loaded);
+    uint32_t bought = card_file_get_minutes(file, layout->loaded);
     if(bought) {
         uint8_t p = metroflip_card_view_add_page(view, "Season Ticket Sold");
-        hsl_add_time(view, p, "When", bought, true);
+        card_add_minutes(view, p, "When", bought, true);
         card_add(view, p, "Days", "%lu", hsl_get(file, 0, layout->loaded_days));
         card_add_money(view, p, "Price", " EUR", hsl_get(file, 0, layout->loaded_price));
     }
@@ -461,11 +443,11 @@ static bool hsl_show_card(View* view, const NfcDeviceData* data) {
     size_t count = MIN(payments.size / HSL_PAYMENT_SIZE, (size_t)HSL_PAYMENTS_MAX);
     for(size_t i = 0; i < count; i++) {
         size_t start = i * HSL_PAYMENT_SIZE * 8;
-        uint32_t time = hsl_get_time(payments, start + 1);
+        uint32_t time = card_file_get_minutes(payments, start + 1);
         if(time == 0) continue;
         HslTrip* trip = hsl_new_trip(&trips, time);
         trip->paid = card_file_get_bits(payments, start, 1);
-        trip->transfer_until = hsl_get_time(payments, start + 26);
+        trip->transfer_until = card_file_get_minutes(payments, start + 26);
         trip->fare = card_file_get_bits(payments, start + 51, 14);
         trip->passengers = hsl_get(payments, start, layout->payment_passengers);
         trip->balance = hsl_get(payments, start, layout->payment_balance);
@@ -474,10 +456,10 @@ static bool hsl_show_card(View* view, const NfcDeviceData* data) {
     hsl_read_trip(&trips, passes, layout->pass_trip, &layout->ticket.trip_layout);
     hsl_show_trips(view, &trips, false);
 
-    uint32_t topup = hsl_get_time(value, 20);
+    uint32_t topup = card_file_get_minutes(value, 20);
     if(topup) {
         p = metroflip_card_view_add_page(view, "Last Top-Up");
-        hsl_add_time(view, p, "When", topup, true);
+        card_add_minutes(view, p, "When", topup, true);
         card_add_money(view, p, "Amount", " EUR", card_file_get_bits(value, 45, 20));
     }
     return true;

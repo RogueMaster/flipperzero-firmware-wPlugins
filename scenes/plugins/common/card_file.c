@@ -1,4 +1,5 @@
 #include "card_file.h"
+#include "card_fields.h"
 
 CardFile card_file_get(const MfDesfireData* data, uint32_t application, uint8_t file) {
     CardFile result = {NULL, 0};
@@ -21,4 +22,9 @@ uint32_t card_file_get_bits(CardFile file, size_t position, uint8_t length) {
         value = value << 1 | ((byte >> (7 - i % 8)) & 1);
     }
     return value;
+}
+
+uint32_t card_file_get_minutes(CardFile file, size_t position) {
+    uint32_t date = card_file_get_bits(file, position, 14);
+    return date ? date * MINUTES_PER_DAY + card_file_get_bits(file, position + 14, 11) : 0;
 }
