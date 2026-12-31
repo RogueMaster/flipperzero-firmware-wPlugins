@@ -1,6 +1,5 @@
 0,Levallois
 4,Boulogne Jean Jaures
-5,Antony
 5,Boulogne Pont de Saint-Cloud
 8,Les Sablons
 9,Pont de Neuilly

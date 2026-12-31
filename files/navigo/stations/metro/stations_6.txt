@@ -4,6 +4,7 @@
 3,Villiers
 4,Quatre Septembre
 5,Opera
+6,Auber
 7,Havre-Caumartin
 8,Saint-Lazare
 9,Saint-Lazare

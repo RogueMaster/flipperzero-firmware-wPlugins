@@ -133,19 +133,25 @@ static void cat_navigo_station(
     int group_id,
     int station_id,
     int station_sub_id) {
-    const char* network = NULL;
+    const char* network = transport_type == COMMUTER_TRAIN ? "train" :
+                          transport_type == TRAM           ? "tram" :
+                                                             NULL;
     char id[16];
     snprintf(id, sizeof(id), "%d,%d,", station_id, station_sub_id);
-
-    if(transport_type == COMMUTER_TRAIN && group_id < 77 && station_id < 19) {
-        network = "train";
-    } else if(transport_type == TRAM) {
-        network = "tram";
-    } else if(transport_type == METRO && group_id < 32 && station_id < 16) {
-        network = "metro";
-        snprintf(id, sizeof(id), "%d,", station_id);
-    }
     if(network && cat_navigo_station_name(out, network, group_id, id)) return;
+
+    // RATP counts its stations of the RER like those of the metro
+    if(transport_type == METRO || (transport_type == COMMUTER_TRAIN && station_sub_id == 0)) {
+        if(group_id == 29 && station_id == 0) {
+            furi_string_cat(out, "La Defense"); // in the list, 0 is the name of the whole sector
+            return;
+        }
+        snprintf(id, sizeof(id), "%d,", station_id);
+        if((station_id != 0 || transport_type == METRO) &&
+           cat_navigo_station_name(out, "metro", group_id, id)) {
+            return;
+        }
+    }
 
     furi_string_cat_printf(out, "%d", group_id);
     if(station_id != 0 || station_sub_id != 0 || transport_type == COMMUTER_TRAIN) {
@@ -244,7 +250,7 @@ static void show_navigo_event_kind(const NavigoCardEvent* event, FuriString* par
     int route = event->route_number;
     if(!event->route_number_available) {
         furi_string_cat(parsed_data, transport);
-    } else if(event->transport_type == COMMUTER_TRAIN) {
+    } else if(event->transport_type == COMMUTER_TRAIN && route >= 16 && route <= 41) {
         furi_string_cat_printf(parsed_data, "RER %c", 'A' + route - 16);
     } else if(event->transport_type == TRAM) {
         furi_string_cat_printf(parsed_data, "%s %s", transport, get_navigo_tram_line(route));
@@ -270,8 +276,8 @@ static void show_navigo_event_place(const NavigoCardEvent* event, FuriString* pa
     furi_string_cat(parsed_data, "\nSector: ");
     if(type == COMMUTER_TRAIN || type == TRAM) {
         furi_string_cat(parsed_data, get_navigo_train_sector(group_id));
-    } else {
-        cat_navigo_station(parsed_data, type, group_id, 0, 0);
+    } else if(type != METRO || !cat_navigo_station_name(parsed_data, "metro", group_id, "0,")) {
+        furi_string_cat_printf(parsed_data, "%d", group_id);
     }
     furi_string_cat(parsed_data, "\n");
 }
