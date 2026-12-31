@@ -31,10 +31,9 @@ static bool metro_q_show(View* view, const MfClassicData* data) {
         card_add(view, page, "Number", "%08lu", (uint32_t)bit_lib_bytes_to_num_be(number, 4));
     }
     if(purse && second_purse) {
-        // The one with the higher counter is the last one
-        if(bit_lib_get_bits(purse, 93, 8) <= bit_lib_get_bits(second_purse, 93, 8)) {
-            purse = second_purse;
-        }
+        // The one with the higher counter is the last one. It starts again after 255
+        uint8_t later = bit_lib_get_bits(second_purse, 93, 8) - bit_lib_get_bits(purse, 93, 8);
+        if(later < 0x80) purse = second_purse;
         card_add_money(view, page, "Balance", "$", bit_lib_get_bits_32(purse, 77, 16));
         uint32_t product = bit_lib_get_bits_32(purse, 8, 12);
         if(product == 501) {

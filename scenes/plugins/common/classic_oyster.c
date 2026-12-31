@@ -20,15 +20,15 @@ static bool oyster_show(View* view, const MfClassicData* data) {
     if(!block || block[0] != 0xFF || !classic_is_empty(block)) return false;
 
     uint8_t page = metroflip_card_view_add_page(view, "Overview");
-    // There are two purses, and the one that was written last counts
+    // There are two purses, and the one that was written last counts. The numbers start again after
+    // the highest one
     const uint8_t* purse = classic_get_block(data, 1, 1);
     const uint8_t* second_purse = classic_get_block(data, 1, 2);
-    if(!purse || (second_purse && (second_purse[1] > purse[1] ||
-                                   (second_purse[1] == purse[1] &&
-                                    (second_purse[0] & 0x0F) > (purse[0] & 0x0F))))) {
-        purse = second_purse;
-    }
-    if(purse) {
+    if(purse && second_purse) {
+        uint8_t later = second_purse[1] - purse[1];
+        if(later == 0 ? (second_purse[0] & 0x0F) > (purse[0] & 0x0F) : later < 0x80) {
+            purse = second_purse;
+        }
         int32_t balance = classic_get_bits_reversed(purse, 25, 15);
         if(balance >= 1 << 14) balance -= 1 << 15;
         card_add_money(view, page, "Balance", "GBP ", balance);
