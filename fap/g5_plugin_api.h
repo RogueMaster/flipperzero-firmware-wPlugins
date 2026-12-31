@@ -44,8 +44,8 @@ extern "C" {
 
 #define G5_PLUGIN_APP_ID      "5ghost_wifi_lab"
 #define G5_PLUGIN_API_VER     4u
-#define G5_PLUGIN_APP_VERSION "3.0.0"
-#define G5_PLUGIN_LATEST_FW   "3.0.0"
+#define G5_PLUGIN_APP_VERSION "3.0.1"
+#define G5_PLUGIN_LATEST_FW   "3.0.1"
 
 #define G5_PLUGIN_BLE_PATH    APP_ASSETS_PATH("plugins/5ghost_plugin_ble.fal")
 #define G5_PLUGIN_RGB_PATH    APP_ASSETS_PATH("plugins/5ghost_plugin_rgb.fal")

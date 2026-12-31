@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [3.0.1] — 2026-12-31
+
+> Lockstep hotfix release: Flipper app **3.0.1** (dual-SDK builds for **API 88.2** and **API 87.1**, `0 B` host `.fap` RAM growth) and BW16 board firmware **3.0.1** (`GHOST_LATEST_FW="3.0.1"`). Recommended update for all v3.0.0 users; verified end-to-end on real BW16 hardware and Wi-Fi clients across default and custom HTML portals.
+
+### Fixed
+- **Evil Portal DHCP, DNS & HTTP reliability (BW16 firmware `3.0.1`)**:
+  - Fixed DHCP `OFFER`/`ACK` packets being silently dropped under AmebaD's `LWIP_IPV6=1` stack by initializing all DHCP destination addresses with explicit IPv4 address types (`IP_ADDR4` / `IP_ADDR_BROADCAST`).
+  - Rebuilt SoftAP bring-up and teardown directly on `wifi_start_ap()` and serialized lwIP `tcpip_thread` callbacks (eliminating `WiFi.apbegin()` thread races, unbounded unbind waits, and stuck `wlan1` AP states).
+  - Enforced clean station deassociation, bounded UDP/HTTP teardown, and `INFRA` restoration on exit so immediate `Scan Wi-Fi` (`LISTAP`) works reliably after stopping Evil Portal without rebooting the board or app.
+  - Fixed custom AP MAC BSSID/ARP split by syncing `xnetif[1].hwaddr` with `wlan1` and added `APMAC DEFAULT` to restore the factory MAC cleanly.
+  - Fixed AmebaD lwIP `MSG_DONTWAIT` flag mismatch (`0x08`) and bypassed an AmebaD SDK linker `__wrap_strchr` mismatch during HTTP request parsing, eliminating hard faults on first portal HTTP request.
+  - Moved DNS/DHCP packet buffers off the `tcpip_thread` stack into shared runtime storage and routed DNS replies explicitly over the SoftAP interface.
+- **Deterministic Evil Portal state machine (Flipper app `3.0.1`, `portal` `.fal` plugin)**:
+  - Waits for explicit `OK:APSTART` / `EVON` / `ERR:APSTART` confirmation before entering the live funnel screen and synchronizes exit/custom-HTML upload through an `OK:STOP` barrier with immediate `ERR:PHTML:*` handling.
+  - Explicitly clears stale AP passwords when switching back to `OPEN` security (`PASSWORD \n`) and sends `APMAC DEFAULT` in Default MAC mode (backward-compatible with `3.0.0` board firmware).
+
 ## [3.0.0] — 2026-12-19
 
 > Lockstep release: Flipper app **3.0.0** (dual-SDK builds covering all major Flipper firmwares — **API 88.2** for Official `1.5.1` / `dev`, Unleashed `unlshd-090`–`unlshd-097` / `dev`, RogueMaster `RM0713`–`RM1128` / `420`; **API 87.1** for Momentum `mntm-012` / `dev`, Official `1.4.2`–`1.4.3`, Unleashed `unlshd-086`–`unlshd-089`, RogueMaster `RM0620`–`RM0702`; older API 86 firmwares require updating) and BW16 board firmware **3.0.0** (`GHOST_LATEST_FW="3.0.0"`; older official boards show `>3.0.0 upd` in **About** and `Official !` in the home header).

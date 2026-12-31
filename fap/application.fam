@@ -7,7 +7,7 @@ App(
     entry_point="ghost5_app",
     stack_size=3 * 1024,
     fap_category="GPIO",
-    fap_version="3.0.0",
+    fap_version="3.0.1",
     fap_icon="ghost_icon.png",  # 5Ghost brand icon (task17)
     fap_description="Companion app for the 5Ghost BW16 dual-band Wi-Fi module",
     fap_author="PINGEQUA",
@@ -35,7 +35,7 @@ App(
     requires=["5ghost_wifi_lab"],
     sources=["plugins/ble/*.c"],
     fal_embedded=True,
-    fap_version="3.0.0",
+    fap_version="3.0.1",
 )
 
 App(
@@ -46,7 +46,7 @@ App(
     requires=["5ghost_wifi_lab"],
     sources=["plugins/rgb/*.c"],
     fal_embedded=True,
-    fap_version="3.0.0",
+    fap_version="3.0.1",
 )
 
 App(
@@ -63,7 +63,7 @@ App(
     ],
     cdefines=["G5_AUDIT_PLUGIN_ONLY"],
     fal_embedded=True,
-    fap_version="3.0.0",
+    fap_version="3.0.1",
 )
 
 App(
@@ -77,7 +77,7 @@ App(
         "evil_funnel.c",
     ],
     fal_embedded=True,
-    fap_version="3.0.0",
+    fap_version="3.0.1",
 )
 
 App(
@@ -92,5 +92,5 @@ App(
         "oui_lookup.c",
     ],
     fal_embedded=True,
-    fap_version="3.0.0",
+    fap_version="3.0.1",
 )

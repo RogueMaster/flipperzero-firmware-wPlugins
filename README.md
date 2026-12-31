@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 3.0.0" src="https://img.shields.io/badge/release-v3.0.0-ff6b00">
+  <img alt="Version 3.0.1" src="https://img.shields.io/badge/release-v3.0.1-ff6b00">
   <img alt="Dual-Band 2.4 + 5 GHz Wi-Fi + BLE" src="https://img.shields.io/badge/RF-2.4%20%2B%205%20GHz%20%2B%20BLE-1f6feb">
   <img alt="Dual-SDK API 87.1 + 88.2" src="https://img.shields.io/badge/FAP-API%2087.1%20%2B%2088.2-44a8b3">
   <img alt="19 Flipper Firmware Builds Audited" src="https://img.shields.io/badge/firmwares-19%20builds%20verified-2ea043">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v300">What's New in v3.0</a> ·
+  <a href="#whats-new-in-v301">What's New in v3.0.1</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
   <a href="#on-device-screenshots">Screenshots</a> ·
   <a href="#compatibility--install">Install</a> ·
@@ -32,17 +32,18 @@
 
 ---
 
-## What's New in v3.0.0
+## What's New in v3.0.1
 
-Lockstep **v3.0.0** release (Flipper app `3.0.0` + BW16 board firmware `3.0.0`):
+Lockstep **v3.0.1** hotfix release (Flipper app `3.0.1` + BW16 board firmware `3.0.1`), building on the **v3.0** micro-kernel architecture:
 
+- **Evil Portal & SoftAP Reliability Overhaul (`v3.0.1`):** Rebuilt BW16 SoftAP, DHCP, DNS, and HTTP lifecycle directly on serialized lwIP `tcpip_thread` callbacks (fixing IPv6-enabled lwIP DHCP OFFER/ACK drops, AmebaD `MSG_DONTWAIT` & HTTP parsing faults, custom AP MAC BSSID/ARP split, and post-exit `Scan Wi-Fi` recovery without rebooting), paired with a deterministic Flipper `portal` plugin FSM (`OK:APSTART` / `OK:STOP` synchronization, explicit `OPEN` password clearing, `APMAC DEFAULT`, `0 B` host RAM growth).
 - **Micro-Kernel `.fal` Architecture (~50% Less Flipper RAM):** Refactored into a ~40 KB core host (`SHF_ALLOC = 40,932 B`) plus 5 embedded `.fal` plugins (`wifi`, `portal`, `audit`, `ble`, `rgb`) inside a single `.fap` file — zero extra files to copy and verified `0 B` heap leak across repeated cross-plugin cycles.
 - **3-in-1 RF Geiger Signal Radar (`Signal Radar`):** 10 Hz real-time RSSI foxhunt for **Wi-Fi APs, Stations, and BLE devices** with a 60-second scrolling waveform, Max-Hold dashed peak line, decoupled audio/vibration/mute cadence, RGB intensity sync, top-level Home entry, and one-key shortcuts from AP/BLE detail screens.
 - **~40% Faster Adaptive Scan + Modern Wi-Fi Telemetry:** Non-blocking adaptive dual-band sweep with live channel progress (`SCANPROG:`) and instant `Back` cancel; parses **Wi-Fi 5/6 (`802.11ac/ax`)**, **80 / 160 MHz** channel width, **802.1X Enterprise**, and **WPS** IEs right on the AP detail card.
 - **Live Evil Portal Funnel & Upgraded Capture Pool:** 4 concurrent HTTP slots, `POST` credential capture, DHCP Option 114 captive-portal hint, and a live `Cli > Open > Sub` dashboard on Flipper; shared `512 B × 16` capture pool with SPSC dedup ring and auto-save haptic completion on M1–M4 handshakes.
-- **19 Upstream Firmware Builds Audited (`0` Missing Symbols):** Dual-SDK `.fap` builds (`API 88.2` + `API 87.1`) verified across **Official, Momentum, Unleashed, and RogueMaster** (224 host + embedded plugin symbols checked `2026-12-19`), plus symmetric `<hidden>` AP controls (`◀ Radar | ◎ Deauth | STA ▶`) and live deauth `Hits / SAQ` telemetry.
+- **19 Upstream Firmware Builds Audited (`0` Missing Symbols):** Dual-SDK `.fap` builds (`API 88.2` + `API 87.1`) verified across **Official, Momentum, Unleashed, and RogueMaster** (224 host + embedded plugin symbols checked), plus symmetric `<hidden>` AP controls (`◀ Radar | ◎ Deauth | STA ▶`) and live deauth `Hits / SAQ` telemetry.
 
-> Full version history (`v2.2.0` – `v3.0.0`): see [CHANGELOG.md](CHANGELOG.md).
+> Full version history (`v2.2.0` – `v3.0.1`): see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -102,7 +103,7 @@ Captured directly from Flipper Zero hardware running **5Ghost WiFi Lab v3.0.0**:
 
 ## Compatibility & Install
 
-### 1. Pick the Matching v3.0.0 `.fap`
+### 1. Pick the Matching v3.0.1 `.fap`
 
 All 5 `.fal` plugins are embedded inside each single `.fap` binary. Audited across **19 upstream firmware symbol tables** (`224/224` symbols present, `0` missing, `0` disabled; verified `2026-12-19`):
 
@@ -116,8 +117,8 @@ All 5 `.fal` plugins are embedded inside each single `.fap` binary. Audited acro
 
 ### 2. Install in 3 Steps
 
-1. **Install the Flipper app** — download the matching `v3.0.0` `.fap` from [**GitHub Releases**](../../releases) and copy it to `/ext/apps/GPIO/5ghost_wifi_lab.fap` (or one-click browser install with firmware auto-detection at **[flash.pingequa.com/devices/flipper-pingequa](https://flash.pingequa.com/devices/flipper-pingequa)**).
-2. **Update board firmware to `3.0.0` (recommended)** — boards ship preloaded; update or recover any 5Ghost board in Chrome/Edge/Firefox over USB at **[flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost)** (picker **`3.0.0`**). Boards on `2.9.0` or older still connect safely and show `>3.0.0 upd` in **About** while gracefully hiding `3.0.0`-only features (Signal Radar, adaptive scan progress, Wi-Fi 5/6 badges, live Evil Portal funnel).
+1. **Install the Flipper app** — download the matching `v3.0.1` `.fap` from [**GitHub Releases**](../../releases) and copy it to `/ext/apps/GPIO/5ghost_wifi_lab.fap` (or one-click browser install with firmware auto-detection at **[flash.pingequa.com/devices/flipper-pingequa](https://flash.pingequa.com/devices/flipper-pingequa)**).
+2. **Update board firmware to `3.0.1` (recommended)** — boards ship preloaded; update or recover any 5Ghost board in Chrome/Edge/Firefox over USB at **[flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost)** (picker **`3.0.1`**). Boards on `3.0.0` or older still connect safely and show `>3.0.1 upd` in **About** (older `<= 2.9.0` firmware gracefully hides `3.0+` features such as Signal Radar).
 3. **Launch** — dock your 5Ghost board and open **Apps → GPIO → 5Ghost WiFi Lab**.
 
 ---
@@ -126,7 +127,7 @@ All 5 `.fal` plugins are embedded inside each single `.fap` binary. Audited acro
 
 The **[PINGEQUA 5Ghost Dual-Band WiFi Board →](https://www.pingequa.com/products/flipper-zero-5ghost-bw16-external-antenna?utm_source=github&utm_medium=referral&utm_campaign=fz-bw16&utm_content=5ghost-wifi-lab-readme)** is built on the Realtek **RTL8720DN (BW16)** dual-band radio and ships **preloaded with PINGEQUA's 5Ghost firmware** — dock it on the Flipper Zero GPIO header with no wiring or initial flashing.
 
-All official PINGEQUA 5Ghost boards run the **identical `v3.0.0` BW16 board firmware and Dual-SDK Flipper app** with full ongoing updates via GitHub Releases and [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost).
+All official PINGEQUA 5Ghost boards run the **identical `v3.0.1` BW16 board firmware and Dual-SDK Flipper app** with full ongoing updates via GitHub Releases and [flash.pingequa.com](https://flash.pingequa.com/devices/bw16-5ghost).
 
 > [!IMPORTANT]
 > **Designed exclusively for PINGEQUA 5Ghost hardware.** Generic third-party BW16 / RTL8720DN boards use different pinouts, antennas, and firmware — they are **not supported**.
@@ -139,7 +140,7 @@ All official PINGEQUA 5Ghost boards run the **identical `v3.0.0` BW16 board firm
 
 | Capability | **5Ghost** (RTL8720DN) | ESP32 Marauder | Bruce | GhostESP |
 |---|:---:|:---:|:---:|:---:|
-| Latest release *(checked 2026-12-19)* | **v3.0.0** | v1.21.1 | 1.17 | v2.2.2 |
+| Latest release *(competitors checked 2026-12-19)* | **v3.0.1** | v1.21.1 | 1.17 | v2.2.2 |
 | Radio silicon | RTL8720DN **native dual-band** | ESP32 ¹ | ESP32 ¹ | ESP32 ¹ |
 | **5 GHz** Wi-Fi support | ✅ native | C5 hardware only ¹ | C5, experimental ¹ | C5 hardware only ¹ |
 | **2.4 GHz** toolkit | ✅ | ✅ mature | ✅ | ✅ |
@@ -184,7 +185,7 @@ Expand any workflow below for exact on-device button controls and SD output path
 1. Launch from **Home → Signal Radar** (picks a Wi-Fi AP) or press **`▲ Up`** on any **AP Detail** screen, **`▶ Right`** on a **Station** row, or **`▲ Up / ◀ Left`** on any **BLE Device Detail** screen. Works on `<hidden>` APs too (`◀ Radar`).
 2. Watch the live 10 Hz EMA RSSI (`dBm`), Max-Hold peak (`PK:` + horizontal dashed line), level bar, and 60-second scrolling waveform.
 3. Controls: **`OK`** cycles `SND` (audio Geiger) → `VIB` (haptic) → `MUTE` · **`▼ Down`** resets Max-Hold peak · **`Back`** stops radar and returns.
-4. Requires BW16 board firmware **3.0.0** (`R` capability). Purely passive receive — safe on DFS channels.
+4. Requires BW16 board firmware **3.0.0+** (`R` capability). Purely passive receive — safe on DFS channels.
 
 </details>
 
@@ -241,7 +242,7 @@ Expand any workflow below for exact on-device button controls and SD output path
 
 - **Settings → RGB LED (RGB Pro, firmware `2.9.0+`):** Choose from 7 themes (`Ghost`, `Tactical` low-glare limiter, `Cyber`, `Pulse`, `Stealth` strict blackout, `Custom Breath`, `Custom Solid`), `Brightness`, `Action FX` (`Ambient` / `Signature` / `Pro Semantic`), `Reactive` RF blips, `Flipper LED` sync, 3-slot `Custom Colors` (16 calibrated presets + `#RRGGBB` hex input), and `Live Showcase`.
 - **Settings → Region / Scan Rounds:** Select `LAB / US / EU / JP` region profile and 1-round or 3-round AP merging.
-- **Missing menu items?** Check **About 5Ghost** (page 4): if you see `>3.0.0 upd` or `Unofficial`, update your board firmware to **3.0.0** at [flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost) and verify you installed a **v3.0.0** `.fap`.
+- **Missing menu items?** Check **About 5Ghost** (page 4): if you see `>3.0.1 upd` or `Unofficial`, update your board firmware to **3.0.1** at [flash.pingequa.com/devices/bw16-5ghost](https://flash.pingequa.com/devices/bw16-5ghost) and verify you installed a **v3.0.1** `.fap`.
 
 </details>
 
@@ -254,14 +255,14 @@ Expand any workflow below for exact on-device button controls and SD output path
 ### Can a Flipper Zero do 5 GHz Wi-Fi?
 Not on its own — the Flipper Zero has no built-in Wi-Fi radio, and standard ESP32 add-on boards (ESP32, S2, S3, C3, C6) are 2.4 GHz only. 5Ghost adds native 2.4 + 5 GHz Wi-Fi using a preloaded Realtek RTL8720DN (BW16) GPIO board driven by a native Flipper app.
 
-### What's new in 5Ghost WiFi Lab v3.0.0?
-v3.0.0 is a lockstep Flipper app + BW16 board firmware release introducing a ~40 KB micro-kernel `.fal` plugin architecture (~50% lower Flipper RAM, 0 B heap leak), the 3-in-1 **Signal Radar** (10 Hz RSSI Geiger tracker with 60 s waveform and Max-Hold), ~40% faster non-blocking adaptive scans with Wi-Fi 5/6 (`802.11ac/ax`) / 80–160 MHz / 802.1X / WPS tags, a 4-slot live **Evil Portal** funnel (`Cli > Open > Sub` + DHCP Option 114), a shared `512 B × 16` handshake capture pool with haptic auto-save, and dual-SDK `.fap` builds audited across 19 upstream Flipper firmware versions.
+### What's new in 5Ghost WiFi Lab v3.0.1?
+v3.0.1 is a lockstep Evil Portal & SoftAP reliability hotfix (Flipper app `3.0.1` + BW16 firmware `3.0.1`) on top of v3.0's ~40 KB micro-kernel `.fal` plugin architecture (~50% lower Flipper RAM, 0 B heap leak), 3-in-1 **Signal Radar** (10 Hz RSSI Geiger tracker with 60 s waveform and Max-Hold), ~40% faster non-blocking adaptive scans with Wi-Fi 5/6 (`802.11ac/ax`) / 80–160 MHz / 802.1X / WPS tags, and shared `512 B × 16` handshake capture pool. v3.0.1 rebuilds BW16 SoftAP/DHCP/DNS/HTTP on serialized lwIP `tcpip_thread` callbacks, fixes DHCP OFFER/ACK drops and HTTP request faults, synchronizes custom AP MACs, guarantees immediate post-portal Wi-Fi scanning without rebooting, and upgrades the Flipper `portal` plugin to a deterministic start/stop/upload FSM.
 
 ### How does Signal Radar (RF Foxhunt) work?
 Signal Radar tracks a selected Wi-Fi AP, Wi-Fi station, or BLE device at 10 Hz using purely passive RSSI reception — no frames are transmitted. The Flipper displays large live dBm numbers, a Max-Hold peak value and dashed line, a 60-second scrolling waveform, and proximity-scaled audio/vibration/RGB feedback.
 
 ### Which Flipper Zero firmware versions are supported?
-Two `v3.0.0` `.fap` assets cover all four major Flipper firmware families: **`5ghost_wifi_lab-official-api88.2.fap`** supports Official `1.5.0-rc`–`1.5.1` / `dev`, Unleashed `unlshd-090`–`097` / `dev`, and RogueMaster `RM0713`–`RM1128` / `420`; **`5ghost_wifi_lab-momentum-api87.1.fap`** supports Momentum `mntm-012` / `dev`, Official `1.4.2`–`1.4.3`, Unleashed `unlshd-086`–`089`, and RogueMaster `RM0620`–`RM0702`. Older API `86.0` firmwares require updating first.
+Two `v3.0.1` `.fap` assets cover all four major Flipper firmware families: **`5ghost_wifi_lab-official-api88.2.fap`** supports Official `1.5.0-rc`–`1.5.1` / `dev`, Unleashed `unlshd-090`–`097` / `dev`, and RogueMaster `RM0713`–`RM1128` / `420`; **`5ghost_wifi_lab-momentum-api87.1.fap`** supports Momentum `mntm-012` / `dev`, Official `1.4.2`–`1.4.3`, Unleashed `unlshd-086`–`089`, and RogueMaster `RM0620`–`RM0702`. Older API `86.0` firmwares require updating first.
 
 ### Do I need to copy `.fal` plugin files separately?
 No. All five `.fal` plugins (`wifi`, `portal`, `audit`, `ble`, `rgb`) are embedded directly inside the single `5ghost_wifi_lab.fap` file — just copy one `.fap` to `/ext/apps/GPIO/`.
