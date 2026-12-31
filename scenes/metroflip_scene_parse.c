@@ -96,6 +96,12 @@ bool metroflip_scene_parse_on_event(void* context, SceneManagerEvent event) {
             if(!app->is_desfire &&
                (app->plugin_manager || app->protocol == NfcProtocolMfClassic)) {
                 app->card_type = "Unknown Card";
+            } else if(app->plugin_manager) {
+                // Its memory is given back when the plugin is closed
+                static char card_name[METROFLIP_CARD_VIEW_TITLE_LEN];
+                const MetroflipPlugin* plugin = plugin_manager_get_ep(app->plugin_manager, 0);
+                strlcpy(card_name, plugin->card_name, sizeof(card_name));
+                app->card_type = card_name;
             }
             scene_manager_next_scene(app->scene_manager, MetroflipSceneUnknown);
             return true;
