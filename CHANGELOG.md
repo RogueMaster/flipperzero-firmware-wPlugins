@@ -77,7 +77,7 @@ made-up cards: please report how they work.
   payments of ORCA, HSL and Waltti would be missing
 - MIFARE Classic cards are read with the keys that the NFC app has found on them (#106, #108). If some are missing,
   the app names the card and explains how to get them
-- Cards with 2 KB (MIFARE Plus) are read completely
+- Cards with 2 KB (MIFARE Plus) are read completely if their keys are known
 - A card that is moved during the scan is scanned again, it is no longer "unsupported"
 - Unknown cards with a processor can be saved with all their answers, to attach them to an issue
 - The page for unsupported cards shows the protocol, and the applications of a DESFire card
@@ -89,7 +89,7 @@ made-up cards: please report how they work.
 
 - Calypso plugin: 29.5 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 28.5 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 28.6 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 
