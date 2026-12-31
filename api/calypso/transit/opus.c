@@ -1,6 +1,5 @@
 #include "opus_lists.h"
 #include "../../../metroflip_i.h"
-#include "../../metroflip/metroflip_api.h"
 #include "../calypso_util.h"
 #include "../calypso_structure.h"
 #include "opus_i.h"
@@ -138,11 +137,8 @@ void show_opus_event_info(
             get_opus_tariff(contracts[contract - 1].tariff) :
             "Unknown");
     furi_string_cat_printf(parsed_data, "Simulation: %s\n", event->simulation ? "true" : "false");
-    furi_string_cat_printf(parsed_data, "Date: ");
-    locale_format_datetime_cat(parsed_data, &event->date, true);
-    furi_string_cat_printf(parsed_data, "\nFirst stamp: ");
-    locale_format_datetime_cat(parsed_data, &event->first_stamp_date, true);
-    furi_string_cat_printf(parsed_data, "\n");
+    calypso_cat_date(parsed_data, "Date", &event->date, true);
+    calypso_cat_date(parsed_data, "First stamp", &event->first_stamp_date, true);
 }
 
 void parse_opus_contract(const uint8_t* data, OpusCardContract* contract) {
@@ -170,14 +166,11 @@ void show_opus_contract_info(const OpusCardContract* contract, FuriString* parse
     furi_string_cat_printf(parsed_data, "Type: %s\n", get_opus_tariff(contract->tariff));
     furi_string_cat_printf(
         parsed_data, "Provider: %s\n", get_opus_service_provider(contract->provider));
-    furi_string_cat_printf(parsed_data, "Valid from: ");
-    locale_format_datetime_cat(parsed_data, &contract->start_date, false);
-    furi_string_cat_printf(parsed_data, "\nto: ");
-    locale_format_datetime_cat(parsed_data, &contract->end_date, false);
-    furi_string_cat_printf(parsed_data, "\nSold on: ");
-    locale_format_datetime_cat(parsed_data, &contract->sale_date, true);
+    calypso_cat_date(parsed_data, "Valid from", &contract->start_date, false);
+    calypso_cat_date(parsed_data, "to", &contract->end_date, false);
+    calypso_cat_date(parsed_data, "Sold on", &contract->sale_date, true);
     furi_string_cat_printf(
-        parsed_data, "\nSales Agent: %s\n", get_opus_service_provider(contract->sale_agent));
+        parsed_data, "Sales Agent: %s\n", get_opus_service_provider(contract->sale_agent));
     if(contract->inhibition) {
         furi_string_cat_printf(parsed_data, "Contract inhibited\n");
     }
@@ -218,16 +211,13 @@ void show_opus_environment_info(
         parsed_data,
         "Network: %s\n",
         get_network_string(guess_card_type(environment->country_num, environment->network_num)));
-    furi_string_cat_printf(parsed_data, "End of validity:\n");
-    locale_format_datetime_cat(parsed_data, &environment->end_dt, false);
-    furi_string_cat_printf(parsed_data, "\nIssuer: %d\n", environment->issuer_id);
+    calypso_cat_date(parsed_data, "End of validity", &environment->end_dt, false);
+    furi_string_cat_printf(parsed_data, "Issuer: %d\n", environment->issuer_id);
     furi_string_cat_printf(
         parsed_data, "Card status: %s\n", environment->card_status ? "true" : "false");
     furi_string_cat_printf(
         parsed_data,
         "Card utilisation: %s\n",
         environment->card_utilisation ? "Used" : "Not used");
-    furi_string_cat_printf(parsed_data, "Holder birth date: ");
-    locale_format_datetime_cat(parsed_data, &holder->birth_date, false);
-    furi_string_cat_printf(parsed_data, "\n");
+    calypso_cat_date(parsed_data, "Holder birth date", &holder->birth_date, false);
 }

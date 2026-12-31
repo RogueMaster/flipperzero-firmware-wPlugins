@@ -1,6 +1,7 @@
 #include "ticketing.h"
 #include "../cards/intercode.h"
-#include "../../metroflip/metroflip_api.h"
+
+#include <storage/storage.h>
 
 /* The networks of France, but Navigo: Pass Pass, OuRA, Pastel (Tisseo), TransGironde ... They all follow
  * the Intercode standard, only the names are their own. From Metrodroid (GPLv3+), Copyright 2018

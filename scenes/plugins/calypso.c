@@ -52,6 +52,11 @@ typedef enum {
     CalypsoStatusLost, // The card does not answer
 } CalypsoStatus;
 
+#define CALYPSO_MAX_ATTEMPTS 3
+
+static size_t calypso_position; // how much had been read when the card was lost
+static uint8_t calypso_attempts; // that have failed there
+
 /* Where the records come from: a card (live read), or a saved file (replay) */
 typedef struct {
     Metroflip* app;
@@ -63,6 +68,7 @@ typedef struct {
     uint8_t class_byte;
     uint8_t select_mode;
     bool short_numbers; // the files are not selected, every command has the short number of its file
+    bool is_lost; // the card was moved while it was read
 
     // Replay
     FlipperFormat* file;
@@ -103,13 +109,10 @@ static CalypsoStatus
     return CalypsoStatusOk;
 }
 
-/* Same, for a card that is known to be there: the user is told when it is lost */
+/* Same, for a card that is known to be there: without its answer, not all of it has been read */
 static CalypsoStatus calypso_command(CalypsoReader* reader, const uint8_t* command, size_t size) {
     CalypsoStatus status = calypso_exchange(reader, command, size);
-    if(status == CalypsoStatusLost) {
-        view_dispatcher_send_custom_event(
-            reader->app->view_dispatcher, MetroflipCustomEventPollerFail);
-    }
+    if(status == CalypsoStatusLost || status == CalypsoStatusInvalid) reader->is_lost = true;
     return status;
 }
 
@@ -183,18 +186,6 @@ static CalypsoStatus calypso_read(CalypsoReader* reader, CalypsoFile file, uint8
     }
     furi_string_cat(file_data, "\n");
     return CalypsoStatusOk;
-}
-
-/* For what every card of a network should have: the user is told when it is missing */
-static bool calypso_check(CalypsoReader* reader, CalypsoStatus status) {
-    if(status == CalypsoStatusMissing || status == CalypsoStatusInvalid) {
-        view_dispatcher_send_custom_event(
-            reader->app->view_dispatcher,
-            (reader->poller && status == CalypsoStatusMissing) ?
-                MetroflipCustomEventPollerFileNotFound :
-                MetroflipCustomEventPollerFail);
-    }
-    return status == CalypsoStatusOk;
 }
 
 /* ── Card view helpers ── */
@@ -487,28 +478,28 @@ static void calypso_read_navigo(CalypsoReader* reader, CalypsoContext* card) {
     navigo->environment.network_num = card->network_num;
     parse_navigo_environment(reader->record, navigo);
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileContracts))) return;
+    if(calypso_select(reader, CalypsoFileContracts) != CalypsoStatusOk) return;
     for(size_t i = 0; i < NAVIGO_CONTRACT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileContracts, i + 1))) break;
+        if(calypso_read(reader, CalypsoFileContracts, i + 1) != CalypsoStatusOk) break;
         if(calypso_get_bits(reader->record, 0, 20) == 0) break; // empty bitmap: no contract
         parse_navigo_contract(reader->record, &navigo->contracts[i]);
     }
 
     // Remaining tickets on Navigo Easy
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileCounters))) return;
-    if(!calypso_check(reader, calypso_read(reader, CalypsoFileCounters, 1))) return;
+    if(calypso_select(reader, CalypsoFileCounters) != CalypsoStatusOk) return;
+    if(calypso_read(reader, CalypsoFileCounters, 1) != CalypsoStatusOk) return;
     parse_navigo_counters(reader->record, navigo);
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileEvents))) return;
+    if(calypso_select(reader, CalypsoFileEvents) != CalypsoStatusOk) return;
     for(size_t i = 0; i < NAVIGO_EVENT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileEvents, i + 1))) break;
+        if(calypso_read(reader, CalypsoFileEvents, i + 1) != CalypsoStatusOk) break;
         parse_navigo_event(reader->record, &navigo->events[i]);
         if(navigo->events[i].used_contract > 0) card->events_count++;
     }
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileSpecialEvents))) return;
+    if(calypso_select(reader, CalypsoFileSpecialEvents) != CalypsoStatusOk) return;
     for(size_t i = 0; i < NAVIGO_EVENT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileSpecialEvents, i + 1))) break;
+        if(calypso_read(reader, CalypsoFileSpecialEvents, i + 1) != CalypsoStatusOk) break;
         if(calypso_get_bits(reader->record, 0, 14) == 0) break; // no date: no event
         parse_navigo_special_event(reader->record, &navigo->special_events[i]);
         card->special_events_count++;
@@ -522,16 +513,16 @@ static void calypso_read_opus(CalypsoReader* reader, CalypsoContext* card) {
     opus->environment.network_num = card->network_num;
     parse_opus_environment(reader->record, opus);
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileContracts))) return;
+    if(calypso_select(reader, CalypsoFileContracts) != CalypsoStatusOk) return;
     for(size_t i = 0; i < OPUS_CONTRACT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileContracts, i + 1))) break;
+        if(calypso_read(reader, CalypsoFileContracts, i + 1) != CalypsoStatusOk) break;
         if(calypso_get_bits(reader->record, 0, 7) == 0) break; // empty bitmap: no contract
         parse_opus_contract(reader->record, &opus->contracts[i]);
     }
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileEvents))) return;
+    if(calypso_select(reader, CalypsoFileEvents) != CalypsoStatusOk) return;
     for(size_t i = 0; i < OPUS_EVENT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileEvents, i + 1))) break;
+        if(calypso_read(reader, CalypsoFileEvents, i + 1) != CalypsoStatusOk) break;
         parse_opus_event(reader->record, &opus->events[i]);
         if(opus->events[i].used_contract > 0) card->events_count++;
     }
@@ -760,7 +751,7 @@ static CalypsoStatus calypso_read_named(CalypsoReader* reader, CalypsoContext* c
 }
 
 /* Read the card far enough to tell its network. The environment is left in reader->record. */
-static bool calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
+static CalypsoStatus calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
     // Try selecting the Calypso application by AID first (must be the first command
     // sent to the card - a prior failed command can corrupt card session state).
     // The RID alone works for most cards, new Navigo variants want the full AID.
@@ -778,7 +769,7 @@ static bool calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
     if(reader->poller && status == CalypsoStatusMissing) {
         status = calypso_read_named(reader, card);
     }
-    if(!calypso_check(reader, status)) return false;
+    if(status != CalypsoStatusOk) return status;
 
     card->country_num = calypso_get_digits(reader->record, 13, 3);
     card->network_num = calypso_get_digits(reader->record, 25, 3);
@@ -793,16 +784,30 @@ static bool calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
         // Italian Calypso network is never decoded with the wrong byte offsets.
         card->card_type = CALYPSO_CARD_GTT;
         card->country_num = 380;
+    } else if(
+        card->card_type == CALYPSO_CARD_UNKNOWN &&
+        calypso_get_digits(reader->record, 3, 3) == 376) {
+        // The version number is shorter on Rav-Kav, so its country comes earlier
+        card->card_type = CALYPSO_CARD_RAVKAV;
     }
-    return true;
+    return CalypsoStatusOk;
+}
+
+/* After a card was lost, it is read again from the start when it is back. But if it is lost at the
+ * same place every time, it does not know a command. Then it is shown with what it has said. */
+static bool calypso_is_stuck(CalypsoReader* reader) {
+    size_t position = furi_string_size(reader->app->calypso_file_data);
+    calypso_attempts = position == calypso_position ? calypso_attempts + 1 : 1;
+    calypso_position = position;
+    return calypso_attempts >= CALYPSO_MAX_ATTEMPTS;
 }
 
 /* Run the full Calypso read/parse flow. In live mode (poller != NULL) APDUs
  * are exchanged with the card; in file-replay mode every send is skipped and
  * the records are read back from the saved file instead. On success the parsed
  * card is stored in app->calypso_context. Runs on the poller thread in live
- * mode, so it must never touch the UI. */
-static bool calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
+ * mode, so it must never touch the UI. Returns the event that says how it went. */
+static enum MetroflipCustomEvent calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
     CalypsoReader reader = {.app = app, .poller = poller, .class_byte = 0x94};
 
     if(poller) {
@@ -819,8 +824,8 @@ static bool calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
     }
 
     CalypsoContext* card = malloc(sizeof(CalypsoContext));
-    bool success = calypso_identify_card(&reader, card);
-    if(success) {
+    CalypsoStatus status = calypso_identify_card(&reader, card);
+    if(status == CalypsoStatusOk) {
         switch(card->card_type) {
         case CALYPSO_CARD_NAVIGO:
             calypso_read_navigo(&reader, card);
@@ -831,22 +836,25 @@ static bool calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
         case CALYPSO_CARD_GTT:
             calypso_read_gtt(&reader, card);
             break;
-        case CALYPSO_CARD_UNKNOWN:
-            // The version number is shorter on Rav-Kav, so everything comes earlier
-            card->card_type = guess_card_type(
-                calypso_get_digits(reader.record, 3, 3), calypso_get_digits(reader.record, 15, 3));
-            if(card->card_type == CALYPSO_CARD_RAVKAV) {
-                calypso_read_ravkav(&reader, card);
-            } else {
-                calypso_read_ticketing(&reader, card);
-            }
+        case CALYPSO_CARD_RAVKAV:
+            calypso_read_ravkav(&reader, card);
             break;
         default:
             calypso_read_ticketing(&reader, card);
             break;
         }
+    }
+
+    enum MetroflipCustomEvent event = MetroflipCustomEventPollerSuccess;
+    if(status == CalypsoStatusMissing) {
+        event = MetroflipCustomEventPollerFileNotFound;
+    } else if(status != CalypsoStatusOk || (reader.is_lost && !calypso_is_stuck(&reader))) {
+        event = MetroflipCustomEventPollerFail;
+    }
+    if(event == MetroflipCustomEventPollerSuccess) {
         app->calypso_context = card;
     } else {
+        free(card->data);
         free(card);
     }
 
@@ -859,7 +867,7 @@ static bool calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
         furi_record_close(RECORD_STORAGE);
     }
 
-    return success;
+    return event;
 }
 
 static NfcCommand calypso_poller_callback(NfcGenericEvent event, void* context) {
@@ -870,15 +878,18 @@ static NfcCommand calypso_poller_callback(NfcGenericEvent event, void* context) 
     if(iso14443_4b_event->type == Iso14443_4bPollerEventTypeReady) {
         /* Parse on the poller thread, then hand off to the main thread:
          * the UI must never be built from here. */
-        if(calypso_read_card(app, event.instance)) {
-            view_dispatcher_send_custom_event(
-                app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        }
-        /* Failure paths already sent their event (PollerFail/FileNotFound). */
+        view_dispatcher_send_custom_event(
+            app->view_dispatcher, calypso_read_card(app, event.instance));
         return NfcCommandStop;
     }
 
     return NfcCommandContinue;
+}
+
+static void calypso_start_poller(Metroflip* app) {
+    app->poller = nfc_poller_alloc(app->nfc, NfcProtocolIso14443_4b);
+    nfc_poller_start(app->poller, calypso_poller_callback, app);
+    metroflip_app_blink_start(app);
 }
 
 static void calypso_stop_poller(Metroflip* app) {
@@ -895,7 +906,7 @@ static void calypso_on_enter(Metroflip* app) {
 
     if(app->data_loaded) {
         /* File replay: parse synchronously from the saved file - no poller. */
-        if(calypso_read_card(app, NULL)) {
+        if(calypso_read_card(app, NULL) == MetroflipCustomEventPollerSuccess) {
             calypso_display_card_view(app);
         } else {
             FURI_LOG_E(TAG, "Failed to parse saved file: %s", app->delete_file_path);
@@ -912,9 +923,8 @@ static void calypso_on_enter(Metroflip* app) {
         popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
         view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
 
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolIso14443_4b);
-        nfc_poller_start(app->poller, calypso_poller_callback, app);
-        metroflip_app_blink_start(app);
+        calypso_attempts = 0;
+        calypso_start_poller(app);
     }
 }
 
@@ -926,7 +936,6 @@ static bool calypso_on_event(Metroflip* app, SceneManagerEvent event) {
     }
     if(event.type != SceneManagerEventTypeCustom) return false;
 
-    const char* message;
     switch(event.event) {
     case MetroflipCustomEventPollerSuccess:
         /* Live read finished on the poller thread (NfcCommandStop was
@@ -935,23 +944,21 @@ static bool calypso_on_event(Metroflip* app, SceneManagerEvent event) {
         calypso_stop_poller(app);
         calypso_display_card_view(app);
         return true;
-    case MetroflipCustomEventCardDetected:
-        message = "Card found!\nDon't move...";
-        break;
-    case MetroflipCustomEventCardLost:
-        message = "Card lost!\nTry again";
-        break;
-    case MetroflipCustomEventPollerFileNotFound:
-        message = "Read Error,\n wrong card";
-        break;
     case MetroflipCustomEventPollerFail:
-        message = app->data_loaded ? "Bad File." : "Error, try\n again";
-        break;
+        /* The card was moved. A stopped poller has to be started again for the next attempt */
+        calypso_stop_poller(app);
+        popup_set_header(
+            app->popup, "Read failed.\nHold card\nsteady...", 68, 30, AlignLeft, AlignTop);
+        calypso_start_poller(app);
+        return true;
+    case MetroflipCustomEventPollerFileNotFound:
+        /* The card has answered, but it is another one */
+        calypso_stop_poller(app);
+        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
+        return true;
     default:
         return false;
     }
-    popup_set_header(app->popup, message, 68, 30, AlignLeft, AlignTop);
-    return true;
 }
 
 static void calypso_on_exit(Metroflip* app) {

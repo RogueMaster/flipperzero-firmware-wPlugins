@@ -1,5 +1,5 @@
 #include "ticketing.h"
-#include "../../metroflip/metroflip_api.h"
+#include "../calypso_util.h"
 
 void ticketing_add_number(
     FuriString* text,
@@ -16,9 +16,7 @@ void ticketing_add_day(FuriString* text, const char* label, uint32_t days) {
 
     DateTime date;
     calypso_days_to_date(days, &date);
-    furi_string_cat_printf(text, "%s: ", label);
-    locale_format_datetime_cat(text, &date, false);
-    furi_string_cat(text, "\n");
+    calypso_cat_date(text, label, &date, false);
 }
 
 void ticketing_add_date(
@@ -67,9 +65,7 @@ void ticketing_add_time(FuriString* text, const char* label, uint32_t minutes) {
     calypso_days_to_date(minutes / (24 * 60), &date);
     date.hour = minutes / 60 % 24;
     date.minute = minutes % 60;
-    furi_string_cat_printf(text, "%s: ", label);
-    locale_format_datetime_cat(text, &date, true);
-    furi_string_cat(text, "\n");
+    calypso_cat_date(text, label, &date, true);
 }
 
 void ticketing_add_date_time(

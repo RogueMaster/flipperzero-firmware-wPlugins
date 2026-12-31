@@ -14,6 +14,9 @@ CALYPSO_CARD_TYPE guess_card_type(int country_num, int network_num);
  * is none */
 bool calypso_cat_name(FuriString* out, const char* path, const char* start);
 
+// Append a line with a date, and with the time of day. Nothing if the card does not have it
+void calypso_cat_date(FuriString* out, const char* label, const DateTime* date, bool time);
+
 /* For every network, the parse functions decode one record (CALYPSO_RECORD_SIZE bytes) into zeroed
  * card data, and the show functions append that data as "Label: value" lines. */
 

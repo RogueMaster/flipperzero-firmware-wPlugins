@@ -1,7 +1,6 @@
 #include "navigo.h"
 #include "navigo_lists.h"
 #include "../../../metroflip_i.h"
-#include "../../metroflip/metroflip_api.h"
 #include "../calypso_structure.h"
 
 const char* get_navigo_service_provider(int provider) {
@@ -325,8 +324,7 @@ void show_navigo_event_info(
         contract <= NAVIGO_CONTRACT_COUNT ? get_navigo_tariff(contracts[contract - 1].tariff) :
                                             "Unknown");
 
-    locale_format_datetime_cat(parsed_data, &event->date, true);
-    furi_string_cat(parsed_data, "\n");
+    calypso_cat_date(parsed_data, NULL, &event->date, true);
 }
 
 void show_navigo_special_event_info(const NavigoCardEvent* event, FuriString* parsed_data) {
@@ -334,8 +332,7 @@ void show_navigo_special_event_info(const NavigoCardEvent* event, FuriString* pa
     furi_string_cat_printf(
         parsed_data, "Result: %s\n", get_intercode_string_event_result(event->result));
     show_navigo_event_place(event, parsed_data);
-    locale_format_datetime_cat(parsed_data, &event->date, true);
-    furi_string_cat(parsed_data, "\n");
+    calypso_cat_date(parsed_data, NULL, &event->date, true);
 }
 
 void parse_navigo_contract(const uint8_t* data, NavigoCardContract* contract) {
@@ -387,13 +384,9 @@ void show_navigo_contract_info(const NavigoCardContract* contract, FuriString* p
     }
 
     // Validity period
-    furi_string_cat_printf(parsed_data, "Valid from: ");
-    locale_format_datetime_cat(parsed_data, &contract->start_date, false);
-    furi_string_cat_printf(parsed_data, "\n");
+    calypso_cat_date(parsed_data, "Valid from", &contract->start_date, false);
     if(contract->end_date_available) {
-        furi_string_cat_printf(parsed_data, "to: ");
-        locale_format_datetime_cat(parsed_data, &contract->end_date, false);
-        furi_string_cat_printf(parsed_data, "\n");
+        calypso_cat_date(parsed_data, "to", &contract->end_date, false);
     }
 
     // Serial number (if available)
@@ -416,9 +409,7 @@ void show_navigo_contract_info(const NavigoCardContract* contract, FuriString* p
     if(contract->zones_available) {
         furi_string_cat_printf(parsed_data, "%s\n", get_zones(contract->zones));
     }
-    furi_string_cat_printf(parsed_data, "Sold on: ");
-    locale_format_datetime_cat(parsed_data, &contract->sale_date, false);
-    furi_string_cat_printf(parsed_data, "\n");
+    calypso_cat_date(parsed_data, "Sold on", &contract->sale_date, false);
     furi_string_cat_printf(
         parsed_data, "Sales Agent: %s\n", get_navigo_service_provider(contract->sale_agent));
     furi_string_cat_printf(parsed_data, "Sales Terminal: %d\n", contract->sale_device);
@@ -459,7 +450,5 @@ void show_navigo_environment_info(
         parsed_data,
         "Network: %s\n",
         get_network_string(guess_card_type(environment->country_num, environment->network_num)));
-    furi_string_cat_printf(parsed_data, "End of validity:\n");
-    locale_format_datetime_cat(parsed_data, &environment->end_dt, false);
-    furi_string_cat_printf(parsed_data, "\n");
+    calypso_cat_date(parsed_data, "End of validity", &environment->end_dt, false);
 }

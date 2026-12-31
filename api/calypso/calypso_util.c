@@ -1,6 +1,7 @@
 #include "metroflip_i.h"
 #include "calypso_util.h"
 #include "calypso_structure.h"
+#include "../metroflip/metroflip_api.h"
 
 #include <toolbox/stream/buffered_file_stream.h>
 
@@ -90,6 +91,13 @@ void calypso_get_date_time(
     date->minute = minutes % 60;
 }
 
+void calypso_cat_date(FuriString* out, const char* label, const DateTime* date, bool time) {
+    if(date->day == 0) return;
+    if(label) furi_string_cat_printf(out, "%s: ", label);
+    locale_format_datetime_cat(out, date, time);
+    furi_string_push_back(out, '\n');
+}
+
 bool calypso_cat_name(FuriString* out, const char* path, const char* start) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     Stream* stream = buffered_file_stream_alloc(storage);
@@ -156,8 +164,6 @@ CALYPSO_CARD_TYPE guess_card_type(int country_num, int network_num) {
         default:
             return CALYPSO_CARD_UNKNOWN;
         }
-    case 376:
-        return CALYPSO_CARD_RAVKAV;
     default:
         return CALYPSO_CARD_UNKNOWN;
     }

@@ -3,7 +3,6 @@
  * Copyright 2018 Google. */
 #include "ravkav_lists.h"
 #include "../../../metroflip_i.h"
-#include "../../metroflip/metroflip_api.h"
 #include "../calypso_util.h"
 #include "../calypso_structure.h"
 #include "ravkav_i.h"
@@ -35,12 +34,6 @@ static void ravkav_cat_station(FuriString* out, const char* label, int number) {
     // 7001 is the entrance of station 1, and 1 its ticket machine
     ravkav_cat_name(
         out, label, APP_ASSETS_PATH("ravkav/stations.txt"), number >= 7000 ? number - 7000 : number);
-}
-
-static void ravkav_cat_date(FuriString* out, const char* label, const DateTime* date) {
-    furi_string_cat_printf(out, "%s: ", label);
-    locale_format_datetime_cat(out, date, false);
-    furi_string_push_back(out, '\n');
 }
 
 static void ravkav_cat_amount(FuriString* out, const char* label, bool money, int amount) {
@@ -130,18 +123,18 @@ void show_ravkav_contract_info(const RavKavCardContract* contract, FuriString* p
     }
 
     // Core contract validity period
-    ravkav_cat_date(parsed_data, "Valid from", &contract->start_date);
+    calypso_cat_date(parsed_data, "Valid from", &contract->start_date, false);
     if(contract->end_date_available) {
-        ravkav_cat_date(parsed_data, "Valid until", &contract->end_date);
+        calypso_cat_date(parsed_data, "Valid until", &contract->end_date, false);
     } else if(contract->months_available) {
         DateTime end = contract->start_date;
         if(contract->months == 0) {
             furi_string_cat(parsed_data, "*Status: Cancelled\n");
         } else if(contract->months == 1) {
             end.day = datetime_get_days_per_month(datetime_is_leap_year(end.year), end.month);
-            ravkav_cat_date(parsed_data, "Valid until", &end);
+            calypso_cat_date(parsed_data, "Valid until", &end, false);
         } else if(contract->months == 129) {
-            ravkav_cat_date(parsed_data, "Valid until", &end); // the end of the first day
+            calypso_cat_date(parsed_data, "Valid until", &end, false); // the end of the first day
         }
     }
 
@@ -149,7 +142,7 @@ void show_ravkav_contract_info(const RavKavCardContract* contract, FuriString* p
     furi_string_cat_printf(parsed_data, "Issuer: %s\n", get_ravkav_issuer(contract->provider));
 
     // Sale details
-    ravkav_cat_date(parsed_data, "Sold on", &contract->sale_date);
+    calypso_cat_date(parsed_data, "Sold on", &contract->sale_date, false);
     furi_string_cat_printf(parsed_data, "Sale device: %d\n", contract->sale_device);
     furi_string_cat_printf(parsed_data, "Sale number: %d\n", contract->sale_number);
 
@@ -181,8 +174,8 @@ void parse_ravkav_environment(const uint8_t* data, RavKavCardEnv* environment) {
 }
 
 void show_ravkav_environment_info(const RavKavCardEnv* environment, FuriString* parsed_data) {
-    ravkav_cat_date(parsed_data, "Valid until", &environment->end_dt);
-    ravkav_cat_date(parsed_data, "Issued on", &environment->issue_dt);
+    calypso_cat_date(parsed_data, "Valid until", &environment->end_dt, false);
+    calypso_cat_date(parsed_data, "Issued on", &environment->issue_dt, false);
     furi_string_cat_printf(
         parsed_data, "Holder: %s\n", environment->personalised ? "Personalised" : "Anonymous");
     if(environment->profile != 0) {
@@ -256,9 +249,7 @@ void show_ravkav_event_info(
     bool train = event->service_provider == ISRAEL_RAILWAYS;
 
     // Essential details first
-    furi_string_cat(parsed_data, "*Time: ");
-    locale_format_datetime_cat(parsed_data, &event->time, true);
-    furi_string_push_back(parsed_data, '\n');
+    calypso_cat_date(parsed_data, "*Time", &event->time, true);
     if(event->type < (int)COUNT_OF(types) && types[event->type]) {
         furi_string_cat_printf(parsed_data, "Type: %s\n", types[event->type]);
     } else {
