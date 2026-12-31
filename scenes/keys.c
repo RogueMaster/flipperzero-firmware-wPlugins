@@ -48,13 +48,6 @@ static const SimpleCardCheck simple_checks[] = {
     {CARD_TYPE_CHARLIECARD, 0x5EC39B022F2B, 1, 1},
 };
 
-// Two Cities: a Plantain and a Troika in one card. It takes both keys to recognise it, since
-// Plantain cards have the first one and Troika cards have the second one
-static bool two_cities_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
-    return verify_mfc_key(nfc, mfc_data, data_loaded, 0xe56ac127dd45, 4, 0) &&
-           verify_mfc_key(nfc, mfc_data, data_loaded, 0x2aa05ed1856f, 2, 0);
-}
-
 // Troika: same key, different sector for 1k vs 4k
 static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
     const uint64_t troika_key = 0x08b386463229;
@@ -176,6 +169,7 @@ static const struct {
     [CARD_TYPE_TROIKA] = {"troika", "Troika\ndetected!"},
     [CARD_TYPE_GOCARD] = {"gocard", "Nextfare\ncard detected!"},
     [CARD_TYPE_OVC] = {"ovc", "OV-chipkaart\ndetected!"},
+    [CARD_TYPE_PODOROZHNIK] = {"podorozhnik", "Podorozhnik\ndetected!"},
     [CARD_TYPE_TWO_CITIES] = {"two_cities", "Two Cities\ndetected!"},
     [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},
     [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
@@ -205,7 +199,12 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
         }
     }
 
-    if(two_cities_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TWO_CITIES;
+    // A Podorozhnik, or with the second key a Troika as well: the card called Two Cities
+    if(verify_mfc_key(nfc, mfc_data, data_loaded, 0xe56ac127dd45, 4, 0)) {
+        return verify_mfc_key(nfc, mfc_data, data_loaded, 0x2aa05ed1856f, 2, 0) ?
+                   CARD_TYPE_TWO_CITIES :
+                   CARD_TYPE_PODOROZHNIK;
+    }
     if(troika_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TROIKA;
     for(size_t i = 0; i < COUNT_OF(signatures) && mfc_data; i++) {
         const uint8_t* data = &mfc_data->block[1].data[signatures[i].offset];

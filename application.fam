@@ -28,7 +28,16 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/two_cities.c", "scenes/plugins/common/card_*.c"],
+    sources=["scenes/plugins/two_cities.c", "scenes/plugins/common/card_*.c", "scenes/plugins/common/podorozhnik_pages.c", "scenes/plugins/common/troika_pages.c"],
+    fal_embedded=True,
+)
+
+App(
+    appid="podorozhnik_plugin",
+    apptype=FlipperAppType.PLUGIN,
+    entry_point="card_plugin_ep",
+    requires=["metroflip"],
+    sources=["scenes/plugins/podorozhnik.c", "scenes/plugins/common/card_*.c", "scenes/plugins/common/podorozhnik_pages.c"],
     fal_embedded=True,
 )
 
@@ -166,7 +175,7 @@ App(
     apptype=FlipperAppType.PLUGIN,
     entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/troika.c", "scenes/plugins/common/card_*.c"],
+    sources=["scenes/plugins/troika.c", "scenes/plugins/common/card_*.c", "scenes/plugins/common/troika_pages.c"],
     fal_embedded=True,
 )
 
