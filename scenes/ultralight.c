@@ -11,6 +11,9 @@ const char* ultralight_type(const MfUltralightData* data) {
         return "nextfare_ticket";
     }
 
+    // Clipper of San Francisco: adult, senior, disabled or youth
+    if(header[0] == 0x13 && (header[1] & 0x3F) == 0x04) return "clipper";
+
     // Moscow, with the same data as in a sector of the Troika card
     uint16_t department = bit_lib_get_bits_16(header, 0, 10);
     if(department == 0x106 || department == 0x108 || department == 0x117) return "troika";

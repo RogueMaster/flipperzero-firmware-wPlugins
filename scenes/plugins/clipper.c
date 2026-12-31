@@ -5,6 +5,10 @@
  *
  * Copyright 2024 Jeremy Cooper <jeremy.gthb@baymoo.org>
  *
+ * The paper tickets are based on FareBot
+ * Copyright 2018 Google
+ * Copyright 2025 Eric Butler
+ *
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -22,6 +26,7 @@
 #include "common/pacific_time.h"
 
 #include <nfc/protocols/mf_desfire/mf_desfire.h>
+#include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include <bit_lib.h>
 
 //
@@ -193,8 +198,11 @@ static const char* get_map_item(uint16_t id, const IdMapping* map, size_t sz) {
 }
 
 // Returns NULL when the card does not have the file, or not this much of it
-static const uint8_t*
-    get_file(const MfDesfireApplication* app, const MfDesfireFileId* id, size_t min_size, size_t* size) {
+static const uint8_t* get_file(
+    const MfDesfireApplication* app,
+    const MfDesfireFileId* id,
+    size_t min_size,
+    size_t* size) {
     const MfDesfireFileData* file_data = mf_desfire_get_file_data(app, id);
     if(file_data == NULL) return NULL;
     size_t count = simple_array_get_count(file_data->data);
@@ -210,7 +218,8 @@ static void add_time(View* view, uint8_t page, const char* label, uint32_t ts) {
     card_add_date(view, page, label, &tm, true);
 }
 
-static void add_zone(View* view, uint8_t page, const char* label, uint16_t agency_id, uint16_t zone_id) {
+static void
+    add_zone(View* view, uint8_t page, const char* label, uint16_t agency_id, uint16_t zone_id) {
     for(size_t i = 0; i < kNumAgencyZoneMaps; i++) {
         if(agency_zone_map[i].agency_id != agency_id) continue;
         const char* name =
@@ -312,6 +321,14 @@ static void clipper_add_topup_page(View* view, const uint8_t* record, uint8_t nu
     card_add(view, p, "Machine", "%08lx", get_u32be(&record[8]));
 }
 
+// A date in days since 1900
+static void add_day(View* view, uint8_t page, const char* label, uint32_t day) {
+    if(day <= DAYS_1900_TO_1970) return;
+    DateTime date;
+    datetime_timestamp_to_datetime((day - DAYS_1900_TO_1970) * 86400, &date);
+    card_add_date(view, page, label, &date, false);
+}
+
 /* Parse DESFire data and populate card view */
 static bool clipper_show(View* view, const NfcDeviceData* device_data) {
     const MfDesfireData* data = device_data;
@@ -344,11 +361,7 @@ static bool clipper_show(View* view, const NfcDeviceData* device_data) {
 
     const uint8_t* expiry_data = get_file(mf_app, &clipper_expiry_file_id, 10, NULL);
     uint32_t expiry = expiry_data ? get_u16be(&expiry_data[8]) : 0; // in days since 1900
-    if(expiry > DAYS_1900_TO_1970) {
-        DateTime date;
-        datetime_timestamp_to_datetime((expiry - DAYS_1900_TO_1970) * 86400, &date);
-        card_add_date(view, p, "Valid until", &date, false);
-    }
+    add_day(view, p, "Valid until", expiry);
 
     /* Page: Details */
     p = metroflip_card_view_add_page(view, "Details");
@@ -384,8 +397,96 @@ static bool clipper_show(View* view, const NfcDeviceData* device_data) {
     return true;
 }
 
+/* ── Paper tickets ── */
+
+#define TICKET_PAGES        16
+#define TICKET_RECORDS      2
+#define TICKET_RECORD_PAGES 5
+#define TICKET_RECORD_SOLD  1 // the type of a record that is not a ride
+
+// The ticket has a record of each of its last two changes
+static bool ticket_is_newer(const uint8_t* record, const uint8_t* other) {
+    // The number of the last change of the rides that are left, then the one of the record
+    uint8_t change = bit_lib_get_bits_32(record, 80, 4) - bit_lib_get_bits_32(other, 80, 4);
+    if(change != 0) return !(change & 0x08);
+    return !((bit_lib_get_bits_32(record, 0, 7) - bit_lib_get_bits_32(other, 0, 7)) & 0x40);
+}
+
+static bool clipper_show_paper_ticket(View* view, const MfUltralightData* data) {
+    static const char* const riders[] = {"Adult", "Senior", "Disabled (RTC)", "Youth"};
+    if(data->pages_read < TICKET_PAGES) return false;
+
+    const uint8_t* header = data->page[4].data;
+    uint16_t product = get_u16be(&data->page[5].data[0]);
+    uint32_t last_day = get_u16be(&data->page[5].data[2]);
+
+    // The newest one first
+    const uint8_t* records[TICKET_RECORDS];
+    size_t count = 0;
+    for(size_t i = 0; i < TICKET_RECORDS; i++) {
+        const uint8_t* record = data->page[6 + i * TICKET_RECORD_PAGES].data;
+        bool is_empty = true;
+        for(size_t j = 0; j < TICKET_RECORD_PAGES * MF_ULTRALIGHT_PAGE_SIZE; j++) {
+            if(record[j] != 0) is_empty = false;
+        }
+        if(!is_empty) records[count++] = record;
+    }
+    if(count == TICKET_RECORDS && ticket_is_newer(records[1], records[0])) {
+        const uint8_t* newest = records[1];
+        records[1] = records[0];
+        records[0] = newest;
+    }
+
+    metroflip_card_view_set_title(view, "Clipper Ticket");
+    uint8_t p = metroflip_card_view_add_page(view, "Overview");
+    card_add(view, p, "Serial", "%lu", get_u32be(data->page[3].data));
+    card_add(view, p, "Type", "%s", riders[header[1] >> 6]);
+
+    uint8_t kind = product & 0x0F;
+    if(kind >= 3 && kind <= 10) {
+        card_add(view, p, "Product", kind % 2 ? "Single Ride" : "Round Trip");
+    } else {
+        card_add(view, p, "Product", "%04x", product);
+    }
+    uint16_t agency_id = product >> 4;
+    if(agency_id == 0x21) agency_id = 0x12; // Muni has two of them
+    const char* agency_name = get_map_item(agency_id, agency_names, kNumAgencies);
+    card_add(view, p, "Agency", "%s (%04x)", agency_name ? agency_name : "Unknown", agency_id);
+
+    if(count == 0) {
+        card_add(view, p, "Status", "Not used yet");
+    } else {
+        card_add(view, p, "Rides Left", "%lu", bit_lib_get_bits_32(records[0], 84, 6));
+        uint32_t transfer = bit_lib_get_bits_32(records[0], 100, 10);
+        if(transfer) {
+            uint32_t minutes =
+                last_day * 1440 - bit_lib_get_bits_32(records[0], 24, 17) + transfer;
+            add_time(view, p, "Transfer until", minutes * 60);
+        }
+    }
+    add_day(view, p, "Valid until", last_day);
+
+    uint8_t ride = 1;
+    for(size_t i = 0; i < count; i++) {
+        if(bit_lib_get_bits_32(records[i], 7, 17) == TICKET_RECORD_SOLD) continue;
+        agency_id = bit_lib_get_bits_32(records[i], 68, 5);
+        agency_name = get_map_item(agency_id, agency_names, kNumAgencies);
+        if(!agency_name) agency_name = "Unknown";
+
+        char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
+        snprintf(hdr, sizeof(hdr), "Ride %u - %s", ride++, agency_name);
+        p = metroflip_card_view_add_page(view, hdr);
+        add_time(
+            view, p, "When", (last_day * 1440 - bit_lib_get_bits_32(records[i], 24, 17)) * 60);
+        card_add(view, p, "Agency", "%s (%04x)", agency_name, agency_id);
+        add_zone(view, p, "Board", agency_id, bit_lib_get_bits_32(records[i], 41, 17));
+    }
+    return true;
+}
+
 const CardPlugin card_plugin = {
     .title = "Clipper",
     .protocol = NfcProtocolMfDesfire,
     .show = clipper_show,
+    .show_paper_ticket = clipper_show_paper_ticket,
 };
