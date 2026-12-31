@@ -255,16 +255,19 @@ static void calypso_show_ravkav(const CalypsoContext* card, View* view, FuriStri
     } else {
         furi_string_cat(text, "Anonymous Rav-Kav\n");
     }
-    if(ravkav->contract.present) show_ravkav_balance(&ravkav->contract, text);
+    for(int i = 0; i < RAVKAV_CONTRACT_COUNT; i++) {
+        if(ravkav->contracts[i].present) show_ravkav_balance(&ravkav->contracts[i], text);
+    }
     show_ravkav_environment_info(&ravkav->environment, text);
     calypso_add_page(view, "Environment", text);
 
-    if(ravkav->contract.present) {
-        show_ravkav_contract_info(&ravkav->contract, text);
-        calypso_add_page(view, "Contract 1", text);
+    for(int i = 0; i < RAVKAV_CONTRACT_COUNT; i++) {
+        if(!ravkav->contracts[i].present) continue;
+        show_ravkav_contract_info(&ravkav->contracts[i], text);
+        calypso_add_numbered_page(view, "Contract", i + 1, text);
     }
     for(int i = 0; i < card->events_count; i++) {
-        show_ravkav_event_info(&ravkav->events[i], text);
+        show_ravkav_event_info(&ravkav->events[i], ravkav->contracts, text);
         calypso_add_numbered_page(view, "Event", i + 1, text);
     }
 }
@@ -443,23 +446,37 @@ static void calypso_read_opus(CalypsoReader* reader, CalypsoContext* card) {
 static void calypso_read_ravkav(CalypsoReader* reader, CalypsoContext* card) {
     RavKavCardData* ravkav = malloc(sizeof(RavKavCardData));
     card->ravkav = ravkav;
-
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileCounter1))) return;
-    if(!calypso_check(reader, calypso_read(reader, CalypsoFileCounter1, 1))) return;
-    ravkav->contract.balance = calypso_get_bits(reader->record, 0, 24);
-
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileContracts))) return;
-    if(calypso_check(reader, calypso_read(reader, CalypsoFileContracts, 1))) {
-        parse_ravkav_contract(reader->record, &ravkav->contract);
-    }
-
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileEnvironment))) return;
-    if(!calypso_check(reader, calypso_read(reader, CalypsoFileEnvironment, 1))) return;
     parse_ravkav_environment(reader->record, &ravkav->environment);
 
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileEvents))) return;
-    for(size_t i = 0; i < RAVKAV_EVENT_COUNT; i++) {
-        if(!calypso_check(reader, calypso_read(reader, CalypsoFileEvents, i + 1))) break;
+    // One counter per contract. They are together in a file, and the first ones also have their own
+    int counters[RAVKAV_CONTRACT_COUNT];
+    CalypsoStatus status = calypso_select(reader, CalypsoFileCounters);
+    if(status == CalypsoStatusOk) status = calypso_read(reader, CalypsoFileCounters, 1);
+    bool together = status == CalypsoStatusOk;
+    for(size_t i = 0; i < RAVKAV_CONTRACT_COUNT; i++) {
+        counters[i] = together ? (int)calypso_get_bits(reader->record, i * 24, 24) : -1;
+    }
+    for(size_t i = 0; !together && i < 4 && status != CalypsoStatusLost; i++) {
+        CalypsoFile file = CalypsoFileCounter1 + i;
+        status = calypso_select(reader, file);
+        if(status == CalypsoStatusOk) status = calypso_read(reader, file, 1);
+        if(status == CalypsoStatusOk) counters[i] = calypso_get_bits(reader->record, 0, 24);
+    }
+    if(status == CalypsoStatusLost) return;
+
+    // There are up to 8 contracts and 6 events, depending on the card
+    status = calypso_select(reader, CalypsoFileContracts);
+    for(size_t i = 0; status == CalypsoStatusOk && i < RAVKAV_CONTRACT_COUNT; i++) {
+        status = calypso_read(reader, CalypsoFileContracts, i + 1);
+        if(status != CalypsoStatusOk) break;
+        parse_ravkav_contract(reader->record, counters[i], &ravkav->contracts[i]);
+    }
+    if(status == CalypsoStatusLost) return;
+
+    status = calypso_select(reader, CalypsoFileEvents);
+    for(size_t i = 0; status == CalypsoStatusOk && i < RAVKAV_EVENT_COUNT; i++) {
+        status = calypso_read(reader, CalypsoFileEvents, i + 1);
+        if(status != CalypsoStatusOk || calypso_get_bits(reader->record, 3, 8) == 0) break;
         parse_ravkav_event(reader->record, &ravkav->events[i]);
         card->events_count++;
     }

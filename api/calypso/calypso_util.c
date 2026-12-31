@@ -2,6 +2,8 @@
 #include "calypso_util.h"
 #include "calypso_structure.h"
 
+#include <toolbox/stream/buffered_file_stream.h>
+
 uint32_t calypso_get_bits(const uint8_t* data, size_t offset, size_t size) {
     uint32_t value = 0;
     for(size_t bit = offset; bit < offset + size; bit++) {
@@ -86,6 +88,31 @@ void calypso_get_date_time(
     calypso_days_to_date(days, date);
     date->hour = minutes / 60;
     date->minute = minutes % 60;
+}
+
+bool calypso_cat_name(FuriString* out, const char* path, const char* start) {
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    Stream* stream = buffered_file_stream_alloc(storage);
+    FuriString* line = furi_string_alloc();
+    bool found = false;
+
+    if(buffered_file_stream_open(stream, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        while(!found && stream_read_line(stream, line)) {
+            found = furi_string_start_with_str(line, start);
+        }
+    }
+
+    if(found) {
+        furi_string_right(line, strlen(start));
+        furi_string_trim(line, "\r\n");
+        furi_string_cat(out, line);
+    }
+
+    furi_string_free(line);
+    buffered_file_stream_close(stream);
+    stream_free(stream);
+    furi_record_close(RECORD_STORAGE);
+    return found;
 }
 
 CALYPSO_CARD_TYPE guess_card_type(int country_num, int network_num) {

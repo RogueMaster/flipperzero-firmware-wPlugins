@@ -124,28 +124,7 @@ static bool
         network,
         group_id);
 
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    Stream* stream = buffered_file_stream_alloc(storage);
-    FuriString* line = furi_string_alloc();
-    bool found = false;
-
-    if(buffered_file_stream_open(stream, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        while(!found && stream_read_line(stream, line)) {
-            found = furi_string_start_with_str(line, id);
-        }
-    }
-
-    if(found) {
-        furi_string_right(line, strlen(id));
-        furi_string_trim(line, "\r\n");
-        furi_string_cat(out, line);
-    }
-
-    furi_string_free(line);
-    buffered_file_stream_close(stream);
-    stream_free(stream);
-    furi_record_close(RECORD_STORAGE);
-    return found;
+    return calypso_cat_name(out, path, id);
 }
 
 /* Append the name of a station, or its ids when the name is not known */
