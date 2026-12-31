@@ -27,7 +27,8 @@ made-up cards: please report how they work.
 
 ## More data of the cards that were supported
 
-- Navigo: gate, device, mission and vehicle of special events too
+- Navigo: gate, device, mission and vehicle of special events too, and the names of more stations of the metro and the
+  RER
 - Rav-Kav: all contracts and events, the trips left, and the names of the stations and operators
 - go card: whole trips and top-ups with the names of the stations, and the travel pass
 - ITSO: tickets, passes, purse, prices, zones and the last trips, with the names of the railway stations. The
@@ -44,6 +45,7 @@ made-up cards: please report how they work.
 ## Fixes
 
 - Navigo: the zones were mirrored, a pass for the zones 2-3 was shown as 3-4 and one for 4-5 as 1-2
+- Navigo: the station Boulogne Pont de Saint-Cloud was called Antony, and La Defense was called Levallois
 - ITSO: about one card in ten had a wrong number and expiry date
 - SmartRider: the balance was often the older one of two, and "Total Cost" was not the price of the card
 - CharlieCard: a balance below zero had no sign, and unused parts of the history were shown as transactions of 2003
@@ -82,6 +84,9 @@ made-up cards: please report how they work.
 - Calypso: the purse and the number of the card are found on every kind of chip, also on those that only open their
   applications by name
 - A card that is moved during the scan is scanned again, it is no longer "unsupported"
+- A card that misses one question of the Flipper, or whose answer gets lost, is read anyway. Before, Intertic tickets,
+  Calypso cards and those with a processor had to be lifted and put back, and a MIFARE Classic card could be taken for
+  another one
 - Unknown cards with a processor can be saved with all their answers, to attach them to an issue
 - The page for unsupported cards shows the protocol, and the applications of a DESFire card
 - A saved card is only deleted after a question. One OK too many in the list of files was enough before
@@ -90,9 +95,9 @@ made-up cards: please report how they work.
 
 ## Memory
 
-- Calypso plugin: 29.5 KB of RAM instead of 54.8 KB, although it reads twelve more networks. This should also end the
+- Calypso plugin: 30.7 KB of RAM instead of 54.8 KB, although it reads seventeen more networks. This should also end the
   crash with Opus cards (#74)
-- Main app: 28.6 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
+- Main app: 28.7 KB of RAM instead of 29.1 KB. The lists of stations and the credits stay on the SD card
 - Every card is read only once, and saved cards are opened with far fewer reads of the SD card
 - Most plugins only show the data now, what they had in common is in scenes/plugins/common
 
