@@ -1,0 +1,152 @@
+# Stations of the Lisboa Viva (operator,line,station,name), from Metrodroid (GPLv3+). Lisbon public
+# transit data provided by Opendatasoft under the Open Database License (ODbL) 1.0
+2,4097,1,Reboleira
+2,4097,2,Amadora Este
+2,4097,3,Alfornelos
+2,4097,4,Pontinha
+2,4097,5,Carnide
+2,4097,6,Colegio Militar-Luz
+2,4097,7,Alto dos Moinhos
+2,4097,8,Laranjeiras
+2,4097,9,Jardim Zoologico
+2,4097,10,Praca de Espanha
+2,4097,11,Sao Sebastiao
+2,4097,12,Parque
+2,4097,13,Marques de Pombal
+2,4097,14,Avenida
+2,4097,15,Restauradores
+2,4097,16,Terreiro do Paco
+2,4097,17,Santa Apolonia
+2,8194,1,Rato
+2,8194,2,Marques de Pombal
+2,8194,3,Picoas
+2,8194,4,Saldanha
+2,8194,5,Campo Pequeno
+2,8194,6,Entrecampos
+2,8194,7,Cidade Universitaria
+2,8194,8,Campo Grande
+2,8194,9,Quinta das Conchas
+2,8194,10,Lumiar
+2,8194,11,Ameixoeira
+2,8194,12,Sr. Roubado
+2,8194,13,Odivelas
+2,12291,1,Cais do Sodre
+2,12291,2,Baixa-Chiado
+2,12291,3,Rossio
+2,12291,4,Martim Moniz
+2,12291,5,Intendente
+2,12291,6,Anjos
+2,12291,7,Arroios
+2,12291,8,Alameda
+2,12291,9,Areeiro
+2,12291,10,Roma
+2,12291,11,Alvalade
+2,12291,12,Campo Grande
+2,12291,13,Telheiras
+2,16388,1,Sao Sebastiao
+2,16388,2,Saldanha
+2,16388,3,Alameda
+2,16388,4,Olaias
+2,16388,5,Bela Vista
+2,16388,6,Chelas
+2,16388,7,Olivais
+2,16388,8,Cabo Ruivo
+2,16388,9,Oriente
+2,16388,10,Moscavide
+2,16388,11,Encarnacao
+2,16388,12,Aeroporto
+3,4096,22,Rio de Mouro
+3,4096,28,Agualva-Cacem
+3,4096,31,Massama-Barcarena
+3,4096,34,Monte Abraao
+3,4096,37,Queluz-Belas
+3,4096,40,Amadora
+3,4096,43,Reboleira
+3,4096,49,Benfica
+3,4096,52,Sete Rios/Rossio/Campolide
+3,4096,55,Roma-Areeiro
+3,4096,64,Braco Prata/Santa Apolonia
+3,4096,70,Oriente
+3,4096,88,Alverca
+3,4096,112,Azambuja
+3,40960,38,Cais do Sodre
+3,40960,39,Santos
+3,40960,40,Alcantara-Mar
+3,40960,41,Belem
+3,40960,42,Alges
+3,40960,43,Cruz Quebrada
+3,40960,44,Caxias
+3,40960,45,Paco de Arcos
+3,40960,46,Santo Amaro de Oeiras
+3,40960,47,Oeiras
+3,40960,48,Carcavelos
+3,40960,49,Parede
+3,40960,50,Sao Pedro do Estoril
+3,40960,51,Sao Joao do Estoril
+3,40960,52,Estoril
+3,40960,53,Monte Estoril
+3,40960,54,Cascais
+3,40960,55,Barreiro
+3,40960,56,Barreiro A
+3,40960,57,Lavradio
+3,40960,58,Baixa da Banheira
+3,40960,59,Alhos Vedros
+3,40960,60,Moita
+3,40960,61,Penteado
+3,40960,62,Pinhal Novo
+3,40960,63,Venda do Alcaide
+3,40960,64,Palmela
+3,40960,65,Setubal
+3,40960,66,Praca do Quebedo
+3,40960,67,Praias do Sado A
+4,8192,5,Cais do Sodre
+4,8192,6,Cacilhas
+7,0,16,Barreiro
+15,0,1,Fogueteiro
+15,0,2,Foros de Amora
+15,0,3,Corroios
+15,0,4,Pragal
+15,0,5,Campolide
+15,0,6,Sete Rios
+15,0,7,Entrecampos
+15,0,8,Roma-Areeiro
+15,0,9,Coina
+15,0,11,Penalva
+15,0,12,Pinhal Novo
+15,0,13,Venda do Alcaide
+15,0,14,Palmela
+15,0,15,Setubal
+16,1,1,Cacilhas
+16,1,2,25 de Abril
+16,1,3,Gil Vicente
+16,1,4,Sao Joao Baptista
+16,1,5,Almada
+16,1,6,Bento Goncalves
+16,1,7,Cova da Piedade
+16,1,8,Parque da Paz
+16,1,9,Antonio Gedeao
+16,1,10,Laranjeiro
+16,1,11,Santo Amaro
+16,1,12,Casa do Povo
+16,1,13,Corroios
+16,2,7,Cova da Piedade
+16,2,8,Parque da Paz
+16,2,9,Antonio Gedeao
+16,2,10,Laranjeiro
+16,2,11,Santo Amaro
+16,2,12,Casa do Povo
+16,2,13,Corroios
+16,2,15,Ramalha
+16,2,16,Pragal
+16,3,1,Cacilhas
+16,3,2,25 de Abril
+16,3,3,Gil Vicente
+16,3,4,Sao Joao Baptista
+16,3,5,Almada
+16,3,6,Bento Goncalves
+16,3,15,Ramalha
+16,3,16,Pragal
+16,3,17,Boa Esperanca
+16,3,18,Fomega
+16,3,19,Monte de Caparica
+16,3,20,Universidade

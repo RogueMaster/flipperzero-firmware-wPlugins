@@ -198,6 +198,8 @@ const char* get_network_string(CALYPSO_CARD_TYPE card_type) {
         return "PassPass";
     case CALYPSO_CARD_TAM:
         return "TAM";
+    case CALYPSO_CARD_TRANSPOLE:
+        return "Transpole";
     case CALYPSO_CARD_OURA:
         return "Oura";
     case CALYPSO_CARD_NAVIGO:

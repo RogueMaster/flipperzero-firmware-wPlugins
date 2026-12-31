@@ -254,6 +254,15 @@ typedef enum {
     CalypsoKeyEventfareCode,
     CalypsoKeyEventDebitAmount,
     CalypsoKeyEventUnknownF,
+    // France, Mobib and Lisboa Viva (the rest is shared with the cards above)
+    CalypsoKeyUnknown,
+    CalypsoKeyContractJourneyOrigin2,
+    CalypsoKeyContractJourneyDestination2,
+    CalypsoKeyContractSold,
+    CalypsoKeyContractDebit,
+    CalypsoKeyContractPeriodUnits,
+    CalypsoKeyEventPassengers,
+    CalypsoKeyEventLocationIdBus,
     CalypsoKeyCount,
 } CalypsoKey;
 
@@ -261,6 +270,9 @@ _Static_assert(CalypsoKeyCount <= UINT8_MAX + 1, "CalypsoNode.key is too small")
 
 extern const CalypsoNode intercode_env_holder_structure[];
 extern const CalypsoNode intercode_contract_structure[];
+extern const CalypsoNode intercode_contract_structure_20[];
+extern const CalypsoNode intercode_contract_structure_46[];
+extern const CalypsoNode intercode_contract_structure_other[];
 extern const CalypsoNode intercode_event_structure[];
 
 extern const CalypsoNode opus_env_holder_structure[];
@@ -270,6 +282,14 @@ extern const CalypsoNode opus_event_structure[];
 extern const CalypsoNode ravkav_env_holder_structure[];
 extern const CalypsoNode ravkav_contract_structure[];
 extern const CalypsoNode ravkav_event_structure[];
+
+extern const CalypsoNode mobib_contract_structure_3[];
+extern const CalypsoNode mobib_contract_structure_4[];
+extern const CalypsoNode mobib_event_structure_2[];
+extern const CalypsoNode mobib_event_structure_3[];
+
+extern const CalypsoNode viva_contract_structure[];
+extern const CalypsoNode viva_event_structure[];
 
 /* Read up to 32 bits. The bits past the end of the record read as 0 */
 uint32_t calypso_get_bits(const uint8_t* data, size_t offset, size_t size);

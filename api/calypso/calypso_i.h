@@ -27,23 +27,27 @@ typedef enum {
     CALYPSO_CARD_UNKNOWN
 } CALYPSO_CARD_TYPE;
 
+typedef struct CalypsoTicketing CalypsoTicketing;
+
 /* What was read from the card, kept until the scene is left */
 typedef struct {
     CALYPSO_CARD_TYPE card_type;
     unsigned int card_number;
+    uint8_t icc[CALYPSO_RECORD_SIZE]; // all zeros when the card does not have it
     int country_num;
     int network_num;
 
     int events_count;
     int special_events_count;
 
-    // Decoded data, as told by card_type. NULL for the networks that are only recognised
+    // As told by card_type. The networks without a type here have their records in ticketing
     union {
         void* data;
         NavigoCardData* navigo;
         OpusCardData* opus;
         RavKavCardData* ravkav;
         GttCardData* gtt;
+        CalypsoTicketing* ticketing;
     };
 } CalypsoContext;
 

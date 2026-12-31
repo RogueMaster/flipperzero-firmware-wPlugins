@@ -1,6 +1,7 @@
 #include "../../metroflip_i.h"
 #include "../../api/metroflip/metroflip_api.h"
 #include "../../api/calypso/calypso_structure.h"
+#include "../../api/calypso/transit/ticketing.h"
 #include "../../metroflip_plugins.h"
 
 #include <nfc/protocols/iso14443_4b/iso14443_4b_poller.h>
@@ -24,17 +25,23 @@ static const uint8_t calypso_navigo_aid_select[] = {
     0x01, 0x25, 0x09, 0x01, 0x01 // Navigo PIX
 };
 
+// The standard names of the ticketing application, for the cards that know none of the above
+static const char* const calypso_application_names[] = {"1TIC.ICA", "3MTR.ICA"};
+
 typedef enum {
     CalypsoFileIcc = 0x0002, // Serial number of the card
+    CalypsoFileMobibEvents = 0x0017, // Only read by its short number, there is no other
     CalypsoFileTicketing = 0x2000, // The directory that holds the files below
     CalypsoFileEnvironment = 0x2001,
     CalypsoFileEvents = 0x2010,
     CalypsoFileContracts = 0x2020,
+    CalypsoFileMoreContracts = 0x2030,
     CalypsoFileCounter1 = 0x202A,
     CalypsoFileCounter2 = 0x202B,
     CalypsoFileCounter3 = 0x202C,
     CalypsoFileCounter4 = 0x202D,
     CalypsoFileSpecialEvents = 0x2040,
+    CalypsoFileContractList = 0x2050,
     CalypsoFileCounters = 0x2069,
 } CalypsoFile;
 
@@ -55,6 +62,7 @@ typedef struct {
     BitBuffer* rx_buffer;
     uint8_t class_byte;
     uint8_t select_mode;
+    bool short_numbers; // the files are not selected, every command has the short number of its file
 
     // Replay
     FlipperFormat* file;
@@ -105,9 +113,36 @@ static CalypsoStatus calypso_command(CalypsoReader* reader, const uint8_t* comma
     return status;
 }
 
+/* The short number of a file. Some are in the Calypso specification, Metrodroid found the others */
+static uint8_t calypso_short_number(CalypsoFile file) {
+    switch(file) {
+    case CalypsoFileEnvironment:
+        return 0x07;
+    case CalypsoFileEvents:
+        return 0x08;
+    case CalypsoFileContracts:
+        return 0x09;
+    case CalypsoFileMoreContracts:
+        return 0x06;
+    case CalypsoFileCounter1:
+    case CalypsoFileCounter2:
+    case CalypsoFileCounter3:
+    case CalypsoFileCounter4:
+        return 0x0A + (file - CalypsoFileCounter1);
+    case CalypsoFileCounters:
+        return 0x19;
+    case CalypsoFileSpecialEvents:
+        return 0x1D;
+    case CalypsoFileContractList:
+        return 0x1E;
+    default:
+        return file; // CalypsoFileIcc and CalypsoFileMobibEvents
+    }
+}
+
 static CalypsoStatus calypso_select(CalypsoReader* reader, CalypsoFile file) {
     // In a saved file, the records are found by their name
-    if(!reader->poller) return CalypsoStatusOk;
+    if(!reader->poller || reader->short_numbers) return CalypsoStatusOk;
 
     const uint8_t command[] = {
         reader->class_byte, 0xA4, reader->select_mode, 0x00, 0x02, file >> 8, file & 0xFF, 0x00};
@@ -128,7 +163,9 @@ static CalypsoStatus calypso_read(CalypsoReader* reader, CalypsoFile file, uint8
         return found ? CalypsoStatusOk : CalypsoStatusMissing;
     }
 
-    const uint8_t command[] = {reader->class_byte, 0xB2, number, 0x04, CALYPSO_RECORD_SIZE};
+    // 4: the number is the one of a record
+    uint8_t mode = reader->short_numbers ? calypso_short_number(file) << 3 | 4 : 4;
+    const uint8_t command[] = {reader->class_byte, 0xB2, number, mode, CALYPSO_RECORD_SIZE};
     CalypsoStatus status = calypso_command(reader, command, sizeof(command));
     if(status != CalypsoStatusOk) return status;
 
@@ -326,22 +363,79 @@ static void calypso_show_gtt(const CalypsoContext* card, View* view, FuriString*
     }
 }
 
-/* Networks without a parser: Mobib / Viva / KorriGo / other or unknown */
-static void calypso_show_other(const CalypsoContext* card, View* view, FuriString* text) {
-    const char* network = get_network_string(card->card_type);
-    metroflip_card_view_set_title(view, network);
-
-    furi_string_cat_printf(
-        text,
-        "Number: %u\nCountry: %s\nNetwork: ",
-        card->card_number,
-        get_country_string(card->country_num));
-    if(card->card_type != CALYPSO_CARD_UNKNOWN) {
-        furi_string_cat(text, network);
-    } else {
-        furi_string_cat_printf(text, "%d", card->network_num);
+/* How the networks without a function above are decoded. NULL: not at all */
+static const CalypsoDecoder* calypso_get_decoder(const CalypsoContext* card) {
+    switch(card->card_type) {
+    case CALYPSO_CARD_MOBIB:
+        return &mobib_decoder;
+    case CALYPSO_CARD_VIVA:
+        return &viva_decoder;
+    default:
+        return card->country_num == 250 ? &intercode_decoder : NULL;
     }
+}
+
+static bool calypso_is_empty(const uint8_t* record) {
+    for(size_t i = 0; i < CALYPSO_RECORD_SIZE; i++) {
+        if(record[i] != 0) return false;
+    }
+    return true;
+}
+
+static void calypso_show_events(
+    const CalypsoTicketing* card,
+    const CalypsoDecoder* decoder,
+    View* view,
+    const char* name,
+    const uint8_t (*events)[CALYPSO_RECORD_SIZE],
+    size_t count,
+    FuriString* text) {
+    for(size_t i = 0; i < count; i++) {
+        if(calypso_is_empty(events[i])) continue;
+        decoder->event(card, events[i], text);
+        calypso_add_numbered_page(view, name, i + 1, text);
+    }
+}
+
+static void calypso_show_ticketing(const CalypsoContext* card, View* view, FuriString* text) {
+    const CalypsoTicketing* ticketing = card->ticketing;
+    const CalypsoDecoder* decoder = calypso_get_decoder(card);
+    metroflip_card_view_set_title(
+        view,
+        decoder && card->card_type == CALYPSO_CARD_UNKNOWN ? "French Card" :
+                                                             get_network_string(card->card_type));
+
+    if(!decoder) {
+        furi_string_cat_printf(
+            text,
+            "Number: %u\nCountry: %s\nNetwork: %d\n",
+            card->card_number,
+            get_country_string(card->country_num),
+            card->network_num);
+        calypso_add_page(view, "Card Info", text);
+        return;
+    }
+
+    decoder->card(ticketing, text);
     calypso_add_page(view, "Card Info", text);
+
+    for(size_t i = 0; i < TICKETING_CONTRACT_COUNT; i++) {
+        if(calypso_is_empty(ticketing->contracts[i])) continue;
+        decoder->contract(ticketing, i, text);
+        if(!furi_string_empty(text)) calypso_add_numbered_page(view, "Contract", i + 1, text);
+    }
+    calypso_show_events(
+        ticketing, decoder, view, "Event", ticketing->events, TICKETING_EVENT_COUNT, text);
+    if(decoder == &intercode_decoder) {
+        calypso_show_events(
+            ticketing,
+            decoder,
+            view,
+            "Special Ev.",
+            ticketing->special_events,
+            TICKETING_SPECIAL_EVENT_COUNT,
+            text);
+    }
 }
 
 /* Build and show the card view from the parsed card data in
@@ -354,7 +448,7 @@ static void calypso_display_card_view(Metroflip* app) {
     View* view = metroflip_card_view_alloc(app);
     FuriString* text = furi_string_alloc();
 
-    switch(card->data ? card->card_type : CALYPSO_CARD_UNKNOWN) {
+    switch(card->card_type) {
     case CALYPSO_CARD_NAVIGO:
         calypso_show_navigo(card, view, text);
         break;
@@ -368,7 +462,7 @@ static void calypso_display_card_view(Metroflip* app) {
         calypso_show_gtt(card, view, text);
         break;
     default:
-        calypso_show_other(card, view, text);
+        calypso_show_ticketing(card, view, text);
         break;
     }
 
@@ -482,34 +576,71 @@ static void calypso_read_ravkav(CalypsoReader* reader, CalypsoContext* card) {
     }
 }
 
-/* Unrecognised network: read the standard ticketing files without decoding
- * them, so a saved file holds everything needed to write a parser later.
- * Missing files/records are skipped; only a transport error stops the dump. */
-static void calypso_dump_ticketing_files(CalypsoReader* reader) {
-    static const struct {
-        uint16_t file;
-        uint8_t records;
-    } files[] = {
-        {CalypsoFileContracts, 4},
-        {CalypsoFileEvents, 3},
-        {CalypsoFileSpecialEvents, 3},
-        {CalypsoFileCounter1, 1},
-        {CalypsoFileCounter2, 1},
-        {CalypsoFileCounter3, 1},
-        {CalypsoFileCounter4, 1},
-        {CalypsoFileCounters, 1},
-    };
-
-    // Replay has nothing to decode yet: the records only matter in the file
-    if(!reader->poller) return;
-
-    for(size_t f = 0; f < COUNT_OF(files); f++) {
-        CalypsoStatus status = calypso_select(reader, files[f].file);
-        for(uint8_t r = 1; status == CalypsoStatusOk && r <= files[f].records; r++) {
-            status = calypso_read(reader, files[f].file, r);
-        }
-        if(status == CalypsoStatusLost) return;
+/* Read the records of a file, up to the first one that is missing. Returns how many there are */
+static size_t calypso_read_records(
+    CalypsoReader* reader,
+    CalypsoFile file,
+    uint8_t (*records)[CALYPSO_RECORD_SIZE],
+    size_t max,
+    CalypsoStatus* status) {
+    size_t count = 0;
+    if(*status == CalypsoStatusLost) return 0;
+    *status = calypso_select(reader, file);
+    while(*status == CalypsoStatusOk && count < max) {
+        *status = calypso_read(reader, file, count + 1);
+        if(*status == CalypsoStatusOk) memcpy(records[count++], reader->record, CALYPSO_RECORD_SIZE);
     }
+    return count;
+}
+
+/* All other networks: read all the ticketing files as they are. They are decoded when they are shown,
+ * and a saved file has everything that is needed to write a parser later. Only a card that is gone
+ * stops this, files and records may be missing. */
+static void calypso_read_ticketing(CalypsoReader* reader, CalypsoContext* card) {
+    CalypsoTicketing* data = malloc(sizeof(CalypsoTicketing));
+    card->ticketing = data;
+    memcpy(data->icc, card->icc, sizeof(data->icc));
+    memcpy(data->environment, reader->record, sizeof(data->environment));
+
+    CalypsoStatus status = CalypsoStatusOk;
+    calypso_read_records(reader, CalypsoFileContractList, &data->contract_list, 1, &status);
+    size_t count = calypso_read_records(
+        reader, CalypsoFileContracts, data->contracts, TICKETING_CONTRACT_COUNT, &status);
+    if(card->country_num == 250) {
+        calypso_read_records(
+            reader,
+            CalypsoFileMoreContracts,
+            &data->contracts[count],
+            TICKETING_CONTRACT_COUNT - count,
+            &status);
+    }
+
+    // One counter per contract, together in a file or each in its own
+    uint8_t counters[1][CALYPSO_RECORD_SIZE];
+    bool together = calypso_read_records(reader, CalypsoFileCounters, counters, 1, &status);
+    for(size_t i = 0; i < TICKETING_COUNTER_COUNT; i++) {
+        bool found = together || calypso_read_records(
+                                     reader, CalypsoFileCounter1 + i, counters, 1, &status);
+        data->counters[i] = found ? (int)calypso_get_bits(counters[0], together ? i * 24 : 0, 24) :
+                                    -1;
+    }
+
+    // A Mobib that is read by short numbers has its events in another file
+    size_t events = 0;
+    if(card->card_type == CALYPSO_CARD_MOBIB && (reader->short_numbers || !reader->poller)) {
+        events = calypso_read_records(
+            reader, CalypsoFileMobibEvents, data->events, TICKETING_EVENT_COUNT, &status);
+    }
+    if(events == 0) {
+        calypso_read_records(
+            reader, CalypsoFileEvents, data->events, TICKETING_EVENT_COUNT, &status);
+    }
+    calypso_read_records(
+        reader,
+        CalypsoFileSpecialEvents,
+        data->special_events,
+        TICKETING_SPECIAL_EVENT_COUNT,
+        &status);
 }
 
 /* Unix time of 01:00 UTC on the last Sunday of a 31-day month, when EU
@@ -581,8 +712,54 @@ static void calypso_read_gtt(CalypsoReader* reader, CalypsoContext* card) {
     }
 }
 
-/* Read the serial number, then the environment, and tell the network from them.
- * The environment is left in reader->record. */
+/* Read the serial number, then the environment, which is left in reader->record */
+static CalypsoStatus calypso_read_environment(CalypsoReader* reader, CalypsoContext* card) {
+    // Paper and anonymous Navigo tickets have no ICC file; that is NOT fatal -
+    // the serial stays unknown (0) and the ticketing files hold the real data.
+    CalypsoStatus status = calypso_select(reader, CalypsoFileIcc);
+    if(status == CalypsoStatusOk) status = calypso_read(reader, CalypsoFileIcc, 1);
+    if(status == CalypsoStatusLost) return status;
+    if(status == CalypsoStatusOk) {
+        memcpy(card->icc, reader->record, sizeof(card->icc));
+        card->card_number = calypso_get_bits(reader->record, 128, 32);
+    }
+
+    // Cards selected via the full Navigo AID are already inside the ticketing DF
+    // and do not find it from there; that is NOT fatal either, as the files that
+    // are read next select fine from the current DF.
+    status = calypso_select(reader, CalypsoFileTicketing);
+    if(status == CalypsoStatusLost) return status;
+
+    status = calypso_select(reader, CalypsoFileEnvironment);
+    if(status != CalypsoStatusOk) return status;
+    return calypso_read(reader, CalypsoFileEnvironment, 1);
+}
+
+/* Select the application by its standard name, then read the files by their short numbers, or else
+ * select them from there. Metrodroid reads all Calypso cards like this. */
+static CalypsoStatus calypso_read_named(CalypsoReader* reader, CalypsoContext* card) {
+    CalypsoStatus status = CalypsoStatusMissing;
+    for(size_t i = 0;
+        i < COUNT_OF(calypso_application_names) && status == CalypsoStatusMissing;
+        i++) {
+        uint8_t command[5 + 8] = {0x00, 0xA4, 0x04, 0x00, 8};
+        memcpy(&command[5], calypso_application_names[i], 8);
+        status = calypso_command(reader, command, sizeof(command));
+        if(status != CalypsoStatusOk) continue;
+
+        reader->class_byte = 0x00;
+        reader->select_mode = 0x00;
+        reader->short_numbers = true;
+        status = calypso_read_environment(reader, card);
+        if(status == CalypsoStatusMissing) {
+            reader->short_numbers = false;
+            status = calypso_read_environment(reader, card);
+        }
+    }
+    return status;
+}
+
+/* Read the card far enough to tell its network. The environment is left in reader->record. */
 static bool calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
     // Try selecting the Calypso application by AID first (must be the first command
     // sent to the card - a prior failed command can corrupt card session state).
@@ -597,32 +774,20 @@ static bool calypso_identify_card(CalypsoReader* reader, CalypsoContext* card) {
         reader->select_mode = 0x09; // P1: select from current DF
     }
 
-    // Paper and anonymous Navigo tickets have no ICC file; that is NOT fatal -
-    // the serial stays unknown (0) and the ticketing files hold the real data.
-    // BIP Piemonte stores the country (0x0380, Italy) in ICC bytes 20-21; its
-    // environment does not follow the Intercode layout.
-    bool icc_italy = false;
-    CalypsoStatus status = calypso_select(reader, CalypsoFileIcc);
-    if(status == CalypsoStatusOk) status = calypso_read(reader, CalypsoFileIcc, 1);
-    if(status == CalypsoStatusLost) return false;
-    if(status == CalypsoStatusOk) {
-        card->card_number = calypso_get_bits(reader->record, 128, 32);
-        icc_italy = reader->record[20] == 0x03 && reader->record[21] == 0x80;
+    CalypsoStatus status = calypso_read_environment(reader, card);
+    if(reader->poller && status == CalypsoStatusMissing) {
+        status = calypso_read_named(reader, card);
     }
-
-    // Cards selected via the full Navigo AID are already inside the ticketing DF
-    // and do not find it from there; that is NOT fatal either, as the files that
-    // are read next select fine from the current DF.
-    if(calypso_select(reader, CalypsoFileTicketing) == CalypsoStatusLost) return false;
-
-    if(!calypso_check(reader, calypso_select(reader, CalypsoFileEnvironment))) return false;
-    if(!calypso_check(reader, calypso_read(reader, CalypsoFileEnvironment, 1))) return false;
+    if(!calypso_check(reader, status)) return false;
 
     card->country_num = calypso_get_digits(reader->record, 13, 3);
     card->network_num = calypso_get_digits(reader->record, 25, 3);
     card->card_type = guess_card_type(card->country_num, card->network_num);
 
-    if(card->card_type == CALYPSO_CARD_UNKNOWN && icc_italy) {
+    // BIP Piemonte stores the country (0x0380, Italy) in ICC bytes 20-21; its
+    // environment does not follow the Intercode layout.
+    bool icc_italy = card->icc[20] == 0x03 && card->icc[21] == 0x80;
+    if(card->card_type == CALYPSO_CARD_UNKNOWN && icc_italy && card->country_num != 250) {
         // The ICC country code says Italy, not GTT specifically. Only claim
         // Turin's layout when the standard parse came up blank, so another
         // Italian Calypso network is never decoded with the wrong byte offsets.
@@ -673,10 +838,11 @@ static bool calypso_read_card(Metroflip* app, Iso14443_4bPoller* poller) {
             if(card->card_type == CALYPSO_CARD_RAVKAV) {
                 calypso_read_ravkav(&reader, card);
             } else {
-                calypso_dump_ticketing_files(&reader);
+                calypso_read_ticketing(&reader, card);
             }
             break;
         default:
+            calypso_read_ticketing(&reader, card);
             break;
         }
         app->calypso_context = card;
