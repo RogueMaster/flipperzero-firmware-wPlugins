@@ -9,12 +9,16 @@
 #include "keys.h"
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
+#include <nfc/protocols/st25tb/st25tb.h>
+#include <nfc/nfc_device.h>
 
 void metroflip_scene_load_on_enter(void* context) {
     Metroflip* app = (Metroflip*)context;
 
     // Initial state
     app->data_loaded = false;
+    app->is_desfire = false;
+    app->mfc_card_type = CARD_TYPE_UNKNOWN;
     app->card_type = "unknown"; // Default card type
 
     // Show "Parsing" popup so main menu doesn't flash during file loading
@@ -69,10 +73,10 @@ void metroflip_scene_load_on_enter(void* context) {
                     }
 
                     CardType card_type = determine_card_type(app->nfc, mfc_data, true);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
                     mf_classic_free(mfc_data);
                     app->mfc_card_type = card_type;
                     app->data_loaded = true;
-                    app->is_desfire = false;
 
                     app->card_type = card_type_get_plugin_name(card_type);
                     FURI_LOG_I(TAG, "Detected: %s", app->card_type);
@@ -89,6 +93,7 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->card_type =
                         desfire_type(data); // This must return a static literal string
 
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, data);
                     mf_desfire_free(data);
                 } else if(strcmp(protocol_name, "FeliCa") == 0) {
                     do {
@@ -100,14 +105,16 @@ void metroflip_scene_load_on_enter(void* context) {
                         // If we didn't find a format version, it should be saved by previous Metroflip version
                         // So we let it fall through to the Japan Transit IC logic below
                         app->card_type = "suica";
-                        app->is_desfire = false;
                         app->data_loaded = true;
                         load_suica_data(app, format, false);
                         FURI_LOG_I(TAG, "Detected: FeliCa (API 87.0+)");
                     } while(false);
                 } else if(strcmp(protocol_name, "ST25TB") == 0) {
+                    St25tbData* st25tb_data = st25tb_alloc();
+                    st25tb_load(st25tb_data, format, 4);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolSt25tb, st25tb_data);
+                    st25tb_free(st25tb_data);
                     app->card_type = "intertic";
-                    app->is_desfire = false;
                     app->data_loaded = true;
                 } else if(
                     strcmp(protocol_name, "Mifare Ultralight") == 0 ||
@@ -119,8 +126,8 @@ void metroflip_scene_load_on_enter(void* context) {
                         // (There is no "ventra" plugin - the old mapping made
                         // every saved Ultralight file fail to load.)
                         app->card_type = "trt";
-                        app->is_desfire = false;
                         app->data_loaded = true;
+                        nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, ul_data);
                         FURI_LOG_I(TAG, "Loaded: Ultralight card");
                     }
                     mf_ultralight_free(ul_data);
@@ -131,27 +138,24 @@ void metroflip_scene_load_on_enter(void* context) {
                 if(strcmp(card_str, "Japan Transit IC") == 0) {
                     FURI_LOG_I(TAG, "Detected: Japan Transit IC");
                     app->card_type = "suica";
-                    app->is_desfire = false;
                     app->data_loaded = true;
                     load_suica_data(app, format, true);
                     // This format is deprecated after OFW #4254 but kept for backward compatibility
                 } else if(strcmp(card_str, "calypso") == 0) {
                     app->card_type = "calypso";
-                    app->is_desfire = false;
                     app->data_loaded = true;
                 } else if(strcmp(card_str, "renfe_sum10") == 0) {
-                    // The plugin loads the data by itself: only check that it can
                     flipper_format_rewind(format);
 
                     MfClassicData* mfc_data = mf_classic_alloc();
                     bool loaded = mf_classic_load(mfc_data, format, 2);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
                     mf_classic_free(mfc_data);
                     if(!loaded) break;
 
                     app->card_type = "renfe_sum10";
                     app->mfc_card_type = CARD_TYPE_RENFE_SUM10;
                     app->data_loaded = true;
-                    app->is_desfire = false;
                 } else {
                     app->card_type = "unknown";
                     app->data_loaded = false;

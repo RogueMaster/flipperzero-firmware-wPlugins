@@ -1,24 +1,8 @@
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include "../../api/metroflip/metroflip_api.h"
-
-#include <dolphin/dolphin.h>
-#include <bit_lib.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-#include <storage/storage.h>
 #include <ctype.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
+#include <nfc/protocols/mf_classic/mf_classic.h>
 #include "renfe_stations.h"
-
-#define TAG "Metroflip:Scene:RenfeRegular"
 
 // ---------------------------------------------------------------------------
 // LSB-first bit reader (matches Renfe card encoding)
@@ -222,54 +206,12 @@ static const char* renfe_classify_tx(const uint8_t* bd) {
 }
 
 // ---------------------------------------------------------------------------
-// Keys
-// ---------------------------------------------------------------------------
-
-const MfClassicKeyPair renfe_regular_keys[16] = {
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 0
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 1
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 2
-    {.a = 0x747734CC8ED3, .b = 0x78778869ffff}, // Sector 3
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 4
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 5
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 6
-    {.a = 0xffffffffffff, .b = 0x78778869ffff}, // Sector 7
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 8
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 9
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 10
-    {.a = 0x749934CC8ED3, .b = 0x78778869ffff}, // Sector 11
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 12
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 13
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 14
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 15
-};
-
-typedef struct {
-    uint8_t data_sector;
-    const MfClassicKeyPair* keys;
-} RenfeRegularCardConfig;
-
-static bool renfe_regular_get_card_config(RenfeRegularCardConfig* config, MfClassicType type) {
-    if(type != MfClassicType1k && type != MfClassicType4k) return false;
-    config->data_sector = 5;
-    config->keys = renfe_regular_keys;
-    return true;
-}
-
-// ---------------------------------------------------------------------------
 // Display card view
 // ---------------------------------------------------------------------------
 
-static bool
-    renfe_regular_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
-    if(!data) return false;
-
-    RenfeRegularCardConfig cfg;
-    memset(&cfg, 0, sizeof(cfg));
-    if(!renfe_regular_get_card_config(&cfg, data->type)) return false;
-
-    View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "RENFE Regular");
+static bool renfe_regular_show(View* view, const NfcDeviceData* card) {
+    const MfClassicData* data = card;
+    if(data->type != MfClassicType1k && data->type != MfClassicType4k) return false;
 
     char val[METROFLIP_CARD_VIEW_VALUE_LEN];
     const char* region = renfe_regular_get_region(data);
@@ -559,143 +501,11 @@ static bool
         }
     }
 
-    // Buttons
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// Plugin lifecycle
-// ---------------------------------------------------------------------------
-
-static void renfe_regular_on_enter(Metroflip* app) {
-    if(!app) return;
-
-    dolphin_deed(DolphinDeedNfcRead);
-
-    if(app->data_loaded) {
-        MfClassicData* mfc_data = NULL;
-        bool should_free = false;
-
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
-        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
-            mfc_data = mf_classic_alloc();
-            mf_classic_load(mfc_data, ff, 2);
-            should_free = true;
-        }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-
-        if(mfc_data) {
-            if(!renfe_regular_display_card_view(mfc_data, app, true)) {
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(
-                    widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            if(should_free) mf_classic_free(mfc_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
-            Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-    } else {
-        Widget* widget = app->widget;
-        if(!widget || !app->view_dispatcher) return;
-
-        FuriString* message = furi_string_alloc();
-        furi_string_printf(message, "\e# RENFE REGULAR\n\n");
-        furi_string_cat_printf(message, " Live reading not supported\n\n");
-        furi_string_cat_printf(message, "These cards use specific keys\n");
-        furi_string_cat_printf(message, "that vary by card.\n\n");
-        furi_string_cat_printf(message, " Load your dump from:\n");
-        furi_string_cat_printf(message, "   Saved -> [filename].nfc\n\n");
-        furi_string_cat_printf(message, " Supports all 18 regions:\n");
-        furi_string_cat_printf(message, "   Valencia, Madrid, Catalunya,\n");
-        furi_string_cat_printf(message, "   Andalucia, Pais Vasco,\n");
-        furi_string_cat_printf(message, "   Galicia, and 12 more...\n\n");
-        furi_string_cat_printf(message, " Use Proxmark3 or similar\n");
-        furi_string_cat_printf(message, "   to dump the card first.");
-
-        widget_add_text_scroll_element(
-            widget, 0, 0, 128, 52, furi_string_get_cstr(message));
-        widget_add_button_element(
-            widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-
-        furi_string_free(message);
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-    }
-}
-
-static bool renfe_regular_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventCardDetected) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Wrong card", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Read failed", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(
-            app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void renfe_regular_on_exit(Metroflip* app) {
-    if(!app) return;
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-}
-
-// ---------------------------------------------------------------------------
-// Plugin descriptor
-// ---------------------------------------------------------------------------
-
-static const MetroflipPlugin renfe_regular_plugin = {
-    .card_name = "RENFE Regular",
-    .plugin_on_enter = renfe_regular_on_enter,
-    .plugin_on_event = renfe_regular_on_event,
-    .plugin_on_exit = renfe_regular_on_exit,
+const CardPlugin card_plugin = {
+    .title = "RENFE Regular",
+    .protocol = NfcProtocolMfClassic,
+    .show = renfe_regular_show,
 };
-
-static const FlipperAppPluginDescriptor renfe_regular_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &renfe_regular_plugin,
-};
-
-const FlipperAppPluginDescriptor* renfe_regular_plugin_ep(void) {
-    return &renfe_regular_plugin_descriptor;
-}

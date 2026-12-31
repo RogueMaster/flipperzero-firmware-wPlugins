@@ -353,26 +353,12 @@ static void santo_domingo_on_enter(Metroflip* app) {
     santo_domingo_sector_num = 0;
 
     if(app->data_loaded) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
-        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
-            MfClassicData* mfc_data = mf_classic_alloc();
-            mf_classic_load(mfc_data, ff, 2);
-            if(!santo_domingo_display_card_view(mfc_data, app, true)) {
-                santo_domingo_show_unknown(app);
-            }
-            mf_classic_free(mfc_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
-            Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
+        // The scene before this one has read the file
+        const MfClassicData* mfc_data =
+            nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
+        if(!santo_domingo_display_card_view(mfc_data, app, true)) {
+            santo_domingo_show_unknown(app);
         }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
     } else {
         Popup* popup = app->popup;
         popup_set_header(popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);

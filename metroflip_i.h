@@ -180,6 +180,11 @@ typedef enum {
 
 CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded);
 
+/* Many cards have keys that are all different, and can only be recognised by their data. If the
+ * NFC app has read this one before, it left the keys on the SD card: read it with them, into
+ * app->nfc_device. */
+CardType read_card_with_known_keys(Metroflip* app);
+
 #ifdef FW_ORIGIN_Official
 #define submenu_add_lockable_item(                                             \
     submenu, label, index, callback, callback_context, locked, locked_message) \

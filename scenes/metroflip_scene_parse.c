@@ -21,6 +21,7 @@ void metroflip_scene_parse_on_enter(void* context) {
     if(!app->card_type || (app->card_type[0] == '\0') ||
        (strcmp(app->card_type, "unknown") == 0) ||
        (strcmp(app->card_type, "Unknown Card") == 0) ||
+       (app->mfc_card_type == CARD_TYPE_KEYS_NEEDED) ||
        (app->is_desfire && is_desfire_locked(app->card_type))) {
         FURI_LOG_I(TAG, "Bad card condition met - sending wrong card event");
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventWrongCard);
@@ -152,6 +153,6 @@ void metroflip_scene_parse_on_exit(void* context) {
     // so the view dispatcher can safely deliver pending input release events).
     metroflip_card_view_free(app);
 
-    app->is_desfire = false;
+    // The scene for unknown cards still needs is_desfire
     app->data_loaded = false;
 }

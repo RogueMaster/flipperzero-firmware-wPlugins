@@ -1,0 +1,173 @@
+# Stations of the go card, from Metrodroid. Contains information from the GTFS feed of Translink,
+# (c) State of Queensland (Department of Transport and Main Roads), CC BY 4.0
+4,Fortitude Valley
+5,Central
+6,South Brisbane
+9,Domestic Airport
+10,International Airport
+20,Roma St
+22,South Bank
+53,Milton
+58,Bowen Hills
+59,Albion
+60,Wooloowin
+61,Eagle Junction
+62,Toombul
+63,Nundah
+64,Northgate
+86,Park Road
+87,Dutton Park
+88,Fairfield
+89,Yeronga
+90,Yeerongpilly
+91,Moorooka
+92,Rocklea
+93,Salisbury
+94,Coopers Plains
+95,Banoon
+96,Sunnybank
+97,Altandi
+98,Runcorn
+99,Fruitgrove
+100,Kuraby
+101,Trinder Park
+102,Woodridge
+103,Kingston
+104,Loganlea
+105,Bethania
+106,Edens Landing
+107,Holmview
+108,Beenleigh
+127,Windsor
+131,Gaythorne
+170,Buranda
+171,Coorparoo
+172,Norman Park
+173,Morningside
+174,Cannon Hill
+175,Murarrie
+176,Hemmant
+177,Lindum
+178,Wynnum North
+179,Wynnum
+180,Wynnum Central
+181,Manly
+182,Lota
+183,Thorneside
+184,Birkdale
+185,Wellington Point
+186,Ormiston
+187,Cleveland
+194,New Farm Park ferry
+278,Mowbray Park ferry
+292,South Bank 2 ferry
+495,Adelaide St Stop 21
+498,Adelaide St Stop 25
+614,Wickham St Stop 229
+795,Brunswick St, stop 5
+932,Queen St, 1H
+972,Vulture St, stop 9
+989,Melbourne St, stop 3
+990,Melbourne St, stop 3
+991,Melbourne St, stop 4
+992,Browning St, stop 5
+993,Browning St, stop 5
+994,Browning St, stop 6
+999,Vulture St, stop 8
+1029,Hardgrave Rd, stop 10
+1040,Gladstone Rd, stop 10
+1042,Gladstone Rd, stop 8
+1043,Gladstone Rd, stop 10
+1044,Gladstone Rd, stop 11
+1045,Gladstone Rd, stop 11
+1046,Stephens Rd near Brook St
+1047,Gladstone Rd, stop 13
+1048,Gladstone Rd, stop 13
+1049,Gladstone Rd, stop 14
+1050,Gladstone Rd, stop 14
+1051,Gladstone Rd, stop 15
+1052,Gladstone Rd, stop 15
+1053,Gladstone Rd, stop 16
+1054,Gladstone Rd, stop 16
+1055,TJ Doyle Mem Park Dr, stop 17
+1056,Gladstone Rd, stop 17
+1565,UQ Lakes
+2423,Racecourse Rd, stop 22
+2424,Racecourse Rd, stop 21
+2425,Racecourse Rd, stop 22
+2517,Ipswich Rd, stop 10a
+3003,Brougham St, stop 18
+3630,Shafston Ave, stop 11
+4006,Kingsford Smith Dr, stop 19
+5678,Dornoch Tce, stop 21
+6964,Mater Hill, plat 1
+6965,South Bank busway, plat 2
+6966,Cultural Centre, plat 2
+6969,Griffith University, plat 1
+6970,Upper Mt Gravatt, plat 2
+6971,Eight Mile Plains, plat 2
+6972,Buranda busway, plat 1
+7389,Cultural Centre, plat 1
+7628,South Bank busway, plat 1
+7629,Mater Hill, plat 2
+7632,Griffith University, plat 2
+7634,Eight Mile Plains, plat 1
+9579,Ipswich Rd, stop 22
+9582,Ipswich Rd, stop 23
+9583,Ipswich Rd, stop 22/21
+9642,Logan Rd, stop 82
+13001,King George Square, 2F
+13002,King George Square, 1D
+13003,King George Square, 2E
+13005,Roma St busway, plat 2
+13030,Gold Coast Airport
+13118,Surfers Paradise
+15275,Adelaide St Stop 43
+15276,Adelaide St Stop 44
+15299,Lutwyche Rd, stop 13
+15657,Roma St busway
+16500,MacGregor St at Garden City
+16601,Broadbeach South, stop B
+17224,Mains Rd at Robertson
+17237,Mains Rd at Sunnybank
+17250,Warrigal Rd at Padstow Views
+17251,Warrigal Rd at Padstow Views
+17288,Gowan Rd at Gowan and Compton
+17891,Mains Rd at Robertson
+17933,Nemies Rd at Runcorn Heights
+18244,Nemies Rd at Runcorn Heights
+18857,King George Square, 1F
+19513,Bretts Wharf ferry
+19683,Boggo Road, plat 5
+19684,Boggo Road, plat 6
+20785,UQ Lakes
+21177,Shafston Ave, stop 7/10
+21675,Eight Mile Plains Busway
+22937,Adelaide St Stop 20
+23174,Chermside interchange A
+23176,Chermside interchange E
+24294,Elizabeth Av at Oracle Bvd
+25779,Ipswich Rd, stop 37
+26582,Moorooka
+28283,International Airport
+28491,Transit Authority #3
+28679,Woolloongabba, plat 1
+29063,Toombul Interchange
+29230,Ninth Ave, stop 1
+29231,Ninth Ave, stop 2
+29249,Gold Coast Uni Hospital
+29250,Griffith Uni (Southport)
+29251,Queen St (Southport)
+29252,Nerang St
+29253,Southport
+29254,Southport South
+29255,Broadwater Parklands
+29256,Main Beach
+29257,Surfers Paradise North
+29258,Cypress Avenue
+29259,Cavill Avenue
+29260,Surfers Paradise
+29261,Northcliffe
+29262,Florida Gardens
+29263,Broadbeach North
+29264,Broadbeach South

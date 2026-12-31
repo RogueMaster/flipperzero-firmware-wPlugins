@@ -71,36 +71,36 @@ App(
 App(
     appid="clipper_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="clipper_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/clipper.c"],
+    sources=["scenes/plugins/clipper.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
 App(
     appid="itso_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="itso_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/itso.c"],
+    sources=["scenes/plugins/itso.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
 App(
     appid="myki_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="myki_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/myki.c"],
+    sources=["scenes/plugins/myki.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
 App(
     appid="opal_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="opal_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/opal.c"],
+    sources=["scenes/plugins/opal.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
@@ -135,9 +135,9 @@ App(
 App(
     appid="gocard_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="gocard_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/gocard.c"],
+    sources=["scenes/plugins/gocard.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
@@ -162,9 +162,9 @@ App(
 App(
     appid="renfe_regular_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="renfe_regular_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/renfe_regular.c"],
+    sources=["scenes/plugins/renfe_regular.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 
@@ -207,9 +207,9 @@ App(
 App(
     appid="trt_plugin",
     apptype=FlipperAppType.PLUGIN,
-    entry_point="trt_plugin_ep",
+    entry_point="card_plugin_ep",
     requires=["metroflip"],
-    sources=["scenes/plugins/trt.c"],
+    sources=["scenes/plugins/trt.c", "scenes/plugins/common/card_plugin.c"],
     fal_embedded=True,
 )
 

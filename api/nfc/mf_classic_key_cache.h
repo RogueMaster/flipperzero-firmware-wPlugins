@@ -16,6 +16,8 @@ void mf_classic_key_cache_load_from_data(MfClassicKeyCache* instance, const MfCl
 
 bool mf_classic_key_cache_save(MfClassicKeyCache* instance, const MfClassicData* data);
 
+const MfClassicDeviceKeys* mf_classic_key_cache_get_keys(const MfClassicKeyCache* instance);
+
 #ifdef __cplusplus
 }
 #endif

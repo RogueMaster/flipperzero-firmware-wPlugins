@@ -14,7 +14,8 @@ typedef enum {
     CARD_TYPE_RENFE_SUM10,
     CARD_TYPE_RENFE_REGULAR,
     CARD_TYPE_SANTO_DOMINGO,
-    CARD_TYPE_UNKNOWN
+    CARD_TYPE_UNKNOWN,
+    CARD_TYPE_KEYS_NEEDED, // unknown too, but its data could not be read
 } CardType;
 
 typedef struct {
@@ -42,7 +43,5 @@ extern const MfClassicKeyPair troika_4k_keys[40];
 extern const MfClassicKeyPair charliecard_1k_keys[16];
 extern const MfClassicKeyPair bip_1k_keys[16];
 extern const MfClassicKeyPair metromoney_1k_keys[16];
-extern const uint8_t gocard_verify_data[1][14];
-extern const uint8_t gocard_verify_data2[1][14];
 
 #endif // KEYS_H

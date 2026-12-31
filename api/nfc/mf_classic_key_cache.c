@@ -167,6 +167,12 @@ void mf_classic_key_cache_load_from_data(MfClassicKeyCache* instance, const MfCl
     }
 }
 
+const MfClassicDeviceKeys* mf_classic_key_cache_get_keys(const MfClassicKeyCache* instance) {
+    furi_assert(instance);
+
+    return &instance->keys;
+}
+
 bool mf_classic_key_cache_get_next_key(
     MfClassicKeyCache* instance,
     uint8_t* sector_num,

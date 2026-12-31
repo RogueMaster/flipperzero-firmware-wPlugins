@@ -6,6 +6,7 @@
 #include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_classic/mf_classic_poller.h>
+#include <nfc/protocols/mf_ultralight/mf_ultralight_poller_sync.h>
 #include "keys.h"
 #include "desfire.h"
 #include <nfc/protocols/mf_desfire/mf_desfire_poller.h>
@@ -193,6 +194,8 @@ void metroflip_scene_auto_on_enter(void* context) {
     /* app->poller may be a stale pointer left over from a previous plugin's
        poller (freed in its on_exit). This scene owns the slot from here on. */
     app->poller = NULL;
+    app->is_desfire = false;
+    app->mfc_card_type = CARD_TYPE_UNKNOWN;
 
     /* Configure scan animation view (allocated in metroflip_alloc) */
     view_set_draw_callback(app->scan_anim, scan_anim_draw);
@@ -290,18 +293,19 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                 app->data_loaded = false;
                 /* The keys are tried on the card itself, there is no data yet */
                 CardType card_type = determine_card_type(app->nfc, NULL, app->data_loaded);
-                app->mfc_card_type = card_type;
-                if(card_type != CARD_TYPE_UNKNOWN) {
-                    app->card_type = card_type_get_plugin_name(card_type);
-                    popup_set_header(
-                        popup, card_type_get_popup_text(card_type), 68, 30, AlignLeft, AlignTop);
-                } else {
-                    app->card_type = "Unknown Card";
-                    popup_set_header(
-                        popup, card_type_get_popup_text(card_type), 58, 31, AlignLeft, AlignTop);
+                app->card_type = card_type_get_plugin_name(card_type);
+                /* The keys of these cards differ, the NFC app has to find them first */
+                if(card_type == CARD_TYPE_UNKNOWN || card_type == CARD_TYPE_RENFE_REGULAR) {
+                    bool renfe = card_type == CARD_TYPE_RENFE_REGULAR;
+                    card_type = read_card_with_known_keys(app);
+                    app->card_type = renfe && card_type == CARD_TYPE_KEYS_NEEDED ?
+                                         "RENFE Regular" :
+                                         card_type_get_plugin_name(card_type);
                 }
+                app->mfc_card_type = card_type;
+                popup_set_header(
+                    popup, card_type_get_popup_text(card_type), 68, 30, AlignLeft, AlignTop);
                 FURI_LOG_I(TAG, "Detected: %s", app->card_type);
-                app->is_desfire = false;
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
                 consumed = true;
             } else if(proto == NfcProtocolIso14443_4b) {
@@ -315,7 +319,6 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                 popup_set_header(
                     popup, "FeliCa card\ndetected!\nReading...", 68, 30, AlignLeft, AlignTop);
                 app->card_type = "suica";
-                app->is_desfire = false;
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
                 consumed = true;
             } else if(proto == NfcProtocolMfDesfire) {
@@ -328,7 +331,6 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             } else if(proto == NfcProtocolIso14443_4a) {
                 popup_set_header(
                     popup, "ISO14443-4A\ndetected!\nReading ATR...", 68, 30, AlignLeft, AlignTop);
-                app->is_desfire = false;
                 app->poller = nfc_poller_alloc(app->nfc, NfcProtocolIso14443_4a);
                 nfc_poller_start(
                     app->poller,
@@ -340,15 +342,17 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                     popup, "ST25TB card\ndetected!", 68, 30, AlignLeft, AlignTop);
                 FURI_LOG_I(TAG, "Protocol is ST25TB");
                 app->card_type = "intertic";
-                app->is_desfire = false;
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
                 consumed = true;
             } else if(proto == NfcProtocolMfUltralight) {
                 popup_set_header(
                     popup, "MIFARE UL\ndetected!", 68, 30, AlignLeft, AlignTop);
                 FURI_LOG_I(TAG, "Protocol is MfUl");
+                MfUltralightData* data = mf_ultralight_alloc();
+                mf_ultralight_poller_sync_read_card(app->nfc, data, NULL);
+                nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, data);
+                mf_ultralight_free(data);
                 app->card_type = "trt";
-                app->is_desfire = false;
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
                 consumed = true;
             } else if(proto == NfcProtocolInvalid) {

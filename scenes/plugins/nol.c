@@ -86,35 +86,19 @@ static void nol_on_enter(Metroflip* app) {
     dolphin_deed(DolphinDeedNfcRead);
 
     if(app->data_loaded) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_buffered_file_alloc(storage);
-        if(flipper_format_buffered_file_open_existing(ff, app->file_path)) {
-            MfDesfireData* data = mf_desfire_alloc();
-            mf_desfire_load(data, ff, 2);
-
-            if(!nol_display_card_view(data, app, true)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-
-            mf_desfire_free(data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
+        // The scene before this one has read the file
+        const MfDesfireData* data =
+            nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);
+        if(!nol_display_card_view(data, app, true)) {
+            FURI_LOG_I(TAG, "Unknown card type");
             Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
+            FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
+            widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
             widget_add_button_element(
                 widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
+            furi_string_free(s);
             view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
         }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
     } else {
         Popup* popup = app->popup;
         popup_set_header(popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);

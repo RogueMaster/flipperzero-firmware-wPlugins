@@ -5,6 +5,8 @@
 #include <nfc/protocols/mf_classic/mf_classic_poller.h>
 #include <nfc/nfc.h>
 #include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
+#include <nfc/protocols/iso14443_3a/iso14443_3a_poller_sync.h>
+#include "../api/metroflip/metroflip_api.h"
 #include <string.h>
 
 #define TAG "keys_check"
@@ -59,17 +61,12 @@ static bool troika_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
            verify_mfc_key(nfc, mfc_data, data_loaded, troika_key, 8, 0);
 }
 
-// GoCard: data pattern match (loaded files only)
-const uint8_t gocard_verify_data[1][14] = {
-    {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x5A, 0x5B, 0x20, 0x21, 0x22, 0x23}};
-const uint8_t gocard_verify_data2[1][14] = {
-    {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x01, 0x01}};
-
-static bool gocard_verify(MfClassicData* mfc_data, bool data_loaded) {
-    if(!data_loaded) return false;
-    const uint8_t* buf = &mfc_data->block[1].data[1];
-    return memcmp(buf, gocard_verify_data[0], 14) == 0 ||
-           memcmp(buf, gocard_verify_data2[0], 14) == 0;
+// The go card and the other cards of the Nextfare system. Their keys are all different
+static bool gocard_verify(const MfClassicData* mfc_data) {
+    static const uint8_t nextfare_signature[] = {0x16, 0x18, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F};
+    return mfc_data &&
+           memcmp(
+               &mfc_data->block[1].data[1], nextfare_signature, sizeof(nextfare_signature)) == 0;
 }
 
 // RENFE Suma 10
@@ -151,57 +148,16 @@ static bool santo_domingo_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_lo
            memcmp(mfc_data->block[2].data, sig_b2, sizeof(sig_b2)) == 0;
 }
 
-// RENFE Regular
-static bool renfe_regular_verify(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded) {
-    if(!data_loaded) {
-        // Live: try RENFE Regular specific keys
-        if(verify_mfc_key(nfc, mfc_data, false, 0x37E0DB717D08, 0, 0)) return true;
-        if(verify_mfc_key(nfc, mfc_data, false, 0x421BFA445657, 1, 0)) return true;
-        return false;
-    }
+// All RENFE cards have this key A in sector 2
+#define RENFE_SECTOR_2_KEY 0x749934CC8ED3
 
+// RENFE Regular, for dumps without the key: the network and the title of the cards seen so far
+static bool renfe_regular_verify(const MfClassicData* mfc_data) {
     if(!mfc_data) return false;
 
-    int score = 0;
-
-    // Block 8: second byte E2 is RENFE signature
-    if(mf_classic_is_block_read(mfc_data, 8)) {
-        if(mfc_data->block[8].data[1] == 0xE2) score += 2;
-        if(mfc_data->block[8].data[2] == 0xA5 || mfc_data->block[8].data[2] == 0xB5) score += 1;
-    }
-
-    // Block 12: E4 or E8 first byte
-    if(mf_classic_is_block_read(mfc_data, 12)) {
-        uint8_t b = mfc_data->block[12].data[0];
-        if(b == 0xE4 || b == 0xE8) score += 2;
-    }
-
-    // Block 2: 5C 9F network signature
-    if(mf_classic_is_block_read(mfc_data, 2)) {
-        if(mfc_data->block[2].data[2] == 0x5C && mfc_data->block[2].data[3] == 0x9F) score += 3;
-    }
-
-    // Trip data patterns in blocks 13-21
-    for(int blk = 13; blk <= 21; blk++) {
-        if(mf_classic_is_block_read(mfc_data, blk)) {
-            const uint8_t* d = mfc_data->block[blk].data;
-            if((d[6] == 0x4D && d[7] == 0xDF) || (d[0] > 0x50 && d[1] < 0x10)) score += 1;
-        }
-    }
-
-    // Protected sectors (non-default keys)
-    int prot = 0;
-    for(int s = 0; s < 16; s++) {
-        MfClassicSectorTrailer* st = mf_classic_get_sector_trailer_by_sector(mfc_data, s);
-        if(!st) continue;
-        uint64_t k = bit_lib_bytes_to_num_be(st->key_a.data, 6);
-        if(k != 0xFFFFFFFFFFFF && k != 0xA0A1A2A3A4A5 && k != 0x000000000000 &&
-           k != 0xB0B1B2B3B4B5)
-            prot++;
-    }
-    if(prot >= 3) score += 1;
-
-    return score >= 1;
+    const uint8_t* network = mfc_data->block[2].data;
+    const uint8_t* title = mfc_data->block[8].data;
+    return (network[2] == 0x5C && network[3] == 0x9F) || (title[0] == 0x81 && title[1] == 0xE2);
 }
 
 static const struct {
@@ -213,12 +169,13 @@ static const struct {
     [CARD_TYPE_CHARLIECARD] = {"charliecard", "CharlieCard\ndetected!"},
     [CARD_TYPE_SMARTRIDER] = {"smartrider", "SmartRider\ndetected!"},
     [CARD_TYPE_TROIKA] = {"troika", "Troika\ndetected!"},
-    [CARD_TYPE_GOCARD] = {"gocard", "Go Card\ndetected!"},
+    [CARD_TYPE_GOCARD] = {"gocard", "Nextfare\ncard detected!"},
     [CARD_TYPE_TWO_CITIES] = {"two_cities", "Two Cities\ndetected!"},
     [CARD_TYPE_RENFE_SUM10] = {"renfe_sum10", "RENFE Suma 10\ndetected!"},
     [CARD_TYPE_RENFE_REGULAR] = {"renfe_regular", "RENFE Regular\ndetected!"},
     [CARD_TYPE_SANTO_DOMINGO] = {"santo_domingo", "Santo Domingo\ndetected!"},
-    [CARD_TYPE_UNKNOWN] = {"unknown", "MIFARE Classic\nUnknown card"},
+    [CARD_TYPE_UNKNOWN] = {"Unknown Card", "MIFARE Classic\nUnknown card"},
+    [CARD_TYPE_KEYS_NEEDED] = {"Unknown Card", "MIFARE Classic\nKeys needed"},
 };
 
 const char* card_type_get_plugin_name(CardType card_type) {
@@ -245,11 +202,32 @@ CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded
 
     if(two_cities_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TWO_CITIES;
     if(troika_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_TROIKA;
-    if(gocard_verify(mfc_data, data_loaded)) return CARD_TYPE_GOCARD;
-    if(renfe_suma10_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_RENFE_SUM10;
-    // Before RENFE Regular, which takes any saved card with a few keys of its own
+    if(gocard_verify(mfc_data)) return CARD_TYPE_GOCARD;
     if(santo_domingo_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_SANTO_DOMINGO;
-    if(renfe_regular_verify(nfc, mfc_data, data_loaded)) return CARD_TYPE_RENFE_REGULAR;
+
+    // Live, the keys of the Suma 10 are only tried on cards of RENFE
+    bool renfe = verify_mfc_key(nfc, mfc_data, data_loaded, RENFE_SECTOR_2_KEY, 2, 0);
+    if((renfe || data_loaded) && renfe_suma10_verify(nfc, mfc_data, data_loaded)) {
+        return CARD_TYPE_RENFE_SUM10;
+    }
+    if(renfe || renfe_regular_verify(mfc_data)) return CARD_TYPE_RENFE_REGULAR;
 
     return CARD_TYPE_UNKNOWN;
+}
+
+CardType read_card_with_known_keys(Metroflip* app) {
+    Iso14443_3aData card;
+    if(iso14443_3a_poller_sync_read(app->nfc, &card) != Iso14443_3aErrorNone ||
+       !mf_classic_key_cache_load(app->mfc_key_cache, card.uid, card.uid_len)) {
+        return CARD_TYPE_KEYS_NEEDED;
+    }
+
+    // Some sectors may be missing: the plugins only show the ones that are there
+    MfClassicData* data = mf_classic_alloc();
+    mf_classic_poller_sync_read(
+        app->nfc, mf_classic_key_cache_get_keys(app->mfc_key_cache), data);
+    CardType card_type = determine_card_type(NULL, data, true);
+    nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, data);
+    mf_classic_free(data);
+    return card_type;
 }

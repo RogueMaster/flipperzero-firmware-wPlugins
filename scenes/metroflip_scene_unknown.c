@@ -29,9 +29,22 @@ void metroflip_scene_unknown_on_enter(void* context) {
 
     if(app->is_desfire) {
         metroflip_card_view_add_field(view, p, "Protocol", "DESFire", false);
-        metroflip_card_view_add_field(view, p, "Status", "Locked", true);
-    } else {
-        metroflip_card_view_add_field(view, p, "Status", "Not supported", true);
+    } else if(app->mfc_card_type == CARD_TYPE_KEYS_NEEDED) {
+        metroflip_card_view_add_field(view, p, "Protocol", "MIFARE Classic", false);
+    }
+
+    const char* status = "Not supported";
+    if(app->is_desfire && strcmp(app->card_type, "Unknown Card") != 0) {
+        status = "Locked"; // it is in the list of known cards
+    } else if(app->mfc_card_type == CARD_TYPE_KEYS_NEEDED) {
+        status = "Keys needed";
+    }
+    metroflip_card_view_add_field(view, p, "Status", status, true);
+
+    if(app->mfc_card_type == CARD_TYPE_KEYS_NEEDED) {
+        uint8_t p1 = metroflip_card_view_add_page(view, "How To Read It");
+        metroflip_card_view_add_field(view, p1, "", "1. Read it in the NFC app", false);
+        metroflip_card_view_add_field(view, p1, "", "2. Scan it here again", false);
     }
 
     uint8_t p2 = metroflip_card_view_add_page(view, "Report This Card");
