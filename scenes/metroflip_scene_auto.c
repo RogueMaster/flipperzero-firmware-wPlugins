@@ -83,7 +83,8 @@ static NfcCommand
     NfcCommand command = NfcCommandContinue;
 
     const MfDesfirePollerEvent* mf_desfire_event = event.event_data;
-    if(mf_desfire_event->type == MfDesfirePollerEventTypeReadSuccess) {
+    if(mf_desfire_event->type == MfDesfirePollerEventTypeReadSuccess ||
+       desfire_only_records_missing(nfc_poller_get_data(app->poller))) {
         nfc_device_set_data(
             app->nfc_device, NfcProtocolMfDesfire, nfc_poller_get_data(app->poller));
         const MfDesfireData* data = nfc_device_get_data(app->nfc_device, NfcProtocolMfDesfire);
@@ -235,6 +236,16 @@ static void metroflip_scene_auto_scan_again(Metroflip* app) {
     metroflip_scene_auto_scan(app);
 }
 
+/* A DESFire card may have files that the firmware does not read. Returns true while Metroflip does
+ * that. If it never works, the card is shown without them */
+static bool metroflip_scene_auto_read_records(Metroflip* app) {
+    if(app->protocol != NfcProtocolMfDesfire || app->is_reading_records) return false;
+    if(app->records_tries == 3 || !desfire_start_reading_records(app)) return false;
+    app->records_tries++;
+    app->is_reading_records = true;
+    return true;
+}
+
 void metroflip_scene_auto_on_enter(void* context) {
     Metroflip* app = context;
     dolphin_deed(DolphinDeedNfcRead);
@@ -245,6 +256,7 @@ void metroflip_scene_auto_on_enter(void* context) {
     app->is_desfire = false;
     app->mfc_card_type = CARD_TYPE_UNKNOWN;
     app->keys_needed = false;
+    app->records_tries = 0;
 
     /* Configure scan animation view (allocated in metroflip_alloc) */
     view_set_draw_callback(app->scan_anim, scan_anim_draw);
@@ -302,24 +314,27 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
             }
             consumed = true;
         } else if(event.event == MetroflipCustomEventPollerSuccess) {
-            /* Stop animation, switch to popup for status */
-            Popup* popup = app->popup;
-            popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-            popup_set_header(popup, "Reading\ncomplete!\nParsing...", 68, 30, AlignLeft, AlignTop);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
             nfc_poller_stop(app->poller);
             if(app->classic_reader) {
                 classic_reader_finish(app);
                 FURI_LOG_I(TAG, "Detected: %s", app->card_type);
             }
             metroflip_scene_auto_free_poller(app);
-            scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
+            if(!metroflip_scene_auto_read_records(app)) {
+                /* Stop animation, switch to popup for status */
+                Popup* popup = app->popup;
+                popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
+                popup_set_header(
+                    popup, "Reading\ncomplete!\nParsing...", 68, 30, AlignLeft, AlignTop);
+                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
+                scene_manager_next_scene(app->scene_manager, MetroflipSceneParse);
+            }
             consumed = true;
         } else if(event.event == MetroflipCustomEventCardLost) {
-            if(app->scan_anim) {
-                with_view_model(
-                    app->scan_anim, ScanAnimModel * m, { m->status = "Card lost"; }, true);
-            }
+            /* While the records of a DESFire card were read */
+            nfc_poller_stop(app->poller);
+            metroflip_scene_auto_free_poller(app);
+            metroflip_scene_auto_scan_again(app);
             consumed = true;
         } else if(event.event == MetroflipCustomEventWrongCard) {
             if(app->scan_anim) {
@@ -354,6 +369,7 @@ bool metroflip_scene_auto_on_event(void* context, SceneManagerEvent event) {
                 proto = NfcProtocolIso14443_4a;
             }
             app->protocol = proto;
+            app->is_reading_records = false;
             if(proto == NfcProtocolMfClassic) {
                 popup_set_header(
                     popup, "MIFARE Classic\ndetected.\nReading keys...", 68, 30, AlignLeft, AlignTop);
