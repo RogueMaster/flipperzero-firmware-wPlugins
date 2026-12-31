@@ -162,8 +162,6 @@ static void kmt_show(Metroflip* app) {
     metroflip_card_view_show(app);
 }
 
-static uint8_t kmt_failures;
-
 /* Read what the card shows to everybody. This starts again if the card was moved */
 static NfcCommand kmt_poller_callback(NfcGenericEventEx event, void* context) {
     Metroflip* app = context;
@@ -183,17 +181,16 @@ static NfcCommand kmt_poller_callback(NfcGenericEventEx event, void* context) {
         if(kmt_services[i].system != system_code) break;
         for(uint8_t j = 0; j < kmt_services[i].block_count; j++) {
             FelicaPollerReadCommandResponse* response;
-            if(felica_poller_read_blocks(poller, 1, &j, kmt_services[i].code, &response) !=
-               FelicaErrorNone) {
-                // The card of the metro may not answer to a service that it does not have. If this
-                // is no such card or happens for the first time, then it was moved
-                if(++kmt_failures < 3 || (count > 0 && system_code == KMT_SYSTEM) ||
-                   felica_poller_activate(poller, data) != FelicaErrorNone) {
-                    return NfcCommandContinue;
+            FelicaError error;
+            uint8_t tries = 0;
+            do {
+                if(tries > 0 && felica_poller_activate(poller, data) != FelicaErrorNone) {
+                    return NfcCommandContinue; // the card was moved
                 }
-                break;
-            }
-            if(response->SF1 != 0) break; // there are no more blocks
+                error = felica_poller_read_blocks(poller, 1, &j, kmt_services[i].code, &response);
+            } while(error != FelicaErrorNone && ++tries < 3);
+            // There are no more blocks. The card of the metro may even go silent instead of saying so
+            if(error != FelicaErrorNone || response->SF1 != 0) break;
             blocks[count].service_code = kmt_services[i].code;
             blocks[count].block_idx = j;
             memcpy(blocks[count].block.data, response->data, FELICA_DATA_BLOCK_SIZE);
@@ -230,7 +227,6 @@ static void kmt_on_enter(Metroflip* app) {
         return;
     }
 
-    kmt_failures = 0;
     popup_set_header(app->popup, "Jakarta card\nReading...", 68, 30, AlignLeft, AlignTop);
     app->poller = nfc_poller_alloc(app->nfc, NfcProtocolFelica);
     nfc_poller_start_ex(app->poller, kmt_poller_callback, app);

@@ -199,9 +199,9 @@ static NfcCommand
     FelicaData* data = (FelicaData*)nfc_poller_get_data(app->poller);
     const uint8_t block = 0;
     FelicaPollerReadCommandResponse* response;
-    size_t failures = 0; // some cards may not answer to a service they do not have
     for(uint16_t purse = 0x1017; purse; purse = purse == 0x1017 ? 0x10D7 : 0) {
         FelicaError error;
+        size_t failures = 0; // some cards may not answer to a service they do not have
         do {
             if(felica_poller_activate(event.poller, data) != FelicaErrorNone) {
                 return NfcCommandContinue; // the card was moved
