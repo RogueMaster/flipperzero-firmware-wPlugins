@@ -9,9 +9,9 @@ made-up cards: please report how they work.
 - Calypso: Movilidad Integrada (Mexico City)*, MOBIB (Belgium)*, Lisboa Viva, Venezia Unica, Carta Mobile
   (Pisa), and Envibus, KorriGo, OuRA, Pass Pass, TaM, Tisseo and TransGironde in France. Any other card with a
   purse shows its balance, last top-up and last payments
-- MIFARE Classic: OV-chipkaart*, Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK, SKPPK, Umarsh (ten
-  cities), Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, the first Oyster cards, Bilhete
-  Unico and the Bonobus of Cadiz
+- MIFARE Classic: OV-chipkaart*, Gautrain (South Africa), Podorozhnik, Kazan, Moscow Social Card, SZPPK, SevPPK,
+  SKPPK, Umarsh (ten cities), Zolotaya Korona, Touch 'n Go, RicaricaMi, METRO Q, Warsaw City Card, the first Oyster
+  cards, Bilhete Unico and the Bonobus of Cadiz
 - MIFARE DESFire: HSL (Helsinki)*, Waltti (39 regions of Finland), the first ORCA cards (Seattle)*, metroCARD
   (Adelaide) and Hafilat (Abu Dhabi)
 - MIFARE DESFire, only the number: Istanbulkart, AT HOP, PRESTO, Hop Fastpass*, HOLO*, Nortic, and the cards of
@@ -33,7 +33,8 @@ made-up cards: please report how they work.
   name, number and birthday of the holder stay hidden
 - T-Money: last trips with entry, exit, station or stop, distance and fare, last top-ups, number, type, issuer
   and dates. It can be saved now
-- Clipper: top-ups, kind of transport, letters of the vehicles, expiry date, and the local time
+- Clipper: top-ups (also of a card at the antenna, see below), kind of transport, letters of the vehicles, expiry
+  date, and the local time
 - CharlieCard: second number (the one with an A). SmartRider: whole trips with start, end, fare and zones, names of
   the train stations, issue date, concession and autoload. Bip!: metro or bus, personal or anonymous
 - Troika: name of the ticket, last top-up, and the dates of the layouts 8, C, D, E2 and E4
@@ -48,7 +49,16 @@ made-up cards: please report how they work.
 - Metromoney: a balance below one lari was shown as 42949671 GEL
 - Bip!: top-ups of more than 16,383 pesos were wrong, and empty records were shown as $0 on 00.00.0000
 - Troika: some balances were a hundred times too high
-- Opal: a card that was never used had a trip in 1980. Navigo and Opus: no more dates like 00.00.0000
+- CharlieCard: taps of the same minute could be in the wrong order
+- SmartRider: the fare of a trip is the one of both taps
+- RENFE Suma 10: most zones had no name. The zone of a MOBILIS 30 was made of a byte that is the same on all of them,
+  so it is gone
+- Rav-Kav: routes of Egged had the number of the company in front, and a free transfer was shown as paid
+- Opus: the date of birth of the holder is not shown any more
+- Calypso: cards that insist on the exact length of a record could not be read, and the contracts of the second file
+  were left out
+- A card of which only some blocks could be read showed zeros as if they were data, like 65535 trips on a CharlieCard
+- Opal: a card that was never used had a trip in 1980. Navigo and Opus: no more dates like 00.00.0000 or 01.01.1997
 - Saved cards: the number of the chip was missing, so CharlieCard had the number 5-0, Metromoney 0, and Intertic and
   Santo Domingo no number
 - RENFE Regular: the region was guessed from the price and is gone
@@ -61,12 +71,16 @@ made-up cards: please report how they work.
 
 ## Reading cards
 
+- MIFARE DESFire files with records are read. The firmware can not do it, so the top-ups of Clipper and the trips and
+  payments of ORCA, HSL and Waltti would be missing
 - MIFARE Classic cards are read with the keys that the NFC app has found on them (#106, #108). If some are missing,
   the app names the card and explains how to get them
 - Cards with 2 KB (MIFARE Plus) are read completely
 - A card that is moved during the scan is scanned again, it is no longer "unsupported"
 - Unknown cards with a processor can be saved with all their answers, to attach them to an issue
 - The page for unsupported cards shows the protocol, and the applications of a DESFire card
+- A saved card is only deleted after a question. One OK too many in the list of files was enough before
+- The first card could not be saved on a new installation
 
 ## Memory
 
