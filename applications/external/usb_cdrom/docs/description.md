@@ -10,6 +10,7 @@ USB CD-ROM makes your Flipper Zero appear to a computer as a USB CD/DVD-ROM driv
 - Swap discs from the app while the host stays connected
 - Reports tray locking and supports host-requested eject
 - Shows live read statistics on screen
+- Flickers the LED blue while the disc is being read
 
 ## Using it
 
@@ -29,7 +30,7 @@ Raw and multi-track formats such as .bin/.cue, .nrg and .mdf are not supported, 
 
 Pick the image in the app, plug the Flipper into a rear USB port, then power on the PC and boot from USB CDROM or USB CD/DVD in the boot menu. Older BIOSes need USB legacy support turned on.
 
-The Flipper's USB runs at full speed and the SD card reads at a few hundred KB/s, so small boot images load fine, while a full OS installer will take a long time.
+The Flipper's USB runs at full speed, which limits reads to about 880 KB/s, so small boot images load fine, while a full OS installer will take a long time.
 
 ## Source code
 

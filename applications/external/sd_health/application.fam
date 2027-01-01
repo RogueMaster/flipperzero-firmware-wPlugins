@@ -10,6 +10,6 @@ App(
     fap_category="Tools",
     fap_author="NoFussIT",
     fap_weburl="https://github.com/NoFussIT/sd_health",
-    fap_version="1.0",
-    fap_description="Check your SD card: fake test, space, broken apps, speed, health score and history. Share by QR or NFC.",
+    fap_version="1.1",
+    fap_description="Check your SD card: fake test, space, broken apps, speed, health score, history and Card Doctor tidy-up. Share by QR or NFC. By NoFussIT",
 )

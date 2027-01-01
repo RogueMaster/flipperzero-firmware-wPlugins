@@ -1,0 +1,16 @@
+App(
+    appid="macmote",
+    name="Macmote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="macmote_app",
+    stack_size=2 * 1024,
+    sources=["macmote.c"],
+    fap_libs=["ble_profile"],
+    fap_icon="macmote.png",
+    fap_icon_assets="images",
+    fap_category="Bluetooth",
+    fap_author="tommfr38",
+    fap_weburl="https://github.com/tommfr38/macmote",
+    fap_version="1.0",
+    fap_description="Control your Mac over Bluetooth. Nothing to install on the Mac.",
+)

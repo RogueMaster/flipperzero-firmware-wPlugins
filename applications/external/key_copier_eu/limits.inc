@@ -1,0 +1,13 @@
+// Field and range in file order. Zero in a template means an unused field (except bore).
+LIMIT(Positions, "Positions", 1, 12)
+LIMIT(Width, "Width / bit height", 300, 1800)
+LIMIT(Thickness, "Thickness", 100, 500)
+LIMIT(Pitch, "Spacing", 100, 1200)
+LIMIT(First, "First center", 50, 1800)
+LIMIT(Flat, "Cut width", 10, 500)
+LIMIT(Step, "Depth step", 1, 200)
+LIMIT(Tail, "End margin", 0, 2000)
+LIMIT(Shaft, "Shaft diameter", 300, 2000)
+LIMIT(Bore, "Bore diameter", 0, 1800)
+LIMIT(Length, "Stem length", 500, 18000)
+LIMIT(Angle, "Cut angle", 45, 135)

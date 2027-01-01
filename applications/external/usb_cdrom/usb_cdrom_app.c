@@ -95,6 +95,7 @@ UsbCdromApp* usb_cdrom_app_alloc(char* arg) {
     app->gui = furi_record_open(RECORD_GUI);
     app->fs_api = furi_record_open(RECORD_STORAGE);
     app->dialogs = furi_record_open(RECORD_DIALOGS);
+    app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
     app->view_dispatcher = view_dispatcher_alloc();
 
@@ -102,7 +103,7 @@ UsbCdromApp* usb_cdrom_app_alloc(char* arg) {
 
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
     view_dispatcher_set_tick_event_callback(
-        app->view_dispatcher, usb_cdrom_app_tick_event_callback, 500);
+        app->view_dispatcher, usb_cdrom_app_tick_event_callback, USB_CDROM_TICK_MS);
     view_dispatcher_set_custom_event_callback(
         app->view_dispatcher, usb_cdrom_app_custom_event_callback);
     view_dispatcher_set_navigation_event_callback(
@@ -162,6 +163,7 @@ void usb_cdrom_app_free(UsbCdromApp* app) {
     furi_record_close(RECORD_GUI);
     furi_record_close(RECORD_STORAGE);
     furi_record_close(RECORD_DIALOGS);
+    furi_record_close(RECORD_NOTIFICATION);
 
     free(app);
 }

@@ -1,3 +1,9 @@
+## v0.1.3
+
+- Reads are more than twice as fast, up to about 880 KB/s
+- The LED flickers blue while the disc is being read
+- A USB reset in the middle of a transfer no longer leaves the drive waiting
+
 ## v0.1.2
 
 - Added catalog metadata and screenshots for the Flipper Application Catalog

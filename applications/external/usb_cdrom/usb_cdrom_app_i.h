@@ -13,6 +13,7 @@
 #include <gui/modules/loading.h>
 #include <gui/modules/widget.h>
 #include <storage/storage.h>
+#include <notification/notification_messages.h>
 #include "views/cd_view.h"
 #include <usb_cdrom_icons.h>
 
@@ -24,6 +25,10 @@
 
 // a 99 minute CD, the biggest there is. Anything larger is a DVD.
 #define USB_CDROM_CD_MAX_BLOCKS (99UL * 60 * 75)
+
+// how often the activity light can change, and how many of those between screen updates
+#define USB_CDROM_TICK_MS     (50)
+#define USB_CDROM_STATS_TICKS (10)
 
 typedef enum {
     UsbCdromDiscTypeAuto,
@@ -39,6 +44,7 @@ struct UsbCdromApp {
     SceneManager* scene_manager;
     Widget* widget;
     DialogsApp* dialogs;
+    NotificationApp* notifications;
     VariableItemList* variable_item_list;
     Loading* loading;
 
@@ -57,6 +63,11 @@ struct UsbCdromApp {
     bool locked; // the host has prevented medium removal
     bool eject_request; // waiting for the host to eject a locked disc
     uint32_t bytes_read;
+
+    // Only the app thread uses these
+    uint32_t light_bytes_read; // bytes_read when the light was last updated
+    bool light_on;
+    uint8_t stats_ticks;
 };
 
 typedef enum {

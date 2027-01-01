@@ -1,6 +1,6 @@
 # SD Card Health
 
-Check your Flipper's SD card. Find fake cards, see what uses your space, find broken apps, test speed and share the results with your phone.
+Check your Flipper's SD card. Find fake cards, see what uses your space, find broken apps, test speed, tidy up with Card Doctor and share the results with your phone.
 
 Made by NoFussIT (https://nofussit.co.za).
 
@@ -14,6 +14,9 @@ Made by NoFussIT (https://nofussit.co.za).
 - **Fake capacity test**: finds the card's real size. Quick mode tests about 95 small spots across the card, Deep mode about 380. Each spot is backed up, marked, read back, then restored and checked.
 - **Read scan**: reads 1024 spots across the whole card and times each one. Read-only.
 - **Speed test**: writes, reads back and deletes a 4 MB test file, then times random 4 KB reads.
+- **Card Doctor**: finds crowded folders (which can break on some cards past about 900 items), unreadable folders, twin folders saved twice under slightly different names, broken links in remote maps, playlists and favourites, files in the wrong app folder, PC-only files, old firmware updates and leftover .git folders. Read-only.
+- **Fix twin folders**: moves twin folders that are proven byte-for-byte copies into a Doctor bin. Nothing is deleted.
+- **Doctor bin**: put the moved copies back, or delete them for good.
 
 ## History and sharing
 

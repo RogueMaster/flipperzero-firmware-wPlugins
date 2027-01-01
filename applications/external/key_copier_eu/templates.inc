@@ -1,0 +1,15 @@
+// Editable examples, not manufacturer specifications. All lengths in hundredths of a mm.
+// family, name, geometry, faces, count, width, thickness, pitch, first, flat, step, end, shaft, bore, length, angle
+FORM("Mailbox", "Letterbox", Edge, 1, 5, 620, 180, 240, 300, 90, 25, 300, 0, 0, 0, 90)
+FORM("Mailbox", "Cam lock A+B", Edge, 2, 5, 700, 200, 240, 300, 90, 25, 300, 0, 0, 0, 90)
+FORM("Room door", "Buntbart", Bit, 1, 5, 850, 250, 240, 0, 0, 25, 200, 650, 0, 4500, 0)
+FORM("Room door", "Hohldorn", Bit, 1, 5, 700, 200, 200, 0, 0, 25, 150, 600, 350, 3500, 0)
+FORM("Safe", "Single bit", Bit, 1, 7, 900, 250, 180, 0, 0, 25, 200, 700, 0, 6500, 0)
+FORM("Safe", "Double bit A+B", Bit, 2, 7, 900, 250, 180, 0, 0, 25, 200, 700, 0, 6500, 0)
+FORM("Safe", "Flat lever", Slot, 1, 7, 950, 250, 200, 400, 140, 25, 300, 0, 0, 0, 0)
+FORM("Custom", "Edge", Edge, 1, 5, 800, 210, 380, 450, 90, 25, 400, 0, 0, 0, 90)
+FORM("Custom", "Edge A+B", Edge, 2, 6, 850, 210, 300, 400, 90, 25, 400, 0, 0, 0, 90)
+FORM("Custom", "Square A+B", Slot, 2, 5, 800, 200, 300, 350, 120, 25, 300, 0, 0, 0, 0)
+FORM("Custom", "Tubular", Tube, 1, 7, 0, 0, 0, 0, 180, 20, 0, 950, 700, 3000, 0)
+FORM("Custom", "Dimple", Dimple, 1, 6, 900, 260, 360, 400, 250, 10, 350, 0, 0, 0, 0)
+FORM("Custom", "Dimple A+B", Dimple, 2, 6, 900, 300, 360, 400, 250, 10, 350, 0, 0, 0, 0)

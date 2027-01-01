@@ -1,3 +1,9 @@
+## v1.1
+- New: Card Doctor looks for crowded folders, unreadable folders, twin folders, broken links in remote maps, playlists and favourites, files in the wrong app folder, PC-only files, old firmware updates and leftover .git folders
+- New: Fix twin folders moves exact copies (checked with MD5) into a Doctor bin
+- New: Doctor bin puts moved copies back or deletes them for good
+- New: Card Doctor can run as part of Full check (on by default, read-only)
+
 ## v1.0
 - First public release
 - New: Full check now ends with a health score out of 100 and a grade from A to F

@@ -17,24 +17,24 @@
 
 #define TAG "5GhostPortal"
 
-#define MAC_LENGH                   6
-#define CUSTOM_PORTAL_IDX           1
-#define CUSTOM_PORTAL_MAX           4096u
-#define CUSTOM_PORTAL_BASENAME_MAX  32u
-#define CAPTIVE_PORTAL_SIZE         2
-#define GHOST_CHANNEL_COUNT         59u
-#define GHOST_CREDS_MAX             1000u
-#define GHOST_EVIL_CRED_Q_SLOTS     4u
-#define GHOST_EVIL_CRED_MAX         128u
-#define GHOST_EVIL_DISP_MAX         (GHOST_CREDS_MAX + 256u)
-#define G5_EVIL_VIBRO_MS            45u
-#define G5_EVIL_VIBRO_GAP_MS        600u
-#define PORTAL_ACK_TIMEOUT_MS       1000u
-#define PORTAL_STOP_TIMEOUT_MS      2500u
-#define PORTAL_STOP_TEARDOWN_MS     400u
-#define PORTAL_PHTML_BEGIN_MS       1500u
-#define PORTAL_PHTML_CHUNK_MS       1000u
-#define PORTAL_APSTART_TIMEOUT_MS   7000u
+#define MAC_LENGH                  6
+#define CUSTOM_PORTAL_IDX          1
+#define CUSTOM_PORTAL_MAX          4096u
+#define CUSTOM_PORTAL_BASENAME_MAX 32u
+#define CAPTIVE_PORTAL_SIZE        2
+#define GHOST_CHANNEL_COUNT        59u
+#define GHOST_CREDS_MAX            1000u
+#define GHOST_EVIL_CRED_Q_SLOTS    4u
+#define GHOST_EVIL_CRED_MAX        128u
+#define GHOST_EVIL_DISP_MAX        (GHOST_CREDS_MAX + 256u)
+#define G5_EVIL_VIBRO_MS           45u
+#define G5_EVIL_VIBRO_GAP_MS       600u
+#define PORTAL_ACK_TIMEOUT_MS      1000u
+#define PORTAL_STOP_TIMEOUT_MS     2500u
+#define PORTAL_STOP_TEARDOWN_MS    400u
+#define PORTAL_PHTML_BEGIN_MS      1500u
+#define PORTAL_PHTML_CHUNK_MS      1000u
+#define PORTAL_APSTART_TIMEOUT_MS  7000u
 
 typedef enum {
     G5PortalProtoIdle = 0,
@@ -74,12 +74,12 @@ typedef enum {
 } GhostPortalLoadResult;
 
 static const char* const deauth_reasons[25] = {
-    "0:Reserved",       "1:Unspecified",   "2:Auth invalid",  "3:Leaving BSS",
-    "4:Inactivity",     "5:AP full",       "6:Class2 unauth", "7:Class3 unassoc",
-    "8:STA left BSS",   "9:STA unauth",    "10:Bad power cap","11:Bad channels",
-    "12:BSS transition","13:Invalid IE",   "14:MIC failure",  "15:4-way timeout",
-    "16:Group timeout", "17:IE mismatch",  "18:Bad grp cipher","19:Bad pair cipher",
-    "20:Invalid AKMP",  "21:Bad RSNE ver", "22:Bad RSNE cap", "23:802.1X failed",
+    "0:Reserved",        "1:Unspecified",   "2:Auth invalid",    "3:Leaving BSS",
+    "4:Inactivity",      "5:AP full",       "6:Class2 unauth",   "7:Class3 unassoc",
+    "8:STA left BSS",    "9:STA unauth",    "10:Bad power cap",  "11:Bad channels",
+    "12:BSS transition", "13:Invalid IE",   "14:MIC failure",    "15:4-way timeout",
+    "16:Group timeout",  "17:IE mismatch",  "18:Bad grp cipher", "19:Bad pair cipher",
+    "20:Invalid AKMP",   "21:Bad RSNE ver", "22:Bad RSNE cap",   "23:802.1X failed",
     "24:Cipher policy",
 };
 
@@ -244,10 +244,7 @@ static void portal_sync_from_handoff(PortalPluginCtx* app) {
     app->custom_portal_ready = (ho->flags & G5_HANDOFF_PORTAL_READY) != 0u;
     app->custom_portal_load_failed = (ho->flags & G5_HANDOFF_PORTAL_FAILED) != 0u;
     if(app->custom_portal_ready && app->custom_portal_basename[0] == '\0') {
-        snprintf(
-            app->custom_portal_basename,
-            sizeof(app->custom_portal_basename),
-            "Loaded (SD)");
+        snprintf(app->custom_portal_basename, sizeof(app->custom_portal_basename), "Loaded (SD)");
     }
     int rsn = (int)(ho->param & G5_HANDOFF_REASON_MASK);
     app->deauthReason = (rsn >= 0 && rsn < 25) ? rsn : 2;
@@ -588,7 +585,13 @@ static bool portal_run_ap_start_fsm(
         return false;
     }
     ack = portal_proto_tx_wait(
-        app, cmd, (size_t)cmd_n, G5PortalProtoWaitPassword, PORTAL_ACK_TIMEOUT_MS, err, sizeof(err));
+        app,
+        cmd,
+        (size_t)cmd_n,
+        G5PortalProtoWaitPassword,
+        PORTAL_ACK_TIMEOUT_MS,
+        err,
+        sizeof(err));
     if(ack != G5PortalAckOk) {
         portal_format_proto_err(fail_msg, fail_cap, "PASSWORD", ack, err);
         return false;
@@ -606,10 +609,9 @@ static bool portal_run_ap_start_fsm(
         /* Backward-compat with v3.0.0 BW16 fw: APMAC DEFAULT returns ERR:APMAC:mac
          * (or ERR:UNKNOWN on older fw) without mutating the factory MAC; treat that
          * reply as accepted while still failing on ERR:AUTH or module timeout. */
-        const bool compat_ok =
-            (ack == G5PortalAckOk) ||
-            (ack == G5PortalAckErr &&
-             (strncmp(err, "APMAC:", 6) == 0 || strcmp(err, "UNKNOWN") == 0));
+        const bool compat_ok = (ack == G5PortalAckOk) ||
+                               (ack == G5PortalAckErr &&
+                                (strncmp(err, "APMAC:", 6) == 0 || strcmp(err, "UNKNOWN") == 0));
         if(!compat_ok) {
             portal_format_proto_err(fail_msg, fail_cap, "APMAC", ack, err);
             return false;
@@ -621,7 +623,13 @@ static bool portal_run_ap_start_fsm(
             return false;
         }
         ack = portal_proto_tx_wait(
-            app, cmd, (size_t)cmd_n, G5PortalProtoWaitApmac, PORTAL_ACK_TIMEOUT_MS, err, sizeof(err));
+            app,
+            cmd,
+            (size_t)cmd_n,
+            G5PortalProtoWaitApmac,
+            PORTAL_ACK_TIMEOUT_MS,
+            err,
+            sizeof(err));
         if(ack != G5PortalAckOk) {
             portal_format_proto_err(fail_msg, fail_cap, "APMAC", ack, err);
             return false;
@@ -686,10 +694,8 @@ static G5PortalAckStatus ghost_phtml_send_wait(
         app, line, len, G5PortalProtoWaitPhtml, timeout_ms, err_out, err_cap);
 }
 
-static bool portal_upload_phtml_bytes(
-    PortalPluginCtx* app,
-    const uint8_t* htmlbuf,
-    size_t htmllen) {
+static bool
+    portal_upload_phtml_bytes(PortalPluginCtx* app, const uint8_t* htmlbuf, size_t htmllen) {
     if(!htmlbuf || htmllen == 0u || htmllen > CUSTOM_PORTAL_MAX) return false;
 
     bool ok = portal_sync_stop_barrier(app, PORTAL_STOP_TIMEOUT_MS);
@@ -759,8 +765,7 @@ static GhostPortalLoadResult ghost_load_custom_portal(PortalPluginCtx* app) {
     }
 
     char selected_basename[CUSTOM_PORTAL_BASENAME_MAX];
-    h->copy_basename(
-        selected_basename, sizeof(selected_basename), furi_string_get_cstr(path));
+    h->copy_basename(selected_basename, sizeof(selected_basename), furi_string_get_cstr(path));
 
     uint8_t* htmlbuf = malloc(CUSTOM_PORTAL_MAX);
     size_t htmllen = 0;
@@ -1011,8 +1016,7 @@ static void channel_change_callback(VariableItem* item) {
 
 static void config_ap_start(PortalPluginCtx* app) {
     const G5PluginHost* h = app->host;
-    int actual_ch =
-        (app->channelAP < GHOST_CHANNEL_COUNT) ? (int)kChannelNums[app->channelAP] : 0;
+    int actual_ch = (app->channelAP < GHOST_CHANNEL_COUNT) ? (int)kChannelNums[app->channelAP] : 0;
     if(actual_ch < 1 || actual_ch > 13 || !h->audit_ch_is_tx_allowed(h->app_ctx, actual_ch)) {
         h->audit_show_ch_block(h->app_ctx, actual_ch);
         return;
@@ -1058,12 +1062,7 @@ static void config_ap_change_call_back(void* context, uint32_t index) {
         text_input_reset(app->text_input);
         text_input_set_header_text(app->text_input, "Acces Point Name");
         text_input_set_result_callback(
-            app->text_input,
-            config_ap_text_input_done,
-            app,
-            app->ssidAP,
-            app->ssidAPLength,
-            true);
+            app->text_input, config_ap_text_input_done, app, app->ssidAP, app->ssidAPLength, true);
         view_dispatcher_switch_to_view(
             app->view_dispatcher, h->shared_view_ids[G5_SHARED_VIEW_TEXT_INPUT]);
     } else if(index == app->config_ap_layout.password) {
@@ -1112,9 +1111,7 @@ static void config_ap_scene_on_enter(void* context) {
     app->creds_path[0] = '\0';
     variable_item_list_reset(app->variableList);
     app->config_ap_layout = ghost_config_ap_layout(
-        app->securityAP == 1,
-        app->mac_type == 2,
-        app->captivePortal == CUSTOM_PORTAL_IDX);
+        app->securityAP == 1, app->mac_type == 2, app->captivePortal == CUSTOM_PORTAL_IDX);
     uint32_t row = 0;
 
     furi_check(row++ == app->config_ap_layout.ap_name);
@@ -1304,10 +1301,10 @@ static void evil_creds_scene_on_enter(void* context) {
         view_dispatcher_add_view(
             app->view_dispatcher, h->evil_creds_view_id, text_box_get_view(app->text_box));
     }
-    char (*new_q)[GHOST_EVIL_CRED_MAX] = calloc(GHOST_EVIL_CRED_Q_SLOTS, GHOST_EVIL_CRED_MAX);
+    char(*new_q)[GHOST_EVIL_CRED_MAX] = calloc(GHOST_EVIL_CRED_Q_SLOTS, GHOST_EVIL_CRED_MAX);
     bool locked = app->ap_lines_mutex &&
                   furi_mutex_acquire(app->ap_lines_mutex, FuriWaitForever) == FuriStatusOk;
-    char (*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
+    char(*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
     app->evil_cred_q = new_q;
     if(locked) furi_mutex_release(app->ap_lines_mutex);
     free(old_q);
@@ -1389,9 +1386,7 @@ static bool evil_creds_scene_on_event(void* context, SceneManagerEvent event) {
                furi_mutex_acquire(app->ap_lines_mutex, FuriWaitForever) == FuriStatusOk) {
                 if(app->evil_cred_q && app->evil_cred_q_count > 0u) {
                     strncpy(
-                        cred_item,
-                        app->evil_cred_q[app->evil_cred_q_head],
-                        sizeof(cred_item) - 1);
+                        cred_item, app->evil_cred_q[app->evil_cred_q_head], sizeof(cred_item) - 1);
                     cred_item[sizeof(cred_item) - 1] = '\0';
                     app->evil_cred_q_head =
                         (uint8_t)((app->evil_cred_q_head + 1u) % GHOST_EVIL_CRED_Q_SLOTS);
@@ -1422,8 +1417,7 @@ static void evil_creds_scene_on_exit(void* context) {
     const G5PluginHost* h = app->host;
     evil_vibro_stop(app);
     evil_vibro_free_timer(app);
-    const bool tearing_down =
-        (h && h->is_tearing_down && h->is_tearing_down(h->app_ctx));
+    const bool tearing_down = (h && h->is_tearing_down && h->is_tearing_down(h->app_ctx));
     bool need_stop = !app->evil_clone_failed;
     if(app->ap_lines_mutex &&
        furi_mutex_acquire(app->ap_lines_mutex, FuriWaitForever) == FuriStatusOk) {
@@ -1443,7 +1437,7 @@ static void evil_creds_scene_on_exit(void* context) {
     h->led_reset(h->app_ctx);
     bool locked = app->ap_lines_mutex &&
                   furi_mutex_acquire(app->ap_lines_mutex, FuriWaitForever) == FuriStatusOk;
-    char (*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
+    char(*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
     app->evil_cred_q = NULL;
     app->evil_cred_q_head = 0u;
     app->evil_cred_q_tail = 0u;
@@ -1614,13 +1608,7 @@ static void beacon_info_scene_on_enter(void* context) {
         widget_add_string_element(
             app->widget, 90, 10, AlignCenter, AlignTop, FontPrimary, "Ghost");
         widget_add_string_multiline_element(
-            app->widget,
-            128,
-            32,
-            AlignRight,
-            AlignCenter,
-            FontSecondary,
-            "Haunting the\nairwaves");
+            app->widget, 128, 32, AlignRight, AlignCenter, FontSecondary, "Haunting the\nairwaves");
         widget_add_string_element(
             app->widget, 90, 54, AlignCenter, AlignTop, FontSecondary, "5Ghost Beacon");
         if(h->icon_about) {
@@ -1651,7 +1639,6 @@ static void beacon_info_scene_on_exit(void* context) {
     h->uart_send(h->app_ctx, "STOP\n", 5);
     h->led_reset(h->app_ctx);
 }
-
 
 // ============================================================================
 // 5Ghost P8: Channel Analyzer (hosted in 5ghost_plugin_portal.fal to keep all .fal <= 18.50 KB)
@@ -1898,7 +1885,8 @@ static void channel_analyzer_draw_callback(Canvas* canvas, void* model) {
         char cl[6];
         snprintf(cl, sizeof(cl), "%d", uch[i]);
         int clw = canvas_string_width(canvas, cl);
-        canvas_draw_str(canvas, x + (bw - clw) / 2, base_y + 9, cl); // channel num centered under bar
+        canvas_draw_str(
+            canvas, x + (bw - clw) / 2, base_y + 9, cl); // channel num centered under bar
         if(i == first5 && i > start)
             canvas_draw_line(canvas, x - 3, top_y, x - 3, base_y); // 2.4G | 5G divider
     }
@@ -1975,7 +1963,8 @@ static __attribute__((noinline)) void channel_analyzer_scene_on_enter(void* cont
             m->scroll = 0;
         },
         true);
-    view_dispatcher_switch_to_view(app->view_dispatcher, app->host->wifi_view_ids[G5_WIFI_VIEW_CHANNEL]);
+    view_dispatcher_switch_to_view(
+        app->view_dispatcher, app->host->wifi_view_ids[G5_WIFI_VIEW_CHANNEL]);
 }
 static bool channel_analyzer_scene_on_event(void* context, SceneManagerEvent event) {
     UNUSED(context);
@@ -1984,7 +1973,8 @@ static bool channel_analyzer_scene_on_event(void* context, SceneManagerEvent eve
 }
 static void channel_analyzer_scene_on_exit(void* context) {
     PortalPluginCtx* app = context;
-    portal_free_canvas_view(app, app->host->wifi_view_ids[G5_WIFI_VIEW_CHANNEL], &app->channel_view);
+    portal_free_canvas_view(
+        app, app->host->wifi_view_ids[G5_WIFI_VIEW_CHANNEL], &app->channel_view);
 }
 
 static void portal_proto_complete(
@@ -2145,8 +2135,7 @@ static bool portal_plugin_on_uart_line(void* ctx, const char* line, uint32_t* ou
                         (uint8_t)((app->evil_cred_q_head + 1u) % GHOST_EVIL_CRED_Q_SLOTS);
                     app->evil_cred_q_count--;
                 }
-                strncpy(
-                    app->evil_cred_q[app->evil_cred_q_tail], cred, GHOST_EVIL_CRED_MAX - 1);
+                strncpy(app->evil_cred_q[app->evil_cred_q_tail], cred, GHOST_EVIL_CRED_MAX - 1);
                 app->evil_cred_q[app->evil_cred_q_tail][GHOST_EVIL_CRED_MAX - 1] = '\0';
                 app->evil_cred_q_tail =
                     (uint8_t)((app->evil_cred_q_tail + 1u) % GHOST_EVIL_CRED_Q_SLOTS);
@@ -2189,9 +2178,7 @@ static void* portal_plugin_create(const G5PluginHost* host) {
     g5_evil_funnel_reset(&app->evil_funnel_pending);
     portal_sync_from_handoff(app);
     app->config_ap_layout = ghost_config_ap_layout(
-        app->securityAP == 1,
-        app->mac_type == 2,
-        app->captivePortal == CUSTOM_PORTAL_IDX);
+        app->securityAP == 1, app->mac_type == 2, app->captivePortal == CUSTOM_PORTAL_IDX);
     return app;
 }
 
@@ -2232,7 +2219,7 @@ static void portal_plugin_destroy(void* ctx) {
 
     bool locked = app->ap_lines_mutex &&
                   furi_mutex_acquire(app->ap_lines_mutex, FuriWaitForever) == FuriStatusOk;
-    char (*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
+    char(*old_q)[GHOST_EVIL_CRED_MAX] = app->evil_cred_q;
     app->evil_cred_q = NULL;
     if(locked) furi_mutex_release(app->ap_lines_mutex);
     free(old_q);

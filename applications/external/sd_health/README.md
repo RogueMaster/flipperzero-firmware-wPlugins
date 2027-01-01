@@ -1,8 +1,8 @@
 # SD Card Health
 
 **A Flipper Zero app that checks your SD card.** It finds fake-capacity cards,
-shows what is using your space, finds broken or outdated apps, and tests read
-and write speed.
+shows what is using your space, finds broken or outdated apps, tests read
+and write speed, and tidies the card with **Card Doctor**.
 
 Created by **[NoFussIT](https://nofussit.co.za)**.
 
@@ -20,9 +20,38 @@ Created by **[NoFussIT](https://nofussit.co.za)**.
 | **Fake capacity test** | Finds the card's real size. **Quick** tests about 95 spots, **Deep** about 380. Every spot is backed up and restored | Briefly (restored and verified) |
 | **Read scan** | Reads 1,024 spots across the card and times each one | No |
 | **Speed test** | Writes, reads back and deletes a 4 MB test file, then times random 4 KB reads | Temporary file only |
+| **Card Doctor** | Finds crowded folders, twin folders, broken links, files in the wrong app folder, PC-only files, old firmware updates and leftover `.git` folders | No |
+| **Fix twin folders** | Moves twin folders that Card Doctor proved are exact copies into the Doctor bin | Moves folders (undo any time) |
+| **Doctor bin** | Puts the moved copies back, or deletes them for good | Only when you choose |
 
 Every result gets a summary screen and the LED flashes green, yellow or red. Press **Details**
 for the full report. Results are saved to `apps_data/sd_health/report.txt`.
+
+### Card Doctor
+
+Card Doctor walks every folder on the card (about 6 minutes for 40,000 files) and reports:
+
+- **Crowded folders**: 700 items or more. On some cards a folder breaks once the Flipper
+  grows it past about 900 items: later files can't be read and new ones fail. Keep each
+  folder under 800 by splitting it into subfolders.
+- **Unreadable folders**: folders that give a read error part-way through.
+- **Twin folders**: the same folder saved twice under names that differ only by spaces,
+  underscores, dashes or case (for example `Key Finder` and `KeyFinder`). Each pair is
+  compared file by file with MD5. Folders in `apps` and `apps_data` are skipped, because
+  apps choose those names.
+- **Broken links**: Sub-GHz remote maps, Sub-GHz playlists, infrared remote maps and
+  favourites that point at files that no longer exist.
+- **In the wrong app**: for example `.ir` files inside `subghz`.
+- **PC-only files**: PDFs, pictures, archives and programs the Flipper can't use.
+- **Old firmware updates**: leftover update packages in `/update`.
+- **Leftover `.git` folders** from downloaded packs.
+
+**Fix twin folders** only touches pairs where every file in one folder is a byte-for-byte copy
+of a file in the other. It checks each pair again just before moving it, keeps the name
+without spaces, and moves the copy into the hidden `.doctor_bin` folder. Nothing is
+deleted. **Doctor bin** puts everything back or empties the bin, after asking first.
+Card Doctor never deletes, moves or changes anything by itself. Hidden folders (`.name`) are
+not checked.
 
 ### Card history
 
@@ -87,6 +116,9 @@ No files are moved or created. **Keep the card in and the Flipper powered until 
 | ![Full check setup](screenshots/12_full_setup.png) | ![Full check warning](screenshots/13_full_warning.png) |
 | ![Progress](screenshots/3_progress.png) | ![Confirm](screenshots/5_confirm.png) |
 | ![Splash](screenshots/1_splash.png) | ![About](screenshots/6_about.png) |
+| ![Card Doctor](screenshots/14_doctor_menu.png) | ![Card Doctor running](screenshots/15_doctor_progress.png) |
+| ![Card Doctor result](screenshots/16_doctor_result.png) | ![Fix twin folders](screenshots/17_doctor_fix.png) |
+| ![Doctor bin](screenshots/18_doctor_bin.png) | |
 
 ## Compatibility
 

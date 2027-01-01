@@ -476,6 +476,30 @@ void subghz_scene_receiver_on_enter(void* context) {
     view_dispatcher_switch_to_view(subghz->view_dispatcher, SubGhzViewIdReceiver);
 }
 
+static void subghz_scene_receiver_delete_held(SubGhz* subghz) {
+    uint16_t idx;
+    furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
+    if(subghz_view_receiver_take_held(subghz->subghz_receiver, &idx)) {
+        // Only lift the idle a full history left behind: a signal that landed since the last
+        // tick is still in RxDone, waiting for its beep
+        if(subghz->state_notifications == SubGhzNotificationStateIDLE) {
+            subghz->state_notifications = SubGhzNotificationStateRx;
+        }
+        subghz_view_receiver_disable_draw_callback(subghz->subghz_receiver);
+
+        subghz_history_delete_item(subghz->history, idx);
+        subghz_view_receiver_delete_item(subghz->subghz_receiver, idx);
+        subghz_view_receiver_enable_draw_callback(subghz->subghz_receiver);
+
+        subghz_scene_receiver_update_statusbar(subghz);
+        subghz->idx_menu_chosen = subghz_view_receiver_get_idx_menu(subghz->subghz_receiver);
+        if(subghz_history_get_last_index(subghz->history) == 0) {
+            subghz_rx_key_state_set(subghz, SubGhzRxKeyStateStart);
+        }
+    }
+    furi_mutex_release(subghz->history_mutex);
+}
+
 bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
     SubGhz* subghz = context;
     bool consumed = false;
@@ -520,29 +544,6 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
                 scene_manager_next_scene(subghz->scene_manager, SubGhzSceneReceiverInfo);
                 dolphin_deed(DolphinDeedSubGhzReceiverInfo);
             }
-            consumed = true;
-            break;
-        case SubGhzCustomEventViewReceiverDeleteItem:
-            subghz->state_notifications = SubGhzNotificationStateRx;
-
-            furi_mutex_acquire(subghz->history_mutex, FuriWaitForever);
-            // Read again now the lock is held, and used for both lists: a signal that landed
-            // since the read above may have moved the cursor, and the history and the view
-            // have to lose the same entry
-            subghz->idx_menu_chosen = subghz_view_receiver_get_idx_menu(subghz->subghz_receiver);
-
-            subghz_view_receiver_disable_draw_callback(subghz->subghz_receiver);
-
-            subghz_history_delete_item(subghz->history, subghz->idx_menu_chosen);
-            subghz_view_receiver_delete_item(subghz->subghz_receiver, subghz->idx_menu_chosen);
-            subghz_view_receiver_enable_draw_callback(subghz->subghz_receiver);
-
-            subghz_scene_receiver_update_statusbar(subghz);
-            subghz->idx_menu_chosen = subghz_view_receiver_get_idx_menu(subghz->subghz_receiver);
-            if(subghz_history_get_last_index(subghz->history) == 0) {
-                subghz_rx_key_state_set(subghz, SubGhzRxKeyStateStart);
-            }
-            furi_mutex_release(subghz->history_mutex);
             consumed = true;
             break;
         case SubGhzCustomEventViewReceiverConfig:
@@ -663,6 +664,7 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
             }
 
             subghz_receiver_rssi(subghz->subghz_receiver, ret_rssi.rssi);
+            subghz_scene_receiver_delete_held(subghz);
             if(READ_BIT(subghz->filter, SubGhzProtocolFlag_BinRAW)) {
                 subghz_protocol_decoder_bin_raw_data_input_rssi(
                     (SubGhzProtocolDecoderBinRAW*)subghz_txrx_get_decoder(subghz->txrx),

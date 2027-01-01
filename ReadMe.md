@@ -46,6 +46,18 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Time Tracker v1.0.6 (By MassivDash)](https://github.com/MassivDash/flipper-tracker/releases/tag/v1.0.6) version to reflect fixes already included from [Unleashed Apps #314](https://github.com/xMasterX/all-the-plugins/pull/314)
 - Updated: [AmiiTool v0.3 (By Firefox2100)](https://github.com/Firefox2100/ami_tool)
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
+- Updated: [5Ghost Wifi Lab v3.0 (By pingequalab)](https://github.com/pingequalab/5ghost-wifi-lab) `Req: BW15`
+- Updated: [CEPAS Reader v1.1 (By smolbun)](https://github.com/smolbun/flipper-cepas)
+- Added: [Flip Clock v1.1.0 (By Kabachok)](https://github.com/samsavinov/FlipClock)
+- Added: [TagMySpool v0.2 (By KraftPixel Labs)](https://github.com/KDSPL/tagmyspool-flipper)
+- Added: [Macmote v1.0 (By tommfr38)](https://github.com/tommfr38/macmote)
+- Added: [Claude Quotas v1.1 (By MrOlim7)](https://github.com/MrOlim7/claude-quotas-flipper)
+- Added: [Key Copier EU v1.1 (By noweheere)](https://github.com/noweheere/KeyCopier-EU)
+- Added: [IR RapidClone v1.0 (By fax0c13ty)](https://github.com/fax0c13ty/IR-RapidClone)
+- Updated: [SD Card Health v1.1 (By NoFussIT)](https://github.com/NoFussIT/sd_health) adds Card Doctor and reversible duplicate-folder cleanup
+- Updated: [USB CD-ROM v0.1.3 (By piersroberts)](https://github.com/piersroberts/flippercd) adds read-ahead and an activity indicator
+- Sub-GHz: Hold Right in Read until the progress bar fills to delete the selected signal ([Unleashed #1461](https://github.com/DarkFlippers/unleashed-firmware/pull/1461))
+- LF RFID: Suppress the AVID decoder false positive in PVS-Studio ([OFW #4568](https://github.com/flipperdevices/flipperzero-firmware/pull/4568))
 
 <a name="release"></a>
 
@@ -515,6 +527,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [CK42X Passvault v0.6 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-passvault) | `Tools` |
 | [CK42X Wakeup v2.29 (By lordbuffcloud)](https://github.com/lordbuffcloud/flipper-ck42x-wakeup) - Multi-alarm clock utility | `Tools` |
 | [Claude Buddy v0.6 (By jxw1102)](https://github.com/jxw1102/flipper-claude-buddy) - Claude Code audio remote | `Bluetooth` |
+| [Claude Quotas v1.1 (By MrOlim7)](https://github.com/MrOlim7/claude-quotas-flipper) - Claude usage limits `Req: Companion relay` | `Tools` |
 | [Claude Remote v1.1 (By Petr Korobeinikov)](https://github.com/petr-korobeinikov/f0-claude-remote) - Claude Code button remote | `Bluetooth` |
 | [Claude Viewer v1.2 (By tommfr38)](https://github.com/tommfr38/claude-viewer) - Claude usage limits and reset countdowns | `Tools` |
 | [ClayLoop v1.0 (By b0bby225)](https://github.com/b0bby225/ClayLoop) - Timed Sub-GHz transmission sequences | `Sub-GHz` |
@@ -621,6 +634,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Flashlight v1.3 (By xMasterX)](https://github.com/xMasterX/flipper-flashlight) | `GPIO` |
 | [FliBuddy v1.0 - Bambu Lab spool NFC reader and Bambuddy inventory companion (By Gennady Sokolachko)](https://github.com/sokogen/flipperzero-flibuddy) | `NFC` |
 | [Flight Monitor v1.0 (By kamylwnb)](https://github.com/kamylwnb/flight_monitor) - Flight simulator instruments | `Bluetooth` |
+| [Flip Clock v1.1.0 (By Kabachok)](https://github.com/samsavinov/FlipClock) - Split-flap clock and alarm | `Tools/Clocks` |
 | [Flipagotchi v2.1.1 (By Matt-London)](https://github.com/Matt-London/pwnagotchi-flipper) - Pwnagotchi display companion | `GPIO` |
 | [FlipBase v0.1 (By Space-Raler)](https://github.com/Space-Raler/FlipBase) - Disney Infinity base emulator | `USB` |
 | [FlipBIP Crypto Wallet v2.1 (By xtruan)](https://github.com/xtruan/FlipBIP) | `Tools` |
@@ -775,6 +789,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [IR Intervalometer v2.2 (By Nitepone)](https://github.com/Nitepone/flipper-intervalometer) | `Infrared` |
 | [IR Jammer v1.0 (By Clawzman)](https://github.com/Clawzman/flipper-ir-jammer) | `Infrared` |
 | [IR Pad v1.0 (By tbelbek)](https://github.com/tbelbek/flipper-ir-pad) | `Infrared` |
+| [IR RapidClone v1.0 (By fax0c13ty)](https://github.com/fax0c13ty/IR-RapidClone) - Back up remote buttons | `Infrared` |
 | [IR RAW Edit v1.0 (By Lechnio)](https://github.com/Lechnio/IR-RAW-Edit) - Trim, decode and merge infrared signal files | `Infrared` |
 | [IR Remote v1.1 (By Hong5489)](https://github.com/Hong5489/ir_remote) | `Infrared` |
 | [IR Remote Maker v1.0 (By lewisQ17)](https://github.com/lewisQ17/Momentum-Firmware) | `Infrared` |
@@ -793,6 +808,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Kelon AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Kelvinator AC v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Key Copier v1.6 (By zinongli)](https://github.com/zinongli/KeyCopier) | `Tools` |
+| [Key Copier EU v1.1 (By noweheere)](https://github.com/noweheere/KeyCopier-EU) - Measure European mechanical keys | `Tools` |
 | [Key Copier Italia v1.0 (By Torron / Maranello89)](https://github.com/Maranello89/KeyCopier-Italia) | `Tools` |
 | [Key Wizard v1.3 (By Vazgen Grigoryan)](https://github.com/vazgen3201/flipper-key-wizard) - RFID/NFC/iButton automatic identification | `RFID` |
 | [Keylogger v1.0 (By dagnazty)](https://github.com/dagnazty/Flipper_Keylogger) | `USB` |
@@ -833,6 +849,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [LoRa Talk v1.1 (By patr1k)](https://github.com/patr1k/loratalk) `Req: REYAX RYLR998 or compatible RYLRxx8` | `GPIO` |
 | [LORA Terminal (By aafksab)](https://github.com/aafksab/LORA-Term) | `GPIO` |
 | [LoRadar v0.1 (By baptleduc)](https://github.com/baptleduc/flipper-loradar-app) - LoRa balloon position tracking | `GPIO` |
+| [Macmote v1.0 (By tommfr38)](https://github.com/tommfr38/macmote) - Bluetooth remote for macOS | `Bluetooth` |
 | [MagicBand Plus Lights v3.0 (By Haw8411)](https://github.com/Haw8411/magic-band-plus-lights) | `Bluetooth` |
 | [MagSpoof v0.10 (By zacharyweiss)](https://github.com/zacharyweiss/magspoof_flipper) - Magnetic stripe card emulation | `GPIO` |
 | [MALVEKE GAME BOY ADVANCE Cartridge v2.2 (By EstebanFuentealba)](https://github.com/EstebanFuentealba/MALVEKE-Flipper-Zero/tree/main/flipper_companion_apps/applications/external/malveke_gba_cartridge) `Req: Malveke` | `GPIO/MALVEKE` |
@@ -1051,7 +1068,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Samsung AC (Full) v1.0 (By xMasterX)](https://github.com/xMasterX/all-the-plugins) | `Infrared/AC` |
 | [Samsung AC Remote v1.0 (By dappermint)](https://github.com/dappermint/samsung-ac-remote-flipper-app) | `Infrared/AC` |
 | [San Morse v1.0.1 (By sanjorgek)](https://github.com/sanjorgek/san-morse-flipper) - Morse code practice guide | `Tools` |
-| [SD Card Health v1.0 (By NoFussIT)](https://github.com/NoFussIT/sd_health) - SD card integrity and speed checks | `Tools` |
+| [SD Card Health v1.1 (By NoFussIT)](https://github.com/NoFussIT/sd_health) - SD card integrity and speed checks | `Tools` |
 | [SD Card Mounter v0.1 (By Aaronjamt)](https://github.com/aaronjamt/flipperzero-sd-mounter) | `USB` |
 | [SD Info v0.1 (By Sladkisnovraper)](https://github.com/Sladkisnovraper/SD-Info-For-Flipper-Zero) | `Tools` |
 | [SD Probe v1.0 (By bradnewton518)](https://github.com/bradnewton518-prog/flipper-sdprobe) - SD card integrity tester | `Tools` |
@@ -1133,6 +1150,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [T5577 Multiwriter v0.3 (By Leptopt1los)](https://github.com/Leptopt1los/t5577_multiwriter) | `RFID` |
 | [T5577 Raw Writer v1.1 (By zinongli)](https://github.com/zinongli/T5577_Raw_Writer) (.t5577 ext incompatible to T5577) | `RFID` |
 | [TagDuplicate v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-TagDuplicate) | `NFC` |
+| [TagMySpool v0.2 (By KraftPixel Labs)](https://github.com/KDSPL/tagmyspool-flipper) - Bluetooth filament tag reader `Req: TagMySpool phone app` | `NFC` |
 | [TagTinker v2.1 (By i12bp8)](https://github.com/i12bp8/TagTinker) - Infrared shelf-label editor | `Tools` |
 | [Taiko Player v0.5.1 (By ZeroNinx)](https://github.com/ZeroNinx/flipper-zero-taiko-player) - Plays Taiko chart audio | `Media` |
 | [Talk Timer v1.0 (By Manoah Ruiz Rodriguez)](https://github.com/Mableton/talk_timer) - Timed presentation clicker | `Tools` |
@@ -1193,7 +1211,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Unbank BTCLN QR Generator v1.0 (By shanzy39)](https://github.com/shanzy39/Unbank-BTCLN-QR-Generator) | `Tools` |
 | [Universal TPMS Dashboard v0.3 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-Universal-TPMS-Dashboard) | `Sub-GHz` |
 | [uPython v1.8 (By ofabel)](https://github.com/ofabel/mp-flipper) - Runs MicroPython scripts | `Tools` |
-| [USB CD-ROM v0.1.2 (By piersroberts)](https://github.com/piersroberts/flippercd) | `USB` |
+| [USB CD-ROM v0.1.3 (By piersroberts)](https://github.com/piersroberts/flippercd) | `USB` |
 | [USB Consumer Control (By WithSecureLabs)](https://github.com/WithSecureLabs/usb-consumer-control) | `USB` |
 | [USB Floppy v0.1.3 (By piersroberts)](https://github.com/piersroberts/flipperfloppy) | `USB` |
 | [USB HID Autofire v1.1 (By pbek)](https://github.com/pbek/usb_hid_autofire) | `USB` |

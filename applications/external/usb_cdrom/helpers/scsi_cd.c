@@ -142,7 +142,6 @@ static void cd_expect(CdSession* cd, CdDataDir dir, uint32_t len) {
 // queue a response built in cd->resp, cut to the host's allocation length
 static bool cd_respond(CdSession* cd, uint32_t len, uint32_t alloc_len) {
     cd->resp_len = MIN(len, alloc_len);
-    cd->resp_sent = 0;
     cd_expect(cd, CdDataIn, cd->resp_len);
     return true;
 }
@@ -156,10 +155,24 @@ static bool cd_check_range(CdSession* cd, uint32_t lba, uint32_t count) {
     return true;
 }
 
+static bool cd_buf_fill(CdSession* cd, CdBuf* buf, uint32_t lba, uint32_t blocks) {
+    buf->blocks = 0;
+    if(!cd->dev.read(cd->dev.ctx, lba, blocks, buf->data)) return false;
+    buf->lba = lba;
+    buf->blocks = blocks;
+    return true;
+}
+
+static bool cd_buf_has(const CdBuf* buf, uint32_t lba) {
+    return lba >= buf->lba && lba - buf->lba < buf->blocks;
+}
+
 static bool cd_start_read(CdSession* cd, uint32_t lba, uint32_t count) {
     if(!cd_check_range(cd, lba, count)) return false;
     cd->rw.lba = lba;
     cd->rw.count = count;
+    cd->sequential = lba == cd->next_lba;
+    cd->next_lba = lba + count;
     cd_expect(cd, CdDataIn, count * CD_BLOCK_SIZE);
     return true;
 }
@@ -173,6 +186,11 @@ static void cd_update_media(CdSession* cd) {
     }
     if(cd->media.id != cd->media_id) {
         cd->media_id = cd->media.id;
+        // these hold blocks of the old disc
+        for(size_t i = 0; i < COUNT_OF(cd->bufs); i++) {
+            cd->bufs[i].blocks = 0;
+        }
+        cd->next_lba = UINT32_MAX;
         if(cd->media.blocks) {
             FURI_LOG_D(TAG, "new disc, %lu blocks", cd->media.blocks);
             cd->unit_attention = true;
@@ -518,6 +536,16 @@ void scsi_cd_init(CdSession* cd, CdDevice dev) {
     // the disc in the tray at power on is not a change
     cd->dev.media(cd->dev.ctx, &cd->media);
     cd->media_id = cd->media.id;
+    for(size_t i = 0; i < COUNT_OF(cd->bufs); i++) {
+        cd->bufs[i].data = malloc(CD_BUF_BLOCKS * CD_BLOCK_SIZE);
+    }
+    cd->next_lba = UINT32_MAX;
+}
+
+void scsi_cd_free(CdSession* cd) {
+    for(size_t i = 0; i < COUNT_OF(cd->bufs); i++) {
+        free(cd->bufs[i].data);
+    }
 }
 
 bool scsi_cd_cmd_start(CdSession* cd, const uint8_t* cmd, uint8_t len) {
@@ -529,7 +557,6 @@ bool scsi_cd_cmd_start(CdSession* cd, const uint8_t* cmd, uint8_t len) {
     cd->rx_done = false;
     cd->tx_done = false;
     cd->resp_len = 0;
-    cd->resp_sent = 0;
     if(!len) {
         return cd_fail(cd, SCSI_SK_ILLEGAL_REQUEST, SCSI_ASC_INVALID_COMMAND, 0);
     }
@@ -697,17 +724,24 @@ bool scsi_cd_cmd_rx_data(CdSession* cd, const uint8_t* data, uint32_t len) {
     return cd_fail(cd, SCSI_SK_ILLEGAL_REQUEST, SCSI_ASC_INVALID_COMMAND, 0);
 }
 
-bool scsi_cd_cmd_tx_data(CdSession* cd, uint8_t* data, uint32_t* len, uint32_t cap) {
-    FURI_LOG_T(TAG, "TX %02X cap %lu", cd->cmd[0], cap);
+bool scsi_cd_cmd_tx_data(CdSession* cd, const uint8_t** data, uint32_t* len) {
+    FURI_LOG_T(TAG, "TX %02X", cd->cmd[0]);
     if(cd->tx_done) return false;
     switch(cd->cmd[0]) {
     case SCSI_READ_10:
     case SCSI_READ_12:
     case SCSI_READ_CD: {
-        uint32_t blocks = MIN(cap / CD_BLOCK_SIZE, cd->rw.count);
-        if(!blocks || !cd->dev.read(cd->dev.ctx, cd->rw.lba, blocks, data)) {
+        if(!cd_buf_has(&cd->bufs[cd->buf_cur], cd->rw.lba)) {
+            cd->buf_cur ^= 1;
+        }
+        CdBuf* buf = &cd->bufs[cd->buf_cur];
+        if(!cd_buf_has(buf, cd->rw.lba) &&
+           !cd_buf_fill(cd, buf, cd->rw.lba, MIN(cd->rw.count, CD_BUF_BLOCKS))) {
             return cd_fail(cd, SCSI_SK_MEDIUM_ERROR, SCSI_ASC_UNRECOVERED_READ_ERROR, 0);
         }
+        uint32_t offset = cd->rw.lba - buf->lba;
+        uint32_t blocks = MIN(buf->blocks - offset, cd->rw.count);
+        *data = buf->data + offset * CD_BLOCK_SIZE;
         *len = blocks * CD_BLOCK_SIZE;
         cd->rw.lba += blocks;
         cd->rw.count -= blocks;
@@ -721,14 +755,32 @@ bool scsi_cd_cmd_tx_data(CdSession* cd, uint8_t* data, uint32_t* len, uint32_t c
         FURI_LOG_W(TAG, "unexpected scsi tx data cmd=%02X", cd->cmd[0]);
         return cd_fail(cd, SCSI_SK_ILLEGAL_REQUEST, SCSI_ASC_INVALID_COMMAND, 0);
     }
-    uint32_t n = MIN(cd->resp_len - cd->resp_sent, cap);
-    memcpy(data, cd->resp + cd->resp_sent, n);
-    cd->resp_sent += n;
-    *len = n;
-    if(cd->resp_sent == cd->resp_len) {
-        cd->tx_done = true;
-    }
+    *data = cd->resp;
+    *len = cd->resp_len;
+    cd->tx_done = true;
     return true;
+}
+
+void scsi_cd_read_ahead(CdSession* cd) {
+    switch(cd->cmd[0]) {
+    case SCSI_READ_10:
+    case SCSI_READ_12:
+    case SCSI_READ_CD:
+        break;
+    default:
+        return;
+    }
+    const CdBuf* cur = &cd->bufs[cd->buf_cur];
+    CdBuf* next = &cd->bufs[cd->buf_cur ^ 1];
+    uint32_t lba = cur->lba + cur->blocks;
+    if(!cur->blocks || cd_buf_has(next, lba)) return;
+
+    // Past the end of the command only when the host is reading in order, so that
+    // random reads don't wait for blocks nobody asked for
+    uint32_t end = cd->sequential ? cd->media.blocks : cd->rw.lba + cd->rw.count;
+    if(lba >= end) return;
+    // a failure here comes up again if the host does ask for these blocks
+    cd_buf_fill(cd, next, lba, MIN(end - lba, CD_BUF_BLOCKS));
 }
 
 bool scsi_cd_cmd_end(CdSession* cd) {

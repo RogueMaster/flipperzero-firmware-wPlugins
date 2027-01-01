@@ -23,6 +23,23 @@ static bool disc_is_dvd(UsbCdromApp* app, uint32_t blocks) {
     }
 }
 
+static void activity_light_set(UsbCdromApp* app, bool on) {
+    if(app->light_on == on) return;
+    app->light_on = on;
+    // The charging light is always on over USB, red or green. Blank it for each blink so
+    // the blue doesn't mix with it. The reset brings it back.
+    notification_message(
+        app->notifications, on ? &sequence_set_only_blue_255 : &sequence_reset_rgb);
+}
+
+// Flickers while the disc is being read, like the light on a real drive
+static void activity_light_update(UsbCdromApp* app) {
+    uint32_t bytes_read = app->bytes_read;
+    bool active = bytes_read != app->light_bytes_read;
+    app->light_bytes_read = bytes_read;
+    activity_light_set(app, active && !app->light_on);
+}
+
 // Opens the image at app->file_path and closes the tray on it
 static bool disc_insert(UsbCdromApp* app) {
     const char* path = furi_string_get_cstr(app->file_path);
@@ -75,6 +92,8 @@ static void disc_eject_button(UsbCdromApp* app, bool force) {
 }
 
 static void disc_insert_button(UsbCdromApp* app) {
+    // no ticks while the browser is up
+    activity_light_set(app, false);
     if(!usb_cdrom_app_browse(app)) return;
     WorkNotice notice = disc_insert(app) ? WorkNoticeNone : WorkNoticeBadImage;
     scene_manager_set_scene_state(app->scene_manager, UsbCdromSceneWork, notice);
@@ -198,8 +217,12 @@ bool usb_cdrom_scene_work_on_event(void* context, SceneManagerEvent event) {
         }
         work_update_view(app);
     } else if(event.type == SceneManagerEventTypeTick) {
-        cd_view_set_stats(app->cd_view, app->bytes_read);
-        work_update_view(app);
+        activity_light_update(app);
+        if(++app->stats_ticks >= USB_CDROM_STATS_TICKS) {
+            app->stats_ticks = 0;
+            cd_view_set_stats(app->cd_view, app->bytes_read);
+            work_update_view(app);
+        }
     } else if(event.type == SceneManagerEventTypeBack) {
         consumed = usb_cdrom_app_back_to_menu(app);
     }
@@ -209,6 +232,8 @@ bool usb_cdrom_scene_work_on_event(void* context, SceneManagerEvent event) {
 void usb_cdrom_scene_work_on_enter(void* context) {
     UsbCdromApp* app = context;
     app->bytes_read = 0;
+    app->light_bytes_read = 0;
+    app->stats_ticks = 0;
     app->locked = false;
     app->eject_request = false;
     cd_view_clear_connection_error(app->cd_view);
@@ -247,6 +272,7 @@ void usb_cdrom_scene_work_on_exit(void* context) {
         app->usb = NULL;
     }
     disc_remove(app);
+    activity_light_set(app, false);
     cd_view_set_button_callback(app->cd_view, NULL, NULL);
     usb_cdrom_app_show_loading_popup(app, false);
 }

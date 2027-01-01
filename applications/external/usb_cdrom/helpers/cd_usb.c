@@ -23,8 +23,8 @@
 #define CSW_STATUS_NOK         (1)
 #define CSW_STATUS_PHASE_ERROR (2)
 
-// must be CD_BLOCK_SIZE aligned
-#define USB_MSC_BUF_MAX (0x4000UL)
+// only parameter lists come from the host, and they're short
+#define USB_MSC_RX_BUF_MAX (0x800UL)
 
 // how often a status held back by a stalled endpoint is retried
 #define USB_MSC_STATUS_RETRY_MS (10)
@@ -72,6 +72,12 @@ struct CdUsb {
     usbd_device* dev;
     CdDevice device;
 
+    // Data stage being sent. The endpoint callback feeds it out packet by packet, and only
+    // wakes the thread once the last packet has gone.
+    const uint8_t* tx_data;
+    uint32_t tx_left;
+    volatile bool tx_busy;
+
     bool connected;
     CdUsbConnectionStatusCallback status_cb;
     void* status_cb_context;
@@ -85,6 +91,31 @@ static void cd_usb_stall_data(usbd_device* dev, CdDataDir dir) {
     }
 }
 
+// Call from the USB interrupt or a critical section
+static void cd_usb_tx_packet(CdUsb* cd_usb) {
+    int32_t len = usbd_ep_write(
+        cd_usb->dev, USB_MSC_TX_EP, cd_usb->tx_data, MIN(USB_MSC_TX_EP_SIZE, cd_usb->tx_left));
+    if(len < 0) return;
+    cd_usb->tx_data += len;
+    cd_usb->tx_left -= len;
+}
+
+static void cd_usb_tx_start(CdUsb* cd_usb, const uint8_t* data, uint32_t len) {
+    FURI_CRITICAL_ENTER();
+    cd_usb->tx_data = data;
+    cd_usb->tx_left = len;
+    cd_usb->tx_busy = true;
+    cd_usb_tx_packet(cd_usb);
+    FURI_CRITICAL_EXIT();
+}
+
+static void cd_usb_tx_cancel(CdUsb* cd_usb) {
+    FURI_CRITICAL_ENTER();
+    cd_usb->tx_left = 0;
+    cd_usb->tx_busy = false;
+    FURI_CRITICAL_EXIT();
+}
+
 static int32_t cd_thread_worker(void* context) {
     CdUsb* cd_usb = context;
     usbd_device* dev = cd_usb->dev;
@@ -94,8 +125,8 @@ static int32_t cd_thread_worker(void* context) {
     CSW csw = {0};
     uint8_t status = CSW_STATUS_OK;
     CdDataDir host_dir = CdDataNone;
-    uint8_t* buf = malloc(USB_MSC_BUF_MAX);
-    uint32_t buf_len = 0, buf_sent = 0;
+    uint8_t* buf = malloc(USB_MSC_RX_BUF_MAX);
+    uint32_t buf_len = 0;
     uint32_t data_len = 0; // bytes the device moves in the data stage
     uint32_t data_left = 0; // of those, bytes not moved yet
     uint32_t residue = 0; // bytes the host asked for that the device won't move
@@ -121,12 +152,13 @@ static int32_t cd_thread_worker(void* context) {
         }
         if(flags & EventReset) {
             FURI_LOG_D(TAG, "reset");
+            cd_usb_tx_cancel(cd_usb);
             scsi.sk = 0;
             scsi.asc = 0;
             scsi.ascq = 0;
             memset(&cbw, 0, sizeof(cbw));
             memset(&csw, 0, sizeof(csw));
-            buf_len = buf_sent = 0;
+            buf_len = 0;
             state = StateReadCommand;
         }
         if(flags & EventRxTx) do {
@@ -157,7 +189,7 @@ static int32_t cd_thread_worker(void* context) {
                     status = cmd_ok ? CSW_STATUS_OK : CSW_STATUS_NOK;
                     residue = cbw.len;
                     data_left = 0;
-                    buf_len = buf_sent = 0;
+                    buf_len = 0;
                     state = StateBuildStatus;
 
                     if(!cmd_ok) {
@@ -192,7 +224,7 @@ static int32_t cd_thread_worker(void* context) {
                         state = StateBuildStatus;
                         continue;
                     }
-                    uint32_t want = MIN(data_left, USB_MSC_BUF_MAX);
+                    uint32_t want = MIN(data_left, USB_MSC_RX_BUF_MAX);
                     if(buf_len < want) {
                         int32_t len =
                             usbd_ep_read(dev, USB_MSC_RX_EP, buf + buf_len, want - buf_len);
@@ -218,6 +250,8 @@ static int32_t cd_thread_worker(void* context) {
                 }; break;
                 case StateWriteData: {
                     FURI_LOG_T(TAG, "StateWriteData %lu", data_left);
+                    // the TX callback wakes us when it's all gone
+                    if(cd_usb->tx_busy) break;
                     if(!data_left) {
                         // A short packet already ended the data stage. If the last one was
                         // full size the host is still waiting for more, so stall to end it.
@@ -227,8 +261,9 @@ static int32_t cd_thread_worker(void* context) {
                         state = StateBuildStatus;
                         continue;
                     }
-                    if(!buf_len && !scsi_cd_cmd_tx_data(
-                                       &scsi, buf, &buf_len, MIN(data_left, USB_MSC_BUF_MAX))) {
+                    const uint8_t* data;
+                    uint32_t len;
+                    if(!scsi_cd_cmd_tx_data(&scsi, &data, &len)) {
                         FURI_LOG_W(TAG, "tx data failed");
                         usbd_ep_stall(dev, USB_MSC_TX_EP);
                         status = CSW_STATUS_NOK;
@@ -236,23 +271,11 @@ static int32_t cd_thread_worker(void* context) {
                         state = StateBuildStatus;
                         continue;
                     }
-                    int32_t len = usbd_ep_write(
-                        dev,
-                        USB_MSC_TX_EP,
-                        buf + buf_sent,
-                        MIN(USB_MSC_TX_EP_SIZE, buf_len - buf_sent));
-                    if(len < 0) {
-                        FURI_LOG_T(TAG, "tx not ready %ld", len);
-                        break;
-                    }
-                    buf_sent += len;
                     data_left -= len;
-                    if(buf_sent == buf_len) {
-                        buf_len = 0;
-                        buf_sent = 0;
-                    }
-                    // the TX callback brings the next packet
-                    break;
+                    cd_usb_tx_start(cd_usb, data, len);
+                    // use the time it takes to send to read from the SD card
+                    scsi_cd_read_ahead(&scsi);
+                    continue;
                 }; break;
                 case StateBuildStatus: {
                     FURI_LOG_T(TAG, "StateBuildStatus");
@@ -293,6 +316,9 @@ static int32_t cd_thread_worker(void* context) {
                 break;
             } while(true);
     }
+    // the callback may still be reading from the session's buffers
+    cd_usb_tx_cancel(cd_usb);
+    scsi_cd_free(&scsi);
     free(buf);
     return 0;
 }
@@ -307,6 +333,8 @@ static void usb_init(usbd_device* dev, FuriHalUsbInterface* intf, void* ctx) {
     cd_usb_cur = cd_usb;
     cd_usb->dev = dev;
     cd_usb->connected = false;
+    cd_usb->tx_left = 0;
+    cd_usb->tx_busy = false;
 
     usbd_reg_config(dev, usb_ep_config);
     usbd_reg_control(dev, usb_control);
@@ -348,9 +376,15 @@ static void usb_suspend(usbd_device* dev) {
 
 static void usb_rxtx_ep_callback(usbd_device* dev, uint8_t event, uint8_t ep) {
     UNUSED(ep);
-    UNUSED(event);
     CdUsb* cd_usb = cd_usb_cur;
     if(!cd_usb || cd_usb->dev != dev) return;
+    if(event == usbd_evt_eptx && cd_usb->tx_busy) {
+        if(cd_usb->tx_left) {
+            cd_usb_tx_packet(cd_usb);
+            return;
+        }
+        cd_usb->tx_busy = false;
+    }
     furi_thread_flags_set(furi_thread_get_id(cd_usb->thread), EventRxTx);
 }
 
@@ -367,6 +401,10 @@ static usbd_respond usb_ep_config(usbd_device* dev, uint8_t cfg) {
         usbd_ep_config(dev, USB_MSC_TX_EP, USB_EPTYPE_BULK, USB_MSC_TX_EP_SIZE);
         usbd_reg_endpoint(dev, USB_MSC_RX_EP, usb_rxtx_ep_callback);
         usbd_reg_endpoint(dev, USB_MSC_TX_EP, usb_rxtx_ep_callback);
+        // a bus reset can cut a transfer short, and nothing else would restart it
+        if(cd_usb_cur && cd_usb_cur->dev == dev) {
+            furi_thread_flags_set(furi_thread_get_id(cd_usb_cur->thread), EventReset);
+        }
         return usbd_ack;
     }
     return usbd_fail;

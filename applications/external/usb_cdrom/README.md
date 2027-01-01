@@ -44,6 +44,8 @@ Put images in `SD card/apps_data/usb_cdrom/`.
 
 The host can lock the tray while a disc is mounted, as macOS, Windows and Linux all do. When it's locked, OK asks the host to eject, the way a real drive's button does. The host unmounts the disc and opens the tray. If the host doesn't answer, as a BIOS or DOS won't, hold OK to force the tray open.
 
+The LED flickers blue while the host reads the disc.
+
 The bottom line on the screen shows the disc type and size, and `Locked` while the host holds the tray.
 
 ## Boot a PC from it
@@ -52,7 +54,7 @@ The bottom line on the screen shows the disc type and size, and `Locked` while t
 2. Plug the Flipper into a rear USB port. No hubs.
 3. Power on the PC and boot from `USB CDROM` or `USB CD/DVD` in the boot menu. Older BIOSes need USB legacy support turned on.
 
-The Flipper's USB runs at full speed (12 Mbit/s), and the SD card reads at a few hundred KB/s. Small boot images like DOS boot discs, utility CDs and netinstall ISOs load fine. A full OS installer will take a long time.
+The Flipper's USB runs at full speed (12 Mbit/s), so reads top out at about 880 KB/s. Small boot images like DOS boot discs, utility CDs and netinstall ISOs load fine. A full OS installer will take a long time.
 
 ## Supported commands
 

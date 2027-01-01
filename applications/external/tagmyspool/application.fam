@@ -1,0 +1,14 @@
+App(
+    appid="tagmyspool",
+    name="TagMySpool",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="tagmyspool_app",
+    stack_size=4 * 1024,
+    fap_icon="images/tagmyspool_10px.png",
+    fap_category="NFC",
+    fap_author="KraftPixel Labs",
+    fap_weburl="https://github.com/KDSPL/tagmyspool-flipper",
+    fap_version="0.2",
+    fap_description="Use Flipper Zero as a Bluetooth NFC reader/writer for the TagMySpool phone app",
+)

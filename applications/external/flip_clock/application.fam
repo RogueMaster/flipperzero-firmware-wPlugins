@@ -1,0 +1,13 @@
+App(
+    appid="flip_clock",
+    name="Flip Clock",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flip_clock_main",
+    stack_size=3072,
+    fap_icon="clock.png",
+    fap_category="Tools/Clocks",
+    fap_author="Kabachok",
+    fap_weburl="https://github.com/samsavinov/FlipClock",
+    fap_version="1.1.0",
+    fap_description="24-hour split-flap clock with calendar and system alarm",
+)

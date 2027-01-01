@@ -20,6 +20,7 @@
 #include <gui/modules/variable_item_list.h>
 #include <storage/storage.h>
 #include <toolbox/dir_walk.h>
+#include <toolbox/md5_calc.h>
 #include <notification/notification_messages.h>
 #include <flipper_application/flipper_application.h>
 #include <loader/firmware_api/firmware_api.h>
@@ -30,7 +31,7 @@
 #include <nfc/nfc_listener.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
 
-#define APP_VERSION "1.0"
+#define APP_VERSION "1.1"
 
 #define SECTOR        512u
 #define PROBE_POINTS  48
@@ -92,6 +93,11 @@ typedef enum {
     TestSettings,
     TestShareQr,
     TestShareNfc,
+    TestDoctor,
+    TestDoctorFix,
+    TestDoctorBin,
+    TestBinRestore,
+    TestBinEmpty,
 } TestId;
 
 typedef enum {
@@ -100,6 +106,10 @@ typedef enum {
     EvtStartAll,
     EvtClearReports,
     EvtStartProbeDeep,
+    EvtStartFix,
+    EvtBinRestore,
+    EvtBinEmptyAsk,
+    EvtBinEmpty,
 } CustomEvt;
 
 typedef struct {
@@ -107,7 +117,7 @@ typedef struct {
     bool led;
     bool splash;
     uint8_t full_fake; // fake test inside Full check: 0 off (default), 1 quick, 2 deep
-    bool full_info, full_space, full_apps, full_scan, full_speed;
+    bool full_info, full_space, full_apps, full_scan, full_speed, full_doctor;
 } Settings;
 
 // One row in the space browser
@@ -332,10 +342,11 @@ static void settings_load(App* app) {
         .full_space = true,
         .full_apps = true,
         .full_scan = true,
-        .full_speed = true};
+        .full_speed = true,
+        .full_doctor = true};
     File* f = storage_file_alloc(app->storage);
     if(storage_file_open(f, SETTINGS_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char buf[160] = {0};
+        char buf[192] = {0};
         storage_file_read(f, buf, sizeof(buf) - 1);
         char* v;
         if((v = strstr(buf, "vibro="))) app->settings.vibro = v[6] == '1';
@@ -349,6 +360,7 @@ static void settings_load(App* app) {
         if((v = strstr(buf, "fullapps="))) app->settings.full_apps = v[9] == '1';
         if((v = strstr(buf, "fullscan="))) app->settings.full_scan = v[9] == '1';
         if((v = strstr(buf, "fullspeed="))) app->settings.full_speed = v[10] == '1';
+        if((v = strstr(buf, "fulldoctor="))) app->settings.full_doctor = v[11] == '1';
     }
     storage_file_close(f);
     storage_file_free(f);
@@ -359,12 +371,12 @@ static void settings_save(App* app) {
     storage_simply_mkdir(app->storage, REPORT_DIR);
     File* f = storage_file_alloc(app->storage);
     if(storage_file_open(f, SETTINGS_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-        char buf[160];
+        char buf[192];
         int n = snprintf(
             buf,
             sizeof(buf),
             "vibro=%d\nled=%d\nsplash=%d\nfullfake=%d\nfullinfo=%d\nfullspace=%d\n"
-            "fullapps=%d\nfullscan=%d\nfullspeed=%d\n",
+            "fullapps=%d\nfullscan=%d\nfullspeed=%d\nfulldoctor=%d\n",
             app->settings.vibro,
             app->settings.led,
             app->settings.splash,
@@ -373,7 +385,8 @@ static void settings_save(App* app) {
             app->settings.full_space,
             app->settings.full_apps,
             app->settings.full_scan,
-            app->settings.full_speed);
+            app->settings.full_speed,
+            app->settings.full_doctor);
         storage_file_write(f, buf, n);
     }
     storage_file_close(f);
@@ -1488,6 +1501,809 @@ static void test_speed(App* app, FuriString* o) {
     furi_string_cat(o, "\nThe Flipper's SD link\ntops out near 1 MB/s.\n");
 }
 
+/* ---------- Card Doctor ---------- */
+
+// Folders the Flipper writes to can break on some cards once they hold ~900+
+// items, so warn early. Twin folders are the same folder saved twice under
+// names that differ only by spaces, underscores, dashes or case.
+#define DOC_WARN      700
+#define DOC_BAD       850
+#define DOC_DEPTH     16
+#define DOC_LIST      20
+#define DOC_PAIRS     24
+#define DOC_NAMES_MAX 4096
+#define DOC_MD5_LIMIT (64u * 1024u * 1024u)
+#define DOC_BIN       EXT_PATH(".doctor_bin")
+#define DOC_FIX_PATH  REPORT_DIR "/doctor_fix.txt"
+#define DOC_BIN_PATH  REPORT_DIR "/doctor_bin.txt"
+
+typedef struct {
+    uint32_t idx; // entries read so far, to rewind after visiting a subfolder
+    uint32_t entries;
+    uint32_t* h; // hashes of subfolder names
+    uint16_t nh, hcap;
+    FuriString* names; // subfolder names, '\n' separated, same order as h
+} DocLevel;
+
+typedef struct {
+    FuriString* parent;
+    char a[64];
+    char b[64];
+} DocPair;
+
+typedef struct {
+    uint32_t dirs, files, empty, crowded_warn, crowded_bad, read_err, git, misplaced, pc_files;
+    uint32_t updates; // old firmware update packages in /ext/update
+    uint64_t pc_bytes, update_bytes;
+    FuriString *crowded, *errors, *gits, *misplaced_l, *pc_l;
+    DocPair pairs[DOC_PAIRS];
+    uint16_t npairs;
+} DocScan;
+
+// Lower-case letters and digits only, so "LED Strip", "led_strip" and
+// "LED-Strip" all match
+static uint32_t doc_hash(const char* s) {
+    uint32_t h = 2166136261u;
+    for(; *s; s++) {
+        char c = *s;
+        if(c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+        if(!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) continue;
+        h = (h ^ (uint8_t)c) * 16777619u;
+    }
+    return h;
+}
+
+static void doc_nth_name(FuriString* names, uint16_t n, char* out, size_t outn) {
+    const char* p = furi_string_get_cstr(names);
+    for(uint16_t i = 0; i < n && p; i++) {
+        p = strchr(p, '\n');
+        if(p) p++;
+    }
+    size_t k = 0;
+    while(p && p[k] && p[k] != '\n' && k < outn - 1) {
+        out[k] = p[k];
+        k++;
+    }
+    out[k] = 0;
+}
+
+static void doc_level_free(DocLevel* L) {
+    free(L->h);
+    if(L->names) furi_string_free(L->names);
+    memset(L, 0, sizeof(*L));
+}
+
+static const char* doc_ext(const char* name) {
+    const char* d = strrchr(name, '.');
+    return d ? d + 1 : "";
+}
+
+static bool doc_ext_is(const char* e, const char* const* list) {
+    for(; *list; list++)
+        if(!strcasecmp(e, *list)) return true;
+    return false;
+}
+
+// Which top-level app folder a capture file belongs in, NULL if any
+static const char* doc_owner(const char* ext) {
+    if(!strcasecmp(ext, "sub")) return "subghz";
+    if(!strcasecmp(ext, "ir")) return "infrared";
+    if(!strcasecmp(ext, "nfc")) return "nfc";
+    if(!strcasecmp(ext, "rfid")) return "lfrfid";
+    if(!strcasecmp(ext, "ibtn")) return "ibutton";
+    return NULL;
+}
+
+static void doc_list_add(FuriString* l, uint32_t count, const char* fmt, ...) {
+    if(count > DOC_LIST) return;
+    if(count == DOC_LIST) {
+        furi_string_cat(l, "  ...and more\n");
+        return;
+    }
+    va_list args;
+    va_start(args, fmt);
+    furi_string_cat_vprintf(l, fmt, args);
+    va_end(args);
+}
+
+static void doc_file(DocScan* S, const char* path, const char* name, uint64_t size) {
+    static const char* const pc_only[] = {"pdf", "png",  "jpg", "jpeg", "gif", "zip", "7z",
+                                          "rar", "exe",  "msi", "tgz",  "gz",  "doc", "docx",
+                                          "xls", "xlsx", "mp4", "mov",  "apk", "iso", NULL};
+    S->files++;
+    const char* e = doc_ext(name);
+    const char* rel = path + strlen(STORAGE_EXT_PATH_PREFIX "/");
+    const char* owner = doc_owner(e);
+    if(owner) {
+        static const char* const app_dirs[] = {
+            "subghz", "infrared", "nfc", "lfrfid", "ibutton", "badusb", NULL};
+        char top[16] = {0};
+        size_t k = 0;
+        while(rel[k] && rel[k] != '/' && k < sizeof(top) - 1) {
+            top[k] = rel[k];
+            k++;
+        }
+        top[k] = 0;
+        if(doc_ext_is(top, app_dirs) && strcmp(top, owner) != 0) {
+            doc_list_add(
+                S->misplaced_l, S->misplaced, "- %s/%s\n  belongs in %s\n", rel, name, owner);
+            S->misplaced++;
+        }
+    }
+    if(!strncmp(rel, "update/", 7)) { // update packages are reported on their own
+        S->update_bytes += size;
+        return;
+    }
+    if(doc_ext_is(e, pc_only) && strncmp(rel, "apps_data/sd_health", 19) != 0) {
+        char sz[16];
+        fmt_size(sz, sizeof(sz), size);
+        doc_list_add(S->pc_l, S->pc_files, "- %s/%s (%s)\n", rel, name, sz);
+        S->pc_files++;
+        S->pc_bytes += size;
+    }
+}
+
+// Remember a subfolder name; a second name that matches it is a twin
+static void doc_subdir(DocScan* S, DocLevel* L, const char* parent, const char* name) {
+    if(!strcmp(parent, EXT_PATH("update"))) S->updates++;
+    // apps pick their own folder names, so twins there are not mistakes
+    if(!strcmp(parent, EXT_PATH("apps_data")) || !strcmp(parent, EXT_PATH("apps")) ||
+       !strcmp(parent, EXT_PATH("update")))
+        return;
+    uint32_t h = doc_hash(name);
+    if(!L->names) L->names = furi_string_alloc();
+    for(uint16_t i = 0; i < L->nh; i++) {
+        if(L->h[i] != h || S->npairs >= DOC_PAIRS) continue;
+        DocPair* P = &S->pairs[S->npairs];
+        doc_nth_name(L->names, i, P->a, sizeof(P->a));
+        if(!strcmp(P->a, name)) continue;
+        snprintf(P->b, sizeof(P->b), "%s", name);
+        P->parent = furi_string_alloc_set(parent);
+        S->npairs++;
+        break;
+    }
+    if(furi_string_size(L->names) + strlen(name) > DOC_NAMES_MAX) return;
+    if(L->nh == L->hcap) {
+        L->hcap = L->hcap ? L->hcap * 2 : 32;
+        L->h = realloc(L->h, sizeof(uint32_t) * L->hcap);
+    }
+    L->h[L->nh++] = h;
+    furi_string_cat_printf(L->names, "%s\n", name);
+}
+
+static void doc_finish_level(DocScan* S, DocLevel* L, const char* path) {
+    const char* rel = path + strlen(STORAGE_EXT_PATH_PREFIX);
+    if(L->entries >= DOC_BAD) {
+        doc_list_add(
+            S->crowded,
+            S->crowded_warn + S->crowded_bad,
+            "- %s: %lu items!\n",
+            *rel ? rel : "/",
+            (unsigned long)L->entries);
+        S->crowded_bad++;
+    } else if(L->entries >= DOC_WARN) {
+        doc_list_add(
+            S->crowded,
+            S->crowded_warn + S->crowded_bad,
+            "- %s: %lu items\n",
+            *rel ? rel : "/",
+            (unsigned long)L->entries);
+        S->crowded_warn++;
+    }
+    if(L->entries == 0) S->empty++;
+    doc_level_free(L);
+}
+
+// Depth-first walk that keeps one folder open at a time (like dir_walk) but
+// skips hidden folders and carries on past a folder it cannot read.
+static void doc_walk(App* app, DocScan* S) {
+    DocLevel* lv = malloc(sizeof(DocLevel) * DOC_DEPTH);
+    memset(lv, 0, sizeof(DocLevel) * DOC_DEPTH);
+    char* name = malloc(256);
+    FuriString* path = furi_string_alloc_set(STORAGE_EXT_PATH_PREFIX);
+    File* f = storage_file_alloc(app->storage);
+    FileInfo fi;
+    int d = 0;
+    char line[40];
+    bool force_end = false;
+    storage_dir_open(f, furi_string_get_cstr(path));
+    while(!app->cancel) {
+        FS_Error err = FSE_NOT_EXIST;
+        if(force_end) {
+            force_end = false; // parent could not be re-read: finish it too
+        } else {
+            storage_dir_read(f, &fi, name, 255);
+            err = storage_file_get_error(f);
+        }
+        DocLevel* L = &lv[d];
+        if(err == FSE_OK) {
+            L->idx++;
+            L->entries++;
+            if(file_info_is_dir(&fi)) {
+                S->dirs++;
+                if(name[0] == '.') {
+                    if(!strcmp(name, ".git")) {
+                        doc_list_add(
+                            S->gits,
+                            S->git,
+                            "- %s/.git\n",
+                            furi_string_get_cstr(path) + strlen(STORAGE_EXT_PATH_PREFIX));
+                        S->git++;
+                    }
+                    continue; // hidden: not walked
+                }
+                doc_subdir(S, L, furi_string_get_cstr(path), name);
+                if(d + 1 < DOC_DEPTH) {
+                    storage_dir_close(f);
+                    furi_string_cat_printf(path, "/%s", name);
+                    d++;
+                    memset(&lv[d], 0, sizeof(DocLevel));
+                    storage_dir_open(f, furi_string_get_cstr(path));
+                }
+            } else {
+                doc_file(S, furi_string_get_cstr(path), name, fi.size);
+                if((S->files & 63) == 0) {
+                    snprintf(
+                        line,
+                        sizeof(line),
+                        "%lu files, %lu folders",
+                        (unsigned long)S->files,
+                        (unsigned long)S->dirs);
+                    // total is unknown: ease the bar towards 65%
+                    set_progress(
+                        app, NULL, line, (uint8_t)(5 + 60 * S->files / (S->files + 15000)));
+                }
+            }
+            continue;
+        }
+        if(err != FSE_NOT_EXIST) { // a read error: note it, then leave this folder
+            const char* rel = furi_string_get_cstr(path) + strlen(STORAGE_EXT_PATH_PREFIX);
+            doc_list_add(
+                S->errors,
+                S->read_err,
+                "- %s\n  (%s after %lu items)\n",
+                *rel ? rel : "/",
+                storage_error_get_desc(err),
+                (unsigned long)L->entries);
+            S->read_err++;
+        }
+        doc_finish_level(S, L, furi_string_get_cstr(path));
+        if(d == 0) break;
+        // step out and rewind the parent to where we were
+        storage_dir_close(f);
+        size_t cut = furi_string_search_rchar(path, '/');
+        if(cut != FURI_STRING_FAILURE) furi_string_left(path, cut);
+        d--;
+        storage_dir_open(f, furi_string_get_cstr(path));
+        bool ok = true;
+        for(uint32_t i = 0; i < lv[d].idx; i++)
+            if(!storage_dir_read(f, &fi, name, 255)) {
+                ok = false;
+                break;
+            }
+        if(!ok) {
+            const char* rel = furi_string_get_cstr(path) + strlen(STORAGE_EXT_PATH_PREFIX);
+            doc_list_add(
+                S->errors, S->read_err, "- %s\n  (could not re-read)\n", *rel ? rel : "/");
+            S->read_err++;
+            force_end = true;
+        }
+        set_progress(app, NULL, NULL, 0xFF);
+    }
+    for(int i = 0; i <= d; i++)
+        doc_level_free(&lv[i]);
+    storage_dir_close(f);
+    storage_file_free(f);
+    furi_string_free(path);
+    free(name);
+    free(lv);
+}
+
+// Count files and bytes in a folder, recursively
+static void doc_folder_stats(App* app, const char* dir, uint32_t* files, uint64_t* bytes) {
+    *files = 0;
+    *bytes = 0;
+    DirWalk* dw = dir_walk_alloc(app->storage);
+    dir_walk_set_recursive(dw, true);
+    FuriString* p = furi_string_alloc();
+    FileInfo fi;
+    if(dir_walk_open(dw, dir)) {
+        while(!app->cancel && dir_walk_read(dw, p, &fi) == DirWalkOK) {
+            if(file_info_is_dir(&fi)) continue;
+            (*files)++;
+            *bytes += fi.size;
+        }
+    }
+    dir_walk_close(dw);
+    dir_walk_free(dw);
+    furi_string_free(p);
+}
+
+// True when every file in dup also exists, byte for byte, at the same place in keep
+static bool doc_is_copy(App* app, const char* dup, const char* keep) {
+    bool ok = true;
+    size_t dl = strlen(dup);
+    DirWalk* dw = dir_walk_alloc(app->storage);
+    dir_walk_set_recursive(dw, true);
+    FuriString* p = furi_string_alloc();
+    FuriString* q = furi_string_alloc();
+    File* f = storage_file_alloc(app->storage);
+    FileInfo fi, fk;
+    uint8_t m1[16], m2[16];
+    FS_Error fe;
+    if(!dir_walk_open(dw, dup)) ok = false;
+    while(ok && !app->cancel) {
+        DirWalkResult r = dir_walk_read(dw, p, &fi);
+        if(r == DirWalkLast) break;
+        if(r != DirWalkOK) {
+            ok = false;
+            break;
+        }
+        if(file_info_is_dir(&fi)) continue;
+        furi_string_printf(q, "%s%s", keep, furi_string_get_cstr(p) + dl);
+        if(storage_common_stat(app->storage, furi_string_get_cstr(q), &fk) != FSE_OK ||
+           fk.size != fi.size) {
+            ok = false;
+            break;
+        }
+        if(!md5_calc_file(f, furi_string_get_cstr(p), m1, &fe) ||
+           !md5_calc_file(f, furi_string_get_cstr(q), m2, &fe) || memcmp(m1, m2, 16) != 0)
+            ok = false;
+    }
+    if(app->cancel) ok = false;
+    dir_walk_close(dw);
+    dir_walk_free(dw);
+    storage_file_free(f);
+    furi_string_free(p);
+    furi_string_free(q);
+    return ok;
+}
+
+// Links stored in remote maps, playlists and favourites that point nowhere
+static uint32_t doc_links_in(App* app, const char* file, FuriString* out, uint32_t* n) {
+    uint32_t checked = 0;
+    File* f = storage_file_alloc(app->storage);
+    if(storage_file_open(f, file, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        uint64_t size = storage_file_size(f);
+        if(size > 16384) size = 16384;
+        char* buf = malloc(size + 1);
+        size_t len = storage_file_read(f, buf, size);
+        buf[len] = 0;
+        storage_file_close(f);
+        FuriString* target = furi_string_alloc();
+        FileInfo fi;
+        char* p = buf;
+        while(*p) {
+            char* eol = strchr(p, '\n');
+            if(eol) *eol = 0;
+            char* s = strstr(p, "/ext/");
+            char* a = strstr(p, "/any/");
+            if(!s || (a && a < s)) s = a;
+            if(s) {
+                size_t k = strlen(s);
+                while(k && (s[k - 1] == '\r' || s[k - 1] == ' '))
+                    k--;
+                furi_string_set_strn(target, s, k);
+                if(furi_string_start_with_str(target, "/any/"))
+                    furi_string_replace_at(target, 0, 4, STORAGE_EXT_PATH_PREFIX);
+                checked++;
+                if(storage_common_stat(app->storage, furi_string_get_cstr(target), &fi) !=
+                   FSE_OK) {
+                    const char* fn = strrchr(file, '/');
+                    doc_list_add(
+                        out, *n, "- %s:\n  %s\n", fn ? fn + 1 : file, furi_string_get_cstr(target));
+                    (*n)++;
+                }
+            }
+            if(!eol) break;
+            p = eol + 1;
+        }
+        furi_string_free(target);
+        free(buf);
+    }
+    storage_file_free(f);
+    return checked;
+}
+
+static uint32_t doc_links(App* app, FuriString* out, uint32_t* n) {
+    static const char* const dirs[] = {
+        EXT_PATH("subghz/remote"), EXT_PATH("subghz/playlist"), EXT_PATH("infrared/remote")};
+    uint32_t checked = doc_links_in(app, EXT_PATH("favorites.txt"), out, n);
+    File* d = storage_file_alloc(app->storage);
+    char name[128];
+    FileInfo fi;
+    FuriString* fp = furi_string_alloc();
+    for(size_t i = 0; i < COUNT_OF(dirs); i++) {
+        // collect names first so only one file is open at a time
+        FuriString* names = furi_string_alloc();
+        if(storage_dir_open(d, dirs[i])) {
+            while(storage_dir_read(d, &fi, name, sizeof(name)))
+                if(!file_info_is_dir(&fi) && !strcasecmp(doc_ext(name), "txt"))
+                    furi_string_cat_printf(names, "%s\n", name);
+        }
+        storage_dir_close(d);
+        const char* p = furi_string_get_cstr(names);
+        while(*p) {
+            const char* eol = strchr(p, '\n');
+            furi_string_printf(fp, "%s/%.*s", dirs[i], (int)(eol - p), p);
+            checked += doc_links_in(app, furi_string_get_cstr(fp), out, n);
+            p = eol + 1;
+        }
+        furi_string_free(names);
+    }
+    furi_string_free(fp);
+    storage_file_free(d);
+    return checked;
+}
+
+static void test_doctor(App* app, FuriString* o) {
+    const char* title = "Card Doctor";
+    DocScan* S = malloc(sizeof(DocScan));
+    memset(S, 0, sizeof(DocScan));
+    S->crowded = furi_string_alloc();
+    S->errors = furi_string_alloc();
+    S->gits = furi_string_alloc();
+    S->misplaced_l = furi_string_alloc();
+    S->pc_l = furi_string_alloc();
+    FuriString* links = furi_string_alloc();
+    FuriString* twins = furi_string_alloc();
+    FuriString* fixes = furi_string_alloc();
+    uint32_t broken = 0, fixable = 0;
+
+    set_progress(app, title, "Walking every folder", 5);
+    doc_walk(app, S);
+
+    set_progress(app, title, "Checking links", 70);
+    uint32_t links_checked = app->cancel ? 0 : doc_links(app, links, &broken);
+
+    FuriString* a = furi_string_alloc();
+    FuriString* b = furi_string_alloc();
+    for(uint16_t i = 0; i < S->npairs && !app->cancel; i++) {
+        DocPair* P = &S->pairs[i];
+        char line[40];
+        snprintf(line, sizeof(line), "Twin folders %u/%u", i + 1, S->npairs);
+        set_progress(app, title, line, (uint8_t)(75 + 24 * i / S->npairs));
+        furi_string_printf(a, "%s/%s", furi_string_get_cstr(P->parent), P->a);
+        furi_string_printf(b, "%s/%s", furi_string_get_cstr(P->parent), P->b);
+        uint32_t fa, fb;
+        uint64_t ba, bb;
+        doc_folder_stats(app, furi_string_get_cstr(a), &fa, &ba);
+        doc_folder_stats(app, furi_string_get_cstr(b), &fb, &bb);
+        // keep the name without spaces; if both or neither have one, keep the bigger folder
+        bool a_sp = strchr(P->a, ' ') != NULL, b_sp = strchr(P->b, ' ') != NULL;
+        bool dup_is_a = (a_sp != b_sp) ? a_sp : (fa < fb || (fa == fb && strcmp(P->a, P->b) < 0));
+        FuriString* dup = dup_is_a ? a : b;
+        FuriString* keep = dup_is_a ? b : a;
+        uint32_t fd = dup_is_a ? fa : fb, fk = dup_is_a ? fb : fa;
+        uint64_t bd = dup_is_a ? ba : bb;
+        const char* verdict;
+        if(fd > fk || fd == 0)
+            verdict = fd ? "different (not a copy)" : "one is empty";
+        else if(bd > DOC_MD5_LIMIT)
+            verdict = "too big to compare here";
+        else if(doc_is_copy(app, furi_string_get_cstr(dup), furi_string_get_cstr(keep))) {
+            verdict = fd == fk ? "identical: can be fixed" :
+                                 "copy inside the other:\n  can be fixed";
+            furi_string_cat_printf(
+                fixes, "%s\t%s\n", furi_string_get_cstr(dup), furi_string_get_cstr(keep));
+            fixable++;
+        } else
+            verdict = "different (not a copy)";
+        furi_string_cat_printf(
+            twins,
+            "- %s/\n  \"%s\" (%lu files)\n  \"%s\" (%lu files)\n  %s\n",
+            furi_string_get_cstr(P->parent) + strlen(STORAGE_EXT_PATH_PREFIX),
+            P->a,
+            (unsigned long)fa,
+            P->b,
+            (unsigned long)fb,
+            verdict);
+    }
+    furi_string_free(a);
+    furi_string_free(b);
+
+    // the fix list is only written when there is something to fix
+    storage_simply_mkdir(app->storage, EXT_PATH("apps_data"));
+    storage_simply_mkdir(app->storage, REPORT_DIR);
+    storage_common_remove(app->storage, DOC_FIX_PATH);
+    if(fixable && !app->cancel) {
+        File* f = storage_file_alloc(app->storage);
+        if(storage_file_open(f, DOC_FIX_PATH, FSAM_WRITE, FSOM_CREATE_ALWAYS))
+            storage_file_write(f, furi_string_get_cstr(fixes), furi_string_size(fixes));
+        storage_file_close(f);
+        storage_file_free(f);
+    }
+
+    uint32_t problems =
+        S->crowded_warn + S->crowded_bad + S->read_err + broken + fixable + S->misplaced;
+    app->m[0] = (int32_t)(S->crowded_warn + S->crowded_bad);
+    app->m[1] = (int32_t)S->npairs;
+    app->m[2] = (int32_t)broken;
+    if(S->crowded_bad || S->read_err)
+        set_verdict(
+            app,
+            VerdictBad,
+            S->read_err ? "Unreadable folders" : "Overfull folders",
+            "%lu problem%s found\nsee Details",
+            (unsigned long)problems,
+            problems == 1 ? "" : "s");
+    else if(problems)
+        set_verdict(
+            app,
+            VerdictWarn,
+            "Needs tidying",
+            "%lu thing%s to fix\nsee Details",
+            (unsigned long)problems,
+            problems == 1 ? "" : "s");
+    else
+        set_verdict(
+            app,
+            VerdictGood,
+            "Card is tidy",
+            "%lu folders checked\nnothing to fix",
+            (unsigned long)S->dirs);
+
+    furi_string_cat_printf(o, "%s\n\n", problems ? "RESULT: THINGS TO FIX" : "RESULT: TIDY");
+    furi_string_cat_printf(
+        o,
+        "Folders: %lu\nFiles: %lu\nLinks checked: %lu\n",
+        (unsigned long)S->dirs,
+        (unsigned long)S->files,
+        (unsigned long)links_checked);
+    if(app->cancel) furi_string_cat(o, "(Stopped early)\n");
+    if(S->crowded_warn || S->crowded_bad) {
+        furi_string_cat(o, "\n-- Crowded folders --\n");
+        furi_string_cat(o, furi_string_get_cstr(S->crowded));
+        furi_string_cat_printf(
+            o,
+            "On some cards folders\nbreak past ~900 items.\nKeep each under %u by\nsplitting into subfolders.\n",
+            DOC_WARN + 100);
+    }
+    if(S->read_err) {
+        furi_string_cat(o, "\n-- Unreadable folders --\n");
+        furi_string_cat(o, furi_string_get_cstr(S->errors));
+        furi_string_cat(
+            o, "Copy what you can off\nthe card, then check it\non a PC (chkdsk/fsck).\n");
+    }
+    if(S->npairs) {
+        furi_string_cat(o, "\n-- Twin folders --\n");
+        furi_string_cat(o, furi_string_get_cstr(twins));
+        if(fixable)
+            furi_string_cat_printf(
+                o, "%lu can be fixed with\n\"Fix twin folders\".\n", (unsigned long)fixable);
+    }
+    if(broken) {
+        furi_string_cat(o, "\n-- Broken links --\n");
+        furi_string_cat(o, furi_string_get_cstr(links));
+        furi_string_cat(
+            o, "These remote maps,\nplaylists or favourites\npoint at missing files.\n");
+    }
+    if(S->misplaced) {
+        furi_string_cat(o, "\n-- In the wrong app --\n");
+        furi_string_cat(o, furi_string_get_cstr(S->misplaced_l));
+    }
+    if(S->pc_files) {
+        char sz[16];
+        fmt_size(sz, sizeof(sz), S->pc_bytes);
+        furi_string_cat_printf(o, "\n-- PC-only files (%s) --\n", sz);
+        furi_string_cat(o, furi_string_get_cstr(S->pc_l));
+        furi_string_cat(
+            o, "Flipper apps can't use\nthese. Safe to move to\na PC if you want space.\n");
+    }
+    if(S->updates > 1) {
+        char sz[16];
+        fmt_size(sz, sizeof(sz), S->update_bytes);
+        furi_string_cat_printf(
+            o,
+            "\n-- Old firmware updates --\n%lu update packages\nin /update use %s.\nOnly needed while an\nupdate installs. Safe to\ndelete them in the\nfile browser or a PC.\n",
+            (unsigned long)S->updates,
+            sz);
+    }
+    if(S->git) {
+        furi_string_cat(o, "\n-- Leftover .git folders --\n");
+        furi_string_cat(o, furi_string_get_cstr(S->gits));
+        furi_string_cat(o, "Download history only.\nSafe to delete on a PC.\n");
+    }
+    furi_string_cat_printf(
+        o,
+        "\nEmpty folders: %lu\n(normal: apps make\nthem and expect them)\n",
+        (unsigned long)S->empty);
+    furi_string_cat(o, "\nHidden folders (.name)\nare not checked.\n");
+
+    for(uint16_t i = 0; i < S->npairs; i++)
+        furi_string_free(S->pairs[i].parent);
+    furi_string_free(S->crowded);
+    furi_string_free(S->errors);
+    furi_string_free(S->gits);
+    furi_string_free(S->misplaced_l);
+    furi_string_free(S->pc_l);
+    furi_string_free(links);
+    furi_string_free(twins);
+    furi_string_free(fixes);
+    free(S);
+}
+
+// Count lines in a small text file
+static uint32_t doc_count_lines(App* app, const char* path) {
+    uint32_t n = 0;
+    File* f = storage_file_alloc(app->storage);
+    if(storage_file_open(f, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        char buf[128];
+        size_t r;
+        while((r = storage_file_read(f, buf, sizeof(buf))) > 0)
+            for(size_t i = 0; i < r; i++)
+                if(buf[i] == '\n') n++;
+    }
+    storage_file_close(f);
+    storage_file_free(f);
+    return n;
+}
+
+static char* doc_read_all(App* app, const char* path) {
+    char* data = NULL;
+    File* f = storage_file_alloc(app->storage);
+    if(storage_file_open(f, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        uint64_t size = storage_file_size(f);
+        if(size > 32768) size = 32768;
+        data = malloc(size + 1);
+        size_t len = storage_file_read(f, data, size);
+        data[len] = 0;
+    }
+    storage_file_close(f);
+    storage_file_free(f);
+    return data;
+}
+
+static void doc_append(App* app, const char* path, FuriString* s) {
+    File* f = storage_file_alloc(app->storage);
+    if(storage_file_open(f, path, FSAM_WRITE, FSOM_OPEN_APPEND))
+        storage_file_write(f, furi_string_get_cstr(s), furi_string_size(s));
+    storage_file_close(f);
+    storage_file_free(f);
+}
+
+// Move each proven copy into the Doctor bin. Nothing is deleted.
+static void test_doctor_fix(App* app, FuriString* o) {
+    char* data = doc_read_all(app, DOC_FIX_PATH);
+    uint32_t moved = 0, skipped = 0;
+    storage_simply_mkdir(app->storage, DOC_BIN);
+    FuriString* dst = furi_string_alloc();
+    FuriString* log = furi_string_alloc();
+    FileInfo fi;
+    uint32_t stamp = furi_hal_rtc_get_timestamp();
+    char* p = data ? data : "";
+    while(*p && !app->cancel) {
+        char* eol = strchr(p, '\n');
+        if(eol) *eol = 0;
+        char* tab = strchr(p, '\t');
+        if(tab) {
+            *tab = 0;
+            const char* dup = p;
+            const char* keep = tab + 1;
+            const char* base = strrchr(dup, '/');
+            furi_string_printf(
+                dst,
+                "%s/%lu_%lu_%s",
+                DOC_BIN,
+                (unsigned long)stamp,
+                (unsigned long)moved,
+                base ? base + 1 : dup);
+            set_progress(app, "Fix twin folders", base ? base + 1 : dup, 0xFF);
+            // the kept copy must still be there, and the copy check is redone
+            if(storage_common_stat(app->storage, keep, &fi) == FSE_OK &&
+               doc_is_copy(app, dup, keep) &&
+               storage_common_rename(app->storage, dup, furi_string_get_cstr(dst)) == FSE_OK) {
+                furi_string_printf(log, "%s\t%s\n", furi_string_get_cstr(dst), dup);
+                doc_append(app, DOC_BIN_PATH, log);
+                furi_string_cat_printf(o, "- moved %s\n", dup + strlen(STORAGE_EXT_PATH_PREFIX));
+                moved++;
+            } else {
+                furi_string_cat_printf(
+                    o,
+                    "- skipped %s\n  (changed since scan)\n",
+                    dup + strlen(STORAGE_EXT_PATH_PREFIX));
+                skipped++;
+            }
+        }
+        if(!eol) break;
+        p = eol + 1;
+    }
+    free(data);
+    storage_common_remove(app->storage, DOC_FIX_PATH);
+    furi_string_free(dst);
+    furi_string_free(log);
+    app->m[0] = (int32_t)moved;
+    if(moved)
+        set_verdict(
+            app,
+            VerdictGood,
+            "Twins fixed",
+            "%lu moved to bin\nundo: Doctor bin",
+            (unsigned long)moved);
+    else
+        set_verdict(app, VerdictInfo, "Nothing moved", "Run Card Doctor\nagain first");
+    furi_string_cat_printf(
+        o,
+        "\nMoved: %lu  Skipped: %lu\n\nCopies are in the hidden\n.doctor_bin folder. Use\nDoctor bin to put them\nback or delete them.\n",
+        (unsigned long)moved,
+        (unsigned long)skipped);
+}
+
+static void test_bin_restore(App* app, FuriString* o) {
+    char* data = doc_read_all(app, DOC_BIN_PATH);
+    uint32_t ok = 0, bad = 0;
+    FuriString* keep = furi_string_alloc();
+    FileInfo fi;
+    char* p = data ? data : "";
+    while(*p) {
+        char* eol = strchr(p, '\n');
+        if(eol) *eol = 0;
+        char* tab = strchr(p, '\t');
+        if(tab) {
+            *tab = 0;
+            const char* binned = p;
+            const char* orig = tab + 1;
+            if(storage_common_stat(app->storage, orig, &fi) != FSE_OK &&
+               storage_common_rename(app->storage, binned, orig) == FSE_OK) {
+                ok++;
+                furi_string_cat_printf(o, "- %s\n", orig + strlen(STORAGE_EXT_PATH_PREFIX));
+            } else if(storage_common_stat(app->storage, binned, &fi) == FSE_OK) {
+                bad++; // keep it listed so it can be tried again
+                furi_string_cat_printf(keep, "%s\t%s\n", binned, orig);
+                furi_string_cat_printf(
+                    o,
+                    "- not restored:\n  %s\n  (name already taken)\n",
+                    orig + strlen(STORAGE_EXT_PATH_PREFIX));
+            }
+        }
+        if(!eol) break;
+        p = eol + 1;
+    }
+    free(data);
+    storage_common_remove(app->storage, DOC_BIN_PATH);
+    if(furi_string_size(keep)) doc_append(app, DOC_BIN_PATH, keep);
+    furi_string_free(keep);
+    if(!bad) storage_common_remove(app->storage, DOC_BIN); // only removes it if empty
+    if(bad)
+        set_verdict(
+            app,
+            VerdictWarn,
+            "Partly restored",
+            "%lu back, %lu blocked",
+            (unsigned long)ok,
+            (unsigned long)bad);
+    else
+        set_verdict(
+            app,
+            VerdictGood,
+            "Restored",
+            "%lu folder%s put back",
+            (unsigned long)ok,
+            ok == 1 ? "" : "s");
+}
+
+static void test_bin_empty(App* app, FuriString* o) {
+    uint32_t n = doc_count_lines(app, DOC_BIN_PATH);
+    set_progress(app, "Empty Doctor bin", "Deleting copies", 0xFF);
+    bool ok = !storage_dir_exists(app->storage, DOC_BIN) ||
+              storage_simply_remove_recursive(app->storage, DOC_BIN);
+    if(ok) storage_common_remove(app->storage, DOC_BIN_PATH);
+    if(ok)
+        set_verdict(
+            app,
+            VerdictGood,
+            "Bin emptied",
+            "%lu folder%s deleted",
+            (unsigned long)n,
+            n == 1 ? "" : "s");
+    else
+        set_verdict(app, VerdictBad, "Could not empty", "Some files are left\nin .doctor_bin");
+    furi_string_cat(
+        o,
+        ok ? "The Doctor bin is empty.\n" :
+             "Some copies could not be\ndeleted. Try again or\ndelete .doctor_bin on a PC.\n");
+}
+
 /* ---------- drawing helpers ---------- */
 
 static void draw_header(Canvas* c, const char* title) {
@@ -1591,6 +2407,16 @@ static const char* test_title(TestId t) {
         return "Share by QR code";
     case TestShareNfc:
         return "Share by NFC";
+    case TestDoctor:
+        return "Card Doctor";
+    case TestDoctorFix:
+        return "Fix twin folders";
+    case TestDoctorBin:
+        return "Doctor bin";
+    case TestBinRestore:
+        return "Restore from bin";
+    case TestBinEmpty:
+        return "Empty Doctor bin";
     default:
         return "";
     }
@@ -1607,6 +2433,10 @@ static void run_one(App* app, TestId t, FuriString* body) {
     if(t == TestProbe) test_probe(app, body);
     if(t == TestScan) test_scan(app, body);
     if(t == TestSpeed) test_speed(app, body);
+    if(t == TestDoctor) test_doctor(app, body);
+    if(t == TestDoctorFix) test_doctor_fix(app, body);
+    if(t == TestBinRestore) test_bin_restore(app, body);
+    if(t == TestBinEmpty) test_bin_empty(app, body);
 }
 
 // Points taken off the 100-point health score for each kind of problem
@@ -1623,6 +2453,8 @@ static int score_penalty(TestId t, Verdict v, const int32_t* m) {
         return v == VerdictBad ? 40 : v == VerdictWarn ? 10 : 0;
     case TestSpeed:
         return v == VerdictBad ? 30 : 0;
+    case TestDoctor:
+        return v == VerdictBad ? 15 : v == VerdictWarn ? 5 : 0;
     default:
         return 0;
     }
@@ -1755,7 +2587,7 @@ static int32_t worker_fn(void* ctx) {
     app->score = -1;
     read_card_id(app);
     if(app->running == TestAll) {
-        TestId seq[6];
+        TestId seq[7];
         size_t nseq = 0;
         const Settings* st = &app->settings;
         if(st->full_info) seq[nseq++] = TestInfo;
@@ -1764,6 +2596,7 @@ static int32_t worker_fn(void* ctx) {
         if(st->full_fake) seq[nseq++] = TestProbe;
         if(st->full_scan) seq[nseq++] = TestScan;
         if(st->full_speed) seq[nseq++] = TestSpeed;
+        if(st->full_doctor) seq[nseq++] = TestDoctor;
         app->probe_deep = st->full_fake == 2;
 
         Verdict worst = VerdictGood;
@@ -1804,7 +2637,7 @@ static int32_t worker_fn(void* ctx) {
             set_verdict(app, VerdictGood, head, "%d checks run\nno problems found", ran);
         furi_string_cat_printf(
             app->out, "== Health score ==\n%d/100, grade %c\n", score, score_grade(score));
-        if(nseq < 6) {
+        if(nseq < 7) {
             furi_string_cat(app->out, "\nSkipped (off in Settings >\nFull check setup):\n");
             if(!st->full_info) furi_string_cat(app->out, "- Card info\n");
             if(!st->full_space) furi_string_cat(app->out, "- Space usage\n");
@@ -1815,6 +2648,7 @@ static int32_t worker_fn(void* ctx) {
                     "- Fake capacity test\n  (off by default, as it\n  writes to the card. A\n  fake card can still\n  score well without it)\n");
             if(!st->full_scan) furi_string_cat(app->out, "- Read scan\n");
             if(!st->full_speed) furi_string_cat(app->out, "- Speed test\n");
+            if(!st->full_doctor) furi_string_cat(app->out, "- Card Doctor\n");
         }
         furi_string_cat(app->out, "\n");
         memset(app->m, 0, sizeof(app->m));
@@ -2032,7 +2866,18 @@ static void show_report_file(App* app) {
 
 static void confirm_cb(DialogExResult result, void* ctx) {
     App* app = ctx;
-    if(result == DialogExResultRight) {
+    if(app->pending == TestDoctorBin) { // Restore on the left, Empty on the right
+        if(result == DialogExResultLeft)
+            view_dispatcher_send_custom_event(app->vd, EvtBinRestore);
+        else if(result == DialogExResultRight)
+            view_dispatcher_send_custom_event(app->vd, EvtBinEmptyAsk);
+        return;
+    }
+    if(result == DialogExResultRight && app->pending == TestDoctorFix) {
+        view_dispatcher_send_custom_event(app->vd, EvtStartFix);
+    } else if(result == DialogExResultRight && app->pending == TestBinEmpty) {
+        view_dispatcher_send_custom_event(app->vd, EvtBinEmpty);
+    } else if(result == DialogExResultRight) {
         uint32_t ev = app->pending == TestAll          ? EvtStartAll :
                       app->pending == TestClearReports ? EvtClearReports :
                                                          EvtStartProbeDeep;
@@ -2584,6 +3429,7 @@ FULL_TOGGLE(set_full_space, full_space)
 FULL_TOGGLE(set_full_apps, full_apps)
 FULL_TOGGLE(set_full_scan, full_scan)
 FULL_TOGGLE(set_full_speed, full_speed)
+FULL_TOGGLE(set_full_doctor, full_doctor)
 
 static void add_toggle(
     VariableItemList* l,
@@ -2608,6 +3454,7 @@ static void full_setup_build(App* app) {
     add_toggle(l, "App check", app->settings.full_apps, set_full_apps, app);
     add_toggle(l, "Read scan", app->settings.full_scan, set_full_scan, app);
     add_toggle(l, "Speed test", app->settings.full_speed, set_full_speed, app);
+    add_toggle(l, "Card Doctor", app->settings.full_doctor, set_full_doctor, app);
 }
 
 static void settings_enter(void* ctx, uint32_t index) {
@@ -2649,6 +3496,9 @@ static const MenuItemDef menu_items[] = {
     {"Fake capacity test", &I_ic_fake, TestProbe},
     {"Read scan", &I_ic_scan, TestScan},
     {"Speed test", &I_ic_speed, TestSpeed},
+    {"Card Doctor", &I_ic_doctor, TestDoctor},
+    {"Fix twin folders", &I_ic_fix, TestDoctorFix},
+    {"Doctor bin", &I_ic_bin, TestDoctorBin},
     {"Card history", &I_ic_history, TestHistory},
     {"Share by QR code", &I_ic_qr, TestShareQr},
     {"Share by NFC", &I_ic_nfc, TestShareNfc},
@@ -2689,6 +3539,49 @@ static void menu_select(App* app, TestId id) {
             "Deletes reports and\ncard history. Other\nfiles are safe.",
             "Clear");
         break;
+    case TestDoctorFix: {
+        uint32_t n = doc_count_lines(app, DOC_FIX_PATH);
+        if(!n) {
+            set_verdict(app, VerdictInfo, "Nothing to fix", "Run Card Doctor\nto look for twins");
+            app->bar_on = false;
+            furi_string_set(
+                app->out,
+                "Card Doctor has not found\nany twin folders it can\nfix. Run Card Doctor\nfirst.\n\nOnly folders proven to be\nexact copies are moved,\nand only to the Doctor\nbin, never deleted.\n");
+            show_summary(app, test_title(id));
+            break;
+        }
+        static char txt[64];
+        snprintf(
+            txt,
+            sizeof(txt),
+            "Moves %lu exact cop%s\nto the Doctor bin.\nUndo any time.",
+            (unsigned long)n,
+            n == 1 ? "y" : "ies");
+        ask(app, id, "Fix twin folders?", txt, "Move");
+        break;
+    }
+    case TestDoctorBin: {
+        uint32_t n = doc_count_lines(app, DOC_BIN_PATH);
+        if(!n) {
+            set_verdict(app, VerdictInfo, "Bin is empty", "Nothing to restore");
+            app->bar_on = false;
+            furi_string_set(
+                app->out,
+                "The Doctor bin is empty.\n\nFix twin folders moves\ncopies here, so you can\nput them back or delete\nthem for good.\n");
+            show_summary(app, test_title(id));
+            break;
+        }
+        static char txt2[64];
+        snprintf(
+            txt2,
+            sizeof(txt2),
+            "%lu folder%s in the bin.\nBack = keep as is",
+            (unsigned long)n,
+            n == 1 ? "" : "s");
+        ask(app, id, "Doctor bin", txt2, "Empty");
+        dialog_ex_set_left_button_text(app->confirm, "Restore");
+        break;
+    }
     case TestBrowse:
         browse_open_root(app);
         break;
@@ -2959,6 +3852,26 @@ static bool custom_cb(void* ctx, uint32_t event) {
     if(event == EvtStartProbe || event == EvtStartProbeDeep) {
         app->probe_deep = event == EvtStartProbeDeep;
         start_test(app, TestProbe);
+        return true;
+    }
+    if(event == EvtStartFix) {
+        start_test(app, TestDoctorFix);
+        return true;
+    }
+    if(event == EvtBinRestore) {
+        start_test(app, TestBinRestore);
+        return true;
+    }
+    if(event == EvtBinEmptyAsk) {
+        ask(app,
+            TestBinEmpty,
+            "Delete for good?",
+            "Deletes the copies in\nthe bin. The folders\nyou kept stay.",
+            "Delete");
+        return true;
+    }
+    if(event == EvtBinEmpty) {
+        start_test(app, TestBinEmpty);
         return true;
     }
     if(event == EvtStartAll) {
