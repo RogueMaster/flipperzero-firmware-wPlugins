@@ -1,0 +1,164 @@
+# Define category_id in categories.tsv. Row order sets phrase order within a category.
+phrase_id	category_id	english
+basics.hello	basics	Hello
+basics.good_morning	basics	Good morning.
+basics.good_evening	basics	Good evening.
+basics.excuse_me	basics	Excuse me.
+basics.can_you_help	basics	Can you help me?
+basics.speak_english	basics	Do you speak English?
+basics.dont_speak_language	basics	I don't speak your language.
+basics.dont_understand	basics	I don't understand.
+basics.repeat	basics	Please repeat that.
+basics.speak_slowly	basics	Please speak slowly.
+basics.write_down	basics	Please write it down.
+basics.what_mean	basics	What does this mean?
+basics.yes	basics	Yes.
+basics.no	basics	No.
+basics.please	basics	Please.
+basics.thank_you	basics	Thank you
+basics.you_are_welcome	basics	You're welcome.
+basics.sorry	basics	I'm sorry.
+basics.how_are_you	basics	How are you?
+basics.i_am_well	basics	I am well.
+basics.my_name	basics	My name is...
+basics.good_night	basics	Good night.
+basics.goodbye	basics	Goodbye
+emergency.help	emergency	Help!
+emergency.immediate_help	emergency	I need help immediately.
+emergency.fire	emergency	Fire!
+emergency.call_services	emergency	Call emergency services.
+emergency.ambulance	emergency	I need an ambulance.
+emergency.police	emergency	I need the police.
+emergency.doctor	emergency	I need a doctor.
+emergency.injured	emergency	I have been injured.
+emergency.is_emergency	emergency	It is an emergency.
+emergency.use_phone	emergency	Can I use your phone?
+emergency.dont_touch	emergency	Do not touch me.
+emergency.leave_alone	emergency	Leave me alone.
+emergency.stolen_bag	emergency	My bag was stolen.
+emergency.lost_wallet	emergency	I have lost my wallet.
+emergency.lost_passport	emergency	My passport was lost.
+emergency.consulate	emergency	I need to contact my consulate.
+emergency.lawyer	emergency	I need a lawyer.
+accommodation.reservation	accommodation	I have a reservation.
+accommodation.check_in	accommodation	I would like to check in.
+accommodation.room_available	accommodation	Do you have a room available?
+accommodation.price_night	accommodation	How much is it per night?
+accommodation.breakfast	accommodation	Is breakfast included?
+accommodation.wifi	accommodation	What is the Wi-Fi password?
+accommodation.checkout_time	accommodation	What time is checkout?
+accommodation.key	accommodation	The key does not work.
+accommodation.hot_water	accommodation	There is no hot water.
+accommodation.noisy	accommodation	The room is too noisy.
+accommodation.luggage	accommodation	Can you store my luggage?
+accommodation.call_taxi	accommodation	Please call a taxi.
+food.food_allergy	food	I have a serious food allergy.
+food.contains_nuts	food	Does this contain peanuts or tree nuts?
+food.english_menu	food	Do you have an English menu?
+food.menu	food	The menu, please.
+food.table_two	food	A table for two, please.
+food.order_this	food	I would like this, please.
+food.bill	food	The bill, please.
+food.pay_card	food	Can I pay by card?
+food.vegetarian	food	I am vegetarian.
+food.vegan	food	I am vegan.
+food.no_pork	food	I do not eat pork.
+food.not_spicy	food	Not spicy, please.
+food.water	food	Water, please.
+food.coffee	food	A coffee, please.
+food.beer	food	A glass of beer, please.
+food.wine	food	A glass of wine, please.
+food.cheers	food	Cheers!
+food.recommend	food	What do you recommend?
+food.delicious	food	It was delicious.
+health.hospital	health	Where is the hospital?
+health.sick	health	I am sick.
+health.pain	health	I am in pain.
+health.allergic_to	health	I am allergic to...
+health.penicillin	health	I am allergic to penicillin.
+health.asthma	health	I have asthma.
+health.diabetes	health	I have diabetes.
+health.pharmacy	health	Where is the pharmacy?
+health.medicine	health	I need this medicine.
+health.english_pharmacist	health	Is there a pharmacist who speaks English?
+navigation.bathroom	navigation	Where is the bathroom?
+navigation.exit	navigation	Where is the exit?
+navigation.lost	navigation	I am lost.
+navigation.where_is	navigation	Where is...?
+navigation.show_map	navigation	Can you show me on the map?
+navigation.stop_here	navigation	Stop here, please.
+navigation.take_address	navigation	Please take me to this address.
+navigation.taxi_stand	navigation	Where is the taxi stand?
+navigation.station	navigation	Where is the train station?
+navigation.metro	navigation	Where is the metro?
+navigation.bus_stop	navigation	Where is the bus stop?
+navigation.airport	navigation	Where is the airport?
+navigation.fare	navigation	How much is the fare?
+navigation.buy_ticket	navigation	Where can I buy a ticket?
+navigation.one_ticket	navigation	One ticket, please.
+navigation.platform	navigation	Which platform?
+navigation.departure_time	navigation	What time does it leave?
+navigation.far	navigation	Is it far?
+navigation.walking_distance	navigation	Is it within walking distance?
+navigation.left	navigation	Left.
+navigation.right	navigation	Right.
+navigation.straight	navigation	Straight ahead.
+numbers.what_time	numbers_time	What time is it?
+numbers.today	numbers_time	Today
+numbers.tomorrow	numbers_time	Tomorrow
+numbers.morning	numbers_time	Morning
+numbers.evening	numbers_time	Evening
+numbers.zero	numbers_time	Zero
+numbers.one	numbers_time	One
+numbers.two	numbers_time	Two
+numbers.three	numbers_time	Three
+numbers.four	numbers_time	Four
+numbers.five	numbers_time	Five
+numbers.six	numbers_time	Six
+numbers.seven	numbers_time	Seven
+numbers.eight	numbers_time	Eight
+numbers.nine	numbers_time	Nine
+numbers.ten	numbers_time	Ten
+numbers.eleven	numbers_time	Eleven
+numbers.twelve	numbers_time	Twelve
+numbers.thirteen	numbers_time	Thirteen
+numbers.fourteen	numbers_time	Fourteen
+numbers.fifteen	numbers_time	Fifteen
+numbers.sixteen	numbers_time	Sixteen
+numbers.seventeen	numbers_time	Seventeen
+numbers.eighteen	numbers_time	Eighteen
+numbers.nineteen	numbers_time	Nineteen
+numbers.twenty	numbers_time	Twenty
+numbers.thirty	numbers_time	Thirty
+numbers.forty	numbers_time	Forty
+numbers.fifty	numbers_time	Fifty
+numbers.sixty	numbers_time	Sixty
+numbers.seventy	numbers_time	Seventy
+numbers.eighty	numbers_time	Eighty
+numbers.ninety	numbers_time	Ninety
+numbers.one_hundred	numbers_time	One hundred
+numbers.one_thousand	numbers_time	One thousand
+shopping.price	shopping	How much is this?
+shopping.expensive	shopping	That is too expensive.
+shopping.credit_cards	shopping	Do you accept credit cards?
+shopping.cash_only	shopping	Is it cash only?
+shopping.atm	shopping	Where is an ATM?
+shopping.size	shopping	Do you have this in another size?
+shopping.take_it	shopping	I'll take it.
+shopping.bag	shopping	Can I have a bag?
+shopping.receipt	shopping	Can I have a receipt?
+signs.exit	signs	Exit
+signs.toilet	signs	Toilet
+signs.men	signs	Men
+signs.women	signs	Women
+signs.entrance	signs	Entrance
+signs.no_entry	signs	No Entry
+signs.open	signs	Open
+signs.closed	signs	Closed
+signs.push	signs	Push
+signs.pull	signs	Pull
+geek.star_trek	geek	Do you like Star Trek?
+geek.live_long	geek	Live long and prosper.
+geek.programming_language	geek	What is your favorite programming language?
+geek.reboot	geek	Have you tried turning it off and on again?
+geek.answer_42	geek	The answer is forty-two.

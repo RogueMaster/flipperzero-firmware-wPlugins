@@ -72,7 +72,7 @@ static void load(FILE* f, MeterTable* t, const WmbusFavourites* pins, size_t row
     rewind(f);
     wmbus_meters_reader_init(&r, f_read, f);
     while(t->count < WMBUS_MAX_METERS && wmbus_meters_reader_next(&r, &m))
-        meter_table_load(t, pins, t->count < rows_fit ? PLENTY : 0, &m.m);
+        meter_table_load(t, pins, t->count < rows_fit ? PLENTY : 0, WmbusTypeAll, &m.m);
 }
 
 /* Save `t` over `old` (closed); returns the new file. */
@@ -129,7 +129,7 @@ static size_t rows(FILE* f) {
 
 static void hear(MeterTable* t, const WmbusFavourites* pins, bool may_alloc, uint32_t id) {
     WmbusMeter* r = meter_table_find(t, M, id);
-    if(!r) r = meter_table_insert(t, pins, may_alloc ? PLENTY : 0, M, id);
+    if(!r) r = meter_table_insert(t, pins, may_alloc ? PLENTY : 0, WmbusTypeAll, true, M, id);
     CHECK(r);
     if(!r) return;
     WmbusMeterCopy m;

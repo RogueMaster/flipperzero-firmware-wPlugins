@@ -170,10 +170,10 @@ char popup_header[16] = "ERROR";
     0x20Bu // rebuild attack config after a dynamic item callback has returned
 #define GHOST_EVT_CONFIG_AP_START \
     0x20Cu // send AP commands after the VariableItemList input callback has returned
-#define GHOST_EVT_GATT_PROBE                                                   \
+#define GHOST_EVT_GATT_PROBE \
     0x20Du // 5Ghost ②: BLE detail card OK -> gattProbeScene (input callback \
         // only posts the event; the scene's on_event does the next_scene)
-#define GHOST_EVT_BLE_RAW                                                       \
+#define GHOST_EVT_BLE_RAW \
     0x20Eu // 5Ghost ③: BLE detail card Right -> bleRawScene (posted from the \
         // input callback; the scene's on_event does the next_scene)
 #define GHOST_EVT_BADBLE_LOAD_FILE \
@@ -185,7 +185,7 @@ char popup_header[16] = "ERROR";
 #define GHOST_EVT_BADBLE_DONE   0x213u // 5Ghost ⑧b: BADBLE:OK — injection window finished
 #define GHOST_EVT_BADBLE_STOP \
     0x214u // 5Ghost ⑧b: run scene OK pressed while running -> send STOP (abort the fw inject window)
-#define GHOST_EVT_MULTI_DEAUTH_START                                                                \
+#define GHOST_EVT_MULTI_DEAUTH_START \
     0x215u // 5Ghost MULTI-AP C2: scan-list Left-long -> send the paced STOP/DEAUTHADD×N/DEAUTHRUN \
         // sequence from the dispatcher loop, not the ViewPort input callback (ViewPort lock)
 #define GHOST_EVT_AUDIT_TICK \

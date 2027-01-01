@@ -2,7 +2,7 @@
 
 #include "wmbus_app_i.h"
 
-#define SETTINGS_FILE_MAX 256 /* the file we write is under 130 bytes */
+#define SETTINGS_FILE_MAX 256 /* the file we write is under 150 bytes */
 
 void wmbus_settings_load(Storage* storage, WmbusSettings* s) {
     File* f = storage_file_alloc(storage);

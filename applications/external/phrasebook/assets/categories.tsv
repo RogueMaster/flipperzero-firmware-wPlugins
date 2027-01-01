@@ -1,0 +1,12 @@
+# Categories in each sort group are displayed alphabetically by name.
+category_id	category_name	sort_group
+basics	Basics	first
+emergency	Emergency	second
+accommodation	Accommodation	normal
+food	Food	normal
+health	Health	normal
+navigation	Navigation	normal
+numbers_time	Numbers & Time	normal
+shopping	Shopping	normal
+signs	Signs	normal
+geek	Geek Culture	last

@@ -28,6 +28,7 @@
 #include "../protocol/wmbus_compact.h"
 #include "../protocol/wmbus_manuf.h"
 #include "../protocol/wmbus_medium.h"
+#include "meter_type.h"
 
 #include <furi.h>
 #include <gui/gui.h>
@@ -739,8 +740,12 @@ void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* fr, size_t len, int8_t 
     bool log_request = app->settings.logging;
 
     /* Update meter row. There is none when the heap is too short for the
-     * first one; the telegram is still logged and announced. */
-    WmbusMeter* mt = meters_db_upsert(app, link.M, link.id);
+     * first one, or no room for a type the user filters out; the telegram is
+     * still logged and announced. */
+    const uint8_t inner_medium = tg.has_inner ? tg.inner.medium : 0;
+    const uint8_t medium = wmbus_shown_medium(link.medium, inner_medium);
+    WmbusMeter* mt =
+        meters_db_upsert(app, link.M, link.id, meter_type_of(link.M, link.version, medium));
     if(!mt) goto row_done;
     mt->rssi = rssi;
     rssi_hist_push(&mt->rssi_hist, rssi);
@@ -758,7 +763,7 @@ void wmbus_app_on_telegram(WmbusApp* app, const uint8_t* fr, size_t len, int8_t 
     if(kind == MeterKindClear || !meter_has_clear(mt)) {
         mt->version = link.version;
         mt->medium = link.medium;
-        mt->inner_medium = tg.has_inner ? tg.inner.medium : 0;
+        mt->inner_medium = inner_medium;
     }
 
     /* As received, for the page that shows it later. */

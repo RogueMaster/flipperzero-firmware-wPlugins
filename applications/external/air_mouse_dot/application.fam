@@ -1,0 +1,14 @@
+App(
+    appid="air_mouse_dot",
+    name="Air Mouse",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="air_mouse_app",
+    stack_size=4 * 1024,
+    fap_libs=["ble_profile"],
+    fap_icon="aim_10px.png",
+    fap_category="Bluetooth",
+    fap_author="zacharydobbz",
+    fap_weburl="https://github.com/zacharydobbz/flipper-air-mouse",
+    fap_version="2.8",
+    fap_description="Point your Flipper like a Wiimote: Bluetooth air mouse, TV remote and command pad, with an MPU-6050/6500/9250 on pins 15 and 16",
+)

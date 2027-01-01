@@ -7,6 +7,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-31
+
+### Added
+- **Type filter.** **Scan → Config → Type** shows only water, heat, heat cost
+  allocators (HCA), electricity, gas or other meters, together with **Filter**: Top 5 and
+  Water give the five strongest water meters. It needs no key. When the 32-meter
+  table is full, meters of the chosen type push out the others, not each other.
+
 ## [2.2.0] — 2026-12-30
 
 ### Added
@@ -748,7 +756,8 @@ reading can be empty. Keys, pins and settings stay as they are.
 - SD logging of raw + parsed telegrams for offline analysis.
 - Custom canvas views for the meter list and per-meter detail page.
 
-[Unreleased]: https://github.com/navysuntum/wmbuster/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/navysuntum/wmbuster/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/navysuntum/wmbuster/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/navysuntum/wmbuster/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/navysuntum/wmbuster/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/navysuntum/wmbuster/compare/v1.15.2...v2.0.0

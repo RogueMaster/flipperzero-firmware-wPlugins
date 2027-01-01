@@ -1,0 +1,14 @@
+App(
+    appid="ir_finder",
+    name="IR Finder",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ir_finder_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="Beanz1980",
+    fap_weburl="https://github.com/Beanz1980/ir-finder",
+    fap_version="1.0",
+    fap_description="Find which IR code your TV responds to",
+)

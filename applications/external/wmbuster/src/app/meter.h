@@ -66,7 +66,12 @@ static inline bool meter_has_clear(const WmbusMeter* m) {
     return m->telegram_count > m->enc_count;
 }
 
+/* The type to show for a sender: a radio module's meter, if it names one. */
+static inline uint8_t wmbus_shown_medium(uint8_t medium, uint8_t inner_medium) {
+    return (medium == 0x37 && inner_medium) ? inner_medium : medium;
+}
+
 /* The type to show for the meter. `medium` stays what the link header says. */
 static inline uint8_t meter_shown_medium(const WmbusMeter* m) {
-    return (m->medium == 0x37 && m->inner_medium) ? m->inner_medium : m->medium;
+    return wmbus_shown_medium(m->medium, m->inner_medium);
 }

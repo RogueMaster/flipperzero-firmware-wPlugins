@@ -9,12 +9,13 @@
 
 static const char* k_mode_names[] = {"T1", "C1", "T+C", "S1"};
 static const char* k_filter_names[] = {"All", "Top 10", "Top 5", "Top 3", "Mine"};
+static const char* k_type_names[] = {"All", "Water", "Heat", "HCA", "Electric", "Gas", "Other"};
 static const char* k_sort_names[] = {"Signal", "Recent", "ID", "Packets"};
 static const char* k_module_names[] = {"Auto", "Internal", "External"};
 
 /* "Reset to default" is an action, not a value: it follows the settings
  * rows and reacts to OK. */
-#define SETTINGS_RESET_INDEX 9
+#define SETTINGS_RESET_INDEX 10
 #define SETTINGS_EVENT_RESET 1
 
 /* What the list takes: its rows and two strings for each. Measured: 1040
@@ -39,6 +40,14 @@ static void on_filter_change(VariableItem* it) {
     if(i >= WmbusFilter_Count) i = 0;
     app->settings.filter = (WmbusFilter)i;
     variable_item_set_current_value_text(it, k_filter_names[i]);
+}
+
+static void on_type_change(VariableItem* it) {
+    WmbusApp* app = variable_item_get_context(it);
+    uint8_t i = variable_item_get_current_value_index(it);
+    if(i >= WmbusType_Count) i = 0;
+    app->settings.type = (WmbusTypeFilter)i;
+    variable_item_set_current_value_text(it, k_type_names[i]);
 }
 
 static void on_sort_change(VariableItem* it) {
@@ -135,6 +144,7 @@ static void settings_build(WmbusApp* app) {
      * Mine shows only the meters pinned on the detail Info page. */
     row_add(
         app, "Filter", WmbusFilter_Count, on_filter_change, s->filter, k_filter_names[s->filter]);
+    row_add(app, "Type", WmbusType_Count, on_type_change, s->type, k_type_names[s->type]);
     row_add(app, "Sort by", WmbusSort_Count, on_sort_change, s->sort, k_sort_names[s->sort]);
     /* Off by default: which water is used when is about the people there. */
     row_add(app, "History", 2, on_history_change, s->history, on_off(s->history));
@@ -198,9 +208,9 @@ void wmbus_view_settings_exit(void* ctx) {
     if(app->rare_view == WmbusViewSettings) variable_item_list_reset(app->var_list);
     const WmbusSettings* s = &app->settings;
     if(s->mode != s_on_enter.mode || s->filter != s_on_enter.filter ||
-       s->sort != s_on_enter.sort || s->module != s_on_enter.module ||
-       s->show_brand != s_on_enter.show_brand || s->sound != s_on_enter.sound ||
-       s->vibration != s_on_enter.vibration || s->scan_led != s_on_enter.scan_led ||
-       s->history != s_on_enter.history)
+       s->type != s_on_enter.type || s->sort != s_on_enter.sort ||
+       s->module != s_on_enter.module || s->show_brand != s_on_enter.show_brand ||
+       s->sound != s_on_enter.sound || s->vibration != s_on_enter.vibration ||
+       s->scan_led != s_on_enter.scan_led || s->history != s_on_enter.history)
         app->settings_unsaved = !wmbus_settings_save(app->storage, s);
 }

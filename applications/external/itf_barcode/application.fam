@@ -1,0 +1,14 @@
+App(
+    appid="itf_barcode",
+    name="ITF Barcode",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="itf_barcode_app",
+    sources=["itf_barcode.c", "itf_encoder.c"],
+    stack_size=2 * 1024,
+    fap_icon="itf_barcode_10px.png",
+    fap_category="Tools",
+    fap_author="JonaOlave",
+    fap_weburl="https://github.com/JonaOlave/flipper-itf-barcode",
+    fap_version="1.0",
+    fap_description="Interleaved 2 of 5 (ITF) barcode generator",
+)

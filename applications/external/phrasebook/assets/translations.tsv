@@ -1,0 +1,1140 @@
+# Language-specific translations, encoded as UTF-8 and separated by tabs.
+# Each language_code must exist in languages.tsv and each phrase_id in phrases.tsv.
+# To omit a phrase from one language, leave out that language/phrase row entirely.
+# Do not add a row containing the literal text "null".
+# Save accented Latin text in UTF-8 NFC form.
+language_code	phrase_id	translation	pronunciation
+fr	basics.hello	Bonjour	bohn-ZHOOR
+fr	basics.good_morning	Bonjour !	bohn-ZHOOR
+fr	basics.good_evening	Bonsoir !	bohn-SWAHR
+fr	basics.thank_you	Merci	mehr-SEE
+fr	basics.goodbye	Au revoir	oh ruh-VWAHR
+fr	basics.how_are_you	Comment allez-vous ?	koh-MAHN tah-lay VOO
+fr	basics.i_am_well	Je vais bien.	zhuh veh BYEHN
+fr	basics.my_name	Je m'appelle...	zhuh mah-PEL
+fr	basics.good_night	Bonne nuit !	bohn NWEE
+fr	navigation.station	Où est la gare ?	oo eh lah GAHR
+fr	navigation.bathroom	Où sont les toilettes ?	oo sohn lay twah-LET
+fr	navigation.airport	Où est l'aéroport ?	oo eh lay-roh-POR
+fr	navigation.metro	Où est le métro ?	oo eh luh may-TRO
+fr	navigation.exit	Où est la sortie ?	oo eh lah sor-TEE
+fr	food.bill	L'addition, s'il vous plaît.	lah-dee-SYON seel voo PLEH
+fr	food.wine	Un verre de vin, s'il vous plaît.	uhn vehr duh vehn seel voo PLEH
+fr	food.beer	Un verre de bière, s'il vous plaît.	uhn vehr duh BYEHR seel voo PLEH
+fr	food.english_menu	Avez-vous un menu en anglais ?	ah-vay VOO uhn muh-NEW ahn ahn-GLEH
+fr	food.menu	La carte, s'il vous plaît.	lah kart seel voo PLEH
+fr	food.cheers	Santé !	sahn-TAY
+fr	accommodation.reservation	J'ai une réservation.	zhay ewn ray-zehr-vah-SYOHN
+fr	emergency.doctor	J'ai besoin d'un médecin.	zhay buh-ZWEHN duhn mayd-SEHN
+fr	emergency.police	J'ai besoin de la police.	zhay buh-ZWEHN duh lah poh-LEES
+fr	emergency.consulate	Je dois contacter mon consulat.	zhuh dwah kohn-tahk-TAY mohn kohn-sew-LAH
+fr	emergency.ambulance	J'ai besoin d'une ambulance.	zhay buh-ZWEHN dewn ahn-bew-LAHNS
+es	basics.hello	Hola	OH-lah
+es	basics.good_morning	Buenos días.	BWEH-nohs DEE-ahs
+es	basics.good_evening	Buenas noches.	BWEH-nahs NOH-chehs
+es	basics.thank_you	Gracias	GRAH-syahs
+es	basics.goodbye	Adiós	ah-DYOHS
+es	basics.how_are_you	¿Cómo está?	KOH-moh ehs-TAH
+es	basics.i_am_well	Estoy bien.	ehs-TOY BYEHN
+es	basics.my_name	Me llamo...	meh YAH-moh
+es	basics.good_night	Buenas noches.	BWEH-nahs NOH-chehs
+es	navigation.station	¿Dónde está la estación de tren?	DOHN-deh ehs-TAH lah ehs-tah-SYOHN deh trehn
+es	navigation.bathroom	¿Dónde está el baño?	DOHN-deh ehs-TAH el BAH-nyoh
+es	navigation.airport	¿Dónde está el aeropuerto?	DOHN-deh ehs-TAH el ah-eh-roh-PWEHR-toh
+es	navigation.metro	¿Dónde está el metro?	DOHN-deh ehs-TAH el MEH-troh
+es	navigation.exit	¿Dónde está la salida?	DOHN-deh ehs-TAH lah sah-LEE-dah
+es	food.bill	La cuenta, por favor.	lah KWEHN-tah por fah-BOR
+es	food.wine	Una copa de vino, por favor.	OO-nah KOH-pah deh BEE-noh por fah-BOR
+es	food.beer	Un vaso de cerveza, por favor.	oon BAH-soh deh sehr-BEH-sah por fah-BOR
+es	food.english_menu	¿Tiene un menú en inglés?	TYEH-neh oon meh-NOO en een-GLEHS
+es	food.menu	El menú, por favor.	el meh-NOO por fah-BOR
+es	food.cheers	¡Salud!	sah-LOOD
+es	accommodation.reservation	Tengo una reservación.	TEHN-goh OO-nah reh-sehr-bah-SYOHN
+es	emergency.doctor	Necesito un médico.	neh-seh-SEE-toh oon MEH-dee-koh
+es	emergency.police	Necesito a la policía.	neh-seh-SEE-toh ah lah poh-lee-SEE-ah
+es	emergency.consulate	Necesito contactar con mi consulado.	neh-seh-SEE-toh kohn-tahk-TAR kohn mee kohn-soo-LAH-doh
+es	emergency.ambulance	Necesito una ambulancia.	neh-seh-SEE-toh OO-nah ahm-boo-LAHN-syah
+de	basics.hello	Hallo	HAH-loh
+de	basics.good_morning	Guten Morgen.	GOO-ten MOR-gen
+de	basics.good_evening	Guten Abend.	GOO-ten AH-bent
+de	basics.thank_you	Danke	DAHNG-kuh
+de	basics.goodbye	Auf Wiedersehen	owf VEE-der-zay-en
+de	basics.how_are_you	Wie geht es Ihnen?	vee gayt es EE-nen
+de	basics.i_am_well	Mir geht es gut.	meer gayt es goot
+de	basics.my_name	Ich heiße...	ikh HY-suh
+de	basics.good_night	Gute Nacht.	GOO-tuh nahkht
+de	navigation.station	Wo ist der Bahnhof?	voh ist dair BAHN-hohf
+de	navigation.bathroom	Wo ist die Toilette?	voh ist dee twah-LET-uh
+de	navigation.airport	Wo ist der Flughafen?	voh ist dair FLOOK-hah-fen
+de	navigation.metro	Wo ist die U-Bahn?	voh ist dee OO-bahn
+de	navigation.exit	Wo ist der Ausgang?	voh ist dair OWS-gahng
+de	food.bill	Die Rechnung, bitte.	dee REKH-noong BIT-uh
+de	food.wine	Ein Glas Wein, bitte.	eye-n glahs vine BIT-uh
+de	food.beer	Ein Glas Bier, bitte.	eye-n glahs beer BIT-uh
+de	food.english_menu	Haben Sie eine Speisekarte auf Englisch?	HAH-ben zee EYE-nuh SHPY-zuh-kar-tuh owf ENG-lish
+de	food.menu	Die Speisekarte, bitte.	dee SHPY-zuh-kar-tuh BIT-uh
+de	food.cheers	Prost!	prohst
+de	accommodation.reservation	Ich habe eine Reservierung.	ikh HAH-buh EYE-nuh reh-zehr-VEER-oong
+de	emergency.doctor	Ich brauche einen Arzt.	ikh BROW-khuh EYE-nen artst
+de	emergency.police	Ich brauche die Polizei.	ikh BROW-khuh dee poh-lee-TSYE
+de	emergency.consulate	Ich muss mein Konsulat kontaktieren.	ikh moos mine kohn-zoo-LAHT kohn-tak-TEE-ren
+de	emergency.ambulance	Ich brauche einen Krankenwagen.	ikh BROW-khuh EYE-nen KRAHNG-ken-vah-gen
+fr	basics.please	S'il vous plaît.	seel voo PLEH
+fr	basics.you_are_welcome	De rien.	duh ryehn
+fr	basics.yes	Oui.	wee
+fr	basics.no	Non.	nohn
+fr	basics.excuse_me	Excusez-moi.	eks-kew-zay MWAH
+fr	basics.can_you_help	Pouvez-vous m'aider ?	poo-vay VOO meh-DAY
+fr	basics.sorry	Toutes mes excuses.	toot mayz eks-KEWZ
+fr	basics.speak_english	Parlez-vous anglais ?	par-lay VOOZ ahn-GLEH
+fr	basics.dont_speak_language	Je ne parle pas votre langue.	zhuh nuh parl pah vohtr lahng
+fr	basics.dont_understand	Je ne comprends pas.	zhuh nuh kohn-PRAHN pah
+fr	basics.speak_slowly	Parlez lentement, s'il vous plaît.	par-LAY lahn-tuh-MAHN seel voo PLEH
+fr	basics.repeat	Répétez, s'il vous plaît.	ray-pay-TAY seel voo PLEH
+fr	basics.write_down	Écrivez-le, s'il vous plaît.	ay-kree-VAY luh seel voo PLEH
+fr	basics.what_mean	Qu'est-ce que ça veut dire ?	kes kuh sah vuh DEER
+fr	navigation.lost	Je ne sais pas où je suis.	zhuh nuh say pah oo zhuh swee
+fr	navigation.where_is	Où est... ?	oo eh
+fr	navigation.show_map	Pouvez-vous me montrer sur la carte ?	poo-vay VOO muh mohn-TRAY sewr lah kart
+fr	navigation.bus_stop	Où est l'arrêt de bus ?	oo eh lah-REH duh bews
+fr	navigation.taxi_stand	Où est la station de taxis ?	oo eh lah stah-SYON duh tak-SEE
+fr	navigation.far	C'est loin ?	seh lwehn
+fr	navigation.walking_distance	Est-ce accessible à pied ?	es ak-seh-SEEBL ah pyay
+fr	navigation.left	À gauche.	ah gosh
+fr	navigation.right	À droite.	ah drwat
+fr	navigation.straight	Tout droit.	too drwah
+fr	navigation.one_ticket	Un billet, s'il vous plaît.	uhn bee-YAY seel voo PLEH
+fr	navigation.platform	Quel quai ?	kel keh
+fr	navigation.departure_time	À quelle heure est le départ ?	ah kel uhr eh luh day-PAHR
+fr	navigation.fare	Combien coûte le trajet ?	kohn-BYEHN koot luh trah-ZHAY
+fr	navigation.buy_ticket	Où puis-je acheter un billet ?	oo pweezh ahsh-TAY uhn bee-YAY
+fr	navigation.take_address	Conduisez-moi à cette adresse, s'il vous plaît.	kohn-dwee-ZAY mwah ah set ah-DRESS seel voo PLEH
+fr	navigation.stop_here	Arrêtez-vous ici, s'il vous plaît.	ah-reh-TAY voo ee-SEE seel voo PLEH
+fr	food.table_two	Une table pour deux, s'il vous plaît.	ewn tahbl poor duh seel voo PLEH
+fr	food.order_this	Je voudrais ça, s'il vous plaît.	zhuh voo-DREH sah seel voo PLEH
+fr	food.water	De l'eau, s'il vous plaît.	duh loh seel voo PLEH
+fr	food.coffee	Un café, s'il vous plaît.	uhn kah-FAY seel voo PLEH
+fr	food.recommend	Que recommandez-vous ?	kuh ruh-koh-mahn-DAY voo
+fr	food.vegetarian	Je suis un régime végétarien.	zhuh swee uhn ray-ZHEEM vay-zhay-tah-RYEHN
+fr	food.vegan	Je suis végane.	zhuh swee vay-GAHN
+fr	food.food_allergy	J'ai une allergie alimentaire grave.	zhay ewn ah-lehr-ZHEE ah-lee-mahn-TEHR grahv
+fr	food.contains_nuts	Est-ce que ça contient des arachides ou des fruits à coque ?	es kuh sah kohn-TYEHN dayz ah-rah-SHEED oo day frwee ah kok
+fr	food.no_pork	Je ne mange pas de porc.	zhuh nuh mahnzh pah duh por
+fr	food.not_spicy	Pas épicé, s'il vous plaît.	pah ay-pee-SAY seel voo PLEH
+fr	food.delicious	C'était délicieux.	seh-TEH day-lee-SYUH
+fr	food.pay_card	Puis-je payer par carte ?	pweezh pay-YAY par kart
+fr	accommodation.check_in	Je voudrais m'enregistrer.	zhuh voo-DRAY mahn-ruh- zhee-STRAY
+fr	accommodation.room_available	Avez-vous une chambre disponible ?	ah-vay VOO ewn shahmbr dees-poh-NEEBL
+fr	accommodation.price_night	Combien coûte une nuit ?	kohn-BYEHN koot ewn nwee
+fr	accommodation.breakfast	Le petit-déjeuner est-il compris ?	luh puh-TEE day-zhuh-NAY eh-teel kohn-PREE
+fr	accommodation.checkout_time	À quelle heure dois-je libérer la chambre ?	ah kel ur dwahzh lee-bay-RAY lah shahmbr
+fr	accommodation.wifi	Quel est le mot de passe Wi-Fi ?	kel eh luh moh duh pahs wee-FEE
+fr	accommodation.key	La clé ne fonctionne pas.	lah klay nuh fohnk-SYON pah
+fr	accommodation.hot_water	Il n'y a pas d'eau chaude.	eel nee ah pah doh shohd
+fr	accommodation.noisy	La chambre est trop bruyante.	lah shahmbr eh tro brew-YAHNT
+fr	accommodation.luggage	Pouvez-vous garder mes bagages ?	poo-vay VOO gar-DAY may bah-GAHZH
+fr	accommodation.call_taxi	Appelez un taxi, s'il vous plaît.	ah-play uhn tak-SEE seel voo PLEH
+fr	emergency.help	Au secours !	oh suh-KOOR
+fr	emergency.immediate_help	J'ai besoin d'aide tout de suite.	zhay buh-ZWEHN dehd too duh SWEET
+fr	emergency.is_emergency	C'est une urgence.	seh tewn ewr-ZHAHNS
+fr	emergency.use_phone	Puis-je utiliser votre téléphone ?	pweezh ew-tee-lee-ZAY vohtr tay-lay-FOHN
+fr	emergency.call_services	Appelez les services d'urgence.	ah-play lay sehr-VEES dewr-ZHAHNS
+fr	emergency.injured	J'ai une blessure.	zhay ewn bleh-SEWR
+fr	emergency.lost_passport	J'ai perdu mon passeport.	zhay pair-DEW mohn pahs-POR
+fr	emergency.stolen_bag	On m'a volé mon sac.	ohn mah voh-LAY mohn sak
+fr	emergency.lost_wallet	J'ai perdu mon portefeuille.	zhay pair-DEW mohn port-FUHY
+fr	emergency.leave_alone	Laissez-moi tranquille.	lay-say MWAH trahn-KEEL
+fr	emergency.dont_touch	Ne me touchez pas.	nuh muh too-SHAY pah
+fr	emergency.fire	Au feu !	oh FUH
+fr	emergency.lawyer	J'ai besoin d'un avocat.	zhay buh-ZWEHN duhn nah-voh-KAH
+fr	health.sick	Je suis malade.	zhuh swee mah-LAHD
+fr	health.hospital	Où est l'hôpital ?	oo eh loh-pee-TAHL
+fr	health.pharmacy	Où est la pharmacie ?	oo eh lah far-mah-SEE
+fr	health.pain	J'ai mal.	zhay mahl
+fr	health.allergic_to	Je suis allergique à...	zhuh swee ah-lehr-ZHEEK ah
+fr	health.diabetes	Je suis diabétique.	zhuh swee dyah-bay-TEEK
+fr	health.asthma	Je suis asthmatique.	zhuh swee ahs-mah-TEEK
+fr	health.penicillin	Je suis allergique à la pénicilline.	zhuh swee ah-lehr-ZHEEK ah lah pay-nee-see-LEEN
+fr	health.medicine	J'ai besoin de ce médicament.	zhay buh-ZWEHN duh suh may-dee-kah-MAHN
+fr	health.english_pharmacist	Y a-t-il un pharmacien qui parle anglais ?	yah teel uhn far-mah-SYEHN kee parl ahn-GLEH
+fr	shopping.price	Combien ça coûte ?	kohn-BYEHN sah koot
+fr	shopping.credit_cards	Acceptez-vous les cartes de crédit ?	ak-sep-tay VOO lay kart duh cray-DEE
+fr	shopping.cash_only	Seulement en espèces ?	suhl-MAHN ahn es-PESS
+fr	shopping.atm	Où est le distributeur de billets le plus proche ?	oo eh luh dees-tree-bew-TUHR duh bee-YAY luh plew prosh
+fr	shopping.receipt	Puis-je avoir un reçu ?	pweezh ah-VWAHR uhn ruh-SEW
+fr	shopping.take_it	Je le prends.	zhuh luh prahn
+fr	shopping.expensive	C'est trop cher.	seh tro shehr
+fr	shopping.size	Avez-vous ceci dans une autre taille ?	ah-vay VOO suh-SEE dahn zewn ohtr tie
+fr	shopping.bag	Puis-je avoir un sac ?	pweezh ah-VWAHR uhn sak
+es	basics.please	Por favor.	por fah-BOR
+es	basics.you_are_welcome	De nada.	deh NAH-dah
+es	basics.yes	Sí.	see
+es	basics.no	No.	noh
+es	basics.excuse_me	Disculpe.	dees-KOOL-peh
+es	basics.can_you_help	¿Puede ayudarme?	PWEH-deh ah-yoo-DAHR-meh
+es	basics.sorry	Lo siento.	loh SYEHN-toh
+es	basics.speak_english	¿Habla inglés?	AH-blah een-GLEHS
+es	basics.dont_speak_language	No hablo su idioma.	noh AH-bloh soo ee-DYOH-mah
+es	basics.dont_understand	No entiendo.	noh ehn-TYEHN-doh
+es	basics.speak_slowly	Hable despacio, por favor.	AH-bleh dehs-PAH-syoh por fah-BOR
+es	basics.repeat	Repita, por favor.	reh-PEE-tah por fah-BOR
+es	basics.write_down	Escríbalo, por favor.	ehs-KREE-bah-loh por fah-BOR
+es	basics.what_mean	¿Qué significa esto?	keh seeg-nee-FEE-kah EHS-toh
+es	navigation.lost	No sé dónde estoy.	noh seh DOHN-deh ehs-TOY
+es	navigation.where_is	¿Dónde está...?	DOHN-deh ehs-TAH
+es	navigation.show_map	¿Puede mostrármelo en el mapa?	PWEH-deh mohs-TRAR-meh-loh ehn el MAH-pah
+es	navigation.bus_stop	¿Dónde está la parada de autobús?	DOHN-deh ehs-TAH lah pah-RAH-dah deh ow-toh-BOOS
+es	navigation.taxi_stand	¿Dónde está la parada de taxis?	DOHN-deh ehs-TAH lah pah-RAH-dah deh TAK-sees
+es	navigation.far	¿Está lejos?	ehs-TAH LEH-hohs
+es	navigation.walking_distance	¿Se puede llegar caminando?	seh PWEH-deh yeh-GAR kah-mee-NAHN-doh
+es	navigation.left	A la izquierda.	ah lah ees-KYEHR-dah
+es	navigation.right	A la derecha.	ah lah deh-REH-chah
+es	navigation.straight	Siga derecho.	SEE-gah deh-REH-choh
+es	navigation.one_ticket	Un boleto, por favor.	oon boh-LEH-toh por fah-BOR
+es	navigation.platform	¿Qué andén?	keh ahn-DEHN
+es	navigation.departure_time	¿A qué hora sale?	ah keh OH-rah SAH-leh
+es	navigation.fare	¿Cuánto cuesta el viaje?	KWAHN-toh KWEHS-tah el BYAH-heh
+es	navigation.buy_ticket	¿Dónde puedo comprar un boleto?	DOHN-deh PWEH-doh kohm-PRAHR oon boh-LEH-toh
+es	navigation.take_address	Lléveme a esta dirección, por favor.	YEH-beh-meh ah EHS-tah dee-rehk-SYOHN por fah-BOR
+es	navigation.stop_here	Pare aquí, por favor.	PAH-reh ah-KEE por fah-BOR
+es	food.table_two	Una mesa para dos, por favor.	OO-nah MEH-sah PAH-rah dohs por fah-BOR
+es	food.order_this	Quisiera esto, por favor.	kee-SYEH-rah EHS-toh por fah-BOR
+es	food.water	Agua, por favor.	AH-gwah por fah-BOR
+es	food.coffee	Un café, por favor.	oon kah-FEH por fah-BOR
+es	food.recommend	¿Qué recomienda?	keh reh-koh-MYEHN-dah
+es	food.vegetarian	Sigo una dieta vegetariana.	SEE-goh OO-nah DYEH-tah beh-heh-tah- RYAH-nah
+es	food.vegan	Sigo una dieta vegana.	SEE-goh OO-nah DYEH-tah beh-GAH-nah
+es	food.food_allergy	Tengo una alergia alimentaria grave.	TEHN-goh OO-nah ah-LEHR-hyah ah-lee-mehn-TAH-ryah GRAH-beh
+es	food.contains_nuts	¿Contiene maní (cacahuate) o nueces de árbol?	kohn-TYEH-neh mah-NEE (kah-kah-WAH-teh) oh NWEH-sehs deh AHR-bohl
+es	food.no_pork	No como cerdo.	noh KOH-moh SEHR-doh
+es	food.not_spicy	Sin picante, por favor.	seen pee-KAHN-teh por fah-BOR
+es	food.delicious	Estaba delicioso.	ehs-TAH-bah deh-lee-SYOH-soh
+es	food.pay_card	¿Puedo pagar con tarjeta?	PWEH-doh pah-GAR kohn tar-HEH-tah
+es	accommodation.check_in	Quisiera registrarme.	kee-SYEH-rah reh-hees-TRAR-meh
+es	accommodation.room_available	¿Tiene una habitación disponible?	TYEH-neh OO-nah ah-bee-tah-SYOHN dees-poh-NEE-bleh
+es	accommodation.price_night	¿Cuánto cuesta por noche?	KWAHN-toh KWEHS-tah por NOH-cheh
+es	accommodation.breakfast	¿Está incluido el desayuno?	ehs-TAH een-kloo-EE-doh el deh-sah-YOO-noh
+es	accommodation.checkout_time	¿A qué hora es la salida?	ah keh OH-rah ehs lah sah-LEE-dah
+es	accommodation.wifi	¿Cuál es la contraseña del Wi-Fi?	kwahl ehs lah kohn-trah-SEH-nyah del WYE-fye
+es	accommodation.key	La llave no funciona.	lah YAH-beh noh foon-SYOH-nah
+es	accommodation.hot_water	No hay agua caliente.	noh eye AH-gwah kah-LYEHN-teh
+es	accommodation.noisy	La habitación es demasiado ruidosa.	lah ah-bee-tah-SYOHN ehs deh-mah-SYAH-doh rwee-DOH-sah
+es	accommodation.luggage	¿Puede guardar mi equipaje?	PWEH-deh gwar-DAR mee eh-kee-PAH-heh
+es	accommodation.call_taxi	Llame a un taxi, por favor.	YAH-meh ah oon TAK-see por fah-BOR
+es	emergency.help	¡Ayuda!	ah-YOO-dah
+es	emergency.immediate_help	Necesito ayuda de inmediato.	neh-seh-SEE-toh ah-YOO-dah deh een-meh-DYAH-toh
+es	emergency.is_emergency	Es una emergencia.	ehs OO-nah eh-mehr-HEHN-syah
+es	emergency.use_phone	¿Puedo usar su teléfono?	PWEH-doh oo-SAHR soo teh-LEH-foh-noh
+es	emergency.call_services	Llame a emergencias.	YAH-meh ah eh-mehr-HEHN-syahs
+es	emergency.injured	Tengo una lesión.	TEHN-goh OO-nah leh-SYOHN
+es	emergency.lost_passport	Se me perdió el pasaporte.	seh meh pehr-DYOH ehl pah-sah-POR-teh
+es	emergency.stolen_bag	Me robaron el bolso.	meh roh-BAH-rohn ehl BOHL-soh
+es	emergency.lost_wallet	Se me perdió la cartera.	seh meh pehr-DYOH lah kar-TEH-rah
+es	emergency.leave_alone	Déjeme en paz.	DEH-heh-meh ehn pahs
+es	emergency.dont_touch	No me toque.	noh meh TOH-keh
+es	emergency.fire	¡Fuego!	FWEH-goh
+es	emergency.lawyer	Necesito un abogado.	neh-seh-SEE-toh oon ah-boh-GAH-doh
+es	health.sick	Me siento mal.	meh SYEHN-toh mahl
+es	health.hospital	¿Dónde está el hospital?	DOHN-deh ehs-TAH el ohs-pee-TAHL
+es	health.pharmacy	¿Dónde está la farmacia?	DOHN-deh ehs-TAH lah far-MAH-syah
+es	health.pain	Tengo dolor.	TEHN-goh doh-LOR
+es	health.allergic_to	Tengo alergia a...	TEHN-goh ah-LEHR-hyah ah
+es	health.diabetes	Tengo diabetes.	TEHN-goh dyah-BEH-tehs
+es	health.asthma	Tengo asma.	TEHN-goh AHS-mah
+es	health.penicillin	Tengo alergia a la penicilina.	TEHN-goh ah-LEHR-hyah ah lah peh-nee-see-LEE-nah
+es	health.medicine	Necesito este medicamento.	neh-seh-SEE-toh EHS-teh meh-dee-kah- MEHN-toh
+es	health.english_pharmacist	¿Hay un farmacéutico que hable inglés?	eye oon far-mah-SEH- oo-tee-koh keh AH-bleh een-GLEHS
+es	shopping.price	¿Cuánto cuesta esto?	KWAHN-toh KWEHS-tah EHS-toh
+es	shopping.credit_cards	¿Acepta tarjetas de crédito?	ah-SEHP-tah tar-HEH-tahs deh KREH-dee-toh
+es	shopping.cash_only	¿Solo se puede pagar en efectivo?	SOH-loh seh PWEH-deh pah-GAR ehn eh-fehk-TEE-boh
+es	shopping.atm	¿Dónde hay un cajero automático?	DOHN-deh eye oon kah-HEH-roh ow-toh-MAH-tee-koh
+es	shopping.receipt	¿Me da un recibo, por favor?	meh dah oon reh-SEE-boh por fah-BOR
+es	shopping.take_it	Me lo llevo.	meh loh YEH-boh
+es	shopping.expensive	Es demasiado caro.	ehs deh-mah-SYAH-doh KAH-roh
+es	shopping.size	¿Tiene esto en otra talla?	TYEH-neh EHS-toh ehn OH-trah TAH-yah
+es	shopping.bag	¿Me da una bolsa, por favor?	meh dah OO-nah BOHL-sah por fah-BOR
+de	basics.please	Bitte.	BIT-uh
+de	basics.you_are_welcome	Gern geschehen.	gehrn guh-SHAY-en
+de	basics.yes	Ja.	yah
+de	basics.no	Nein.	nine
+de	basics.excuse_me	Entschuldigung.	ent-SHOOL-dee-goong
+de	basics.can_you_help	Können Sie mir helfen?	KOE-nen zee meer HEL-fen
+de	basics.sorry	Es tut mir leid.	es toot meer lite
+de	basics.speak_english	Sprechen Sie Englisch?	SHPREKH-en zee ENG-lish
+de	basics.dont_speak_language	Ich spreche Ihre Sprache nicht.	ikh SHPREKH-uh EE-ruh SHPRAH-khuh nikht
+de	basics.dont_understand	Ich verstehe nicht.	ikh fehr-SHTAY-uh nikht
+de	basics.speak_slowly	Bitte sprechen Sie langsam.	BIT-uh SHPREKH-en zee LAHNG-zahm
+de	basics.repeat	Bitte wiederholen Sie das.	BIT-uh vee-der-HOH-len zee dahs
+de	basics.write_down	Bitte schreiben Sie es auf.	BIT-uh SHRY-ben zee es owf
+de	basics.what_mean	Was bedeutet das?	vahs buh-DOY-tet dahs
+de	navigation.lost	Ich weiß nicht, wo ich bin.	ikh vyss nikht voh ikh bin
+de	navigation.where_is	Wo ist...?	voh ist
+de	navigation.show_map	Können Sie es mir auf der Karte zeigen?	KOE-nen zee es meer owf dair KAR-tuh TSY-gen
+de	navigation.bus_stop	Wo ist die Bushaltestelle?	voh ist dee BUS-hahl-tuh shtel-uh
+de	navigation.taxi_stand	Wo ist der Taxistand?	voh ist dair TAHK-see-shtahnt
+de	navigation.far	Ist es weit?	ist es vite
+de	navigation.walking_distance	Kann man zu Fuß dorthin gehen?	kahn mahn tsoo foos dort-HIN GAY-en
+de	navigation.left	Links.	links
+de	navigation.right	Rechts.	rekhts
+de	navigation.straight	Geradeaus.	guh-RAH-duh-ows
+de	navigation.one_ticket	Eine Fahrkarte, bitte.	EYE-nuh FAHR-kar-tuh BIT-uh
+de	navigation.platform	Welcher Bahnsteig?	VEL-kher BAHN-shtyke
+de	navigation.departure_time	Wann ist die Abfahrt?	vahn ist dee AHP-fahrt
+de	navigation.fare	Wie viel kostet die Fahrt?	vee feel KOS-tet dee fahrt
+de	navigation.buy_ticket	Wo kann ich eine Fahrkarte kaufen?	voh kahn ikh EYE-nuh FAHR-kar-tuh KOW-fen
+de	navigation.take_address	Bitte bringen Sie mich zu dieser Adresse.	BIT-uh BRING-en zee mikh tsoo DEE-zer ah-DRES-uh
+de	navigation.stop_here	Halten Sie bitte hier.	HAHL-ten zee BIT-uh heer
+de	food.table_two	Einen Tisch für zwei, bitte.	EYE-nen tish fuer tsvye BIT-uh
+de	food.order_this	Ich hätte gern das hier, bitte.	ikh HET-uh gehrn dahs heer BIT-uh
+de	food.water	Wasser, bitte.	VAH-ser BIT-uh
+de	food.coffee	Einen Kaffee, bitte.	EYE-nen kah-FAY BIT-uh
+de	food.recommend	Was empfehlen Sie?	vahs emp-FAY-len zee
+de	food.vegetarian	Ich esse vegetarisch.	ikh ES-uh veh-geh-TAH-rish
+de	food.vegan	Ich esse vegan.	ikh ES-uh veh-GAHN
+de	food.food_allergy	Ich habe eine schwere Allergie gegen Lebensmittel.	ikh HAH-buh EYE-nuh SHVAY-ruh ah-lehr-GEE GAY-gen LAY-bens-mit-el
+de	food.contains_nuts	Enthält das Erdnüsse oder Schalenfrüchte?	ent-HELT dahs AIRT-nues-uh OH-der SHAH-len-fruekh-tuh
+de	food.no_pork	Ich esse kein Schweinefleisch.	ikh ES-uh kyne SHVY-nen-flysh
+de	food.not_spicy	Nicht scharf, bitte.	nikht sharf BIT-uh
+de	food.delicious	Es war köstlich.	es vahr KOEST-likh
+de	food.pay_card	Kann ich mit Karte bezahlen?	kahn ikh mit KAR-tuh buh-TSAH-len
+de	accommodation.check_in	Ich möchte einchecken.	ikh MOEKH-tuh EYE-n-chek-en
+de	accommodation.room_available	Haben Sie ein Zimmer frei?	HAH-ben zee eye-n TSIM-er fry
+de	accommodation.price_night	Wie viel kostet es pro Nacht?	vee feel KOS-tet es proh nahkht
+de	accommodation.breakfast	Ist Frühstück inbegriffen?	ist FRUE-shtuek in-buh-GRIF-en
+de	accommodation.checkout_time	Wann muss ich auschecken?	vahn moos ikh OWS-chek-en
+de	accommodation.wifi	Wie lautet das WLAN-Passwort?	vee LOU-tet dahs VAY-lahn PAHS-vort
+de	accommodation.key	Der Schlüssel funktioniert nicht.	dair SHLUES-el foonk-tsyo-NEERT nikht
+de	accommodation.hot_water	Es gibt kein heißes Wasser.	es geept kyne HY-ses VAH-ser
+de	accommodation.noisy	Das Zimmer ist zu laut.	dahs TSIM-er ist tsoo lout
+de	accommodation.luggage	Können Sie mein Gepäck aufbewahren?	KOE-nen zee mine guh-PEK OWF-buh-vah-ren
+de	accommodation.call_taxi	Rufen Sie bitte ein Taxi.	ROO-fen zee BIT-uh eye-n TAHK-see
+de	emergency.help	Hilfe!	HIL-fuh
+de	emergency.immediate_help	Ich brauche sofort Hilfe.	ikh BROW-khuh zoh-FORT HIL-fuh
+de	emergency.is_emergency	Es ist ein Notfall.	es ist eye-n NOHT-fahl
+de	emergency.use_phone	Darf ich Ihr Telefon benutzen?	darf ikh eer teh-leh-FOHN buh-NOOT-sen
+de	emergency.call_services	Wählen Sie den Notruf.	VAY-len zee den NOHT-roof
+de	emergency.injured	Ich bin verletzt.	ikh bin fehr-LETST
+de	emergency.lost_passport	Ich habe meinen Pass verloren.	ikh HAH-buh MY-nen pahs fehr-LOH-ren
+de	emergency.stolen_bag	Meine Tasche wurde gestohlen.	MY-nuh TAH-shuh VOOR-duh guh-SHTOH-len
+de	emergency.lost_wallet	Ich habe meinen Geldbeutel verloren.	ikh HAH-buh MY-nen GELT-boy-tel fehr-LOH-ren
+de	emergency.leave_alone	Lassen Sie mich in Ruhe.	LAH-sen zee mikh in ROO-uh
+de	emergency.dont_touch	Fassen Sie mich nicht an.	FAH-sen zee mikh nikht ahn
+de	emergency.fire	Feuer!	FOY-er
+de	emergency.lawyer	Ich brauche einen Anwalt.	ikh BROW-khuh EYE-nen AHN-vahlt
+de	health.sick	Ich bin krank.	ikh bin krahnk
+de	health.hospital	Wo ist das Krankenhaus?	voh ist dahs KRAHNG-ken-hows
+de	health.pharmacy	Wo ist die Apotheke?	voh ist dee ah-poh-TAY-kuh
+de	health.pain	Ich habe Schmerzen.	ikh HAH-buh SHMEHR-tsen
+de	health.allergic_to	Ich bin allergisch gegen...	ikh bin ah-LEHR-gish GAY-gen
+de	health.diabetes	Ich habe Diabetes.	ikh HAH-buh dee-ah-BAY-tes
+de	health.asthma	Ich habe Asthma.	ikh HAH-buh AHST-mah
+de	health.penicillin	Ich bin allergisch gegen Penicillin.	ikh bin ah-LEHR-gish GAY-gen peh-nee-tsee-LEEN
+de	health.medicine	Ich brauche dieses Medikament.	ikh BROW-khuh DEE-zes meh-dee-kah-MENT
+de	health.english_pharmacist	Gibt es einen Apotheker, der Englisch spricht?	geept es EYE-nen ah-poh-TAY-ker dair ENG-lish shprikht
+de	shopping.price	Wie viel kostet das?	vee feel KOS-tet dahs
+de	shopping.credit_cards	Akzeptieren Sie Kreditkarten?	ahk-tsep-TEE-ren zee kreh-DEET-kar-ten
+de	shopping.cash_only	Nur Barzahlung?	noor BAHR-tsah-loong
+de	shopping.atm	Wo ist ein Geldautomat?	voh ist eye-n GELT-ow-toh-maht
+de	shopping.receipt	Kann ich eine Quittung haben?	kahn ikh EYE-nuh KVIT-oong HAH-ben
+de	shopping.take_it	Ich nehme es.	ikh NAY-muh es
+de	shopping.expensive	Das ist zu teuer.	dahs ist tsoo TOY-er
+de	shopping.size	Haben Sie das in einer anderen Größe?	HAH-ben zee dahs in EYE-ner AHN-deh-ren GROE-suh
+de	shopping.bag	Kann ich eine Tüte haben?	kahn ikh EYE-nuh TUE-tuh HAH-ben
+fr	geek.star_trek	Aimez-vous Star Trek ?	em-ay VOO star trek
+fr	geek.programming_language	Quel est votre langage de programmation préféré ?	kel eh VO-truh lahn-GAHZH duh proh-grah-mah-SYON pray-fay-RAY
+fr	geek.reboot	Avez-vous essayé de l'éteindre puis de le rallumer ?	ah-vay VOO eh-say-YAY duh lay-TAND-ruh pwee duh luh rah-loo-MAY
+fr	geek.answer_42	La réponse est quarante-deux.	lah ray-POHNS eh kah-RAHNT duh
+fr	geek.live_long	Longue vie et prospérité.	long vee ay prohs-pay-ree-TAY
+es	geek.star_trek	¿Le gusta Star Trek?	leh GOO-stah star trek
+es	geek.programming_language	¿Cuál es su lenguaje de programación favorito?	kwahl ehs soo leng-GWAH-heh deh proh-grah-mah-SYOHN fah-boh-REE-toh
+es	geek.reboot	¿Ya intentó apagarlo y volver a encenderlo?	yah een-tehn-TOH ah-pah-GAR-loh ee bohl-BEHR ah ehn-sehn-DEHR-loh
+es	geek.answer_42	La respuesta es cuarenta y dos.	lah reh-SPWEHS-tah ehs kwah-REHN-tah ee dohs
+es	geek.live_long	Larga vida y prosperidad.	LAHR-gah BEE-dah ee prohs-peh-ree-DAHD
+de	geek.star_trek	Mögen Sie Star Trek?	MOE-gen zee star trek
+de	geek.programming_language	Welche Programmiersprache mögen Sie am liebsten?	VEL-khuh proh-grah-MEER SHPRAH-khuh MOE-gen zee ahm LEEB-sten
+de	geek.reboot	Haben Sie versucht, es auszuschalten und wieder einzuschalten?	HAH-ben zee fehr-ZOOKHT es OWS-tsoo-shahl-ten oont VEE-der EYE-n-tsoo-shahl-ten
+de	geek.answer_42	Die Antwort ist zweiundvierzig.	dee AHNT-vort ist tsvy-oont-FEER-tsikh
+de	geek.live_long	Leben Sie lang und in Frieden.	LAY-ben zee lahng oont in FREE-den
+fr	numbers.zero	Zéro	zay-ROH
+fr	numbers.one	Un	uhn
+fr	numbers.two	Deux	duh
+fr	numbers.three	Trois	trwah
+fr	numbers.four	Quatre	katr
+fr	numbers.five	Cinq	sehnk
+fr	numbers.six	Six	sees
+fr	numbers.seven	Sept	set
+fr	numbers.eight	Huit	weet
+fr	numbers.nine	Neuf	nuhf
+fr	numbers.ten	Dix	dees
+fr	numbers.eleven	Onze	onz
+fr	numbers.twelve	Douze	dooz
+fr	numbers.thirteen	Treize	trehz
+fr	numbers.fourteen	Quatorze	kah-TORZ
+fr	numbers.fifteen	Quinze	kehnz
+fr	numbers.sixteen	Seize	sehz
+fr	numbers.seventeen	Dix-sept	dees SET
+fr	numbers.eighteen	Dix-huit	deez WEET
+fr	numbers.nineteen	Dix-neuf	deez NUHF
+fr	numbers.twenty	Vingt	vehn
+fr	numbers.thirty	Trente	trahnt
+fr	numbers.forty	Quarante	kah-RAHNT
+fr	numbers.fifty	Cinquante	sehn-KAHNT
+fr	numbers.sixty	Soixante	swah-SAHNT
+fr	numbers.seventy	Soixante-dix	swah-sahnt DEES
+fr	numbers.eighty	Quatre-vingts	katr VEHN
+fr	numbers.ninety	Quatre-vingt-dix	katr-vehn DEES
+fr	numbers.one_hundred	Cent	sahn
+fr	numbers.one_thousand	Mille	meel
+fr	numbers.today	Aujourd'hui	oh-zhoor-DWEE
+fr	numbers.tomorrow	Demain	duh-MEHN
+fr	numbers.morning	Matin	mah-TEHN
+fr	numbers.evening	Soir	swahr
+fr	numbers.what_time	Quelle heure est-il ?	kel uhr eh-TEEL
+fr	signs.open	Ouvert	oo-VEHR
+fr	signs.closed	Fermé	fehr-MAY
+fr	signs.entrance	Entrée	ahn-TRAY
+fr	signs.exit	Sortie	sor-TEE
+fr	signs.push	Pousser	poo-SAY
+fr	signs.pull	Tirer	tee-RAY
+fr	signs.toilet	Toilettes	twah-LET
+fr	signs.men	Hommes	ohm
+fr	signs.women	Femmes	fam
+fr	signs.no_entry	Entrée interdite	ahn-TRAY ehn-tehr-DEET
+es	numbers.zero	Cero	SEH-roh
+es	numbers.one	Uno	OO-noh
+es	numbers.two	Dos	dohs
+es	numbers.three	Tres	trehs
+es	numbers.four	Cuatro	KWAH-troh
+es	numbers.five	Cinco	SEEN-koh
+es	numbers.six	Seis	say-ss
+es	numbers.seven	Siete	SYEH-teh
+es	numbers.eight	Ocho	OH-choh
+es	numbers.nine	Nueve	NWEH-beh
+es	numbers.ten	Diez	dyehs
+es	numbers.eleven	Once	OHN-seh
+es	numbers.twelve	Doce	DOH-seh
+es	numbers.thirteen	Trece	TREH-seh
+es	numbers.fourteen	Catorce	kah-TOR-seh
+es	numbers.fifteen	Quince	KEEN-seh
+es	numbers.sixteen	Dieciséis	dyeh-see-SAY-ss
+es	numbers.seventeen	Diecisiete	dyeh-see-SYEH-teh
+es	numbers.eighteen	Dieciocho	dyeh-see-OH-choh
+es	numbers.nineteen	Diecinueve	dyeh-see-NWEH-beh
+es	numbers.twenty	Veinte	BAYN-teh
+es	numbers.thirty	Treinta	TRAYN-tah
+es	numbers.forty	Cuarenta	kwah-REHN-tah
+es	numbers.fifty	Cincuenta	seen-KWEHN-tah
+es	numbers.sixty	Sesenta	seh-SEHN-tah
+es	numbers.seventy	Setenta	seh-TEHN-tah
+es	numbers.eighty	Ochenta	oh-CHEHN-tah
+es	numbers.ninety	Noventa	noh-BEHN-tah
+es	numbers.one_hundred	Cien	syen
+es	numbers.one_thousand	Mil	meel
+es	numbers.today	Hoy	oy
+es	numbers.tomorrow	Mañana	mah-NYAH-nah
+es	numbers.morning	Por la mañana	por lah mah-NYAH-nah
+es	numbers.evening	Tarde / noche	TAHR-deh / NOH-cheh
+es	numbers.what_time	¿Qué hora es?	keh OH-rah ehs
+es	signs.open	Abierto	ah-BYEHR-toh
+es	signs.closed	Cerrado	seh-RRAH-doh
+es	signs.entrance	Entrada	ehn-TRAH-dah
+es	signs.exit	Salida	sah-LEE-dah
+es	signs.push	Empujar	ehm-poo-HAHR
+es	signs.pull	Jalar	hah-LAHR
+es	signs.toilet	Baño	BAH-nyoh
+es	signs.men	Hombres	OHM-brehs
+es	signs.women	Mujeres	moo-HEH-rehs
+es	signs.no_entry	Prohibido el paso	proh-ee-BEE-doh el PAH-soh
+de	numbers.zero	Null	nool
+de	numbers.one	Eins	eye-ns
+de	numbers.two	Zwei	tsvye
+de	numbers.three	Drei	dry
+de	numbers.four	Vier	feer
+de	numbers.five	Fünf	fuenf
+de	numbers.six	Sechs	zeks
+de	numbers.seven	Sieben	ZEE-ben
+de	numbers.eight	Acht	ahkht
+de	numbers.nine	Neun	noyn
+de	numbers.ten	Zehn	tsayn
+de	numbers.eleven	Elf	elf
+de	numbers.twelve	Zwölf	tsvoelf
+de	numbers.thirteen	Dreizehn	DRY-tsayn
+de	numbers.fourteen	Vierzehn	FEER-tsayn
+de	numbers.fifteen	Fünfzehn	FUENF-tsayn
+de	numbers.sixteen	Sechzehn	ZEKH-tsayn
+de	numbers.seventeen	Siebzehn	ZEEP-tsayn
+de	numbers.eighteen	Achtzehn	AHKHT-tsayn
+de	numbers.nineteen	Neunzehn	NOYN-tsayn
+de	numbers.twenty	Zwanzig	TSVAHN-tsikh
+de	numbers.thirty	Dreißig	DRY-sikh
+de	numbers.forty	Vierzig	FEER-tsikh
+de	numbers.fifty	Fünfzig	FUENF-tsikh
+de	numbers.sixty	Sechzig	ZEKH-tsikh
+de	numbers.seventy	Siebzig	ZEEP-tsikh
+de	numbers.eighty	Achtzig	AHKHT-tsikh
+de	numbers.ninety	Neunzig	NOYN-tsikh
+de	numbers.one_hundred	Hundert	HOON-dert
+de	numbers.one_thousand	Tausend	TOW-zent
+de	numbers.today	Heute	HOY-tuh
+de	numbers.tomorrow	Morgen	MOR-gen
+de	numbers.morning	Der Morgen	dair MOR-gen
+de	numbers.evening	Abend	AH-bent
+de	numbers.what_time	Wie spät ist es?	vee shpayt ist es
+de	signs.open	Geöffnet	guh-OEF-net
+de	signs.closed	Geschlossen	guh-SHLOS-en
+de	signs.entrance	Eingang	EYE-n-gahng
+de	signs.exit	Ausgang	OWS-gahng
+de	signs.push	Drücken	DRUEK-en
+de	signs.pull	Ziehen	TSEE-en
+de	signs.toilet	Toilette	twah-LET-uh
+de	signs.men	Herren	HEHR-en
+de	signs.women	Damen	DAH-men
+de	signs.no_entry	Kein Zutritt	kyne TSOO-trit
+it	basics.hello	Buongiorno.	bwohn-JOR-noh
+it	basics.good_morning	Buongiorno.	bwohn-JOR-noh
+it	basics.good_evening	Buonasera.	bwoh-nah-SEH-rah
+it	basics.thank_you	Grazie.	GRAHT-tsyeh
+it	basics.goodbye	Arrivederci.	ahr-ree-veh- DEHR-chee
+it	basics.how_are_you	Come sta?	KOH-meh stah
+it	basics.i_am_well	Sto bene.	stoh BEH-neh
+it	basics.my_name	Mi chiamo...	mee KYAH-moh
+it	basics.good_night	Buonanotte.	bwoh-nah-NOHT-teh
+it	navigation.station	Dov'è la stazione ferroviaria?	doh-VEH lah staht-TSYOH-neh fehr-roh-VYAH-ryah
+it	navigation.bathroom	Dov'è il bagno?	doh-VEH eel BAH-nyoh
+it	navigation.airport	Dov'è l'aeroporto?	doh-VEH lah-eh-roh-POR-toh
+it	navigation.metro	Dov'è la metropolitana?	doh-VEH lah meh-troh-poh- lee-TAH-nah
+it	navigation.exit	Dov'è l'uscita?	doh-VEH loo-SHEE-tah
+it	food.bill	Il conto, per favore.	eel KOHN-toh pehr fah-VOH-reh
+it	food.wine	Un bicchiere di vino, per favore.	oon beek-KYEH-reh dee VEE-noh pehr fah-VOH-reh
+it	food.beer	Un bicchiere di birra, per favore.	oon beek-KYEH-reh dee BEER-rah pehr fah-VOH-reh
+it	food.english_menu	Avete un menù in inglese?	ah-VEH-teh oon meh-NOO een een-GLEH-zeh
+it	food.menu	Il menù, per favore.	eel meh-NOO pehr fah-VOH-reh
+it	food.cheers	Salute!	sah-LOO-teh
+it	accommodation.reservation	Ho una prenotazione.	oh OO-nah preh-noh-taht- TSYOH-neh
+it	emergency.doctor	Ho bisogno di un medico.	oh bee-ZOH-nyoh dee oon MEH-dee-koh
+it	emergency.police	Ho bisogno della polizia.	oh bee-ZOH-nyoh DEHL-lah poh-lee-TSEE-ah
+it	emergency.consulate	Devo contattare il mio consolato.	DEH-voh kohn-taht-TAH-reh eel MEE-oh kohn-soh-LAH-toh
+it	emergency.ambulance	Ho bisogno di un'ambulanza.	oh bee-ZOH-nyoh dee oo-nahm-boo- LAHN-tsah
+it	basics.please	Per favore.	pehr fah-VOH-reh
+it	basics.you_are_welcome	Prego.	PREH-goh
+it	basics.yes	Sì.	see
+it	basics.no	No.	noh
+it	basics.excuse_me	Mi scusi.	mee SKOO-zee
+it	basics.can_you_help	Può aiutarmi?	pwoh ah-yoo-TAHR-mee
+it	basics.sorry	Mi dispiace.	mee dee-SPYAH-cheh
+it	basics.speak_english	Parla inglese?	PAHR-lah een-GLEH-zeh
+it	basics.dont_speak_language	Non parlo la sua lingua.	nohn PAHR-loh lah SOO-ah LEEN-gwah
+it	basics.dont_understand	Non capisco.	nohn kah-PEE-skoh
+it	basics.speak_slowly	Parli lentamente, per favore.	PAHR-lee lehn-tah-MEHN-teh pehr fah-VOH-reh
+it	basics.repeat	Può ripetere, per favore?	pwoh ree-PEH-teh-reh pehr fah-VOH-reh
+it	basics.write_down	Può scriverlo, per favore?	pwoh SKREE-vehr-loh pehr fah-VOH-reh
+it	basics.what_mean	Che cosa significa?	keh KOH-zah see-NYEE-fee-kah
+it	navigation.lost	Non so dove sono.	nohn soh DOH-veh SOH-noh
+it	navigation.where_is	Dov'è...?	doh-VEH
+it	navigation.show_map	Può indicarmelo sulla mappa?	pwoh een-dee- KAHR-meh-loh SOOL-lah MAHP-pah
+it	navigation.bus_stop	Dov'è la fermata dell'autobus?	doh-VEH lah fehr-MAH-tah dehl-LOW-toh-boos
+it	navigation.taxi_stand	Dov'è il posteggio dei taxi?	doh-VEH eel pohs-TEHJ-joh day TAHK-see
+it	navigation.far	È lontano?	eh lohn-TAH-noh
+it	navigation.walking_distance	Ci si arriva a piedi?	chee see ahr-REE-vah ah PYEH-dee
+it	navigation.left	A sinistra.	ah see-NEE-strah
+it	navigation.right	A destra.	ah DEH-strah
+it	navigation.straight	Sempre dritto.	SEHM-preh DREET-toh
+it	navigation.one_ticket	Un biglietto, per favore.	oon beel-YEHT-toh pehr fah-VOH-reh
+it	navigation.platform	Quale binario?	KWAH-leh bee-NAH-ryoh
+it	navigation.departure_time	A che ora parte?	ah keh OH-rah PAHR-teh
+it	navigation.fare	Quanto costa la corsa?	KWAHN-toh KOHS-tah lah KOR-sah
+it	navigation.buy_ticket	Dove posso comprare un biglietto?	DOH-veh POHS-soh kohm-PRAH-reh oon beel-YEHT-toh
+it	navigation.take_address	Mi porti a questo indirizzo, per favore.	mee POR-tee ah KWEH-stoh een-dee-REET-tsoh pehr fah-VOH-reh
+it	navigation.stop_here	Si fermi qui, per favore.	see FEHR-mee kwee pehr fah-VOH-reh
+it	food.table_two	Un tavolo per due, per favore.	oon TAH-voh-loh pehr DOO-eh pehr fah-VOH-reh
+it	food.order_this	Vorrei questo, per favore.	vohr-RAY KWEH-stoh pehr fah-VOH-reh
+it	food.water	Acqua, per favore.	AHK-kwah pehr fah-VOH-reh
+it	food.coffee	Un caffè, per favore.	oon kahf-FEH pehr fah-VOH-reh
+it	food.recommend	Che cosa consiglia?	keh KOH-zah kohn-SEEL-yah
+it	food.vegetarian	Seguo una dieta vegetariana.	SEH-gwoh OO-nah DYEH-tah veh-jeh-tah-RYAH-nah
+it	food.vegan	Seguo una dieta vegana.	SEH-gwoh OO-nah DYEH-tah veh-GAH-nah
+it	food.food_allergy	Ho una grave allergia alimentare.	oh OO-nah GRAH-veh ahl-lehr-JEE-ah ah-lee-mehn-TAH-reh
+it	food.contains_nuts	Contiene arachidi o frutta a guscio?	kohn-TYEH-neh ah-RAH-kee-dee oh FROOT-tah ah GOO-shoh
+it	food.no_pork	Non mangio carne di maiale.	nohn MAHN-joh KAHR-neh dee mah-YAH-leh
+it	food.not_spicy	Non piccante, per favore.	nohn peek-KAHN-teh pehr fah-VOH-reh
+it	food.delicious	Era delizioso.	EH-rah deh-lee-TSYOH-zoh
+it	food.pay_card	Posso pagare con la carta?	POHS-soh pah-GAH-reh kohn lah KAHR-tah
+it	accommodation.check_in	Vorrei fare il check-in.	vohr-RAY FAH-reh eel CHEK-een
+it	accommodation.room_available	Avete una camera libera?	ah-VEH-teh OO-nah KAH-meh-rah LEE-beh-rah
+it	accommodation.price_night	Quanto costa a notte?	KWAHN-toh KOHS-tah ah NOHT-teh
+it	accommodation.breakfast	La colazione è inclusa?	lah koh-laht-TSYOH-neh eh een-KLOO-zah
+it	accommodation.checkout_time	A che ora devo lasciare la camera?	ah keh OH-rah DEH-voh lah-SHAH-reh lah KAH-meh-rah
+it	accommodation.wifi	Qual è la password del Wi-Fi?	kwahl eh lah PAHS-word dehl WHY-fy
+it	accommodation.key	La chiave non funziona.	lah KYAH-veh nohn foon-TSYOH-nah
+it	accommodation.hot_water	Non c'è acqua calda.	nohn cheh AHK-kwah KAHL-dah
+it	accommodation.noisy	La camera è troppo rumorosa.	lah KAH-meh-rah eh TROHP-poh roo-moh-ROH-zah
+it	accommodation.luggage	Potete custodire i miei bagagli?	poh-TEH-teh koo-stoh-DEE-reh ee myay bah-GAHL-yee
+it	accommodation.call_taxi	Chiami un taxi, per favore.	KYAH-mee oon TAHK-see pehr fah-VOH-reh
+it	emergency.help	Aiuto!	ah-YOO-toh
+it	emergency.immediate_help	Ho bisogno di aiuto subito.	oh bee-ZOH-nyoh dee ah-YOO-toh SOO-bee-toh
+it	emergency.is_emergency	È un'emergenza.	eh oo-neh-mehr- JEHN-tsah
+it	emergency.use_phone	Posso usare il suo telefono?	POHS-soh oo-ZAH-reh eel SOO-oh teh-LEH-foh-noh
+it	emergency.call_services	Chiami i soccorsi.	KYAH-mee ee sohk-KOR-see
+it	emergency.injured	Ho subito una lesione.	oh SOO-bee-toh OO-nah leh-ZYOH-neh
+it	emergency.lost_passport	Ho perso il passaporto.	oh PEHR-soh eel pahs-sah-POR-toh
+it	emergency.stolen_bag	Mi hanno rubato la borsa.	mee AHN-noh roo-BAH-toh lah BOR-sah
+it	emergency.lost_wallet	Ho perso il portafoglio.	oh PEHR-soh eel por-tah-FOHL-yoh
+it	emergency.leave_alone	Mi lasci in pace.	mee LAH-shee een PAH-cheh
+it	emergency.dont_touch	Non mi tocchi.	nohn mee TOHK-kee
+it	emergency.fire	Al fuoco!	ahl FWOH-koh
+it	emergency.lawyer	Ho bisogno di un avvocato.	oh bee-ZOH-nyoh dee oon ahv-voh-KAH-toh
+it	health.sick	Sto male.	stoh MAH-leh
+it	health.hospital	Dov'è l'ospedale?	doh-VEH loh-speh-DAH-leh
+it	health.pharmacy	Dov'è la farmacia?	doh-VEH lah fahr-mah-CHEE-ah
+it	health.pain	Ho dolore.	oh doh-LOH-reh
+it	health.allergic_to	Ho un'allergia a...	oh oo-nahl-lehr-JEE-ah ah
+it	health.diabetes	Ho il diabete.	oh eel dyah-BEH-teh
+it	health.asthma	Ho l'asma.	oh LAHS-mah
+it	health.penicillin	Ho un'allergia alla penicillina.	oh oo-nahl-lehr-JEE-ah AHL-lah peh-nee-cheel-LEE-nah
+it	health.medicine	Ho bisogno di questo medicinale.	oh bee-ZOH-nyoh dee KWEH-stoh meh-dee- chee-NAH-leh
+it	health.english_pharmacist	C'è un farmacista che parla inglese?	cheh oon fahr-mah-CHEE-stah keh PAHR-lah een-GLEH-zeh
+it	shopping.price	Quanto costa questo?	KWAHN-toh KOHS-tah KWEH-stoh
+it	shopping.credit_cards	Accettate carte di credito?	aht-cheht-TAH-teh KAHR-teh dee KREH-dee-toh
+it	shopping.cash_only	Solo contanti?	SOH-loh kohn-TAHN-tee
+it	shopping.atm	Dov'è il bancomat più vicino?	doh-VEH eel BAHN-koh-maht pyoo vee-CHEE-noh
+it	shopping.receipt	Posso avere una ricevuta?	POHS-soh ah-VEH-reh OO-nah ree-cheh-VOO-tah
+it	shopping.take_it	Lo prendo.	loh PREHN-doh
+it	shopping.expensive	È troppo caro.	eh TROHP-poh KAH-roh
+it	shopping.size	Ce l'avete in un'altra taglia?	cheh lah-VEH-teh een oo-NAHL-trah TAHL-yah
+it	shopping.bag	Posso avere un sacchetto?	POHS-soh ah-VEH-reh oon sahk-KEHT-toh
+it	geek.star_trek	Le piace Star Trek?	leh PYAH-cheh star trek
+it	geek.programming_language	Qual è il suo linguaggio di programmazione preferito?	kwahl eh eel SOO-oh leen-GWAHJ-joh dee proh-grahm- maht-TSYOH-neh preh-feh-REE-toh
+it	geek.reboot	Ha provato a spegnerlo e riaccenderlo?	ah proh-VAH-toh ah SPEH-nyehr-loh eh ree-aht- CHEHN-dehr-loh
+it	geek.answer_42	La risposta è quarantadue.	lah ree-SPOH-stah eh kwah-rahn-tah-DOO-eh
+it	geek.live_long	Lunga vita e prosperità.	LOON-gah VEE-tah eh proh-speh-ree-TAH
+it	numbers.zero	Zero	DZEH-roh
+it	numbers.one	Uno	OO-noh
+it	numbers.two	Due	DOO-eh
+it	numbers.three	Tre	treh
+it	numbers.four	Quattro	KWAHT-troh
+it	numbers.five	Cinque	CHEEN-kweh
+it	numbers.six	Sei	say
+it	numbers.seven	Sette	SEHT-teh
+it	numbers.eight	Otto	OHT-toh
+it	numbers.nine	Nove	NOH-veh
+it	numbers.ten	Dieci	DYEH-chee
+it	numbers.eleven	Undici	OON-dee-chee
+it	numbers.twelve	Dodici	DOH-dee-chee
+it	numbers.thirteen	Tredici	TREH-dee-chee
+it	numbers.fourteen	Quattordici	kwaht-TOR-dee-chee
+it	numbers.fifteen	Quindici	KWEEN-dee-chee
+it	numbers.sixteen	Sedici	SEH-dee-chee
+it	numbers.seventeen	Diciassette	dee-chahs-SEHT-teh
+it	numbers.eighteen	Diciotto	dee-CHOHT-toh
+it	numbers.nineteen	Diciannove	dee-chahn-NOH-veh
+it	numbers.twenty	Venti	VEHN-tee
+it	numbers.thirty	Trenta	TREHN-tah
+it	numbers.forty	Quaranta	kwah-RAHN-tah
+it	numbers.fifty	Cinquanta	cheen-KWAHN-tah
+it	numbers.sixty	Sessanta	sehs-SAHN-tah
+it	numbers.seventy	Settanta	seht-TAHN-tah
+it	numbers.eighty	Ottanta	oht-TAHN-tah
+it	numbers.ninety	Novanta	noh-VAHN-tah
+it	numbers.one_hundred	Cento	CHEHN-toh
+it	numbers.one_thousand	Mille	MEEL-leh
+it	numbers.today	Oggi	OHJ-jee
+it	numbers.tomorrow	Domani	doh-MAH-nee
+it	numbers.morning	Mattina	maht-TEE-nah
+it	numbers.evening	Sera	SEH-rah
+it	numbers.what_time	Che ore sono?	keh OH-reh SOH-noh
+it	signs.open	Aperto	ah-PEHR-toh
+it	signs.closed	Chiuso	KYOO-zoh
+it	signs.entrance	Entrata	ehn-TRAH-tah
+it	signs.exit	Uscita	oo-SHEE-tah
+it	signs.push	Spingere	SPEEN-jeh-reh
+it	signs.pull	Tirare	tee-RAH-reh
+it	signs.toilet	Bagno	BAH-nyoh
+it	signs.men	Uomini	WOH-mee-nee
+it	signs.women	Donne	DOHN-neh
+it	signs.no_entry	Vietato l'ingresso	vyeh-TAH-toh leen-GREHS-soh
+pt	basics.hello	Olá.	oh-LAH
+pt	basics.good_morning	Bom dia.	bohng JEE-ah
+pt	basics.good_evening	Boa noite.	BOH-ah NOY-chee
+pt	basics.thank_you	Agradeço.	ah-grah-DEH-soo
+pt	basics.goodbye	Tchau.	chow
+pt	basics.how_are_you	Como vai?	KOH-moo vye
+pt	basics.i_am_well	Estou bem.	ehs-TOH beng
+pt	basics.my_name	Meu nome é...	meh-ooh NOH-mee eh
+pt	basics.good_night	Boa noite.	BOH-ah NOY-chee
+pt	navigation.station	Onde fica a estação de trem?	OHN-jee FEE-kah ah ehs-tah-SOWN jee treng
+pt	navigation.bathroom	Onde fica o banheiro?	OHN-jee FEE-kah oo bah-NYAY-roo
+pt	navigation.airport	Onde fica o aeroporto?	OHN-jee FEE-kah oo ah-eh-roh-POR-too
+pt	navigation.metro	Onde fica o metrô?	OHN-jee FEE-kah oo meh-TROH
+pt	navigation.exit	Onde fica a saída?	OHN-jee FEE-kah ah sah-EE-dah
+pt	food.bill	A conta, por favor.	ah KOHN-tah por fah-VOR
+pt	food.wine	Uma taça de vinho, por favor.	OO-mah TAH-sah jee VEEN-yoo por fah-VOR
+pt	food.beer	Um copo de cerveja, por favor.	oong KOH-poo jee sehr-VEH-zhah por fah-VOR
+pt	food.english_menu	Tem cardápio em inglês?	teng kar-DAH-pyoo eng een-GLEHS
+pt	food.menu	O cardápio, por favor.	oo kar-DAH-pyoo por fah-VOR
+pt	food.cheers	Saúde!	sah-OO-jee
+pt	accommodation.reservation	Tenho uma reserva.	TEN-yoo OO-mah heh-ZEHR-vah
+pt	emergency.doctor	Preciso de um médico.	preh-SEE-zoo jee oong MEH-jee-koo
+pt	emergency.police	Preciso da polícia.	preh-SEE-zoo dah poh-LEE-syah
+pt	emergency.consulate	Preciso entrar em contato com meu consulado.	preh-SEE-zoo ehn-TRAR eng kohn-TAH-too kohng meh-ooh kohn-soo-LAH-doo
+pt	emergency.ambulance	Preciso de uma ambulância.	preh-SEE-zoo jee OO-mah ahm-boo-LAHN-syah
+pt	basics.please	Por favor.	por fah-VOR
+pt	basics.you_are_welcome	De nada.	jee NAH-dah
+pt	basics.yes	Sim.	seeng
+pt	basics.no	Não.	nown
+pt	basics.excuse_me	Com licença.	kohng lee-SEHN-sah
+pt	basics.can_you_help	Pode me ajudar?	POH-jee mee ah-zhoo-DAR
+pt	basics.sorry	Desculpe.	jees-KOOL-pee
+pt	basics.speak_english	Fala inglês?	FAH-lah een-GLEHS
+pt	basics.dont_speak_language	Não falo seu idioma.	nown FAH-loo seh-ooh ee-jee-OH-mah
+pt	basics.dont_understand	Não entendo.	nown ehn-TEHN-doo
+pt	basics.speak_slowly	Fale devagar, por favor.	FAH-lee deh-vah-GAR por fah-VOR
+pt	basics.repeat	Pode repetir, por favor?	POH-jee heh-peh-CHEER por fah-VOR
+pt	basics.write_down	Pode anotar, por favor?	POH-jee ah-noh-TAR por fah-VOR
+pt	basics.what_mean	O que isso significa?	oo kee EE-soo seeg-nee-FEE-kah
+pt	navigation.lost	Não sei onde estou.	nown say OHN-jee ehs-TOH
+pt	navigation.where_is	Onde fica...?	OHN-jee FEE-kah
+pt	navigation.show_map	Pode me mostrar no mapa?	POH-jee mee mohs-TRAR noo MAH-pah
+pt	navigation.bus_stop	Onde fica o ponto de ônibus?	OHN-jee FEE-kah oo POHN-too jee OH-nee-boos
+pt	navigation.taxi_stand	Onde fica o ponto de táxi?	OHN-jee FEE-kah oo POHN-too jee TAHK-see
+pt	navigation.far	É longe?	eh LOHN-zhee
+pt	navigation.walking_distance	Dá para ir a pé?	dah PAH-rah eer ah peh
+pt	navigation.left	À esquerda.	ah ehs-KEHR-dah
+pt	navigation.right	À direita.	ah jee-RAY-tah
+pt	navigation.straight	Siga em frente.	SEE-gah eng FREHN-chee
+pt	navigation.one_ticket	Uma passagem, por favor.	OO-mah pah-SAH-zheng por fah-VOR
+pt	navigation.platform	Qual plataforma?	kwow plah-tah-FOR-mah
+pt	navigation.departure_time	Que horas sai?	kee OH-rahs sigh
+pt	navigation.fare	Quanto custa a passagem?	KWAHN-too KOOS-tah ah pah-SAH-zheng
+pt	navigation.buy_ticket	Onde posso comprar uma passagem?	OHN-jee POH-soo kohm-PRAR OO-mah pah-SAH-zheng
+pt	navigation.take_address	Pode me levar a este endereço, por favor?	POH-jee mee leh-VAR ah EHS-chee ehn-deh-REH-soo por fah-VOR
+pt	navigation.stop_here	Pare aqui, por favor.	PAH-ree ah-KEE por fah-VOR
+pt	food.table_two	Uma mesa para dois, por favor.	OO-mah MEH-zah PAH-rah doys por fah-VOR
+pt	food.order_this	Queria isto, por favor.	keh-REE-ah EES-too por fah-VOR
+pt	food.water	Água, por favor.	AH-gwah por fah-VOR
+pt	food.coffee	Um café, por favor.	oong kah-FEH por fah-VOR
+pt	food.recommend	O que recomenda?	oo kee heh-koh-MEHN-dah
+pt	food.vegetarian	Sigo uma dieta vegetariana.	SEE-goo OO-mah jee-EH-tah veh-zheh-tah- ree-AH-nah
+pt	food.vegan	Sigo uma dieta vegana.	SEE-goo OO-mah jee-EH-tah veh-GAH-nah
+pt	food.food_allergy	Tenho uma alergia alimentar grave.	TEN-yoo OO-mah ah-lehr-ZHEE-ah ah-lee-mehn-TAR GRAH-vee
+pt	food.contains_nuts	Isso contém amendoim, castanhas ou nozes?	EE-soo kohn-TENG ah-men-DEENG kahs-TAH-nyahs oh NOH-zees
+pt	food.no_pork	Não como carne de porco.	nown KOH-moo KAR-nee jee POR-koo
+pt	food.not_spicy	Sem pimenta, por favor.	seng pee-MEHN-tah por fah-VOR
+pt	food.delicious	Estava delicioso.	ehs-TAH-vah deh-lee-see-OH-zoo
+pt	food.pay_card	Posso pagar com cartão?	POH-soo pah-GAR kohng kar-TOWN
+pt	accommodation.check_in	Gostaria de fazer o check-in.	gohs-tah-REE-ah jee fah-ZEHR oo CHEK-een
+pt	accommodation.room_available	Tem algum quarto disponível?	teng ahl-GOONG KWAR-too jees-poh-NEE-vew
+pt	accommodation.price_night	Quanto custa a diária?	KWAHN-too KOOS-tah ah jee-AH-ryah
+pt	accommodation.breakfast	O café da manhã está incluído?	oo kah-FEH dah mahn-YAHNG ehs-TAH een-kloo-EE-doo
+pt	accommodation.checkout_time	Qual é o horário de saída?	kwow eh oo oh-RAH-ryoo jee sah-EE-dah
+pt	accommodation.wifi	Qual é a senha do Wi-Fi?	kwow eh ah SEN-yah doo WHY-fy
+pt	accommodation.key	A chave não funciona.	ah SHAH-vee nown foon-see-OH-nah
+pt	accommodation.hot_water	Não tem água quente.	nown teng AH-gwah KEHN-chee
+pt	accommodation.noisy	O quarto é muito barulhento.	oo KWAR-too eh MWEEN-too bah-rool-YEHN-too
+pt	accommodation.luggage	Pode guardar minha bagagem?	POH-jee gwar-DAR MEEN-yah bah-GAH-zheng
+pt	accommodation.call_taxi	Chame um táxi, por favor.	SHAH-mee oong TAHK-see por fah-VOR
+pt	emergency.help	Socorro!	soh-KOH-hoo
+pt	emergency.immediate_help	Preciso de ajuda agora mesmo.	preh-SEE-zoo jee ah-ZHOO-dah ah-GOH-rah MEHZ-moo
+pt	emergency.is_emergency	É uma emergência.	eh OO-mah eh-mehr-ZHEHN-syah
+pt	emergency.use_phone	Posso usar seu telefone?	POH-soo oo-ZAR seh-ooh teh-leh-FOH-nee
+pt	emergency.call_services	Chame o serviço de emergência.	SHAH-mee oo sehr-VEE-soo jee eh-mehr-ZHEHN-syah
+pt	emergency.injured	Eu me machuquei.	eh-ooh mee mah-shoo-KAY
+pt	emergency.lost_passport	Perdi meu passaporte.	pehr-JEE meh-ooh pah-sah-POR-chee
+pt	emergency.stolen_bag	Roubaram minha bolsa.	hoh-BAH-rowng MEEN-yah BOHL-sah
+pt	emergency.lost_wallet	Perdi minha carteira.	pehr-JEE MEEN-yah kar-TAY-rah
+pt	emergency.leave_alone	Me deixe em paz.	mee DAY-shee eng pahs
+pt	emergency.dont_touch	Não toque em mim.	nown TOH-kee eng meeng
+pt	emergency.fire	Fogo!	FOH-goo
+pt	emergency.lawyer	Preciso de um advogado.	preh-SEE-zoo jee oong ahj-voh-GAH-doo
+pt	health.sick	Estou doente.	ehs-TOH doo-EHN-chee
+pt	health.hospital	Onde fica o hospital?	OHN-jee FEE-kah oo ohs-pee-TOW
+pt	health.pharmacy	Onde fica a farmácia?	OHN-jee FEE-kah ah far-MAH-syah
+pt	health.pain	Estou com dor.	ehs-TOH kohng dor
+pt	health.allergic_to	Tenho alergia a...	TEN-yoo ah-lehr-ZHEE-ah ah
+pt	health.diabetes	Tenho diabetes.	TEN-yoo jee-ah-BEH-chees
+pt	health.asthma	Tenho asma.	TEN-yoo AHZ-mah
+pt	health.penicillin	Tenho alergia à penicilina.	TEN-yoo ah-lehr-ZHEE-ah ah peh-nee-see-LEE-nah
+pt	health.medicine	Preciso deste remédio.	preh-SEE-zoo DEHS-chee heh-MEH-jyoo
+pt	health.english_pharmacist	Tem algum farmacêutico que fale inglês?	teng ahl-GOONG far-mah-SEH- oo-chee-koo kee FAH-lee een-GLEHS
+pt	shopping.price	Quanto custa isso?	KWAHN-too KOOS-tah EE-soo
+pt	shopping.credit_cards	Aceitam cartão de crédito?	ah-SAY-towng kar-TOWN jee KREH-jee-too
+pt	shopping.cash_only	Só em dinheiro?	soh eng jeen-YAY-roo
+pt	shopping.atm	Onde tem um caixa eletrônico?	OHN-jee teng oong KYE-shah eh-leh-TROH-nee-koo
+pt	shopping.receipt	Posso pedir um recibo?	POH-soo peh-JEER oong heh-SEE-boo
+pt	shopping.take_it	Vou levar.	voh leh-VAR
+pt	shopping.expensive	Está caro demais.	ehs-TAH KAH-roo jee-MYES
+pt	shopping.size	Tem outro tamanho?	teng OH-troo tah-MAHN-yoo
+pt	shopping.bag	Pode me dar uma sacola?	POH-jee mee dar OO-mah sah-KOH-lah
+pt	geek.star_trek	Você gosta de Star Trek?	voh-SEH GOHS-tah jee star trek
+pt	geek.programming_language	Qual é a sua linguagem de programação favorita?	kwow eh ah SOO-ah leeng-GWAH-zheng jee proh-grah-mah-SOWN fah-voh-REE-tah
+pt	geek.reboot	Já tentou desligar e ligar de novo?	zhah tehn-TOH jeez-lee-GAR ee lee-GAR jee NOH-voo
+pt	geek.answer_42	A resposta é quarenta e dois.	ah hehs-POHS-tah eh kwah-REHN-tah ee doys
+pt	geek.live_long	Vida longa e próspera.	VEE-dah LOHN-gah ee PROHS-peh-rah
+pt	numbers.zero	Zero	ZEH-roo
+pt	numbers.one	Um	oong
+pt	numbers.two	Dois	doys
+pt	numbers.three	Três	trehs
+pt	numbers.four	Quatro	KWAH-troo
+pt	numbers.five	Cinco	SEENG-koo
+pt	numbers.six	Seis	say-ss
+pt	numbers.seven	Sete	SEH-chee
+pt	numbers.eight	Oito	OY-too
+pt	numbers.nine	Nove	NOH-vee
+pt	numbers.ten	Dez	dehs
+pt	numbers.eleven	Onze	OHN-zee
+pt	numbers.twelve	Doze	DOH-zee
+pt	numbers.thirteen	Treze	TREH-zee
+pt	numbers.fourteen	Quatorze	kwah-TOR-zee
+pt	numbers.fifteen	Quinze	KEEN-zee
+pt	numbers.sixteen	Dezesseis	deh-zeh-SAY-ss
+pt	numbers.seventeen	Dezessete	deh-zeh-SEH-chee
+pt	numbers.eighteen	Dezoito	deh-ZOY-too
+pt	numbers.nineteen	Dezenove	deh-zeh-NOH-vee
+pt	numbers.twenty	Vinte	VEEN-chee
+pt	numbers.thirty	Trinta	TREEN-tah
+pt	numbers.forty	Quarenta	kwah-REHN-tah
+pt	numbers.fifty	Cinquenta	seeng-KWEHN-tah
+pt	numbers.sixty	Sessenta	seh-SEHN-tah
+pt	numbers.seventy	Setenta	seh-TEHN-tah
+pt	numbers.eighty	Oitenta	oy-TEHN-tah
+pt	numbers.ninety	Noventa	noh-VEHN-tah
+pt	numbers.one_hundred	Cem	seng
+pt	numbers.one_thousand	Mil	meew
+pt	numbers.today	Hoje	OH-zhee
+pt	numbers.tomorrow	Amanhã	ah-mahn-YAHNG
+pt	numbers.morning	Manhã	mahn-YAHNG
+pt	numbers.evening	Noite	NOY-chee
+pt	numbers.what_time	Que horas são?	kee OH-rahs sown
+pt	signs.open	Aberto	ah-BEHR-too
+pt	signs.closed	Fechado	feh-SHAH-doo
+pt	signs.entrance	Entrada	ehn-TRAH-dah
+pt	signs.exit	Saída	sah-EE-dah
+pt	signs.push	Empurre	ehm-POO-hee
+pt	signs.pull	Puxe	POO-shee
+pt	signs.toilet	Banheiro	bah-NYAY-roo
+pt	signs.men	Masculino	mahs-koo-LEE-noo
+pt	signs.women	Feminino	feh-mee-NEE-noo
+pt	signs.no_entry	Entrada proibida	ehn-TRAH-dah proh-ee-BEE-dah
+pl	basics.hello	Dzień dobry.	jen DOH-brih
+pl	basics.good_morning	Dzień dobry.	jen DOH-brih
+pl	basics.good_evening	Dobry wieczór.	DOH-brih VYEH-choor
+pl	basics.thank_you	Dziękuję.	jen-KOO-yeh
+pl	basics.goodbye	Do widzenia.	doh vee-DZEH-nyah
+pl	basics.how_are_you	Jak się pan / pani miewa?	yahk sheh pahn / PAH-nyee MYEH-vah
+pl	basics.i_am_well	Czuję się dobrze.	CHOO-yeh sheh DOH-bzheh
+pl	basics.my_name	Mam na imię...	mahm nah EE-myeh
+pl	basics.good_night	Dobranoc.	doh-BRAH-nohts
+pl	navigation.station	Gdzie jest dworzec kolejowy?	gjeh yest DVOH-zhets koh-leh-YOH-vih
+pl	navigation.bathroom	Gdzie jest toaleta?	gjeh yest toh-ah-LEH-tah
+pl	navigation.airport	Gdzie jest lotnisko?	gjeh yest loht-NEES-koh
+pl	navigation.metro	Gdzie jest metro?	gjeh yest MEH-troh
+pl	navigation.exit	Gdzie jest wyjście?	gjeh yest VIH-ysh-cheh
+pl	food.bill	Poproszę rachunek.	poh-PROH-sheh rah-KHOO-nek
+pl	food.wine	Poproszę kieliszek wina.	poh-PROH-sheh kyeh-LEE-shek VEE-nah
+pl	food.beer	Poproszę szklankę piwa.	poh-PROH-sheh SHKLAHN-keh PEE-vah
+pl	food.english_menu	Czy jest menu po angielsku?	chih yest meh-NEE poh ahn-GYEL-skoo
+pl	food.menu	Poproszę menu.	poh-PROH-sheh meh-NEE
+pl	food.cheers	Na zdrowie!	nah ZDROH-vyeh
+pl	accommodation.reservation	Mam rezerwację.	mahm reh-zehr-VAHTS-yeh
+pl	emergency.doctor	Potrzebuję lekarza.	poh-tsheh-BOO-yeh leh-KAH-zhah
+pl	emergency.police	Potrzebuję policji.	poh-tsheh-BOO-yeh poh-LEETS-yee
+pl	emergency.consulate	Muszę skontaktować się z moim konsulatem.	MOO-sheh skohn-tahk-TOH-vahch sheh z MOH-eem kohn-soo-LAH-tem
+pl	emergency.ambulance	Potrzebuję karetki.	poh-tsheh-BOO-yeh kah-RET-kee
+pl	basics.please	Proszę.	PROH-sheh
+pl	basics.you_are_welcome	Nie ma za co.	nyeh mah zah tsoh
+pl	basics.yes	Tak.	tahk
+pl	basics.no	Nie.	nyeh
+pl	basics.excuse_me	Przepraszam.	psheh-PRAH-shahm
+pl	basics.can_you_help	Czy może mi pan / pani pomóc?	chih MOH-zheh mee pahn / PAH-nyee POH-moots
+pl	basics.sorry	Przykro mi.	PSHIH-kroh mee
+pl	basics.speak_english	Czy mówi pan / pani po angielsku?	chih MOO-vee pahn / PAH-nyee poh ahn-GYEL-skoo
+pl	basics.dont_speak_language	Nie mówię w pana / pani języku.	nyeh MOO-vyeh f PAH-nah / PAH-nyee yen-ZIH-koo
+pl	basics.dont_understand	Nie rozumiem.	nyeh roh-ZOO-myem
+pl	basics.speak_slowly	Proszę mówić wolniej.	PROH-sheh MOO-veech VOHL-nyey
+pl	basics.repeat	Proszę to powtórzyć.	PROH-sheh toh pohf-TOO-zhihch
+pl	basics.write_down	Proszę to zapisać.	PROH-sheh toh zah-PEE-sahch
+pl	basics.what_mean	Co to znaczy?	tsoh toh ZNAH-chih
+pl	navigation.lost	Nie wiem, gdzie jestem.	nyeh vyem gjeh YES-tem
+pl	navigation.where_is	Gdzie jest...?	gjeh yest
+pl	navigation.show_map	Czy można mi to pokazać na mapie?	chih MOHZH-nah mee toh poh-KAH-zahch nah MAH-pyeh
+pl	navigation.bus_stop	Gdzie jest przystanek autobusowy?	gjeh yest pshih-STAH-nek ow-toh-boo-SOH-vih
+pl	navigation.taxi_stand	Gdzie jest postój taksówek?	gjeh yest POHS-tooy tahk-SOO-vek
+pl	navigation.far	Czy to daleko?	chih toh dah-LEH-koh
+pl	navigation.walking_distance	Czy można tam dojść pieszo?	chih MOHZH-nah tahm doyshch PYEH-shoh
+pl	navigation.left	W lewo.	v LEH-voh
+pl	navigation.right	W prawo.	f PRAH-voh
+pl	navigation.straight	Prosto.	PROHS-toh
+pl	navigation.one_ticket	Poproszę jeden bilet.	poh-PROH-sheh YEH-den BEE-let
+pl	navigation.platform	Który peron?	KTOO-rih PEH-rohn
+pl	navigation.departure_time	O której odjeżdża?	oh KTOO-rey ohd-YEZH-jah
+pl	navigation.fare	Ile kosztuje przejazd?	EE-leh kohsh-TOO-yeh PSHEH-yahst
+pl	navigation.buy_ticket	Gdzie mogę kupić bilet?	gjeh MOH-geh KOO-peech BEE-let
+pl	navigation.take_address	Proszę mnie zawieźć pod ten adres.	PROH-sheh mnyeh ZAH-vyeshch poht ten AH-dres
+pl	navigation.stop_here	Proszę się tutaj zatrzymać.	PROH-sheh sheh TOO-tie zah-TSHIH-mahch
+pl	food.table_two	Poproszę stolik dla dwóch osób.	poh-PROH-sheh STOH-leek dlah dvooh OH-soop
+pl	food.order_this	Poproszę to.	poh-PROH-sheh toh
+pl	food.water	Poproszę wodę.	poh-PROH-sheh VOH-deh
+pl	food.coffee	Poproszę kawę.	poh-PROH-sheh KAH-veh
+pl	food.recommend	Co pan / pani poleca?	tsoh pahn / PAH-nyee poh-LEH-tsah
+pl	food.vegetarian	Jestem na diecie wegetariańskiej.	YES-tem nah DYEH-cheh veh-geh-tahr- YAHN-skyey
+pl	food.vegan	Jestem na diecie wegańskiej.	YES-tem nah DYEH-cheh veh-GAHN-skyey
+pl	food.food_allergy	Mam silną alergię pokarmową.	mahm SEEL-nohn ah-LEHR-gyeh poh-kahr-MOH-vohn
+pl	food.contains_nuts	Czy to zawiera orzeszki ziemne lub orzechy drzewne?	chih toh zah-VYEH-rah oh-ZHESH-kee ZHEM-neh loop oh-ZHEH-khih DZHEV-neh
+pl	food.no_pork	Nie jem wieprzowiny.	nyeh yem vyeh-pshoh-VEE-nih
+pl	food.not_spicy	Proszę, żeby nie było ostre.	PROH-sheh ZHEH-bih nyeh BIH-woh OHS-treh
+pl	food.delicious	Było pyszne.	BIH-woh PIHSH-neh
+pl	food.pay_card	Czy mogę zapłacić kartą?	chih MOH-geh zah-PWAH-cheech KAHR-tohn
+pl	accommodation.check_in	Proszę mnie zameldować.	PROH-sheh mnyeh zah-mel-DOH-vahch
+pl	accommodation.room_available	Czy są wolne pokoje?	chih sohn VOHL-neh poh-KOH-yeh
+pl	accommodation.price_night	Ile kosztuje nocleg?	EE-leh kohsh-TOO-yeh NOHTS-lek
+pl	accommodation.breakfast	Czy śniadanie jest w cenie?	chih shnyah-DAH-nyeh yest f TSEH-nyeh
+pl	accommodation.checkout_time	Do której trzeba się wymeldować?	doh KTOO-rey TSHEH-bah sheh vih-mel-DOH-vahch
+pl	accommodation.wifi	Jakie jest hasło do Wi-Fi?	YAH-kyeh yest HAHS-woh doh VEE-fee
+pl	accommodation.key	Klucz nie działa.	klooch nyeh JAH-wah
+pl	accommodation.hot_water	Nie ma ciepłej wody.	nyeh mah CHEP-wey VOH-dih
+pl	accommodation.noisy	W pokoju jest za głośno.	f poh-KOH-yoo yest zah GWOHSH-noh
+pl	accommodation.luggage	Czy można tu przechować mój bagaż?	chih MOHZH-nah too psheh-KHOH-vahch mooy BAH-gahsh
+pl	accommodation.call_taxi	Proszę zamówić taksówkę.	PROH-sheh zah-MOO-veech tahk-SOOF-keh
+pl	emergency.help	Pomocy!	poh-MOH-tsih
+pl	emergency.immediate_help	Natychmiast potrzebuję pomocy.	nah-TIHKH-myahst poh-tsheh-BOO-yeh poh-MOH-tsih
+pl	emergency.is_emergency	To nagły wypadek.	toh NAH-gwih vih-PAH-dek
+pl	emergency.use_phone	Czy mogę skorzystać z pana / pani telefonu?	chih MOH-geh skoh-ZHIH-stahch s PAH-nah / PAH-nyee teh-leh-FOH-noo
+pl	emergency.call_services	Proszę wezwać służby ratunkowe.	PROH-sheh VEZ-vahch SWOOZH-bih rah-toon-KOH-veh
+pl	emergency.injured	Mam obrażenia.	mahm oh-brah-ZHEH-nyah
+pl	emergency.lost_passport	Zginął mi paszport.	ZGEE-nown mee PAHSH-port
+pl	emergency.stolen_bag	Skradziono mi torbę.	skrah-JOH-noh mee TOR-beh
+pl	emergency.lost_wallet	Zginął mi portfel.	ZGEE-nown mee PORT-fel
+pl	emergency.leave_alone	Zostaw mnie w spokoju.	ZOHS-tahf mnyeh f spoh-KOH-yoo
+pl	emergency.dont_touch	Nie dotykaj mnie.	nyeh doh-TIH-kie mnyeh
+pl	emergency.fire	Pożar!	POH-zhahr
+pl	emergency.lawyer	Potrzebuję adwokata.	poh-tsheh-BOO-yeh ahd-voh-KAH-tah
+pl	health.sick	Źle się czuję.	zhleh sheh CHOO-yeh
+pl	health.hospital	Gdzie jest szpital?	gjeh yest SHPEE-tahl
+pl	health.pharmacy	Gdzie jest apteka?	gjeh yest ahp-TEH-kah
+pl	health.pain	Odczuwam ból.	oht-CHOO-vahm bool
+pl	health.allergic_to	Mam uczulenie na...	mahm oo-choo-LEH-nyeh nah
+pl	health.diabetes	Mam cukrzycę.	mahm tsook-SHIH-tseh
+pl	health.asthma	Mam astmę.	mahm AHST-meh
+pl	health.penicillin	Mam uczulenie na penicylinę.	mahm oo-choo-LEH-nyeh nah peh-nee-tsih-LEE-neh
+pl	health.medicine	Potrzebuję tego leku.	poh-tsheh-BOO-yeh TEH-goh LEH-koo
+pl	health.english_pharmacist	Czy jest farmaceuta, który mówi po angielsku?	chih yest fahr-mah-TSEH-oo-tah KTOO-rih MOO-vee poh ahn-GYEL-skoo
+pl	shopping.price	Ile to kosztuje?	EE-leh toh kohsh-TOO-yeh
+pl	shopping.credit_cards	Czy akceptują państwo karty kredytowe?	chih ahk-tsep-TOO-yohn PAHN-stfoh KAHR-tih kreh-dih-TOH-veh
+pl	shopping.cash_only	Tylko gotówka?	TIHL-koh goh-TOOF-kah
+pl	shopping.atm	Gdzie jest bankomat?	gjeh yest bahn-KOH-maht
+pl	shopping.receipt	Czy mogę prosić o paragon?	chih MOH-geh PROH-sheech oh pah-RAH-gohn
+pl	shopping.take_it	Wezmę to.	VEZ-meh toh
+pl	shopping.expensive	To za drogie.	toh zah DROH-gyeh
+pl	shopping.size	Czy jest to w innym rozmiarze?	chih yest toh v EEN-nihm rohz-MYAH-zheh
+pl	shopping.bag	Czy mogę prosić o torbę?	chih MOH-geh PROH-sheech oh TOR-beh
+pl	geek.star_trek	Czy lubi pan / pani Star Trek?	chih LOO-bee pahn / PAH-nyee star trek
+pl	geek.programming_language	Jaki jest pana / pani ulubiony język programowania?	YAH-kee yest PAH-nah / PAH-nyee oo-loo-BYOH-nih YEN-zihk proh-grah- moh-VAH-nyah
+pl	geek.reboot	Czy próbowano to wyłączyć i ponownie włączyć?	chih proo-boh-VAH-noh toh vih-WON-chihch ee poh-NOHV-nyeh VWON-chihch
+pl	geek.answer_42	Odpowiedź to czterdzieści dwa.	oht-POH-vyech toh chtehr-JESH-chee dvah
+pl	geek.live_long	Żyj długo i dostatnio.	zhihy DWOO-goh ee dohs-TAHT-nyoh
+pl	numbers.zero	Zero	ZEH-roh
+pl	numbers.one	Jeden	YEH-den
+pl	numbers.two	Dwa	dvah
+pl	numbers.three	Trzy	tshih
+pl	numbers.four	Cztery	CHTEH-rih
+pl	numbers.five	Pięć	pyench
+pl	numbers.six	Sześć	sheshch
+pl	numbers.seven	Siedem	SHEH-dem
+pl	numbers.eight	Osiem	OH-shem
+pl	numbers.nine	Dziewięć	JEH-vyench
+pl	numbers.ten	Dziesięć	JEH-shench
+pl	numbers.eleven	Jedenaście	yeh-deh-NAHSH-cheh
+pl	numbers.twelve	Dwanaście	dvah-NAHSH-cheh
+pl	numbers.thirteen	Trzynaście	tshih-NAHSH-cheh
+pl	numbers.fourteen	Czternaście	chtehr-NAHSH-cheh
+pl	numbers.fifteen	Piętnaście	pyent-NAHSH-cheh
+pl	numbers.sixteen	Szesnaście	shes-NAHSH-cheh
+pl	numbers.seventeen	Siedemnaście	sheh-dem- NAHSH-cheh
+pl	numbers.eighteen	Osiemnaście	oh-shem-NAHSH-cheh
+pl	numbers.nineteen	Dziewiętnaście	jeh-vyent-NAHSH-cheh
+pl	numbers.twenty	Dwadzieścia	dvah-JESH-chah
+pl	numbers.thirty	Trzydzieści	tshih-JESH-chee
+pl	numbers.forty	Czterdzieści	chtehr-JESH-chee
+pl	numbers.fifty	Pięćdziesiąt	pyen-JEH-shont
+pl	numbers.sixty	Sześćdziesiąt	shesh-JEH-shont
+pl	numbers.seventy	Siedemdziesiąt	sheh-dem-JEH-shont
+pl	numbers.eighty	Osiemdziesiąt	oh-shem-JEH-shont
+pl	numbers.ninety	Dziewięćdziesiąt	jeh-vyen-JEH-shont
+pl	numbers.one_hundred	Sto	stoh
+pl	numbers.one_thousand	Tysiąc	TIH-shonts
+pl	numbers.today	Dzisiaj	JEE-shy
+pl	numbers.tomorrow	Jutro	YOO-troh
+pl	numbers.morning	Rano	RAH-noh
+pl	numbers.evening	Wieczór	VYEH-choor
+pl	numbers.what_time	Która godzina?	KTOO-rah goh-JEE-nah
+pl	signs.open	Otwarte	oht-FAHR-teh
+pl	signs.closed	Zamknięte	zahm-KNYEN-teh
+pl	signs.entrance	Wejście	VEH-ysh-cheh
+pl	signs.exit	Wyjście	VIH-ysh-cheh
+pl	signs.push	Pchać	pkhahch
+pl	signs.pull	Ciągnąć	CHONG-nonch
+pl	signs.toilet	Toaleta	toh-ah-LEH-tah
+pl	signs.men	Mężczyźni	mench-CHIHZH-nyee
+pl	signs.women	Kobiety	koh-BYEH-tih
+pl	signs.no_entry	Zakaz wstępu	ZAH-kahs FSTEHM-poo
+cs	basics.hello	Dobrý den.	DOH-bree den
+cs	basics.good_morning	Dobré ráno.	DOH-breh RAA-noh
+cs	basics.good_evening	Dobrý večer.	DOH-bree VEH-cher
+cs	basics.thank_you	Děkuji.	DYEH-koo-yee
+cs	basics.goodbye	Na shledanou.	nah SKHLEH-dah-now
+cs	basics.how_are_you	Jak se máte?	yahk seh MAA-teh
+cs	basics.i_am_well	Mám se dobře.	maam seh DOHB-rzheh
+cs	basics.my_name	Jmenuji se...	YMEH-noo-yee seh
+cs	basics.good_night	Dobrou noc.	DOH-brow nohts
+cs	navigation.station	Kde je vlakové nádraží?	gdeh yeh VLAH-koh-veh NAA-drah-zhee
+cs	navigation.bathroom	Kde je toaleta?	gdeh yeh TOH-ah-leh-tah
+cs	navigation.airport	Kde je letiště?	gdeh yeh LEH-tyish-tyeh
+cs	navigation.metro	Kde je metro?	gdeh yeh MEH-troh
+cs	navigation.exit	Kde je východ?	gdeh yeh VEE-khot
+cs	food.bill	Účet, prosím.	OO-chet PROH-seem
+cs	food.wine	Sklenku vína, prosím.	SKLEN-koo VEE-nah PROH-seem
+cs	food.beer	Sklenici piva, prosím.	SKLEH-nyi-tsee PEE-vah PROH-seem
+cs	food.english_menu	Máte jídelní lístek v angličtině?	MAA-teh YEE-del-nyee LEES-tek v AHNG-gleech-tyi-nyeh
+cs	food.menu	Jídelní lístek, prosím.	YEE-del-nyee LEES-tek PROH-seem
+cs	food.cheers	Na zdraví!	nah ZDRAH-vee
+cs	accommodation.reservation	Mám rezervaci.	maam REH-zehr-vah-tsee
+cs	emergency.doctor	Potřebuji lékaře.	POH-trzheh-boo-yee LEH-kaa-rzheh
+cs	emergency.police	Potřebuji policii.	POH-trzheh-boo-yee POH-lih-tsee-yee
+cs	emergency.consulate	Potřebuji kontaktovat svůj konzulát.	POH-trzheh-boo-yee KOHN-tahk-toh-vaht svooy KOHN-zoo-laat
+cs	emergency.ambulance	Potřebuji sanitku.	POH-trzheh-boo-yee SAH-nyit-koo
+cs	basics.please	Prosím.	PROH-seem
+cs	basics.you_are_welcome	Není zač.	NEH-nyee zahch
+cs	basics.yes	Ano.	AH-noh
+cs	basics.no	Ne.	neh
+cs	basics.excuse_me	Promiňte.	PROH-miny-teh
+cs	basics.can_you_help	Můžete mi pomoci?	MOO-zheh-teh mee POH-moh-tsih
+cs	basics.sorry	Je mi to líto.	yeh mee toh LEE-toh
+cs	basics.speak_english	Mluvíte anglicky?	MLOO-vee-teh AHNG-glits-kee
+cs	basics.dont_speak_language	Nemluvím vaším jazykem.	NEH-mloo-veem VAH-sheem YAH-zih-kem
+cs	basics.dont_understand	Nerozumím.	NEH-roh-zoo-meem
+cs	basics.speak_slowly	Mluvte prosím pomalu.	MLOOF-teh PROH-seem POH-mah-loo
+cs	basics.repeat	Zopakujte to prosím.	ZOH-pah-kooy-teh toh PROH-seem
+cs	basics.write_down	Napište to prosím.	NAH-pish-teh toh PROH-seem
+cs	basics.what_mean	Co to znamená?	tsoh toh ZNAH-meh-naa
+cs	navigation.lost	Nevím, kde jsem.	NEH-veem gdeh ysem
+cs	navigation.where_is	Kde je...?	gdeh yeh
+cs	navigation.show_map	Můžete mi to ukázat na mapě?	MOO-zheh-teh mee toh OO-kaa-zaht nah MAH-pyeh
+cs	navigation.bus_stop	Kde je autobusová zastávka?	gdeh yeh OW-toh-boo-soh-vaa ZAHS-taaf-kah
+cs	navigation.taxi_stand	Kde je stanoviště taxi?	gdeh yeh STAH-noh-vish-tyeh TAHK-see
+cs	navigation.far	Je to daleko?	yeh toh DAH-leh-koh
+cs	navigation.walking_distance	Dá se tam dojít pěšky?	daa seh tahm DOH-yeet PYESH-kee
+cs	navigation.left	Doleva.	DOH-leh-vah
+cs	navigation.right	Doprava.	DOH-prah-vah
+cs	navigation.straight	Rovně.	ROHV-nyeh
+cs	navigation.one_ticket	Jednu jízdenku, prosím.	YED-noo YEEZ-den-koo PROH-seem
+cs	navigation.platform	Které nástupiště?	KTEH-reh NAAS-too-pish-tyeh
+cs	navigation.departure_time	V kolik to odjíždí?	f KOH-lik toh OHD-yeezh-dyee
+cs	navigation.fare	Kolik stojí jízdné?	KOH-lik STOH-yee YEEZD-neh
+cs	navigation.buy_ticket	Kde si můžu koupit jízdenku?	gdeh sih MOO-zhoo KOW-pit YEEZ-den-koo
+cs	navigation.take_address	Zavezte mě prosím na tuto adresu.	ZAH-vehz-teh mnyeh PROH-seem nah TOO-toh AH-dreh-soo
+cs	navigation.stop_here	Zastavte tady, prosím.	ZAHS-tahf-teh TAH-dih PROH-seem
+cs	food.table_two	Stůl pro dva, prosím.	stool proh dvah PROH-seem
+cs	food.order_this	Tohle, prosím.	TOH-hleh PROH-seem
+cs	food.water	Vodu, prosím.	VOH-doo PROH-seem
+cs	food.coffee	Jednu kávu, prosím.	YED-noo KAA-voo PROH-seem
+cs	food.recommend	Co doporučujete?	tsoh DOH-poh-roo- choo-yeh-teh
+cs	food.vegetarian	Jím vegetariánsky.	yeem VEH-geh-tah- ree-aan-skee
+cs	food.vegan	Jím vegansky.	yeem VEH-gahn-skee
+cs	food.food_allergy	Mám silnou potravinovou alergii.	maam SIL-now POH-trah-vih-noh-vow AH-lehr-gee-yee
+cs	food.contains_nuts	Obsahuje to arašídy nebo skořápkové plody?	OB-sah-hoo-yeh toh AH-rah-shee-dih NEH-boh SKOH-rzhaap-koh-veh PLOH-dih
+cs	food.no_pork	Nejím vepřové.	NEH-yeem VEP-rshoh-veh
+cs	food.not_spicy	Nepálivé, prosím.	NEH-paa-lih-veh PROH-seem
+cs	food.delicious	Bylo to výborné.	BIH-loh toh VEE-bohr-neh
+cs	food.pay_card	Můžu platit kartou?	MOO-zhoo PLAH-tyit KAHR-tow
+cs	accommodation.check_in	Mohu se prosím ubytovat?	MOH-hoo seh PROH-seem OO-bih-toh-vaht
+cs	accommodation.room_available	Máte volný pokoj?	MAA-teh VOHL-nee POH-koy
+cs	accommodation.price_night	Kolik stojí noc?	KOH-lik STOH-yee nohts
+cs	accommodation.breakfast	Je snídaně v ceně?	yeh SNYEE-dah-nyeh f TSEH-nyeh
+cs	accommodation.checkout_time	Do kolika musím opustit pokoj?	doh KOH-lih-kah MOO-seem OH-poos-tyit POH-koy
+cs	accommodation.wifi	Jaké je heslo k Wi-Fi?	YAH-keh yeh HES-loh k VEE-fih
+cs	accommodation.key	Klíč nefunguje.	kleech NEH-foon-goo-yeh
+cs	accommodation.hot_water	Neteče teplá voda.	NEH-teh-cheh TEP-laa VOH-dah
+cs	accommodation.noisy	V pokoji je příliš hlučno.	f POH-koh-yee yeh PRSHEE-lish HLOOCH-noh
+cs	accommodation.luggage	Můžete mi uschovat zavazadla?	MOO-zheh-teh mee OOS-khoh-vaht ZAH-vah-zahd-lah
+cs	accommodation.call_taxi	Zavolejte mi prosím taxi.	ZAH-voh-ley-teh mee PROH-seem TAHK-see
+cs	emergency.help	Pomoc!	POH-mohts
+cs	emergency.immediate_help	Potřebuji okamžitě pomoc.	POH-trzheh-boo-yee OH-kahm-zhi-tyeh POH-mohts
+cs	emergency.is_emergency	Jde o nouzovou situaci.	deh oh NOW-zoh-vow SIH-too-ah-tsee
+cs	emergency.use_phone	Můžu použít váš telefon?	MOO-zhoo POH-oo-zheet vaash TEH-leh-fohn
+cs	emergency.call_services	Zavolejte tísňovou linku.	ZAH-voh-ley-teh TEES-nyoh-vow LIN-koo
+cs	emergency.injured	Mám zranění.	maam ZRAH-nyeh-nyee
+cs	emergency.lost_passport	Ztratil se mi pas.	STRAH-tyil seh mee pahs
+cs	emergency.stolen_bag	Ukradli mi tašku.	OO-krahd-lih mee TAHSH-koo
+cs	emergency.lost_wallet	Ztratila se mi peněženka.	STRAH-tyi-lah seh mee PEH-nyeh-zhen-kah
+cs	emergency.leave_alone	Nechte mě být.	NEKH-teh mnyeh beet
+cs	emergency.dont_touch	Nedotýkejte se mě.	NEH-doh-tee-key-teh seh mnyeh
+cs	emergency.fire	Hoří!	HOH-rzhee
+cs	emergency.lawyer	Potřebuji právníka.	POH-trzheh-boo-yee PRAAV-nyee-kah
+cs	health.sick	Není mi dobře.	NEH-nyee mee DOHB-rzheh
+cs	health.hospital	Kde je nemocnice?	gdeh yeh NEH-mohts-nyi-tseh
+cs	health.pharmacy	Kde je lékárna?	gdeh yeh LEH-kaar-nah
+cs	health.pain	Mám bolesti.	maam BOH-les-tyi
+cs	health.allergic_to	Mám alergii na...	maam AH-lehr-gee-yee nah
+cs	health.diabetes	Mám cukrovku.	maam TSOO-krohf-koo
+cs	health.asthma	Mám astma.	maam AHST-mah
+cs	health.penicillin	Mám alergii na penicilin.	maam AH-lehr-gee-yee nah PEH-nyi-tsih-lin
+cs	health.medicine	Potřebuji tento lék.	POH-trzheh-boo-yee TEN-toh lehk
+cs	health.english_pharmacist	Je tu lékárník, který mluví anglicky?	yeh too LEH-kaar-nyeek KTEH-ree MLOO-vee AHNG-glits-kee
+cs	shopping.price	Kolik to stojí?	KOH-lik toh STOH-yee
+cs	shopping.credit_cards	Přijímáte kreditní karty?	PRSHIH-yee-maa-teh KREH-dit-nyee KAHR-tih
+cs	shopping.cash_only	Jen v hotovosti?	yen f HOH-toh-vohs-tyi
+cs	shopping.atm	Kde je bankomat?	gdeh yeh BAHN-koh-maht
+cs	shopping.receipt	Můžu dostat účtenku?	MOO-zhoo DOHS-taht OOCH-ten-koo
+cs	shopping.take_it	Vezmu si to.	VEHZ-moo sih toh
+cs	shopping.expensive	To je moc drahé.	toh yeh mohts DRAH-heh
+cs	shopping.size	Máte to v jiné velikosti?	MAA-teh toh v YIH-neh VEH-lih-kohs-tyi
+cs	shopping.bag	Můžu dostat tašku?	MOO-zhoo DOHS-taht TAHSH-koo
+cs	geek.star_trek	Líbí se vám Star Trek?	LEE-bee seh vaam star trek
+cs	geek.programming_language	Jaký je váš oblíbený programovací jazyk?	YAH-kee yeh vaash OB-lee-beh-nee PROH-grah- moh-vah-tsee YAH-zik
+cs	geek.reboot	Už se to zkoušelo vypnout a znovu zapnout?	oosh seh toh SKOW-sheh-loh VIP-nowt ah ZNOH-voo ZAHP-nowt
+cs	geek.answer_42	Odpověď je čtyřicet dva.	OHT-poh-vyet yeh CHTIH-rzhi-tset dvah
+cs	geek.live_long	Žij dlouho a blaze.	zhiy DLOW-hoh ah BLAH-zeh
+cs	numbers.zero	Nula	NOO-lah
+cs	numbers.one	Jedna	YED-nah
+cs	numbers.two	Dva	dvah
+cs	numbers.three	Tři	trshih
+cs	numbers.four	Čtyři	CHTIH-rzhih
+cs	numbers.five	Pět	pyet
+cs	numbers.six	Šest	shest
+cs	numbers.seven	Sedm	SEH-dum
+cs	numbers.eight	Osm	OH-sum
+cs	numbers.nine	Devět	DYEH-vyet
+cs	numbers.ten	Deset	DEH-set
+cs	numbers.eleven	Jedenáct	YEH-deh-naa-tst
+cs	numbers.twelve	Dvanáct	DVAH-naa-tst
+cs	numbers.thirteen	Třináct	TRSHIH-naa-tst
+cs	numbers.fourteen	Čtrnáct	CHTR-naa-tst
+cs	numbers.fifteen	Patnáct	PAHT-naa-tst
+cs	numbers.sixteen	Šestnáct	SHEST-naa-tst
+cs	numbers.seventeen	Sedmnáct	SED-um-naa-tst
+cs	numbers.eighteen	Osmnáct	OH-sum-naa-tst
+cs	numbers.nineteen	Devatenáct	DEH-vah-teh-naa-tst
+cs	numbers.twenty	Dvacet	DVAH-tset
+cs	numbers.thirty	Třicet	TRSHIH-tset
+cs	numbers.forty	Čtyřicet	CHTIH-rzhi-tset
+cs	numbers.fifty	Padesát	PAH-deh-saat
+cs	numbers.sixty	Šedesát	SHEH-deh-saat
+cs	numbers.seventy	Sedmdesát	SED-um-deh-saat
+cs	numbers.eighty	Osmdesát	OH-sum-deh-saat
+cs	numbers.ninety	Devadesát	DEH-vah-deh-saat
+cs	numbers.one_hundred	Sto	stoh
+cs	numbers.one_thousand	Tisíc	TYIH-seets
+cs	numbers.today	Dnes	dnes
+cs	numbers.tomorrow	Zítra	ZEE-trah
+cs	numbers.morning	Ráno	RAA-noh
+cs	numbers.evening	Večer	VEH-cher
+cs	numbers.what_time	Kolik je hodin?	KOH-lik yeh HOH-dyin
+cs	signs.open	Otevřeno	OH-tev-rzheh-noh
+cs	signs.closed	Zavřeno	ZAHV-rzheh-noh
+cs	signs.entrance	Vchod	fkhot
+cs	signs.exit	Východ	VEE-khot
+cs	signs.push	Tlačit	TLAH-chit
+cs	signs.pull	Táhnout	TAAH-hnowt
+cs	signs.toilet	Toaleta	TOH-ah-leh-tah
+cs	signs.men	Muži	MOO-zhi
+cs	signs.women	Ženy	ZHEH-nih
+cs	signs.no_entry	Vstup zakázán	fstoop ZAH-kaa-zaan

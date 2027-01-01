@@ -1,0 +1,15 @@
+App(
+    appid="cc_organizer",
+    name="CC Organizer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="cc_organizer_app",
+    stack_size=8 * 1024,
+    fap_icon="cc_organizer.png",
+    fap_icon_assets="images",
+    targets=["f7"],
+    fap_category="NFC",
+    fap_author="netvader",
+    fap_weburl="https://github.com/netvader/cc-organizer",
+    fap_version="1.0.1",
+    fap_description="Scan, manage and play back NTAG216 NFC tags; decodes creaturecards.de cards on-device (name, traits, signature check)",
+)

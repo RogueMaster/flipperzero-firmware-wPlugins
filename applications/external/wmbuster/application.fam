@@ -19,6 +19,7 @@ App(
         "src/app/water_history_file.c",
         "src/app/meters_db.c",
         "src/app/meter_table.c",
+        "src/app/meter_type.c",
         "src/app/meter_data.c",
         "src/app/meter_decode.c",
         "src/app/driver_packs.c",
@@ -70,7 +71,7 @@ App(
     fap_category="Sub-GHz",
     fap_author="wm-buster",
     fap_weburl="https://github.com/navysuntum/wmbuster",
-    fap_version="2.2.0",
+    fap_version="2.3.0",
     fap_description="EU wM-Bus listener: T1/C1/T+C/S1, AES-128 mode 5/7 + ELL, OMS DIF/VIF, manufacturer drivers. RX-only.",
 )
 

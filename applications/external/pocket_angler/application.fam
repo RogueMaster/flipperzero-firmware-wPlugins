@@ -1,0 +1,14 @@
+App(
+    appid="pocket_angler",
+    name="Pocket Angler",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="pocket_angler_app",
+    sources=["src/*.c*", "src/*/*.c*"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    fap_category="Games",
+    fap_author="gbetsan",
+    fap_weburl="https://github.com/gbetsan/pocket-angler",
+    fap_version="1.0",
+    fap_description="A tiny Cast & Chill-inspired fishing game.",
+)

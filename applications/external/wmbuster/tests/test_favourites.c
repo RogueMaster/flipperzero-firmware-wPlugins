@@ -120,6 +120,7 @@ static void make_rows(MeterOrderRow* r, size_t n) {
         r[i].id = (uint32_t)(100 + i);
         r[i].rssi = (int8_t)(-50 - (int)i);
         r[i].pinned = false;
+        r[i].hidden = false;
         r[i].last_seen_tick = (uint32_t)(1000 + i);
         r[i].telegram_count = (uint32_t)(i % 3);
     }
@@ -175,11 +176,33 @@ static void test_order(void) {
     check("empty list", meter_order_build(r, 0, WmbusFilterAll, WmbusSortRssi, o) == 0);
 }
 
+static void test_order_hidden(void) {
+    MeterOrderRow r[8];
+    uint16_t o[8];
+    make_rows(r, 8);
+    r[0].hidden = r[2].hidden = r[4].hidden = true; /* the strongest and a pin */
+
+    size_t n = meter_order_build(r, 8, WmbusFilterAll, WmbusSortRssi, o);
+    check(
+        "hidden rows are left out, a pinned one too",
+        n == 5 && o[0] == 1 && o[1] == 3 && o[2] == 5 && o[3] == 6 && o[4] == 7);
+    n = meter_order_build(r, 8, WmbusFilterTop3, WmbusSortRssi, o);
+    check(
+        "Top3 counts only rows that are not hidden",
+        n == 4 && o[0] == 1 && o[1] == 3 && o[2] == 5 && o[3] == 6);
+    n = meter_order_build(r, 8, WmbusFilterMine, WmbusSortRssi, o);
+    check("Mine: pinned and not hidden", n == 1 && o[0] == 1);
+    for(size_t i = 0; i < 8; i++)
+        r[i].hidden = true;
+    check("all hidden", meter_order_build(r, 8, WmbusFilterAll, WmbusSortId, o) == 0);
+}
+
 int main(void) {
     test_manuf_encode();
     test_parse();
     test_toggle_and_format();
     test_order();
+    test_order_hidden();
     if(failures) {
         printf("%d failure(s)\n", failures);
         return 1;

@@ -18,6 +18,7 @@
 #include "favourites.h"
 #include "meter.h"
 #include "meter_data.h"
+#include "settings.h"
 
 /* Heap left for everything allocated after the rows: the SD log, file buffers
  * for saving and export, and the screens' own strings. The worker, the Scan
@@ -61,12 +62,17 @@ WmbusMeter* meter_table_find(const MeterTable* t, uint16_t m, uint32_t id);
 
 /* A zeroed row with manuf and id set, for a meter that has none. It is a
  * new one while the table is not full and a row is spare; else the least
- * recently heard row is reused, a pinned one only when all are pinned.
- * NULL when a row may not be allocated and there is none to reuse. */
+ * recently heard row is reused, one that the type filter `want` hides before
+ * the others, a pinned one only when all are pinned.
+ * NULL when a row may not be allocated and there is none to reuse. That is also
+ * so for an unpinned meter that `want` hides (`wanted` false) when only pinned
+ * rows and rows that it shows are left: they are not given up for it. */
 WmbusMeter* meter_table_insert(
     MeterTable* t,
     const WmbusFavourites* pins,
     size_t spare,
+    WmbusTypeFilter want,
+    bool wanted,
     uint16_t m,
     uint32_t id);
 
@@ -84,13 +90,14 @@ void meter_table_set_frame(
     size_t len);
 
 /* Add a row read from meters.csv. A full table ignores it. Without a spare
- * row it replaces the loaded row heard longest ago (by last_rtc, pinned
- * last) if it ranks above that one and its data fits uncut, and is left out
- * otherwise. Rows left out stay in the file: see meters_merge.h. */
+ * row it replaces the loaded row heard longest ago (by last_rtc, those that
+ * `want` hides first, pinned last) if it ranks above that one and its data
+ * fits uncut, and is left out otherwise. Rows left out stay in the file: see meters_merge.h. */
 void meter_table_load(
     MeterTable* t,
     const WmbusFavourites* pins,
     size_t spare,
+    WmbusTypeFilter want,
     const WmbusMeter* loaded);
 
 /* Free every row. */

@@ -1,0 +1,15 @@
+App(
+    appid="raw_to_bin",
+    name="RAW to BinRAW",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="raw_to_bin_app",
+    stack_size=4096,
+    sources=["app.c", "convert.c"],
+    fap_icon="bell_10px.png",
+    targets=["f7"],
+    fap_category="Sub-GHz",
+    fap_author="famedmind",
+    fap_weburl="https://github.com/famedmind/flipper-raw-to-binraw",
+    fap_version="1.1.1",
+    fap_description="RAW to BinRAW with pulse analysis and automatic OOK rate selection",
+)

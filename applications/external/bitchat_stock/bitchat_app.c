@@ -2002,6 +2002,10 @@ int32_t bitchat_stock_app(void* p) {
     UNUSED(p);
 
     BitchatApp* app = calloc(1, sizeof(BitchatApp));
+    if(!app) {
+        FURI_LOG_E(TAG, "Out of memory allocating app state");
+        return -1;
+    }
     bitchat_dedup_init(&app->dedup);
     bitchat_frag_init(&app->frag_tbl);
 

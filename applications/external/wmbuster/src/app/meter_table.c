@@ -2,6 +2,8 @@
 
 #include "meter_table.h"
 
+#include "meter_type.h"
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,20 +27,30 @@ WmbusMeter* meter_table_find(const MeterTable* t, uint16_t m, uint32_t id) {
     return NULL;
 }
 
-/* The row to give up, NULL in an empty table: an unpinned one before a
- * pinned one, then the oldest, by the tick it was heard or, for rows just
- * loaded (no tick yet), by its RTC time. Ties keep the lowest index. */
-static WmbusMeter* victim(const MeterTable* t, const WmbusFavourites* pins, bool by_rtc) {
+/* How much a row is worth keeping, before its age counts. */
+static int rank(bool pinned, bool wanted) {
+    return (pinned ? 2 : 0) + (wanted ? 1 : 0);
+}
+
+static int row_rank(const WmbusMeter* r, const WmbusFavourites* pins, WmbusTypeFilter want) {
+    return rank(wmbus_favourites_contains(pins, r->manuf, r->id), meter_type_shows(want, r));
+}
+
+/* The row to give up, NULL in an empty table: the lowest rank, then
+ * the oldest, by the tick it was heard or, for rows just loaded (no tick yet),
+ * by its RTC time. Ties keep the lowest index. */
+static WmbusMeter*
+    victim(const MeterTable* t, const WmbusFavourites* pins, WmbusTypeFilter want, bool by_rtc) {
     WmbusMeter* out = NULL;
-    bool out_pinned = true;
+    int out_rank = 0;
     uint32_t out_age = 0;
     for(size_t i = 0; i < t->count; i++) {
         WmbusMeter* r = t->rows[i];
-        bool pinned = wmbus_favourites_contains(pins, r->manuf, r->id);
+        int r_rank = row_rank(r, pins, want);
         uint32_t age = by_rtc ? r->last_rtc : r->last_seen_tick;
-        if(!out || (out_pinned && !pinned) || (pinned == out_pinned && age < out_age)) {
+        if(!out || r_rank < out_rank || (r_rank == out_rank && age < out_age)) {
             out = r;
-            out_pinned = pinned;
+            out_rank = r_rank;
             out_age = age;
         }
     }
@@ -83,12 +95,19 @@ WmbusMeter* meter_table_insert(
     MeterTable* t,
     const WmbusFavourites* pins,
     size_t spare,
+    WmbusTypeFilter want,
+    bool wanted,
     uint16_t m,
     uint32_t id) {
-    WmbusMeter* row = (spare >= METER_ROW_MAX && t->count < WMBUS_MAX_METERS) ?
-                          append(t) :
-                          victim(t, pins, false);
-    if(!row) return NULL;
+    WmbusMeter* row;
+    if(spare >= METER_ROW_MAX && t->count < WMBUS_MAX_METERS) {
+        row = append(t);
+    } else {
+        row = victim(t, pins, want, false);
+        if(!row) return NULL;
+        if(!wanted && !wmbus_favourites_contains(pins, m, id) && row_rank(row, pins, want) > 0)
+            return NULL;
+    }
     /* The blocks of the meter that goes: given back if the new one is sure to
      * get its own, else kept, as there may be no others. */
     MeterFrame kept[MeterKind_Count];
@@ -121,6 +140,7 @@ void meter_table_load(
     MeterTable* t,
     const WmbusFavourites* pins,
     size_t spare,
+    WmbusTypeFilter want,
     const WmbusMeter* loaded) {
     if(t->count >= WMBUS_MAX_METERS) return;
     const size_t need = frames_heap(loaded);
@@ -128,11 +148,11 @@ void meter_table_load(
         take(append(t), spare, loaded);
         return;
     }
-    WmbusMeter* old = victim(t, pins, true);
+    WmbusMeter* old = victim(t, pins, want, true);
     if(!old) return;
-    bool old_pinned = wmbus_favourites_contains(pins, old->manuf, old->id);
-    bool new_pinned = wmbus_favourites_contains(pins, loaded->manuf, loaded->id);
-    bool above = new_pinned != old_pinned ? new_pinned : loaded->last_rtc > old->last_rtc;
+    int old_rank = row_rank(old, pins, want);
+    int new_rank = row_rank(loaded, pins, want);
+    bool above = new_rank != old_rank ? new_rank > old_rank : loaded->last_rtc > old->last_rtc;
     if(!above) return;
     /* Its own blocks will do, or there is room for new ones. */
     bool fits = true;

@@ -179,7 +179,8 @@ static const WmbusFavourites k_pins = {0};
 static void fill_table(uint32_t n, uint32_t packets) {
     meter_table_clear(&s_table);
     for(uint32_t id = 0; id < n; id++) {
-        WmbusMeter* r = meter_table_insert(&s_table, &k_pins, 1 << 20, 0x0443, id);
+        WmbusMeter* r =
+            meter_table_insert(&s_table, &k_pins, 1 << 20, WmbusTypeAll, true, 0x0443, id);
         r->telegram_count = packets;
         uint8_t frame[30] = {29, 0x44, 0x43, 0x04, (uint8_t)id};
         meter_table_set_frame(r, MeterKindClear, 1 << 20, frame, sizeof(frame));

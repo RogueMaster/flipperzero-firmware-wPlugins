@@ -1,0 +1,16 @@
+App(
+    appid="phrasebook",
+    name="Phrasebook",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="phrasebook_app",
+    stack_size=2 * 1024,
+    fap_icon="phrasebook.png",
+    sources=["src/*.c"],
+    fap_icon_assets="images",
+    fap_file_assets="assets",
+    fap_category="Tools",
+    fap_author="alexr5190",
+    fap_weburl="https://github.com/alexr5190/phrasebook",
+    fap_version="1.0",
+    fap_description="A travel phrasebook",
+)

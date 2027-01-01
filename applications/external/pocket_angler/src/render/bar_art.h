@@ -1,0 +1,33 @@
+// Play-bar art: auto-outlined 7x7 sprites and the 3x5 outlined coin font.
+// LSB-first rows, 1 = ink / opaque mask. Included only by render_scene.c.
+#pragma once
+
+#include <stdint.h>
+
+// Auto-outlined 7x7 sprites: 5x5 ink + 1-px opaque-white halo (mask).
+// 14 bytes each, 56 bytes for the four icons.
+static const uint8_t ICON7_COIN_INK[7] = {0x00, 0x1C, 0x22, 0x2A, 0x22, 0x1C, 0x00};
+static const uint8_t ICON7_COIN_MASK[7] = {0x3E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x3E};
+static const uint8_t ICON7_STAR_INK[7] = {0x00, 0x08, 0x1C, 0x3E, 0x1C, 0x14, 0x00};
+static const uint8_t ICON7_STAR_MASK[7] = {0x1C, 0x3E, 0x7F, 0x7F, 0x7F, 0x3E, 0x3E};
+static const uint8_t ICON7_BAIT_INK[7] = {0x00, 0x0C, 0x12, 0x0C, 0x12, 0x0C, 0x00};
+static const uint8_t ICON7_BAIT_MASK[7] = {0x1E, 0x3F, 0x3F, 0x3F, 0x3F, 0x3F, 0x1E};
+static const uint8_t ICON7_REEL_INK[7] = {0x00, 0x08, 0x04, 0x3E, 0x04, 0x08, 0x00};
+static const uint8_t ICON7_REEL_MASK[7] = {0x1C, 0x1E, 0x7F, 0x7F, 0x7F, 0x1E, 0x1C};
+
+// 3x5 pixel font subset (Duskwick FONT3x5): chars "0123456789KM+", 13 x uint16 = 26 B.
+// Each glyph is 15 bits: bit (row * 3 + col), rows top to bottom, cols left to right.
+static const uint16_t FONT3_SUBSET[13] = {
+    0x7B6F,
+    0x749A,
+    0x73E7,
+    0x79A7,
+    0x49ED,
+    0x79CF,
+    0x7BCF,
+    0x24A7,
+    0x7BEF,
+    0x79EF,
+    0x5AED,
+    0x5BFD,
+    0x05D0};

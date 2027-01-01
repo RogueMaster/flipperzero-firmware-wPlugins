@@ -13,13 +13,21 @@ size_t meters_db_spare(const WmbusApp* app, size_t held) {
     return meter_table_spare(free_heap - pending, max_block - app_pending, held);
 }
 
-WmbusMeter* meters_db_upsert(WmbusApp* app, uint16_t m, uint32_t id) {
+WmbusMeter* meters_db_upsert(WmbusApp* app, uint16_t m, uint32_t id, WmbusTypeFilter type) {
     WmbusMeter* row = meter_table_find(&app->meters, m, id);
     if(row) {
         row->telegram_count++;
         row->restored = false;
     } else {
-        row = meter_table_insert(&app->meters, &app->favourites, meters_db_spare(app, 0), m, id);
+        const WmbusTypeFilter want = app->settings.type;
+        row = meter_table_insert(
+            &app->meters,
+            &app->favourites,
+            meters_db_spare(app, 0),
+            want,
+            want == WmbusTypeAll || want == type,
+            m,
+            id);
         if(!row) return NULL;
         row->telegram_count = 1;
     }

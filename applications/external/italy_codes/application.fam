@@ -1,0 +1,13 @@
+App(
+    appid="italy_codes",
+    name="Italy Codes",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="italy_codes_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.PNG",
+    fap_category="Tools",
+    fap_author="Savedal",
+    fap_weburl="https://github.com/Savedal/Italy-Codes",
+    fap_version="1.0",
+    fap_description="Offline Italian codes: calculate a codice fiscale and verify tax code, VAT number (P.IVA) and IBAN.",
+)

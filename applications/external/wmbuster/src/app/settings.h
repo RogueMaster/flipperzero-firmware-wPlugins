@@ -41,6 +41,18 @@ typedef enum {
     WmbusFilter_Count,
 } WmbusFilter;
 
+/* Groups of meter types (meter_type.h), on top of WmbusFilter. */
+typedef enum {
+    WmbusTypeAll = 0,
+    WmbusTypeWater, /* cold, hot                            */
+    WmbusTypeHeat, /* heat, cooling, steam                 */
+    WmbusTypeHca, /* heat cost allocators                 */
+    WmbusTypeElectricity,
+    WmbusTypeGas,
+    WmbusTypeOther, /* sensors, waste water, unknown types  */
+    WmbusType_Count,
+} WmbusTypeFilter;
+
 typedef enum {
     WmbusSortRssi = 0, /* strongest first  (find your meter)  */
     WmbusSortRecent, /* most recently heard first           */
@@ -62,6 +74,7 @@ typedef struct {
     bool logging;
     bool auto_decrypt;
     WmbusFilter filter; /* meter list filter (signal or pinned) */
+    WmbusTypeFilter type; /* meter list filter by meter type */
     WmbusSort sort; /* ordering of the meter list */
     bool show_brand; /* list shows the manufacturer, not the type */
     WmbusModuleSetting module; /* internal vs external CC1101       */

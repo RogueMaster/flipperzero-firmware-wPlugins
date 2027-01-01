@@ -37,6 +37,7 @@ static void counting_free(void* p) {
 
 #define malloc counting_malloc
 #define free   counting_free
+#include "../src/protocol/wmbus_manuf.h"
 #include "../src/app/meter_table.c"
 #undef malloc
 #undef free
@@ -57,7 +58,7 @@ static int failures = 0;
 /* Insert meter `id` as heard at `tick`. */
 static WmbusMeter*
     hear(MeterTable* t, const WmbusFavourites* pins, size_t spare, uint32_t id, uint32_t tick) {
-    WmbusMeter* r = meter_table_insert(t, pins, spare, M, id);
+    WmbusMeter* r = meter_table_insert(t, pins, spare, WmbusTypeAll, true, M, id);
     if(r) r->last_seen_tick = tick;
     return r;
 }
@@ -71,7 +72,7 @@ static void test_insert_and_find(void) {
     MeterTable t = {0};
     WmbusFavourites pins = {0};
     CHECK(!meter_table_find(&t, M, 1));
-    WmbusMeter* r = meter_table_insert(&t, &pins, PLENTY, M, 1);
+    WmbusMeter* r = meter_table_insert(&t, &pins, PLENTY, WmbusTypeAll, true, M, 1);
     CHECK(r && r->manuf == M && r->id == 1);
     CHECK(r->telegram_count == 0 && !r->restored);
     CHECK(meter_table_find(&t, M, 1) == r);
@@ -113,7 +114,7 @@ static void test_low_heap(void) {
     MeterTable t = {0};
     WmbusFavourites pins = {0};
     int allocs = s_allocs;
-    CHECK(!meter_table_insert(&t, &pins, 0, M, 1)); /* nothing to reuse */
+    CHECK(!meter_table_insert(&t, &pins, 0, WmbusTypeAll, true, M, 1)); /* nothing to reuse */
     CHECK(t.count == 0 && s_allocs == allocs);
 
     wmbus_favourites_toggle(&pins, M, 1);
@@ -157,7 +158,7 @@ static void
     m.id = id;
     m.last_rtc = rtc;
     m.restored = true;
-    meter_table_load(t, pins, spare, &m);
+    meter_table_load(t, pins, spare, WmbusTypeAll, &m);
 }
 
 static void test_load_more_than_fit(void) {
@@ -369,7 +370,7 @@ static void test_load_data(void) {
     m.m.last_rtc = 100;
     set(&m.m, C, 0, 1, 40);
     set(&m.m, E, 0, 2, 30); /* 32 bytes */
-    meter_table_load(&t, &pins, METER_ROW_MAX, &m.m);
+    meter_table_load(&t, &pins, METER_ROW_MAX, WmbusTypeAll, &m.m);
     CHECK(t.count == 1 && holds(t.rows[0], C, 1, 40) && holds(t.rows[0], E, 2, 30));
     CHECK(t.rows[0]->frames[C].data != m.data[C] && s_live == 3);
     CHECK(s_bytes == HEAP_COST(sizeof(WmbusMeter)) + HEAP_COST(40) + HEAP_COST(32));
@@ -378,17 +379,17 @@ static void test_load_data(void) {
     m.m.id = 2;
     m.m.last_rtc = 200;
     set(&m.m, E, 0, 3, 50);
-    meter_table_load(&t, &pins, 0, &m.m);
+    meter_table_load(&t, &pins, 0, WmbusTypeAll, &m.m);
     CHECK(t.count == 1 && t.rows[0]->id == 1 && holds(t.rows[0], E, 2, 30));
     /* With memory for its data only, or short enough, it takes the row. */
-    meter_table_load(&t, &pins, METER_ROW_MAX - 1, &m.m);
+    meter_table_load(&t, &pins, METER_ROW_MAX - 1, WmbusTypeAll, &m.m);
     CHECK(t.count == 1 && t.rows[0]->id == 2);
     CHECK(holds(t.rows[0], C, 1, 40) && holds(t.rows[0], E, 3, 50));
     m.m.id = 3;
     m.m.last_rtc = 300;
     set(&m.m, C, 0, 4, 1);
     set(&m.m, E, 0, 0, 0);
-    meter_table_load(&t, &pins, 0, &m.m);
+    meter_table_load(&t, &pins, 0, WmbusTypeAll, &m.m);
     CHECK(t.count == 1 && t.rows[0]->id == 3);
     CHECK(holds(t.rows[0], C, 4, 1) && holds(t.rows[0], E, 0, 0));
     meter_table_clear(&t);
@@ -398,9 +399,9 @@ static void test_load_data(void) {
     set(&m.m, C, 0, 5, 256);
     set(&m.m, E, 0, 6, 256);
     const size_t need = HEAP_COST(sizeof(WmbusMeter)) + 2 * HEAP_COST(256);
-    meter_table_load(&t, &pins, need - 9, &m.m);
+    meter_table_load(&t, &pins, need - 9, WmbusTypeAll, &m.m);
     CHECK(t.count == 0 && s_live == 0);
-    meter_table_load(&t, &pins, need, &m.m);
+    meter_table_load(&t, &pins, need, WmbusTypeAll, &m.m);
     CHECK(t.count == 1 && s_bytes == need);
     CHECK(holds(t.rows[0], C, 5, 256) && holds(t.rows[0], E, 6, 256));
     meter_table_clear(&t);
@@ -453,7 +454,7 @@ static size_t load_all(size_t heap, size_t held, size_t counted, size_t* low, si
         set(&m.m, C, 0, 1, 80 + (id * 37) % 140);
         if(id % 4 == 0) set(&m.m, E, 0, 2, 60 + id);
         size_t now = heap - held - s_bytes;
-        meter_table_load(&t, &pins, meter_table_spare(now, now, counted), &m.m);
+        meter_table_load(&t, &pins, meter_table_spare(now, now, counted), WmbusTypeAll, &m.m);
         CHECK(s_bytes <= heap - held);
         if(heap - held - s_bytes < *low) *low = heap - held - s_bytes;
     }
@@ -481,6 +482,139 @@ static void test_load_beside_buffers(void) {
     CHECK(gained >= 5);
 }
 
+/* ---- Type filter ---- */
+
+#define WATER 0x07
+#define HEAT  0x04
+
+/* A telegram of meter `id` of type `medium` while Water is chosen. */
+static WmbusMeter* hear_type(
+    MeterTable* t,
+    const WmbusFavourites* pins,
+    size_t spare,
+    uint8_t medium,
+    uint32_t id,
+    uint32_t tick) {
+    WmbusMeter* r = meter_table_insert(
+        t, pins, spare, WmbusTypeWater, meter_type_of(M, 1, medium) == WmbusTypeWater, M, id);
+    if(!r) return NULL;
+    r->version = 1;
+    r->medium = medium;
+    r->last_seen_tick = tick;
+    return r;
+}
+
+static void test_type_groups(void) {
+    static const struct {
+        uint8_t medium;
+        WmbusTypeFilter type;
+    } k[] = {
+        {0x06, WmbusTypeWater},       {0x07, WmbusTypeWater}, {0x15, WmbusTypeWater},
+        {0x16, WmbusTypeWater},       {0x17, WmbusTypeWater}, {0x62, WmbusTypeWater},
+        {0x72, WmbusTypeWater},       {0x04, WmbusTypeHeat},  {0x05, WmbusTypeHeat},
+        {0x0A, WmbusTypeHeat},        {0x0B, WmbusTypeHeat},  {0x0C, WmbusTypeHeat},
+        {0x0D, WmbusTypeHeat},        {0x43, WmbusTypeHeat},  {0xC3, WmbusTypeHeat},
+        {0x08, WmbusTypeHca},         {0x80, WmbusTypeHca},   {0x02, WmbusTypeElectricity},
+        {0x20, WmbusTypeElectricity}, {0x03, WmbusTypeGas},   {0x00, WmbusTypeOther},
+        {0x0F, WmbusTypeOther},       {0x1A, WmbusTypeOther}, {0x1C, WmbusTypeOther},
+        {0x28, WmbusTypeOther},       {0x37, WmbusTypeOther}, {0xFF, WmbusTypeOther},
+    };
+    for(size_t i = 0; i < sizeof(k) / sizeof(k[0]); i++) {
+        CHECK(meter_type_of(M, 1, k[i].medium) == k[i].type);
+        WmbusMeter m = {.manuf = M, .version = 1, .medium = k[i].medium};
+        for(int f = 0; f < WmbusType_Count; f++)
+            CHECK(
+                meter_type_shows((WmbusTypeFilter)f, &m) ==
+                (f == WmbusTypeAll || f == (int)k[i].type));
+    }
+    /* Water meters that send another type. */
+    uint16_t apt = 0;
+    CHECK(wmbus_manuf_encode("APT", &apt));
+    CHECK(meter_type_of(apt, 0x03, 0x03) == WmbusTypeWater);
+    /* wmbusmeters: emerlin868, qheatv2, iometer, xeeny send 0x37. */
+    static const struct {
+        const char* code;
+        uint8_t version;
+        WmbusTypeFilter type;
+    } k37[] = {
+        {"ELR", 0x11, WmbusTypeWater},
+        {"ELR", 0x12, WmbusTypeWater},
+        {"QDS", 0x33, WmbusTypeWater},
+        {"QDS", 0x47, WmbusTypeHeat},
+        {"QDS", 0x3E, WmbusTypeHeat},
+        {"QDS", 0x48, WmbusTypeHeat},
+        {"IOM", 0x01, WmbusTypeElectricity},
+        {"XEE", 0x02, WmbusTypeElectricity},
+        {"ELR", 0x13, WmbusTypeOther},
+    };
+    for(size_t i = 0; i < sizeof(k37) / sizeof(k37[0]); i++) {
+        uint16_t mf = 0;
+        CHECK(wmbus_manuf_encode(k37[i].code, &mf));
+        CHECK(meter_type_of(mf, k37[i].version, 0x37) == k37[i].type);
+    }
+    /* A radio module counts as the meter it names. */
+    WmbusMeter m = {.manuf = M, .version = 1, .medium = 0x37, .inner_medium = HEAT};
+    CHECK(meter_type_shows(WmbusTypeHeat, &m) && !meter_type_shows(WmbusTypeOther, &m));
+}
+
+static void test_type_eviction(void) {
+    MeterTable t = {0};
+    WmbusFavourites pins = {0};
+    wmbus_favourites_toggle(&pins, M, 0); /* heat, pinned, the oldest */
+    /* Free rows take any type. Then: water 1..29, heat 30 and 31. */
+    for(uint32_t id = 0; id < WMBUS_MAX_METERS; id++)
+        CHECK(hear_type(&t, &pins, PLENTY, id == 0 || id >= 30 ? HEAT : WATER, id, 100 + id));
+
+    /* Heat takes the place of heat, not of the older water. */
+    CHECK(hear_type(&t, &pins, PLENTY, HEAT, 100, 1000));
+    CHECK(!meter_table_find(&t, M, 30) && meter_table_find(&t, M, 1));
+    /* So does water, as long as there is some. */
+    CHECK(hear_type(&t, &pins, PLENTY, WATER, 101, 1001));
+    CHECK(!meter_table_find(&t, M, 31));
+    CHECK(hear_type(&t, &pins, 0, WATER, 102, 1002)); /* short heap: the same */
+    CHECK(!meter_table_find(&t, M, 100) && meter_table_find(&t, M, 1));
+
+    /* Only water and the pin are left: heat gets no row, and nothing changes. */
+    CHECK(!hear_type(&t, &pins, PLENTY, HEAT, 103, 1003));
+    CHECK(!hear_type(&t, &pins, 0, HEAT, 103, 1003));
+    CHECK(t.count == WMBUS_MAX_METERS && meter_table_find(&t, M, 0) && meter_table_find(&t, M, 1));
+    /* Water takes that of the oldest water. */
+    CHECK(hear_type(&t, &pins, PLENTY, WATER, 104, 1004));
+    CHECK(!meter_table_find(&t, M, 1) && meter_table_find(&t, M, 0));
+    /* A pinned meter gets a row whatever its type. */
+    wmbus_favourites_toggle(&pins, M, 105);
+    CHECK(hear_type(&t, &pins, PLENTY, HEAT, 105, 1005));
+    CHECK(!meter_table_find(&t, M, 2) && meter_table_find(&t, M, 0));
+    meter_table_clear(&t);
+    CHECK(s_live == 0);
+}
+
+static void load_type(
+    MeterTable* t,
+    const WmbusFavourites* pins,
+    size_t spare,
+    uint8_t medium,
+    uint32_t id,
+    uint32_t rtc) {
+    WmbusMeter m = {.manuf = M, .id = id, .version = 1, .medium = medium, .last_rtc = rtc};
+    meter_table_load(t, pins, spare, WmbusTypeWater, &m);
+}
+
+static void test_type_load_low_heap(void) {
+    MeterTable t = {0};
+    WmbusFavourites pins = {0};
+    load_type(&t, &pins, PLENTY, WATER, 1, 100);
+    load_type(&t, &pins, PLENTY, HEAT, 2, 300);
+    load_type(&t, &pins, 0, HEAT, 3, 200); /* older than the other heat */
+    CHECK(!meter_table_find(&t, M, 3));
+    load_type(&t, &pins, 0, WATER, 4, 50); /* older, but shown */
+    CHECK(meter_table_find(&t, M, 4) && !meter_table_find(&t, M, 2));
+    load_type(&t, &pins, 0, HEAT, 5, 900);
+    CHECK(!meter_table_find(&t, M, 5) && meter_table_find(&t, M, 1));
+    meter_table_clear(&t);
+    CHECK(s_live == 0);
+}
+
 int main(void) {
     test_insert_and_find();
     test_full_table_eviction();
@@ -497,6 +631,9 @@ int main(void) {
     test_load_data();
     test_heap_budget();
     test_load_beside_buffers();
+    test_type_groups();
+    test_type_eviction();
+    test_type_load_low_heap();
     if(failures) {
         printf("meter_table: %d failures\n", failures);
         return 1;

@@ -38,7 +38,7 @@ on the 868 MHz band using only the CC1101 — internal or external module.
 <br/>
 <img src="docs/screen-finder.png" alt="Meter finder"              width="45%"/>
 &nbsp;&nbsp;
-<img src="docs/screen-config.png" alt="Config with History switched on" width="45%"/>
+<img src="docs/screen-config.png" alt="Config with the Type filter and History switched on" width="45%"/>
 
 </div>
 
@@ -90,7 +90,7 @@ on the 868 MHz band using only the CC1101 — internal or external module.
   screen. Right (`Brand` / `Type`) switches the type column to the manufacturer
   and back, Left (`Config`) opens Settings (the only way there), and Up / Down
   wrap around at the ends of the list. The header counts the meters in the list, after an antenna
-  mark. A filter other than All is named there instead of the frequency.
+  mark. A **Filter** or **Type** other than All is named there instead of the frequency.
 - **Drivers from the card** — the drivers travel inside the `.fap` as seven
   packs. The firmware unpacks them to `/ext/apps_assets/wmbuster/` on the first
   start, which takes some 4 seconds (Unleashed 093 and later show a progress
@@ -133,13 +133,20 @@ on the 868 MHz band using only the CC1101 — internal or external module.
   `/ext/apps_data/wmbuster/favourites.csv`, one `MFR,ID` per line
   (`TCH,12345678`); a Top 10 / 5 / 3 filter always keeps the pinned
   meters too.
+- **Type filter** — **Scan → Config → Type** shows only one group of meters:
+  Water (cold, hot), Heat (also cooling and steam), HCA (heat cost
+  allocators), Electric, Gas or Other (sensors, waste water, and meters that do
+  not say what they are). It works together with Filter and hides pinned meters of
+  other types too. The type is sent in clear, so no key is needed. Meters of other
+  types are still kept while the 32-meter table has room; once it is full, those of
+  the chosen type take their places. Pinned meters stay in the table.
 - **Sound, vibration, LED** — on Scan and in a meter's details the LED blinks
   cyan and each telegram beeps and buzzes; in the finder only the chosen
   meter beeps, without a buzz. **Scan → Config** turns **Sound** (also the
   finder tone), **Vibration** (also on Clear meters) and **Scan LED** off one
   by one. Volume and silent mode follow the Flipper's own
   settings.
-- **Remembered settings** — Mode, Filter, Sort by, History, Module, Sound,
+- **Remembered settings** — Mode, Filter, Type, Sort by, History, Module, Sound,
   Vibration, Scan LED and the list's type / manufacturer column are kept in
   `/ext/apps_data/wmbuster/settings.txt` across launches. **Log to SD**
   always starts Off, so a forgotten switch can't fill the card.

@@ -47,7 +47,12 @@ void wmbus_meters_load(WmbusApp* app) {
     const size_t held = meter_table_held(free_before, memmgr_get_free_heap());
     wmbus_meters_reader_init(reader, file_read, file);
     while(app->meters.count < WMBUS_MAX_METERS && wmbus_meters_reader_next(reader, parsed))
-        meter_table_load(&app->meters, &app->favourites, meters_db_spare(app, held), &parsed->m);
+        meter_table_load(
+            &app->meters,
+            &app->favourites,
+            meters_db_spare(app, held),
+            app->settings.type,
+            &parsed->m);
     free(parsed);
     free(reader);
     storage_file_close(file);

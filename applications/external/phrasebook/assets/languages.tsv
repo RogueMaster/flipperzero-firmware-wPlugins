@@ -1,0 +1,10 @@
+# Language metadata, encoded as UTF-8 and separated by tabs.
+# Add a language here before adding its rows to translations.tsv.
+language_code	language_name
+fr	French (France)
+es	Spanish (LatAm)
+de	German
+it	Italian
+pt	Portuguese (Brazil)
+pl	Polish
+cs	Czech

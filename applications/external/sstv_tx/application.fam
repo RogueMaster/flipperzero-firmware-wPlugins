@@ -1,0 +1,14 @@
+App(
+    appid="sstv_tx",
+    name="SSTV TX",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sstv_tx_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Sub-GHz",
+    fap_author="k4n3d4-sh0t4r0",
+    fap_weburl="https://github.com/k4n3d4-sh0t4r0/Flipper-SSTV",
+    fap_version="1.16",
+    fap_description="SSTV transmitter: Robot36, Martin, Scottie, PD (PNG, JPEG, BMP images)",
+)

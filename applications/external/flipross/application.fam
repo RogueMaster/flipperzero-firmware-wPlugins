@@ -1,0 +1,15 @@
+App(
+    appid="flipross",
+    name="Flipross",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flipross_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    sources=["flipross.c"],
+    targets=["f7"],
+    fap_category="Sub-GHz",
+    fap_author="orbman7",
+    fap_weburl="https://github.com/orbman7/flipross",
+    fap_version="0.1",
+    fap_description="Unofficial receiver for Meross sensors and hubs (434 MHz)",
+)

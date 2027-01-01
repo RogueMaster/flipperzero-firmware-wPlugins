@@ -1,0 +1,14 @@
+App(
+    appid="nlp_bus_analyzer",
+    name="NLP-BUS Analyzer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="nlp_bus_analyzer_app",
+    sources=["nlp_bus_analyzer.c"],
+    stack_size=4096,
+    fap_icon="icon.png",
+    fap_category="GPIO",
+    fap_author="Georgios Kourtidis",
+    fap_weburl="https://github.com/DolceVii/NLP-BUS-Flipper-Analyzer",
+    fap_version="1.7",
+    fap_description="Passive 3.3V NLP-BUS receiver on PA7, no transmission",
+)

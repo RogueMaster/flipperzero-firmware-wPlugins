@@ -5,6 +5,7 @@
 #include "../app/wmbus_app_i.h"
 #include "../app/logger.h"
 #include "../app/meter_order.h"
+#include "../app/meter_type.h"
 #include "../protocol/wmbus_manuf.h"
 #include "../protocol/wmbus_medium.h"
 #include "../radio/wmbus_worker.h"
@@ -84,8 +85,28 @@ static const char* filter_label(WmbusFilter f) {
     }
 }
 
+static const char* type_label(WmbusTypeFilter t) {
+    switch(t) {
+    case WmbusTypeWater:
+        return "Water";
+    case WmbusTypeHeat:
+        return "Heat";
+    case WmbusTypeHca:
+        return "HCA";
+    case WmbusTypeElectricity:
+        return "Electr";
+    case WmbusTypeGas:
+        return "Gas";
+    case WmbusTypeOther:
+        return "Other";
+    default:
+        return "All";
+    }
+}
+
 /* "868.95 T+C INT". A filter that hides meters takes the frequency's place
- * (the mode implies it), so a short list never looks like lost meters. */
+ * (the mode implies it), so a short list never looks like lost meters. With
+ * both filters on there is no room for the radio: "Top10 Water T+C". */
 static void format_band(WmbusApp* app, char* out, size_t cap) {
     const char* mn = "T1";
     switch(app->settings.mode) {
@@ -105,8 +126,20 @@ static void format_band(WmbusApp* app, char* out, size_t cap) {
         break;
     }
     const char* radio = wmbus_worker_is_external(app->worker) ? "EXT" : "INT";
-    if(app->settings.filter != WmbusFilterAll) {
-        snprintf(out, cap, "%s %s %s", filter_label(app->settings.filter), mn, radio);
+    const WmbusFilter filter = app->settings.filter;
+    const WmbusTypeFilter type = app->settings.type;
+    if(filter != WmbusFilterAll && type != WmbusTypeAll) {
+        snprintf(out, cap, "%s %s %s", filter_label(filter), type_label(type), mn);
+        return;
+    }
+    if(filter != WmbusFilterAll || type != WmbusTypeAll) {
+        snprintf(
+            out,
+            cap,
+            "%s %s %s",
+            filter != WmbusFilterAll ? filter_label(filter) : type_label(type),
+            mn,
+            radio);
         return;
     }
     unsigned f = (unsigned)(app->settings.freq_hz / 1000);
@@ -132,6 +165,7 @@ static size_t fill_rows(ScanRow* rows, void* ctx) {
         const WmbusMeter* m = app->meters.rows[i];
         keys[i].rssi = m->rssi;
         keys[i].pinned = wmbus_favourites_contains(&app->favourites, m->manuf, m->id);
+        keys[i].hidden = !meter_type_shows(app->settings.type, m);
         keys[i].id = m->id;
         keys[i].last_seen_tick = m->last_seen_tick;
         keys[i].telegram_count = m->telegram_count;
@@ -168,14 +202,18 @@ static void rebuild(WmbusApp* app) {
     furi_mutex_release(app->lock);
 
     WmbusFilter filter = app->settings.filter; /* GUI thread only */
-    char band[16];
+    char band[20];
     format_band(app, band, sizeof(band));
-    /* Mine with nothing pinned heard yet: say why the list is empty. */
-    scan_canvas_set_meta(
-        app->scan_canvas,
-        band,
-        app->settings.show_brand,
-        (filter == WmbusFilterMine && total > 0) ? "No pinned meters" : "Listening...");
+    /* Meters were heard and the filters hide them all: say why the list is
+     * empty. */
+    const char* empty_text = "Listening...";
+    if(total > 0) {
+        if(app->settings.type != WmbusTypeAll)
+            empty_text = "No matching meters";
+        else if(filter == WmbusFilterMine)
+            empty_text = "No pinned meters";
+    }
+    scan_canvas_set_meta(app->scan_canvas, band, app->settings.show_brand, empty_text);
 }
 
 /* Between the footer buttons while the SD log is not written. */

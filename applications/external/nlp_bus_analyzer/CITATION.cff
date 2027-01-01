@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite the exact Git revision of the Analyzer and the corresponding experimental evidence."
+type: software
+title: "NLP-BUS Analyzer for Flipper Zero"
+authors:
+  - family-names: Kourtidis
+    given-names: Georgios
+version: "1.7"
+license: MIT
+repository-code: "https://github.com/DolceVii/NLP-BUS-Flipper-Analyzer"

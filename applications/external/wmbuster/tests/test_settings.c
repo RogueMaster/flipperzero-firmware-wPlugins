@@ -19,9 +19,10 @@ static void parse_str(const char* text, WmbusSettings* s) {
 
 static int same(const WmbusSettings* a, const WmbusSettings* b) {
     return a->mode == b->mode && a->freq_hz == b->freq_hz && a->logging == b->logging &&
-           a->auto_decrypt == b->auto_decrypt && a->filter == b->filter && a->sort == b->sort &&
-           a->module == b->module && a->show_brand == b->show_brand && a->sound == b->sound &&
-           a->vibration == b->vibration && a->scan_led == b->scan_led && a->history == b->history;
+           a->auto_decrypt == b->auto_decrypt && a->filter == b->filter && a->type == b->type &&
+           a->sort == b->sort && a->module == b->module && a->show_brand == b->show_brand &&
+           a->sound == b->sound && a->vibration == b->vibration && a->scan_led == b->scan_led &&
+           a->history == b->history;
 }
 
 static void test_defaults(void) {
@@ -118,18 +119,41 @@ static void test_history(void) {
     check("history: a bad value is ignored", !out.history);
 }
 
+static void test_type(void) {
+    WmbusSettings in, out;
+    char buf[256];
+    wmbus_settings_defaults(&in);
+    check("type: All by default", in.type == WmbusTypeAll);
+    int all = 1;
+    for(int t = 0; t < WmbusType_Count; t++) {
+        in.type = (WmbusTypeFilter)t;
+        size_t n = wmbus_settings_format(&in, buf, sizeof(buf));
+        wmbus_settings_defaults(&out);
+        wmbus_settings_parse(buf, n, &out);
+        if(!n || !same(&in, &out)) all = 0;
+    }
+    check("type: round trip of every value", all);
+    in.type = WmbusType_Count;
+    check("type: out of range is not written", !wmbus_settings_format(&in, buf, sizeof(buf)));
+    parse_str("filter=Top5\n", &out);
+    check("type: an older file leaves All", out.type == WmbusTypeAll);
+    parse_str("type=hca\ntype=Oil\n", &out);
+    check("type: a bad value is ignored", out.type == WmbusTypeHca);
+}
+
 /* settings_file.c reads and writes through a 256-byte buffer. */
 static void test_longest_file_fits(void) {
     char buf[256];
     WmbusSettings s;
     wmbus_settings_defaults(&s);
     s.filter = WmbusFilterTop10;
+    s.type = WmbusTypeElectricity;
     s.sort = WmbusSortPackets;
     s.module = WmbusModuleExternal;
     s.show_brand = true;
     s.sound = s.vibration = s.scan_led = false;
     size_t n = wmbus_settings_format(&s, buf, sizeof(buf));
-    check("longest file is under 130 bytes", n > 0 && n < 130);
+    check("longest file is under 150 bytes", n > 0 && n < 150);
 }
 
 static void test_logging_not_stored(void) {
@@ -230,6 +254,7 @@ int main(void) {
     test_round_trip();
     test_alert_toggles();
     test_history();
+    test_type();
     test_longest_file_fits();
     test_logging_not_stored();
     test_freq();

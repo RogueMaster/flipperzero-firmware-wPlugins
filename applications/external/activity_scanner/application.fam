@@ -1,0 +1,15 @@
+App(
+    appid="activity_scanner",
+    name="Activity Scanner",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="activity_scanner_app",
+    stack_size=4 * 1024,
+    fap_icon="activity_scanner.png",
+    fap_icon_assets="images",
+    targets=["f7"],
+    fap_category="Tools",
+    fap_author="NoFussIT",
+    fap_weburl="https://github.com/NoFussIT/activity_scanner",
+    fap_version="1.2",
+    fap_description="See radio activity on Sub-GHz, IR, NFC, RFID, Bluetooth, WiFi and nRF24 as live bars. Open a channel to watch it, capture raw or decoded signals and save them. By NoFussIT",
+)

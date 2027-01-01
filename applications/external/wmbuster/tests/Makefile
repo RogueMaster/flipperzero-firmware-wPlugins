@@ -154,6 +154,8 @@ METERS_MERGE_SRC = test_meters_merge.c \
                    ../src/app/meters_merge.c \
                    ../src/app/meters_store.c \
                    ../src/app/meter_table.c \
+                   ../src/app/meter_type.c \
+                   ../src/app/water_history.c \
                    ../src/app/meter_data.c \
                    ../src/app/favourites.c \
                    ../src/protocol/wmbus_manuf.c \
@@ -279,6 +281,8 @@ test_telegram: $(TELEGRAM_SRC)
 	$(CC) $(CFLAGS) $(TELEGRAM_SRC) -o $@
 
 METER_TABLE_SRC = test_meter_table.c \
+                  ../src/app/meter_type.c \
+                  ../src/app/water_history.c \
                   ../src/app/meter_data.c \
                   ../src/app/favourites.c \
                   ../src/protocol/wmbus_manuf.c
@@ -304,6 +308,8 @@ METERS_SWAP_SRC = test_meters_swap.c \
                   ../src/app/meters_merge.c \
                   ../src/app/meters_store.c \
                   ../src/app/meter_table.c \
+                  ../src/app/meter_type.c \
+                  ../src/app/water_history.c \
                   ../src/app/meter_data.c \
                   ../src/app/favourites.c \
                   ../src/protocol/wmbus_manuf.c \

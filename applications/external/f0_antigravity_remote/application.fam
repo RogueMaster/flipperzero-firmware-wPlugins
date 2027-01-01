@@ -1,0 +1,15 @@
+App(
+    appid="f0_antigravity_remote",
+    name="Antigravity Remote",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="agy_app_main",
+    stack_size=3 * 1024,
+    fap_icon="asset/icon/f0_antigravity_remote.png",
+    fap_libs=["ble_profile"],
+    sources=["src/*.c"],
+    fap_category="Bluetooth",
+    fap_author="sahincerkez-cpu",
+    fap_weburl="https://github.com/sahincerkez-cpu/f0-antigravity-remote",
+    fap_version="3.0",
+    fap_description="1-screen Flipper Zero remote & live quota monitor for Google Antigravity",
+)

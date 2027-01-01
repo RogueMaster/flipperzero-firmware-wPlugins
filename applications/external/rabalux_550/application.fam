@@ -1,0 +1,15 @@
+App(
+    appid="rabalux_550",
+    name="Rabalux 550",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="rabalux_app",
+    stack_size=2 * 1024,
+    sources=["*.c", "!tests"],
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Sub-GHz",
+    fap_author="orbman7",
+    fap_weburl="https://github.com/orbman7/rabalux-550",
+    fap_version="2.1",
+    fap_description="Remote for Rabalux lamps that use the 550 remote",
+)

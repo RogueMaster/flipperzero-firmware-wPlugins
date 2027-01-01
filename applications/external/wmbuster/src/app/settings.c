@@ -9,6 +9,8 @@
 /* Index = enum value. Matching on parse is case-insensitive. */
 static const char* const k_mode[WmbusMode_Count] = {"T1", "C1", "CT", "S1"};
 static const char* const k_filter[WmbusFilter_Count] = {"All", "Top10", "Top5", "Top3", "Mine"};
+static const char* const k_type[WmbusType_Count] =
+    {"All", "Water", "Heat", "HCA", "Electricity", "Gas", "Other"};
 static const char* const k_sort[WmbusSort_Count] = {"Signal", "Recent", "ID", "Packets"};
 static const char* const k_module[WmbusModule_Count] = {"Auto", "Internal", "External"};
 
@@ -23,6 +25,7 @@ void wmbus_settings_defaults(WmbusSettings* s) {
     s->logging = false;
     s->auto_decrypt = true;
     s->filter = WmbusFilterAll;
+    s->type = WmbusTypeAll;
     s->sort = WmbusSortRssi;
     s->show_brand = false;
     s->module = WmbusModuleAuto;
@@ -39,7 +42,8 @@ uint32_t wmbus_settings_freq_for_mode(WmbusMode m) {
 size_t wmbus_settings_format(const WmbusSettings* s, char* buf, size_t n) {
     if(!buf || n == 0) return 0;
     if((unsigned)s->mode >= WmbusMode_Count || (unsigned)s->filter >= WmbusFilter_Count ||
-       (unsigned)s->sort >= WmbusSort_Count || (unsigned)s->module >= WmbusModule_Count) {
+       (unsigned)s->type >= WmbusType_Count || (unsigned)s->sort >= WmbusSort_Count ||
+       (unsigned)s->module >= WmbusModule_Count) {
         buf[0] = 0;
         return 0;
     }
@@ -50,10 +54,11 @@ size_t wmbus_settings_format(const WmbusSettings* s, char* buf, size_t n) {
         buf,
         n,
         "# wM-Buster settings\n"
-        "mode=%s\nfilter=%s\nsort=%s\nmodule=%s\ncolumn=%s\n"
+        "mode=%s\nfilter=%s\ntype=%s\nsort=%s\nmodule=%s\ncolumn=%s\n"
         "sound=%s\nvibration=%s\nled=%s\nhistory=%s\n",
         k_mode[s->mode],
         k_filter[s->filter],
+        k_type[s->type],
         k_sort[s->sort],
         k_module[s->module],
         k_column[s->show_brand ? 1 : 0],
@@ -98,6 +103,8 @@ static void apply(const char* k, size_t klen, const char* v, size_t vlen, WmbusS
         if((i = lookup(v, vlen, k_mode, WmbusMode_Count)) >= 0) s->mode = (WmbusMode)i;
     } else if(eq(k, klen, "filter")) {
         if((i = lookup(v, vlen, k_filter, WmbusFilter_Count)) >= 0) s->filter = (WmbusFilter)i;
+    } else if(eq(k, klen, "type")) {
+        if((i = lookup(v, vlen, k_type, WmbusType_Count)) >= 0) s->type = (WmbusTypeFilter)i;
     } else if(eq(k, klen, "sort")) {
         if((i = lookup(v, vlen, k_sort, WmbusSort_Count)) >= 0) s->sort = (WmbusSort)i;
     } else if(eq(k, klen, "module")) {

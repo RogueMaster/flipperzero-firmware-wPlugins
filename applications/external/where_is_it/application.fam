@@ -1,0 +1,13 @@
+App(
+    appid="where_is_it",
+    name="Where Is It?",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="where_is_it_app",
+    stack_size=4 * 1024,
+    fap_icon="icon.PNG",
+    fap_category="Tools",
+    fap_author="Savedal",
+    fap_weburl="https://github.com/Savedal/Where_Is_It",
+    fap_version="1.3",
+    fap_description="Home inventory lookup: find where you put things, from an editable list on the SD card.",
+)

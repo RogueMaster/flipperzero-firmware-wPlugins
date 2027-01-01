@@ -7,8 +7,9 @@
  * while loading (meter_table_held). */
 size_t meters_db_spare(const WmbusApp* app, size_t held);
 
-/* Find or insert a meter row by (M, ID) and count the telegram. Evicts as
+/* Find or insert a meter row by (M, ID) and count the telegram. `type` is the
+ * group of the telegram's sender (meter_type_of). Evicts as
  * meter_table_insert does when the table is full or the heap is short.
- * NULL when the heap is short and the table is empty. Caller must hold
+ * NULL when that finds no row to give up. Caller must hold
  * app->lock. */
-WmbusMeter* meters_db_upsert(WmbusApp* app, uint16_t m, uint32_t id);
+WmbusMeter* meters_db_upsert(WmbusApp* app, uint16_t m, uint32_t id, WmbusTypeFilter type);
