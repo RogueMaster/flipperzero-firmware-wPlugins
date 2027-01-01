@@ -45,6 +45,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Bresser Weather v1.0 (By orbman7)](https://github.com/vindolin/flipperzero-bresser-weather/pulls) to fix false low-battery warnings and receiver stalls, reduce CPU usage and save 3.5 KB of stack space
 - Updated: [Time Tracker v1.0.6 (By MassivDash)](https://github.com/MassivDash/flipper-tracker/releases/tag/v1.0.6) version to reflect fixes already included from [Unleashed Apps #314](https://github.com/xMasterX/all-the-plugins/pull/314)
 - Updated: [AmiiTool v0.3 (By Firefox2100)](https://github.com/Firefox2100/ami_tool)
+- Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP)
 
 <a name="release"></a>
 
