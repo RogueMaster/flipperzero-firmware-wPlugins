@@ -1116,7 +1116,7 @@ typedef struct {
 
 // PM5 commands and replies from proxmark3 include/pm3_cmd.h.
 
-// BWM Wi-Fi status reply: state and IPv4. Start reply: IPv4 only.
+// BWM Wi-Fi status reply: state, IPv4 and UDP flag. Start reply: IPv4 only.
 #define CMD_PM5_BWM_WIFI 0x017C
 #define BWM_WIFI_ACTION_STATUS 0x02
 #define BWM_WIFI_STATE_DISCONNECTED 0
