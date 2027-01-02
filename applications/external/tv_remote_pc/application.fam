@@ -1,0 +1,15 @@
+App(
+    appid="tv_remote_pc",
+    name="TV Remote to PC",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="tv_remote_pc_app",
+    sources=["tv_remote_pc.c"],
+    stack_size=2 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="franz-molander",
+    fap_weburl="https://github.com/franz-molander/flipper-tv-remote-pc",
+    fap_version="1.2",
+    fap_description="Control your computer with any TV remote",
+)

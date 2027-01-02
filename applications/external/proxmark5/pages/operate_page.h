@@ -13,6 +13,8 @@ typedef enum {
     OperateCaptureLf,
     OperateBrowseLf,
     OperateBrowseEm4100,
+    OperateBrowseNtag21x,
+    OperateImportNtag21x,
     OperateBrowseTagReads,
     OperateReadHitag2,
     OperateReadHf14a,

@@ -11,6 +11,7 @@ needs no extra hardware, pairing or setup.
 
 - Has all **21 buttons**, in the same places as on the original remote.
 - Remembers the last selected button.
+- Shows the estimated mode, brightness or speed, for example `Dim + 3/5?`.
 
 The radio protocol is described in [docs/protocol.md](docs/protocol.md).
 
@@ -28,8 +29,12 @@ Hold the Flipper upright, with the screen above the buttons.
 | Control | Action |
 | --- | --- |
 | Arrows | Select a button |
-| OK | Send it once; holding does nothing more |
+| OK | Send it once; holding does nothing more. Quick presses are sent one after another, about two per second |
 | Back | Open the menu; from there, close the app |
+
+The estimate is counted from the buttons sent by the app, because the lamp never answers. The mode is
+known after a color, or after Auto and then M+ or M-. Brightness and speed are known after reaching
+their lowest or highest level. Another remote or a lost signal makes it wrong until then.
 
 The lamp reacts to any remote of this type, so the app also controls other such lamps in reach.
 
@@ -45,6 +50,8 @@ ufbt launch   # build, install and start
 # test on a PC
 gcc -std=c11 -Wall -Wextra -Werror -O1 -I. -o /tmp/test_proto \
     rabalux_proto.c tests/test_proto.c && /tmp/test_proto
+gcc -std=c11 -Wall -Wextra -Werror -O1 -I. -o /tmp/test_state \
+    rabalux_proto.c rabalux_state.c tests/test_state.c && /tmp/test_state
 ```
 
 ## License

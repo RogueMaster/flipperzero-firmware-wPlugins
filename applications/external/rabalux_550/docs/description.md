@@ -4,6 +4,7 @@ An unofficial replacement for the Rabalux 550 remote, which comes with the Rabal
 
 - All 21 buttons, in the same places as on the original remote.
 - Remembers the last selected button.
+- Shows the estimated mode, brightness or speed. The lamp never answers, so it can be wrong.
 
 Hold the Flipper upright. Controls:
 

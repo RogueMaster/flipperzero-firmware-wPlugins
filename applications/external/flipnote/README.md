@@ -10,7 +10,7 @@
 ## Features
 
 - **Open / Save / Save As** — full file browser powered by Momentum's native file picker
-- **Virtual buffer** — handles large files without crashing; only loads ~80 lines into RAM at a time, streams the rest from SD card
+- **Virtual buffer** — handles large files without crashing; only keeps up to 80 lines in RAM at a time, streams the rest from SD card
 - **Find** — search across the entire file, navigate matches with Up/Down
 - **Find & Replace** — replaces all occurrences, streams through the whole file
 - **Copy / Paste line** — clipboard persists while the app is open
@@ -34,7 +34,7 @@
 | OK (short) | Insert blank line below cursor |
 | OK (long) | Edit current line |
 | Back (short) | Open menu |
-| Back (long) | Exit app |
+| Back (long) | Exit app (asks if there are unsaved changes) |
 
 ### Menu
 | Button | Action |
@@ -97,9 +97,7 @@ ufbt
 
 ## Known limitations
 
-- Max **2000 lines** per file (index limit)
-- Max **128 characters** per line
-- Edit operations (insert/delete) only work within the loaded buffer window (~80 lines around cursor)
+- Lines over 127 characters: only the first 127 can be edited, the rest is kept as is
 - Find+Replace rewrites the entire file — works on large files but takes a moment
 - Custom keyboard with full symbol support coming soon™
 

@@ -17,11 +17,17 @@ connection result and Read, Saved, Capture and Hardware.
 
 - **HF 14a Reader** and **Hitag2 Reader** show the selected tag's UID.
 - **EM4100 Reader** reads an EM4100 ID and can save it as a Flipper RFID key.
+- **NTAG21x Reader** shows the UID, model, user pages and NDEF records.
+  Save writes a partial PM3 `.bin` dump covering pages 0–39 (NTAG213),
+  0–129 (NTAG215) or 0–225 (NTAG216). It omits the dynamic lock and
+  configuration pages.
 - **T5577 Info** reads and decodes the T5577 configuration block.
-- Reads can be saved and reopened from Saved → Tag Reads.
+- Save HF 14a, Hitag2 and T5577 reads and reopen them from Saved → Tag Reads.
 
 ## Saved
 
+- **NTAG21x Dumps** opens partial and full PM3 `.bin` dumps in `ntag21x/`.
+- **Open NTAG21x NFC** opens supported Flipper v4 `.nfc` files.
 - **EM4100 Tags** lists EM4100 keys saved in the Flipper's lfrfid folder.
 - **Tag Reads** reopens saved HF 14a, Hitag2 and T5577 reads.
 - **LF Waveform** and **HF Waveform** reopen saved captures.

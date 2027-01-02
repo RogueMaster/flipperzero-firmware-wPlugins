@@ -1,9 +1,12 @@
 #include <furi.h>
+#include <dialogs/dialogs.h>
 #include <furi_hal.h>
 #include <proxmark5_icons.h>
 #include "fmps_cxt.h"
 #include "proxmark5_com.h"
+#include "proxmark5_alloc.h"
 #include "pages/saved_em4100.h"
+#include "pages/saved_ntag21x.h"
 #include "pages/saved_tag_read.h"
 
 // For GUI:
@@ -50,6 +53,8 @@ static void fmps_cxt_home_selected(void* context, MainPageChoice choice) {
     fmps_cxt_menu_selected(context, actions[choice]);
 }
 
+static uint32_t saved_record_previous_callback(void* context);
+
 static bool fmps_cxt_custom_event_callback(void* context, uint32_t event) {
     Proxmark5App* app = context;
 
@@ -89,6 +94,22 @@ static bool fmps_cxt_custom_event_callback(void* context, uint32_t event) {
     case OperateOpenSaved:
         view_dispatcher_switch_to_view(app->view_dispatcher, SavedMenuViewId);
         return true;
+    case OperateBrowseNtag21x:
+    case OperateImportNtag21x: {
+        Ntag21xPages* pages = proxmark5_try_alloc(sizeof(*pages));
+        if(!pages) {
+            DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
+            dialog_message_show_storage_error(dialogs, "Not enough memory");
+            furi_record_close(RECORD_DIALOGS);
+        } else if(saved_ntag21x_browse(pages, event == OperateImportNtag21x)) {
+            simple_reader_page_show_saved(
+                app->simple_reader_page, &simple_reader_ntag21x, (uint8_t*)pages);
+            view_dispatcher_switch_to_view(app->view_dispatcher, SimpleReaderPageViewId);
+        } else {
+            free(pages);
+        }
+        return true;
+    }
     case OperateBrowseEm4100: {
         // Pick a saved EM4100 key, then offer to write it onto a T5577 blank.
         uint8_t em_id[5];
@@ -100,6 +121,8 @@ static bool fmps_cxt_custom_event_callback(void* context, uint32_t event) {
     }
     case OperateBrowseTagReads:
         if(saved_tag_read_browse(app->saved_tag_text)) {
+            view_set_previous_callback(
+                text_box_get_view(app->saved_tag_view), saved_record_previous_callback);
             text_box_reset(app->saved_tag_view);
             text_box_set_text(app->saved_tag_view, furi_string_get_cstr(app->saved_tag_text));
             view_dispatcher_switch_to_view(app->view_dispatcher, SavedTagReadViewId);
@@ -198,9 +221,25 @@ static uint32_t write_tag_page_previous_callback(void* context) {
     return SavedMenuViewId;
 }
 
+static uint32_t reader_details_previous_callback(void* context) {
+    UNUSED(context);
+    return SimpleReaderPageViewId;
+}
+
+static void open_reader_details(void* context) {
+    Proxmark5App* app = context;
+    if(!simple_reader_page_format_details(app->simple_reader_page, app->saved_tag_text)) return;
+    text_box_reset(app->saved_tag_view);
+    text_box_set_text(app->saved_tag_view, furi_string_get_cstr(app->saved_tag_text));
+    View* details = text_box_get_view(app->saved_tag_view);
+    view_set_previous_callback(details, reader_details_previous_callback);
+    view_dispatcher_switch_to_view(app->view_dispatcher, SavedTagReadViewId);
+}
+
 static uint32_t simple_reader_previous_callback(void* context) {
+    bool saved = simple_reader_page_is_saved(context);
     simple_reader_page_stop(context);
-    return OperatePageViewId;
+    return saved ? SavedMenuViewId : OperatePageViewId;
 }
 
 Proxmark5App* proxmark5_app_alloc() {
@@ -240,7 +279,7 @@ Proxmark5App* proxmark5_app_alloc() {
     view_set_previous_callback(saved_result, saved_record_previous_callback);
     view_dispatcher_add_view(app->view_dispatcher, SavedTagReadViewId, saved_result);
 
-    app->simple_reader_page = simple_reader_page_create();
+    app->simple_reader_page = simple_reader_page_create(open_reader_details, app);
     View* reader = simple_reader_page_get_view(app->simple_reader_page);
     view_set_previous_callback(reader, simple_reader_previous_callback);
     view_dispatcher_add_view(app->view_dispatcher, SimpleReaderPageViewId, reader);

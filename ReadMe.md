@@ -86,6 +86,11 @@ This software is for experimental purposes only and is not meant for any illegal
 - Fixed: [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock/commit/d8b7b267591a036793ca961df56d2f959b4784fe) checks app state allocation at startup with the fix from v0.6.1
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 - Added: [Sans Battle v1.0 (By Tihon-source)](https://github.com/Tihon-source/flipper-sans-battle)
+- Added: [IR Macro v1.0 (By franz-molander)](https://github.com/franz-molander/flipper-ir-macro) records remote commands and their pauses
+- Added: [TV Remote to PC v1.2 (By franz-molander)](https://github.com/franz-molander/flipper-tv-remote-pc) maps IR buttons to USB keyboard controls
+- Updated: [FlipNote v1.1 (By morty517)](https://github.com/flipperdevices/flipper-application-catalog/pull/1569) fixes file corruption and adds unsaved-change prompts
+- Updated: [Rabalux 550 v2.3 (By orbman7)](https://github.com/orbman7/rabalux-550) queues quick presses and displays estimated lamp settings
+- Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/20) reads NTAG21x user data and reopens saved dumps
 
 <a name="release"></a>
 
@@ -691,7 +696,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [FlipLibrary v1.5 (By jblanked)](https://github.com/jblanked/FlipLibrary) - Online reference and facts `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
 | [FlipLock v1.2 (By JuanLassoVelasco)](https://github.com/JuanLassoVelasco/fliplock) | `Tools` |
 | [FlipMap v0.2.2 (By jblanked)](https://github.com/jblanked/FlipMap) `Req: ESP32` with [FliperHTTP Firmware](https://github.com/jblanked/FlipperHTTP) | `GPIO/ESP32` |
-| [FlipNote v1.0 (By morty517)](https://github.com/morty517/flipnote) - On-device text editor | `Tools` |
+| [FlipNote v1.1 (By morty517)](https://github.com/morty517/flipnote) - On-device text editor | `Tools` |
 | [FliPort v0.3 (By FliPort)](https://github.com/TheRealLuro/Flipper-zero-drop-detector.-) - Motion training data collector `Req: ICM42688P IMU` | `Tools` |
 | [FlipPar v0.1 (By jsammarco)](https://github.com/jsammarco/FlipPar) - Golf round scorekeeper | `Tools` |
 | [FlipPass v3.1 (By Arckanos)](https://github.com/Arckanos/FlipPass) - KeePass password manager | `USB` |
@@ -828,6 +833,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [IR Identifier v1.0 (By Marcopiiit)](https://github.com/skylovervibecoder/Flipper-Zero-IR-Identifier) | `Infrared` |
 | [IR Intervalometer v2.2 (By Nitepone)](https://github.com/Nitepone/flipper-intervalometer) | `Infrared` |
 | [IR Jammer v1.0 (By Clawzman)](https://github.com/Clawzman/flipper-ir-jammer) | `Infrared` |
+| [IR Macro v1.0 (By franz-molander)](https://github.com/franz-molander/flipper-ir-macro) - Record and replay timed remote sequences | `Infrared` |
 | [IR Pad v1.0 (By tbelbek)](https://github.com/tbelbek/flipper-ir-pad) | `Infrared` |
 | [IR RapidClone v1.0 (By fax0c13ty)](https://github.com/fax0c13ty/IR-RapidClone) - Back up remote buttons | `Infrared` |
 | [IR RAW Edit v1.0 (By Lechnio)](https://github.com/Lechnio/IR-RAW-Edit) - Trim, decode and merge infrared signal files | `Infrared` |
@@ -1073,7 +1079,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [QRCode Generator v0.1 (By qw3rtty)](https://github.com/qw3rtty/flipperzero-qrcode-generator) | `Tools` |
 | [Quac! v0.11.0 (By rdefeo)](https://github.com/rdefeo/quac) - Saved signal launcher | `Tools` |
 | [Quadratic Solver v0.1 (By paul-sopin)](https://github.com/paul-sopin/flipper-quadratic-solver) | `Tools` |
-| [Rabalux 550 v2.1 (By orbman7)](https://github.com/orbman7/rabalux-550) - Rabalux lamp remote | `Sub-GHz` |
+| [Rabalux 550 v2.3 (By orbman7)](https://github.com/orbman7/rabalux-550) - Rabalux lamp remote | `Sub-GHz` |
 | [R.O.B. Control v1.0.1 (By riney)](https://github.com/riney/flip_rob) | `Infrared` |
 | [Radar Scanner v2.0 (By MatthewKuKanich)](https://github.com/MatthewKuKanich/flipper-radar) `Req: RCWL-0516` | `GPIO/Sensors` |
 | [Radiation Sensor v1.0 (By sionyx)](https://github.com/sionyx/flipper_radsens) `Req: RadSens` | `GPIO/Sensors` |
@@ -1243,6 +1249,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Tuning Fork v2.0 (By besya)](https://github.com/besya/flipperzero-tuning-fork) | `Media` |
 | [TV Off v1.0 (By ryanneufeld)](https://github.com/ryanneufeld/flipper-tv-off) | `Infrared` |
 | [TV Remote v1.2 (By jmanion0139)](https://github.com/jmanion0139/flipper_tv_remote) | `Infrared` |
+| [TV Remote to PC v1.2 (By franz-molander)](https://github.com/franz-molander/flipper-tv-remote-pc) - Map TV remote buttons to USB keyboard controls | `Infrared` |
 | [u-blox GPS v0.5 (By liamhays)](https://github.com/liamhays/ublox) `Req: u-blox I²C GPS module` | `GPIO` |
 | [U2F over NFC v1.0 (By asaldele1)](https://github.com/asaldele1/u2f_over_nfc) | `NFC` |
 | [UART Echo (By DrZlo13)-OFW](https://github.com/flipperdevices/flipperzero-firmware/pull/831) | `GPIO` |

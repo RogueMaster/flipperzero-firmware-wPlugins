@@ -1,0 +1,15 @@
+App(
+    appid="ir_macro",
+    name="IR Macro",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ir_macro_app",
+    sources=["ir_macro.c"],
+    stack_size=4 * 1024,
+    fap_icon="icon.png",
+    targets=["f7"],
+    fap_category="Infrared",
+    fap_author="franz-molander",
+    fap_weburl="https://github.com/franz-molander/flipper-ir-macro",
+    fap_version="1.0",
+    fap_description="Record presses from any remotes and replay them with one button",
+)

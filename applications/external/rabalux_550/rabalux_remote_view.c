@@ -20,6 +20,7 @@ struct RabaluxRemoteView {
 typedef struct {
     uint8_t selected;
     bool sending;
+    RabaluxState state;
 } RemoteModel;
 
 // NULL = drawn as a symbol
@@ -63,13 +64,14 @@ static void remote_draw(Canvas* canvas, void* model_ptr) {
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontSecondary);
 
-    // Full name of the selected button, inverted while sending
+    // Full name of the selected button and the estimate, inverted while sending
     if(model->sending) {
         canvas_draw_box(canvas, 0, 0, 64, 13);
         canvas_set_color(canvas, ColorWhite);
     }
-    canvas_draw_str_aligned(
-        canvas, 32, 7, AlignCenter, AlignCenter, rabalux_button_name(model->selected));
+    char title[20];
+    rabalux_state_title(&model->state, model->selected, title, sizeof(title));
+    canvas_draw_str_aligned(canvas, 32, 7, AlignCenter, AlignCenter, title);
     canvas_set_color(canvas, ColorBlack);
 
     for(uint8_t i = 0; i < RABALUX_BUTTON_COUNT; i++) {
@@ -164,6 +166,10 @@ uint8_t rabalux_remote_view_get_selected(RabaluxRemoteView* remote) {
     uint8_t selected = 0;
     with_view_model(remote->view, RemoteModel * model, { selected = model->selected; }, false);
     return selected;
+}
+
+void rabalux_remote_view_set_state(RabaluxRemoteView* remote, const RabaluxState* state) {
+    with_view_model(remote->view, RemoteModel * model, { model->state = *state; }, true);
 }
 
 void rabalux_remote_view_set_sending(RabaluxRemoteView* remote, bool sending) {
