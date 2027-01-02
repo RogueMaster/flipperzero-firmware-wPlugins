@@ -1,0 +1,8 @@
+.ufbt/
+dist/
+build/
+*.fap
+*.elf
+*.map
+__pycache__/
+.vscode/
