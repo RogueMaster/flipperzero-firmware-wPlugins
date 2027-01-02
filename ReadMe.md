@@ -27,10 +27,10 @@ This software is for experimental purposes only and is not meant for any illegal
 
 <a name="latest"></a>
 
-## Latest Updates - [PATREON: Latest Release RM1230-0203-19326efc-Patreon](https://www.patreon.com/RogueMaster?filters[tag]=Latest%20Release)
+## Latest Updates - [PATREON: Latest Release RM0101-2346-f83bb3c2-Patreon](https://www.patreon.com/RogueMaster?filters[tag]=Latest%20Release)
 
-- Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2026-12-30 02:03 EST`
-- Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2026-12-30 02:03 EST`
+- Last Synced/Checked OFW, changes in [commits](https://github.com/flipperdevices/flipperzero-firmware/commits/dev): `2027-01-01 23:45 EST`
+- Last Synced/Checked CFW, changes in [changelog](https://github.com/RogueMaster/flipperzero-firmware-wPlugins/blob/420/CHANGELOG.md): `2027-01-01 23:45 EST`
 - Updated: [KyberWrite v0.20 (By spandox2)](https://github.com/spandox2/KyberWrite) - Kyber crystal RFID programming
 - Added: [Flappy Tag v1.0 (By Nartiq)](https://github.com/Nartiq/Flappy-Tag-FlipperZero-)
 - Added: [LENIX NFC Data Writer v1.0.0 (By LENIX Network Solutions e.U.)](https://github.com/LenixNetwork/lenix-flipper-nfc-writer)
