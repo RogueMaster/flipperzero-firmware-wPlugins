@@ -729,8 +729,8 @@ static void show_waiting(KyberApp* app) {
 }
 
 static bool protocol_is_em4100(ProtocolId protocol) {
-    return protocol == LFRFIDProtocolEM4100 || protocol == LFRFIDProtocolEM4100_32 ||
-           protocol == LFRFIDProtocolEM4100_16;
+    return protocol == LFRFIDProtocolEM4100 || protocol == LFRFIDProtocolEM410032 ||
+           protocol == LFRFIDProtocolEM410016;
 }
 
 static void show_line(Widget* widget, uint8_t y, Font font, const char* text) {

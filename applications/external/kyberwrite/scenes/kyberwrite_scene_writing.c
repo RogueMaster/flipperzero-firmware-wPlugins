@@ -77,8 +77,8 @@ typedef enum {
 } KyberWritePhase;
 
 static bool protocol_is_em4100(ProtocolId protocol) {
-    return protocol == LFRFIDProtocolEM4100 || protocol == LFRFIDProtocolEM4100_32 ||
-           protocol == LFRFIDProtocolEM4100_16;
+    return protocol == LFRFIDProtocolEM4100 || protocol == LFRFIDProtocolEM410032 ||
+           protocol == LFRFIDProtocolEM410016;
 }
 
 // Address 9 is not in the EM4100 broadcast. Matching words 5 and 6 is the
