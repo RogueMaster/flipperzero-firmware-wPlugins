@@ -1,25 +1,27 @@
-0x82,0x01,Rinkai,Shin-kiba,1,0
-0x82,0x03,Rinkai,Shinonome,2,0
-0x82,0x04,Rinkai,Kokusai-tenjijo,3,0
-0x82,0x05,Rinkai,Tokyo Teleport,4,0
-0x82,0x06,Rinkai,Tennozu Isle,5,0
-0x82,0x07,Rinkai,Shinagawa Seaside,6,0
-0x82,0x08,Rinkai,Oimachi,7,0
-0x82,0x0A,Rinkai,Osaki,8,0
+LINE,Rinkai,TWR,R,0,0,りんかい線
+0x82,0x01,Rinkai,Shin-kiba,1,0,新木場
+0x82,0x03,Rinkai,Shinonome,2,0,東雲
+0x82,0x04,Rinkai,Kokusai-tenjijo,3,0,国際展示場
+0x82,0x05,Rinkai,Tokyo Teleport,4,0,東京テレポート
+0x82,0x06,Rinkai,Tennozu Isle,5,0,天王洲アイル
+0x82,0x07,Rinkai,Shinagawa Seaside,6,0,品川シーサイド
+0x82,0x08,Rinkai,Oimachi,7,0,大井町
+0x82,0x0A,Rinkai,Osaki,8,0,大崎
 
-0x82,0x41,Yurikamome,Shimbashi,1,0
-0x82,0x42,Yurikamome,Shiodome,2,0
-0x82,0x44,Yurikamome,Takeshiba,3,0
-0x82,0x45,Yurikamome,Hinode,4,0
-0x82,0x46,Yurikamome,Shibaura-futo,5,0
-0x82,0x48,Yurikamome,Odaiba-kaihinkoen,6,0
-0x82,0x49,Yurikamome,Daiba,7,0
-0x82,0x4a,Yurikamome,TYO Int'l Cruise Terminal,8,0
-0x82,0x4b,Yurikamome,Telecom Center,9,0
-0x82,0x4c,Yurikamome,Aomi,10,0
-0x82,0x4e,Yurikamome,Tokyo Big Sight,11,0
-0x82,0x4f,Yurikamome,Ariake,12,0
-0x82,0x50,Yurikamome,Ariake-Tennis-no-mori,13,0
-0x82,0x52,Yurikamome,Shijo-mae,14,0
-0x82,0x54,Yurikamome,Shin-toyosu,15,0
-0x82,0x56,Yurikamome,Toyosu,16,0
+LINE,Yurikamome,Yurikamome,U,0,0,ゆりかもめ
+0x82,0x41,Yurikamome,Shimbashi,1,0,新橋
+0x82,0x42,Yurikamome,Shiodome,2,0,汐留
+0x82,0x44,Yurikamome,Takeshiba,3,0,竹芝
+0x82,0x45,Yurikamome,Hinode,4,0,日の出
+0x82,0x46,Yurikamome,Shibaura-futo,5,0,芝浦ふ頭
+0x82,0x48,Yurikamome,Odaiba-kaihinkoen,6,0,お台場海浜公園
+0x82,0x49,Yurikamome,Daiba,7,0,台場
+0x82,0x4A,Yurikamome,TYO Int'l Cruise Terminal,8,0,国際クルーズターミナル
+0x82,0x4B,Yurikamome,Telecom Center,9,0,テレコムセンター
+0x82,0x4C,Yurikamome,Aomi,10,0,青海
+0x82,0x4E,Yurikamome,Tokyo Big Sight,11,0,東京ビッグサイト
+0x82,0x4F,Yurikamome,Ariake,12,0,有明
+0x82,0x50,Yurikamome,Ariake-Tennis-no-mori,13,0,有明テニスの森
+0x82,0x52,Yurikamome,Shijo-mae,14,0,市場前
+0x82,0x54,Yurikamome,Shin-toyosu,15,0,新豊洲
+0x82,0x56,Yurikamome,Toyosu,16,0,豊洲

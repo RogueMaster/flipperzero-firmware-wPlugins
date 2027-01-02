@@ -1,0 +1,29 @@
+4,Altai Republic
+11,Komi Republic
+12,Mari El Republic
+18,Udmurt Republic
+22,Altai Krai
+23,Krasnodar Krai
+25,Primorsky Krai
+27,Khabarovsk Krai
+28,Amur Oblast
+29,Arkhangelsk Oblast
+33,Vladimir Oblast
+41,Kamchatka Krai
+42,Kemerovo Oblast
+43,Kirov Oblast
+45,Kurgan Oblast
+52,Nizhny Novgorod Oblast
+53,Novgorod Oblast
+54,Novosibirsk Oblast
+55,Omsk Oblast
+56,Orenburg Oblast
+58,Penza Oblast
+60,Pskov Oblast
+63,Samara Oblast
+65,Sakhalin Oblast
+66,Sverdlovsk Oblast
+74,Chelyabinsk Oblast
+76,Yaroslavl Oblast
+79,Jewish Autonomous Oblast
+91,Crimea

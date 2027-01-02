@@ -1,0 +1,3 @@
+LINE,Central Tokaido,JRPageOneOnly,,0,0,東海道本線
+0x22,0x02,Central Tokaido,Arao,0,0,荒尾
+0x22,0x03,Central Tokaido,Mino-Akasaka,0,0,美濃赤坂

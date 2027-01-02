@@ -1,0 +1,9 @@
+LINE,Agatsuma,JRPageOneOnly,,0,0,吾妻線
+0x2C,0x07,Agatsuma,Nakanojo,0,0,中之条
+0x2C,0x0E,Agatsuma,Naganohara-Kusatsu,0,0,長野原草津口
+0x2C,0x13,Agatsuma,Manza-Kazawaguchi,0,0,万座・鹿沢口
+LINE,Yamaguchi,JRPageOneOnly,,0,0,山口線
+0x2C,0x41,Yamaguchi,Suo-Shimogo,0,0,周防下郷
+0x2C,0x42,Yamaguchi,Kamigo,0,0,上郷
+0x2C,0x43,Yamaguchi,Nihozu,0,0,仁保津
+0x2C,0x44,Yamaguchi,Otoshi,0,0,大歳

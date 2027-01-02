@@ -1,0 +1,4 @@
+COMPANY,両備,Ryobi,0
+0x0005,岡山駅 構内,Okayama Station
+0x0032,天満屋,Tenmaya
+0x1355,宇野駅前,Uno-eki-mae

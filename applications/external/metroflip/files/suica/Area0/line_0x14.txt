@@ -1,0 +1,22 @@
+LINE,Kotoku,JRShikoku,T,0,0,高徳線
+0x14,0x02,Kotoku,Showacho,27,0,昭和町
+0x14,0x03,Kotoku,Ritsurin-Koen-Kitaguchi,26,0,栗林公園北口
+0x14,0x05,Kotoku,Ritsurin,25,0,栗林
+0x14,0x06,Kotoku,Kitacho,24,0,木太町
+0x14,0x07,Kotoku,Yashima,23,0,屋島
+0x14,0x09,Kotoku,Furutakamatsu-Minami,22,0,古高松南
+0x14,0x0A,Kotoku,Yakuriguchi,21,0,八栗口
+0x14,0x0B,Kotoku,Sanuki-Mure,20,0,讃岐牟礼
+0x14,0x0C,Kotoku,Shido,19,0,志度
+0x14,0x0D,Kotoku,Orange Town,18,0,オレンジタウン
+0x14,0x0E,Kotoku,Zoda,17,0,造田
+0x14,0x0F,Kotoku,Kanzaki,16,0,神前
+0x14,0x11,Kotoku,Sanuki-Tsuda,15,0,讃岐津田
+0x14,0x12,Kotoku,Tsuruwa,14,0,鶴羽
+0x14,0x13,Kotoku,Nibu,13,0,丹生
+0x14,0x25,Kotoku,Sako,1,0,佐古
+0x14,0x26,Kotoku,Tokushima,0,0,徳島
+LINE,Mugi,JRShikoku,M,0,0,牟岐線
+0x14,0x2A,Mugi,Bunkanomori,3,0,文化の森
+0x14,0x2B,Mugi,Jizobashi,4,0,地蔵橋
+0x14,0x2D,Mugi,Chuden,5,0,中田

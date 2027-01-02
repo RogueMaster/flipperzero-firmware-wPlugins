@@ -1,0 +1,692 @@
+# Terminals of Shanghai, from the Trip Reader data (CC BY 4.0), romanised
+2000110111,1,Xinzhuang
+2000110112,1,Waihuan Lu
+2000110113,1,Lianhua Lu
+2000110114,1,Jinjiang Leyuan
+2000110115,1,Shanghai Nanzhan
+2000110116,1,Caobao Lu
+2000110117,1,Shanghai Tiyuguan
+2000110118,1,Xujiahui
+2000110119,1,Hengshan Lu
+2000110120,1,Changshu Lu
+2000110121,1,Shaanxi Nanlu
+2000110122,1,Huangpi Nanlu
+2000110123,1,Renmin Guangchang
+2000110124,1,Xinzha Lu
+2000110125,1,Hanzhong Lu
+2000110126,1,Shanghai Huochezhan
+2000110127,1,Zhongshan Beilu
+2000110128,1,Yanchang Lu
+2000110129,1,Shanghai Maxicheng
+2000110130,1,Wenshui Lu
+2000110131,1,Pengpu Xincun
+2000110132,1,Gongkang Lu
+2000110133,1,Tonghe Xincun
+2000110134,1,Hulan Lu
+2000110135,1,Gongfu Xincun
+2000110136,1,Bao'an Gonglu
+2000110137,1,Youyi Xilu
+2000110138,1,Fujin Lu
+2000110234,2,Xujing Dong
+2000110235,2,Hongqiao Huochezhan
+2000110236,2,Hongqiao T2
+2000110237,2,Songhong Lu
+2000110238,2,Beixinjing
+2000110239,2,Weining Lu
+2000110240,2,Loushanguan Lu
+2000110241,2,Zhongshan Gongyuan
+2000110242,2,Jiangsu Lu
+2000110243,2,Jing'ansi
+2000110244,2,Nanjing Xilu
+2000110245,2,Renmin Guangchang
+2000110246,2,Nanjing Donglu
+2000110247,2,Lujiazui
+2000110248,2,Dongchang Lu
+2000110249,2,Shiji Dadao
+2000110250,2,Shanghai Kejiguan
+2000110251,2,Shiji Gongyuan
+2000110252,2,Longyang Lu
+2000110253,2,Zhangjianggaoke
+2000110254,2,Jinke Lu
+2000110255,2,Guanglan Lu
+2000110256,2,Tangzhen
+2000110257,2,Chuangxin Zhonglu
+2000110258,2,Huaxia Donglu
+2000110259,2,Chuansha
+2000110260,2,Lingkong Lu
+2000110261,2,Yuandong Dadao
+2000110262,2,Haitian Sanlu
+2000110263,2,Pudong Guoji Jichang
+2000110311,3,Shanghai Nanzhan
+2000110312,3,Shilong Lu
+2000110313,3,Longcao Lu
+2000110314,3,Caoxi Lu
+2000110315,3,Yishan Lu
+2000110316,3,Hongqiao Lu
+2000110317,3,Yan'an Xilu
+2000110318,3,Zhongshan Gongyuan
+2000110319,3,Jinshajiang Lu
+2000110320,3,Caoyang Lu
+2000110321,3,Zhenping Lu
+2000110322,3,Zhongtan Lu
+2000110323,3,Shanghai Huochezhan
+2000110324,3,Baoshan Lu
+2000110325,3,Dongbaoxing Lu
+2000110326,3,Hongkou Zuqiuchang
+2000110327,3,Chifeng Lu
+2000110328,3,Dabaishu
+2000110329,3,Jiangwanzhen
+2000110330,3,Yingao Xilu
+2000110331,3,Changjiang Nanlu
+2000110332,3,Songfa Lu
+2000110333,3,Zhanghuabang
+2000110334,3,Songbin Lu
+2000110335,3,Shuichan Lu
+2000110336,3,Baoyang Lu
+2000110337,3,Youyi Lu
+2000110338,3,Tieli Lu
+2000110339,3,Jiangyang Beilu
+2000110401,4,Shanghai Tiyuguan
+2000110402,4,Yishan Lu
+2000110403,4,Hongqiao Lu
+2000110404,4,Yan'an Xilu
+2000110405,4,Zhongshan Gongyuan
+2000110406,4,Jinshajiang Lu
+2000110407,4,Caoyang Lu
+2000110408,4,Zhenping Lu
+2000110409,4,Zhongtan Lu
+2000110410,4,Shanghai Huochezhan
+2000110411,4,Baoshan Lu
+2000110412,4,Hailun Lu
+2000110413,4,Linping Lu
+2000110414,4,Dalian Lu
+2000110415,4,Yangshupu Lu
+2000110416,4,Pudong Dadao
+2000110417,4,Shiji Dadao
+2000110418,4,Pudian Lu
+2000110419,4,Lancun Lu
+2000110420,4,Tangqiao
+2000110421,4,Nanpu Daqiao
+2000110422,4,Xizang Nanlu
+2000110423,4,Luban Lu
+2000110424,4,Damuqiao Lu
+2000110425,4,Dong'an Lu
+2000110426,4,Shanghai Tiyuchang
+2000110501,5,Xinzhuang
+2000110502,5,Chunshen Lu
+2000110503,5,Yindu Lu
+2000110505,5,Zhuanqiao
+2000110507,5,Beiqiao
+2000110508,5,Jianchuan Lu
+2000110509,5,Dongchuan Lu
+2000110510,5,Jinping Lu
+2000110511,5,Huaning Lu
+2000110512,5,Wenjing Lu
+2000110513,5,Minhang Kaifaqu
+2000110531,5,Jiangchuan Lu
+2000110532,5,Xidu
+2000110533,5,Xiaotang
+2000110534,5,Fengpu Dadao
+2000110535,5,Huancheng Donglu
+2000110536,5,Wangyuan Lu
+2000110537,5,Jinhaihu
+2000110538,5,Fengxian Xincheng
+2000110621,6,Dongfang Tiyu Zhongxin
+2000110622,6,Lingyan Nanlu
+2000110623,6,Shangnan Lu
+2000110624,6,Huaxia Xilu
+2000110625,6,Gaoqing Lu
+2000110626,6,Dongming Lu
+2000110627,6,Gaoke Xilu
+2000110628,6,Linyi Xincun
+2000110629,6,Shanghai Ertong Yixue Zhongxin
+2000110630,6,Lancun Lu
+2000110631,6,Pudian Lu
+2000110632,6,Shiji Dadao
+2000110633,6,Yuanshen Tiyu Zhongxin
+2000110634,6,Minsheng Lu
+2000110635,6,Beiyangjing Lu
+2000110636,6,Deping Lu
+2000110637,6,Yunshan Lu
+2000110638,6,Jinqiao Lu
+2000110639,6,Boxing Lu
+2000110640,6,Wulian Lu
+2000110641,6,Jufeng Lu
+2000110642,6,Dongjing Lu
+2000110643,6,Wuzhou Dadao
+2000110644,6,Zhouhai Lu
+2000110645,6,Waigaoqiao Baoshuiqu Nan
+2000110646,6,Hangjin Lu
+2000110647,6,Waigaoqiao Baoshuiqu Bei
+2000110648,6,Gangcheng Lu
+2000110721,7,Meilanhu
+2000110722,7,Luonan Xincun
+2000110723,7,Panguang Lu
+2000110724,7,Liuhang
+2000110725,7,Gucun Gongyuan
+2000110726,7,Qihua Lu
+2000110727,7,Shanghai Daxue
+2000110728,7,Nanchen Lu
+2000110729,7,Shangda Lu
+2000110730,7,Changzhong Lu
+2000110731,7,Dachangzhen
+2000110732,7,Xingzhi Lu
+2000110733,7,Dahua Sanlu
+2000110734,7,Xincun Lu
+2000110735,7,Langao Lu
+2000110736,7,Zhenping Lu
+2000110737,7,Changshou Lu
+2000110738,7,Changping Lu
+2000110739,7,Jing'ansi
+2000110740,7,Changshu Lu
+2000110741,7,Zhaojiabang Lu
+2000110742,7,Dong'an Lu
+2000110743,7,Longhua Zhonglu
+2000110744,7,Houtan
+2000110745,7,Changqing Lu
+2000110746,7,Yaohua Lu
+2000110747,7,Yuntai Lu
+2000110748,7,Gaoke Xilu
+2000110749,7,Yanggao Nanlu
+2000110750,7,Jinxiu Lu
+2000110751,7,Fanghua Lu
+2000110752,7,Longyang Lu
+2000110753,7,Huamu Lu
+2000110815,Pujiang,Huizhen Lu
+2000110816,Pujiang,Dongcheng Yilu
+2000110817,Pujiang,Puhang Lu
+2000110818,Pujiang,Minrui Lu
+2000110819,Pujiang,Sanlu Gonglu
+2000110820,8,Shendu Gonglu
+2000110821,8,Lianhang Lu
+2000110822,8,Jiangyue Lu
+2000110823,8,Pujiangzhen
+2000110824,8,Luheng Lu
+2000110825,8,Lingzhao Xincun
+2000110826,8,Dongfang Tiyu Zhongxin
+2000110827,8,Yangsi
+2000110828,8,Chengshan Lu
+2000110829,8,Yaohua Lu
+2000110830,8,Zhonghua Yishu Gong
+2000110831,8,Xizang Nanlu
+2000110832,8,Lujiabang Lu
+2000110833,8,Laoximen
+2000110834,8,Dashijie
+2000110835,8,Renmin Guangchang
+2000110836,8,Qufu Lu
+2000110837,8,Zhongxing Lu
+2000110838,8,Xizang Beilu
+2000110839,8,Hongkou Zuqiuchang
+2000110840,8,Quyang Lu
+2000110841,8,Siping Lu
+2000110842,8,Anshan Xincun
+2000110843,8,Jiangpu Lu
+2000110844,8,Huangxing Lu
+2000110845,8,Yanji Zhonglu
+2000110846,8,Huangxing Gongyuan
+2000110847,8,Xiangyin Lu
+2000110848,8,Nenjiang Lu
+2000110849,8,Shiguang Lu
+2000110918,9,Songjiang Nanzhan
+2000110919,9,Zuibaichi
+2000110920,9,Songjiang Tiyu Zhongxin
+2000110921,9,Songjiang Xincheng
+2000110922,9,Songjiang Daxuecheng
+2000110923,9,Dongjing
+2000110924,9,Sheshan
+2000110925,9,Sijing
+2000110926,9,Jiuting
+2000110927,9,Zhongchun Lu
+2000110928,9,Qibao
+2000110929,9,Xingzhong Lu
+2000110930,9,Hechuan Lu
+2000110931,9,Caohejing Kaifaqu
+2000110932,9,Guilin Lu
+2000110933,9,Yishan Lu
+2000110934,9,Xujiahui
+2000110935,9,Zhaojiabang Lu
+2000110936,9,Jiashan Lu
+2000110937,9,Dapuqiao
+2000110938,9,Madang Lu
+2000110939,9,Lujiabang Lu
+2000110940,9,Xiaonanmen
+2000110941,9,Shangcheng Lu
+2000110942,9,Shiji Dadao
+2000110943,9,Yanggao Zhonglu
+2000110944,9,Fangdian Lu
+2000110945,9,Lantian Lu
+2000110946,9,Tai'erzhuang Lu
+2000110947,9,Jinqiao
+2000110948,9,Jinji Lu
+2000110949,9,Jinhai Lu
+2000110950,9,Gutang Lu
+2000110951,9,Minlei Lu
+2000110952,9,Caolu
+2000111018,10,Hangzhong Lu
+2000111019,10,Ziteng Lu
+2000111020,10,Longbai Xincun
+2000111041,10,Hongqiao Huochezhan
+2000111042,10,Hongqiao T2
+2000111043,10,Hongqiao T1
+2000111044,10,Shanghai Dongwuyuan
+2000111045,10,Longxi Lu
+2000111046,10,Shuicheng Lu
+2000111047,10,Yili Lu
+2000111048,10,Songyuan Lu
+2000111049,10,Hongqiao Lu
+2000111050,10,Jiaotong Daxue
+2000111051,10,Shanghai Tushuguan
+2000111052,10,Shaanxi Nanlu
+2000111053,10,Xintiandi
+2000111054,10,Laoximen
+2000111055,10,Yuyuan
+2000111056,10,Nanjing Donglu
+2000111057,10,Tiantong Lu
+2000111058,10,Sichuan Beilu
+2000111059,10,Hailun Lu
+2000111060,10,Youdian Xincun
+2000111061,10,Siping Lu
+2000111062,10,Tongji Daxue
+2000111063,10,Guoquan Lu
+2000111064,10,Wujiaochang
+2000111065,10,Jiangwan Tiyuchang
+2000111066,10,Sanmen Lu
+2000111067,10,Yingao Donglu
+2000111068,10,Xinjiangwancheng
+2000111069,10,Guofan Lu
+2000111070,10,Shuangjiang Lu
+2000111071,10,Gaoqiao Xi
+2000111072,10,Gaoqiao
+2000111073,10,Gangcheng Lu
+2000111074,10,Jilong Lu
+2000111114,11,Huaqiao
+2000111115,11,Guangming Lu
+2000111116,11,Zhaofeng Lu
+2000111117,11,Anting
+2000111118,11,Shanghai Qichecheng
+2000111119,11,Changji Donglu
+2000111120,11,Shanghai Saichechang
+2000111131,11,Jiading Bei
+2000111132,11,Jiading Xi
+2000111133,11,Baiyin Lu
+2000111134,11,Jiading Xincheng
+2000111135,11,Malu
+2000111136,11,Chenxiang Gonglu
+2000111137,11,Nanxiang
+2000111138,11,Taopu Xincun
+2000111139,11,Wuwei Lu
+2000111140,11,Qilianshan Lu
+2000111141,11,Liziyuan
+2000111142,11,Shanghai Xizhan
+2000111143,11,Zhenru
+2000111144,11,Fengqiao Lu
+2000111145,11,Caoyang Lu
+2000111146,11,Longde Lu
+2000111147,11,Jiangsu Lu
+2000111148,11,Jiaotong Daxue
+2000111149,11,Xujiahui
+2000111150,11,Shanghai Youyongguan
+2000111151,11,Longhua
+2000111152,11,Yunjin Lu
+2000111153,11,Longyao Lu
+2000111154,11,Dongfang Tiyu Zhongxin
+2000111155,11,Sanlin
+2000111156,11,Sanlin Dong
+2000111157,11,Pusan Lu
+2000111158,11,Kang'an Lu
+2000111159,11,Yuqiao
+2000111160,11,Luoshan Lu
+2000111161,11,Xiuyan Lu
+2000111162,11,Kangxin Gonglu
+2000111163,11,Dishini
+2000111220,12,Qixin Lu
+2000111221,12,Hongxin Lu
+2000111222,12,Gudai Lu
+2000111223,12,Donglan Lu
+2000111224,12,Hongmei Lu
+2000111225,12,Hongcao Lu
+2000111226,12,Guilin Gongyuan
+2000111227,12,Caobao Lu
+2000111228,12,Longcao Lu
+2000111229,12,Longhua
+2000111230,12,Longhua Zhonglu
+2000111231,12,Damuqiao Lu
+2000111232,12,Jiashan Lu
+2000111233,12,Shaanxi Nanlu
+2000111234,12,Nanjing Xilu
+2000111235,12,Hanzhong Lu
+2000111236,12,Qufu Lu
+2000111237,12,Tiantong Lu
+2000111238,12,Guoji Keyun Zhongxin
+2000111239,12,Tilanqiao
+2000111240,12,Dalian Lu
+2000111241,12,Jiangpu Gongyuan
+2000111242,12,Ningguo Lu
+2000111243,12,Longchang Lu
+2000111244,12,Aiguo Lu
+2000111245,12,Fuxingdao
+2000111246,12,Donglu Lu
+2000111247,12,Jufeng Lu
+2000111248,12,Yanggao Beilu
+2000111249,12,Jinjing Lu
+2000111250,12,Shenjiang Lu
+2000111251,12,Jinhai Lu
+2000111321,13,Jinyun Lu
+2000111322,13,Jinshajiang Xilu
+2000111323,13,Fengzhuang
+2000111324,13,Qilianshan Nanlu
+2000111325,13,Zhenbei Lu
+2000111326,13,Daduhe Lu
+2000111327,13,Jinshajiang Lu
+2000111328,13,Longde Lu
+2000111329,13,Wuning Lu
+2000111330,13,Changshou Lu
+2000111331,13,Jiangning Lu
+2000111332,13,Hanzhong Lu
+2000111333,13,Ziran Bowuguan
+2000111334,13,Nanjing Xilu
+2000111335,13,Huaihai Zhonglu
+2000111336,13,Xintiandi
+2000111337,13,Madang Lu
+2000111338,13,Shibohui Bowuguan
+2000111339,13,Shibo Dadao
+2000111340,13,Changqing Lu
+2000111341,13,Chengshan Lu
+2000111342,13,Dongming Lu
+2000111343,13,Huapeng Lu
+2000111344,13,Xianan Lu
+2000111345,13,Beicai
+2000111346,13,Chenchun Lu
+2000111347,13,Lianxi Lu
+2000111348,13,Huaxia Zhonglu
+2000111349,13,Zhongke Lu
+2000111350,13,Xuelin Lu
+2000111351,13,Zhangjiang Lu
+2000111421,14,Fengbang
+2000111422,14,Lexiu Lu
+2000111423,14,Lintao Lu
+2000111424,14,Jiayi Lu
+2000111425,14,Dingbian Lu
+2000111426,14,Zhenxin Xincun
+2000111427,14,Zhenguang Lu
+2000111428,14,Tongchuan Lu
+2000111429,14,Zhenru
+2000111430,14,Zhongning Lu
+2000111431,14,Caoyang Lu
+2000111432,14,Wuning Lu
+2000111433,14,Wuding Lu
+2000111434,14,Jing'ansi
+2000111435,14,Huangpi Nanlu
+2000111436,14,Dashijie
+2000111437,14,Yuyuan
+2000111438,14,Lujiazui
+2000111439,14,Pudong Nanlu
+2000111440,14,Pudong Dadao
+2000111441,14,Yuanshen Lu
+2000111442,14,Changyi Lu
+2000111443,14,Xiepu Lu
+2000111444,14,Longju Lu
+2000111445,14,Yunshan Lu
+2000111446,14,Lantian Lu
+2000111447,14,Huangyang Lu
+2000111448,14,Yunshun Lu
+2000111449,14,Pudong Zuqiuchang
+2000111450,14,Jinyue Lu
+2000111451,14,Guiqiao Lu
+2000111521,15,Zizhu Gaoxinqu
+2000111522,15,Yongde Lu
+2000111523,15,Yuanjiang Lu
+2000111524,15,Shuangbai Lu
+2000111525,15,Shujian Lu
+2000111526,15,Jingxi Lu
+2000111527,15,Hongmei Nanlu
+2000111528,15,Huajing Xi
+2000111529,15,Zhumei Lu
+2000111530,15,Luoxiu Lu
+2000111531,15,Huadong Ligong Daxue
+2000111532,15,Shanghai Nanzhan
+2000111533,15,Guilin Gongyuan
+2000111534,15,Guilin Lu
+2000111535,15,Wuzhong Lu
+2000111536,15,Yaohong Lu
+2000111537,15,Hongbaoshi Lu
+2000111538,15,Loushanguan Lu
+2000111539,15,Changfeng Gongyuan
+2000111540,15,Daduhe Lu
+2000111541,15,Meiling Beilu
+2000111542,15,Tongchuan Lu
+2000111543,15,Shanghai Xizhan
+2000111544,15,Wuwei Donglu
+2000111545,15,Gulang Lu
+2000111546,15,Qi'an Lu
+2000111547,15,Nanda Lu
+2000111548,15,Fengxiang Lu
+2000111549,15,Jinqiu Lu
+2000111550,15,Gucun Gongyuan
+2000111621,16,Longyang Lu
+2000111622,16,Huaxia Zhonglu
+2000111623,16,Luoshan Lu
+2000111624,16,Zhoupu Dong
+2000111625,16,Heshahangcheng
+2000111626,16,Hangtou Dong
+2000111627,16,Xinchang
+2000111628,16,Yesheng Dongwuyuan
+2000111629,16,Huinan
+2000111630,16,Huinan Dong
+2000111631,16,Shuyuan
+2000111632,16,Lingang Dadao
+2000111633,16,Dishuihu
+2000111721,17,Hongqiao Huochezhan
+2000111722,17,Zhuguang Lu
+2000111723,17,Panlong Lu
+2000111724,17,Xuying Lu
+2000111725,17,Xujingbeicheng
+2000111726,17,Jiasong Zhonglu
+2000111727,17,Zhaoxiang
+2000111728,17,Huijin Lu
+2000111729,17,Qingpu Xincheng
+2000111730,17,Caoying Lu
+2000111731,17,Dianshanhu Dadao
+2000111732,17,Zhujiajiao
+2000111733,17,Dongfanglvzhou
+2000111821,18,Hangtou
+2000111822,18,Xiasha
+2000111823,18,Hetao Lu
+2000111824,18,Shenmei Lu
+2000111825,18,Fanrong Lu
+2000111826,18,Zhoupu
+2000111827,18,Kangqiao
+2000111828,18,Yuqiao
+2000111829,18,Lianxi Lu
+2000111830,18,Beizhong Lu
+2000111831,18,Fangxin Lu
+2000111832,18,Longyang Lu
+2000111833,18,Yingchun Lu
+2000111834,18,Yanggao Zhonglu
+2000111835,18,Minsheng Lu
+2000111836,18,Changyi Lu
+2000111837,18,Danyang Lu
+2000111838,18,Pingliang Lu
+2000111839,18,Jiangpu Gongyuan
+2000111840,18,Jiangpu Lu
+2000111841,18,Fushun Lu
+2000111842,18,Guoquan Lu
+2000111843,18,Fudan Daxue
+2000111844,18,Shanghai Caijing Daxue
+2000111845,18,Yingao Lu
+2000111846,18,Changjiang Nanlu
+2000112221,Jinshan Railway,Shanghai Nan
+2000112222,Jinshan Railway,Xinzhuang
+2000112223,Jinshan Railway,Chunshen
+2000112224,Jinshan Railway,Xinqiao
+2000112225,Jinshan Railway,Chedun
+2000112226,Jinshan Railway,Yexie
+2000112227,Jinshan Railway,Tinglin
+2000112228,Jinshan Railway,Jinshan Yuanqu
+2000112229,Jinshan Railway,Jinshanwei
+2000116040,Tram
+2000222221,Jinshan Railway,Shanghai Nan
+2000222222,Jinshan Railway,Xinzhuang
+2000222223,Jinshan Railway,Chunshen
+2000222224,Jinshan Railway,Xinqiao
+2000222225,Jinshan Railway,Chedun
+2000222226,Jinshan Railway,Yexie
+2000222227,Jinshan Railway,Tinglin
+2000222228,Jinshan Railway,Jinshan Yuanqu
+2000222229,Jinshan Railway,Jinshanwei
+2000260101,BRT Fengpu,Nanqiao Qichezhan
+2000260102,BRT Fengpu,Wangyuan Lu
+2000260103,BRT Fengpu,Jinhai Gonglu
+2000260104,BRT Fengpu,Dingkang Lu
+2000260105,BRT Fengpu,Xianpu Lu
+2000260106,BRT Fengpu,Xiuzhu Lu
+2000260107,BRT Fengpu,Qinglang Lu
+2000260108,BRT Fengpu,Jinda Gonglu
+2000260109,BRT Fengpu,Qixian
+2000260110,BRT Fengpu,Nanxinggang Lu
+2000260111,BRT Fengpu,Jinhui
+2000260112,BRT Fengpu,Lunan Lu
+2000260113,BRT Fengpu,Minrui Lu
+2000260114,BRT Fengpu,Shendu Gonglu
+2000260201,BRT Fengpu,Shendu Gonglu
+2000260202,BRT Fengpu,Minrui Lu
+2000260203,BRT Fengpu,Lunan Lu
+2000260204,BRT Fengpu,Jinhui
+2000260205,BRT Fengpu,Nanxinggang Lu
+2000260206,BRT Fengpu,Qixian
+2000260207,BRT Fengpu,Jinda Gonglu
+2000260208,BRT Fengpu,Qinglang Lu
+2000260209,BRT Fengpu,Xiuzhu Lu
+2000260210,BRT Fengpu,Xianpu Lu
+2000260211,BRT Fengpu,Dingkang Lu
+2000260212,BRT Fengpu,Jinhai Gonglu
+2000260213,BRT Fengpu,Wangyuan Lu
+2000260214,BRT Fengpu,Nanqiao Qichezhan
+2000261101,Songjiang Tram 1,Chenta Lu
+2000261102,Songjiang Tram 1,Canghua Lu
+2000261103,Songjiang Tram 1,Sanxin Beilu (Dong)
+2000261104,Songjiang Tram 1,Sanxin Beilu (Xi)
+2000261105,Songjiang Tram 1,Canghui Lu
+2000261106,Songjiang Tram 1,Yushu Lu
+2000261107,Songjiang Tram 1,Rongle Lu Xilin Beilu
+2000261108,Songjiang Tram 1,Renmin Beilu
+2000261109,Songjiang Tram 1,Songjiang Tiyu Zhongxin
+2000261110,Songjiang Tram 1,Guyang Beilu
+2000261111,Songjiang Tram 1,Ronglelutongbotang
+2000261112,Songjiang Tram 1,Fangta Beilu
+2000261113,Songjiang Tram 1,Songdong Lu
+2000261114,Songjiang Tram 1,Songwei Gonglu
+2000261115,Songjiang Tram 1,Baosheng Lu
+2000261116,Songjiang Tram 1,Dongxing Lu
+2000261117,Songjiang Tram 1,Lianyang Lu
+2000261118,Songjiang Tram 1,Jinxi Lu (Xi)
+2000261119,Songjiang Tram 1,Jinxi Lu (Dong)
+2000261120,Songjiang Tram 1,Caonong Lu
+2000261121,Songjiang Tram 1,Xinmiao Sanlu
+2000261122,Songjiang Tram 1,Caohe Lu
+2000261123,Songjiang Tram 1,Xinche Gonglu
+2000261124,Songjiang Tram 1,Xinzhen Jie
+2000261125,Songjiang Tram 1,Xinzhan Lu
+2000261126,Songjiang Tram 1,Xinqiao Huochezhan
+2000261201,Songjiang Tram 2,Canghua Lu
+2000261202,Songjiang Tram 2,Sanxin Beilu
+2000261203,Songjiang Tram 2,Sixian Lu
+2000261204,Songjiang Tram 2,Wencheng Lu
+2000261205,Songjiang Tram 2,Taiwushi Xiaozhen Xi
+2000261206,Songjiang Tram 2,Taiwushi Xiaozhen Bei
+2000261207,Songjiang Tram 2,Longyuan Lu
+2000261208,Songjiang Tram 2,Jiangxue Lu
+2000261209,Songjiang Tram 2,Xinsongjiang Lu Xilin Beilu
+2000261210,Songjiang Tram 2,Renmin Beilu Xinsongjiang Lu
+2000261211,Songjiang Tram 2,Wenhui Lu
+2000261212,Songjiang Tram 2,Meijiabang Lu
+2000261213,Songjiang Tram 2,Guangfulin Lu (Donghua Daxue)
+2000261214,Songjiang Tram 2,Longma Lu
+2000261215,Songjiang Tram 2,Guangfulin Lu Guyang Beilu
+2000261216,Songjiang Tram 2,Guangxing Lu
+2000261217,Songjiang Tram 2,Rongning Lu
+2000261218,Songjiang Tram 2,Ronghui Lu
+2000261219,Songjiang Tram 2,Zhongchen Lu
+2000261220,Songjiang Tram 2,Xutang Lu
+2000261221,Songjiang Tram 2,Mingnan Lu
+2000261222,Songjiang Tram 2,Jiangtian Donglu
+2000261223,Songjiang Tram 2,Songjiang Daxuecheng
+2000261224,Songjiang Tram 2,Jinxi Lu
+2000749001,Maglev,Pudong Guoji Jichang
+2000749002,Maglev,Longyang Lu
+20001101,Metro 1
+20001102,Metro 2
+20001103,Metro 3
+20001104,Metro 4
+20001105,Metro 5
+20001106,Metro 6
+20001107,Metro 7
+20001108,Metro 8
+20001109,Metro 9
+20001110,Metro 10
+20001111,Metro 11
+20001112,Metro 12
+20001113,Metro 13
+20001114,Metro 14
+20001115,Metro 15
+20001116,Metro 16
+20001117,Metro 17
+20001118,Metro 18
+20001119,Metro 19
+20001120,Metro 20
+20001121,Metro 21
+20001122,Jinshan Railway
+20001123,Metro 23
+20001124,Metro 24
+20001125,Metro 25
+20002201,Metro 1
+20002202,Metro 2
+20002203,Metro 3
+20002204,Metro 4
+20002205,Metro 5
+20002206,Metro 6
+20002207,Metro 7
+20002208,Metro 8
+20002209,Metro 9
+20002210,Metro 10
+20002211,Metro 11
+20002212,Metro 12
+20002213,Metro 13
+20002214,Metro 14
+20002215,Metro 15
+20002216,Metro 16
+20002217,Metro 17
+20002218,Metro 18
+20002219,Metro 19
+20002220,Metro 20
+20002221,Metro 21
+20002222,Jinshan Railway
+20002601,BRT Fengpu
+20002602,BRT Fengpu
+20002611,Songjiang Tram 1
+20002612,Songjiang Tram 2
+2000110,Metro
+2000111,Metro
+2000112,Metro
+2000114,Bus
+2000115,Bus
+2000116,Bus
+2000117,Bus
+2000118,Bus
+2000119,Bus
+2000260,BRT
+2000261,Tram
+200012,Card service center
+200014,Metro service center
+200022,Metro
+200030,Ferry
+200032,Shop
+200041,Taxi
+200051,Highway
+200052,Parking
+200062,Bus
+200063,Petrol station
+200064,Shop
+200074,Maglev
+200083,Top-up machine
+200095,Online top-up

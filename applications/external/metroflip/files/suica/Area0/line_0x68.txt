@@ -1,0 +1,3 @@
+LINE,Yodo,JRShikoku,G,0,0,予土線
+0x68,0x84,Yodo,Futana,43,0,二名
+0x68,0x86,Yodo,Ouchi,42,0,大内

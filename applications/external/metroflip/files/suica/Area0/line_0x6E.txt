@@ -1,0 +1,12 @@
+LINE,Wakayama,JRPageOneOnly,,0,0,和歌山線
+0x6E,0x08,Wakayama,Yamato-Shinjo,0,0,大和新庄
+0x6E,0x09,Wakayama,Gose,0,0,御所
+0x6E,0x0A,Wakayama,Tamade,0,0,玉手
+0x6E,0x10,Wakayama,Gojo,0,0,五条
+0x6E,0x11,Wakayama,Yamato-Futami,0,0,大和二見
+0x6E,0x12,Wakayama,Suda,0,0,隅田
+0x6E,0x14,Wakayama,Shimohyogo,0,0,下兵庫
+0x6E,0x15,Wakayama,Hashimoto,0,0,橋本
+LINE,Kisei Main,JRPageOneOnly,,0,0,紀勢本線
+0x6E,0x2E,Kisei Main,Kiwa,0,0,紀和
+0x6E,0x2F,Kisei Main,Wakayamashi,0,0,和歌山市

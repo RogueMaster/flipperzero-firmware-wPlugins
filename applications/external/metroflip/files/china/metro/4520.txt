@@ -1,0 +1,179 @@
+0121,1,Wangjiagang
+0122,1,Shiyou Daxue
+0123,1,Taihangshan Lu
+0124,1,Jinggangshan Lu
+0125,1,Dingjiahe
+0126,1,Xuejiadao
+0127,1,Tianmushan Lu
+0128,1,Anzi
+0129,1,Xingangshan Lu
+0130,1,Nanbeitun
+0131,1,Shanli
+0132,1,Fenghuangdao
+0133,1,Tuandao
+0134,1,Xizhen
+0135,1,Qingdaozhan
+0136,1,Zhongshan Lu
+0137,1,Guanxiangshan
+0138,1,Guangrao Lu
+0139,1,Taidong
+0140,1,Haipoqiao
+0141,1,Xiaocunzhuang
+0142,1,Beiling
+0143,1,Shuiqinggou
+0144,1,Zhongxin Yiyuan
+0145,1,Shengli Qiao
+0146,1,Anshun Lu
+0147,1,Qingdao Beizhan
+0148,1,Cang'an Lu
+0149,1,Yongnian Lu
+0150,1,Xingguo Lu
+0151,1,Nanling
+0152,1,Zunyi Lu
+0153,1,Ruijin Lu
+0154,1,Xianjiazhai
+0155,1,Liuting
+0156,1,Fenggang Lu
+0157,1,Xiaozhaizi
+0158,1,Zhengyang Zhonglu
+0159,1,Nongye Daxue
+0160,1,Goucha
+0161,1,Dongguozhuang
+0218,2,Lundu
+0219,2,Xiaogang
+0220,2,Youlunmugang
+0221,2,Taishan Lu
+0222,2,Lijin Lu
+0223,2,Taidong
+0224,2,Haixinqiao
+0225,2,Zhiquan Lu
+0226,2,Wusi Guangchang
+0227,2,Fushansuo
+0228,2,Yan'erdao Lu
+0229,2,Gaoxiong Lu
+0230,2,Maidao
+0231,2,Haiyou Lu
+0232,2,Haichuan Lu
+0233,2,Hai'an Lu
+0234,2,Shilaorenyuchang
+0235,2,Miaoling Lu
+0236,2,Tong'an Lu
+0237,2,Liaoyang Donglu
+0238,2,Donghan
+0239,2,Hualoushan Lu
+0240,2,Zaoshan Lu
+0241,2,Licun
+0242,2,Licun Gongyuan
+0243,2,Xiawangbu
+0244,2,Fo'erya
+0245,2,Hechuan Lu
+0246,2,Hanchuan Lu
+0247,2,Binchuan Lu
+0248,2,Yuanshigang
+0249,2,Shiyuan Dadao
+0250,2,Shiboyuan
+0340,3,Qingdaozhan
+0341,3,Renmin Huitang
+0342,3,Huiquan Guangchang
+0343,3,Zhongshan Gongyuan
+0344,3,Taipingjiao Gongyuan
+0345,3,Yan'an Sanlu
+0346,3,Wusi Guangchang
+0347,3,Jiangxi Lu
+0348,3,Ningxia Lu
+0349,3,Dunhua Lu
+0350,3,Cuobuling
+0351,3,Qingjiang Lu
+0352,3,Shuangshan
+0353,3,Changsha Lu
+0354,3,Ditie Dasha
+0355,3,Hai'er Lu
+0356,3,Wannianquan Lu
+0357,3,Licun
+0358,3,Junfeng Lu
+0359,3,Zhenhua Lu
+0360,3,Yongping Lu
+0361,3,Qingdao Beizhan
+0421,4,Renmin Huitang
+0422,4,Xinhaoshan
+0423,4,Guanxiangshan
+0424,4,Taishan Lu
+0425,4,Changle Lu
+0426,4,Haipohe Gongyuan
+0427,4,Haipoqiao
+0428,4,Xiwujiacun
+0429,4,Cuobuling
+0430,4,Fuliaolijiaoqiao
+0431,4,Hongshanpo
+0432,4,Jinsong Sanlu
+0433,4,Buxi
+0434,4,Dabu Dong
+0435,4,Liaoyang Donglu
+0436,4,Dongjiaxiazhuang
+0437,4,Keyuanjing Qilu
+0438,4,Zhangcun
+0439,4,Pengjiazhuang
+0440,4,Nanzhaike
+0441,4,Xiaolaoshan
+0442,4,Shazikou
+0443,4,Duanjiabu
+0444,4,Dengying
+0445,4,Dahe Dong
+0621,6,Lingshanwan
+0622,6,Xintun
+0623,6,Huashan
+0624,6,Xinghaitan Lu
+0625,6,Zhaojiamiao
+0626,6,Maojiashan
+0627,6,Ximenwai
+0628,6,Beimenwai
+0629,6,Wangjiagang
+0630,6,Jiudingshan
+0631,6,Qiantangjiang Lu
+0632,6,Pashan
+0633,6,Qingdafuyuanxihai'anyuanqu
+0634,6,Gangtou
+0635,6,Xuejiapozi
+0636,6,Majialou
+0637,6,Zhuamashan
+0638,6,Qingdaojiuzhong
+0639,6,Heluobu
+0640,6,Shanwanghe
+0641,6,Hengyunshan Lu
+0828,8,Qingdao Beizhan
+0829,8,Dayang
+0830,8,Hongdao Kejiguan
+0831,8,Guantao
+0832,8,Jianshen Zhongxin
+0833,8,Jiankang Zhongxin
+0834,8,Hongdao Huochezhan
+0835,8,Dajian
+0836,8,Jiaodong
+0837,8,Jiaodong Jichang
+0838,8,Jiaozhou Beizhan
+1121,11,Miaoling Lu
+1122,11,Huizhan Zhongxin
+1123,11,Qingdao'erzhong
+1124,11,Qingdaokeda
+1125,11,Zhangcun
+1126,11,Kutao
+1127,11,Haiyang Daxue
+1128,11,Shiboyuan
+1129,11,Beizhai
+1130,11,Beijiushui
+1131,11,Miaoshi
+1132,11,Puli
+1133,11,Aoshanwei
+1134,11,Shandong Daxue
+1135,11,Lanseguigu
+1136,11,Shuipo
+1137,11,Bolan Zhongxin
+1138,11,Wenquan Dong
+1139,11,Gaoyu
+1140,11,Zangcun
+1141,11,Qiangushan
+1142,11,Aoshanwan
+1143,11,Wangcun
+1144,11,Shagezhuang
+1145,11,Tianheng Xi
+1146,11,Tianheng

@@ -207,11 +207,6 @@ void metroflip_scene_start_on_enter(void* context) {
        running (e.g. backing out of a scan before tapping a card). */
     metroflip_app_blink_stop(app);
 
-    if(app->mfc_data) {
-        mf_classic_free(app->mfc_data);
-        app->mfc_data = NULL;
-    }
-
     view_set_draw_callback(app->main_menu, start_menu_draw);
     view_set_input_callback(app->main_menu, start_menu_input);
     view_set_previous_callback(app->main_menu, start_menu_previous);
@@ -258,7 +253,8 @@ bool metroflip_scene_start_on_event(void* context, SceneManagerEvent event) {
                 { m->anim_frame = (m->anim_frame + 1) % MENU_ANIM_FRAMES; },
                 true);
             consumed = true;
-        } else {
+        } else if(event.event < MetroflipSceneNum) {
+            /* The rest are late events of the scene that was just left */
             scene_manager_set_scene_state(app->scene_manager, MetroflipSceneStart, event.event);
             scene_manager_next_scene(app->scene_manager, event.event);
             consumed = true;

@@ -1,0 +1,9 @@
+LINE,Hohi Main,JRPageOneOnly,,0,0,豊肥本線
+0x64,0x42,Hohi Main,Heisei,0,0,平成
+0x64,0x46,Hohi Main,Suizenji,0,0,水前寺
+0x64,0x4A,Hohi Main,Musashizuka,0,0,武蔵塚
+0x64,0x4B,Hohi Main,Hikarinomori,0,0,光の森
+0x64,0x4C,Hohi Main,Sanrigi,0,0,三里木
+0x64,0x58,Hohi Main,Miyaji,0,0,宮地
+0x64,0x5E,Hohi Main,Bungo-Taketa,0,0,豊後竹田
+0x64,0x69,Hohi Main,Nakahanda,0,0,中判田

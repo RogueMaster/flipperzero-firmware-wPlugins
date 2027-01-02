@@ -2,7 +2,7 @@
 #include "../api/metroflip/metroflip_api.h"
 #include <stdio.h>
 enum PopupEvent {
-    PopupEventExit,
+    PopupEventExit = MetroflipSceneNum, // the menu opens a scene for each of the numbers before
 };
 
 static void metroflip_scene_save_result_popup_callback(void* context) {
@@ -18,29 +18,32 @@ void metroflip_scene_save_result_on_enter(void* context) {
     char path[280];
     snprintf(path, sizeof(path), "/ext/apps_data/metroflip/%s.nfc", app->save_buf);
     FURI_LOG_I("path", "path: %s", path);
-    bool success;
-    if(strcmp(app->card_type, "calypso") == 0) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
+
+    // There is no folder yet when the first card is saved
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    storage_simply_mkdir(storage, STORAGE_APP_DATA_PATH_PREFIX);
+
+    // The name was checked before. Do not even touch another card that has it
+    bool is_new = storage_common_stat(storage, path, NULL) == FSE_NOT_EXIST;
+    bool success = is_new;
+    if(success && !furi_string_empty(app->calypso_file_data)) {
         FlipperFormat* ff = flipper_format_file_alloc(storage);
-        flipper_format_file_open_new(ff, path);
-        success = flipper_format_write_string_cstr(
-            ff,
-            "Filetype: Flipper Metroflip File\n Version",
-            furi_string_get_cstr(app->calypso_file_data));
+        success = flipper_format_file_open_new(ff, path) &&
+                  flipper_format_write_string_cstr(
+                      ff,
+                      "Filetype: Flipper Metroflip File\n Version",
+                      furi_string_get_cstr(app->calypso_file_data));
         flipper_format_file_close(ff);
         flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-        furi_string_reset(app->calypso_file_data);
-    } else {
+        // It is still needed for another attempt
+        if(success) furi_string_reset(app->calypso_file_data);
+    } else if(success) {
         success = nfc_device_save(app->nfc_device, path);
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        flipper_format_write_empty_line(ff);
-        flipper_format_file_open_existing(ff, path);
-        flipper_format_file_close(ff);
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
     }
+    // Only a part of it, for example because the SD card is full
+    if(is_new && !success) storage_simply_remove(storage, path);
+    furi_record_close(RECORD_STORAGE);
+    scene_manager_set_scene_state(app->scene_manager, MetroflipSceneSaveResult, success);
 
     if(success) {
         popup_set_icon(popup, 36, 5, &I_DolphinDone_80x58);
@@ -66,8 +69,13 @@ bool metroflip_scene_save_result_on_event(void* context, SceneManagerEvent event
         consumed = true;
         switch(event.event) {
         case PopupEventExit:
-            scene_manager_search_and_switch_to_previous_scene(
-                app->scene_manager, MetroflipSceneStart);
+            if(scene_manager_get_scene_state(app->scene_manager, MetroflipSceneSaveResult)) {
+                scene_manager_search_and_switch_to_previous_scene(
+                    app->scene_manager, MetroflipSceneStart);
+            } else {
+                // The card is still there, so it can be tried again
+                scene_manager_previous_scene(app->scene_manager);
+            }
             break;
         default:
             break;

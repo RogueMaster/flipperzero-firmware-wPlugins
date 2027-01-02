@@ -1,0 +1,13 @@
+LINE,Hitahikosan,JRKyushu,JI,0,0,日田彦山線
+0x66,0x43,Hitahikosan,Ishida,5,0,石田
+0x66,0x44,Hitahikosan,Shii-Koen,6,0,志井公園
+0x66,0x45,Hitahikosan,Shii,7,0,志井
+0x66,0x46,Hitahikosan,Ishiharamachi,8,0,石原町
+0x66,0x47,Hitahikosan,Yobuno,9,0,呼野
+0x66,0x49,Hitahikosan,Saidosho,10,0,採銅所
+0x66,0x4A,Hitahikosan,Kawara,11,0,香春
+0x66,0x4B,Hitahikosan,Ippommatsu,12,0,一本松
+0x66,0x4C,Hitahikosan,Tagawa-Ita,13,0,田川伊田
+0x66,0x4D,Hitahikosan,Tagawa-Gotoji,14,0,田川後藤寺
+LINE,Hitahikosan,JRPageOneOnly,,0,0,日田彦山線
+0x66,0x5B,Hitahikosan,Imayama,0,0,今山

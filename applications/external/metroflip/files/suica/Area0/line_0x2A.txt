@@ -1,0 +1,38 @@
+LINE,Yokosuka,JREast,JO,0,0,横須賀線
+0x2A,0x0C,Yokosuka,Shin-Kawasaki,14,0,新川崎
+0x2A,0x0D,Yokosuka,Musashi-Kosugi,15,MKG,武蔵小杉
+0x2A,0x0E,Yokosuka,Nishi-Oi,16,0,西大井
+LINE,Sobu Rapid,JREast,JO,0,0,総武線快速
+0x2A,0x15,Sobu Rapid,Shin-Nihombashi,20,0,新日本橋
+0x2A,0x16,Sobu Rapid,Bakurocho,21,0,馬喰町
+LINE,Onoda,JRPageOneOnly,,0,0,小野田線
+0x2A,0x46,Onoda,Suzumeda,0,0,雀田
+0x2A,0x47,Onoda,Onodako,0,0,小野田港
+LINE,Hachinohe,JRPageOneOnly,,0,0,八戸線
+0x2A,0x82,Hachinohe,Naganawashiro,0,0,長苗代
+0x2A,0x83,Hachinohe,Hon-Hachinohe,0,0,本八戸
+0x2A,0x9D,Hachinohe,Kuji,0,0,久慈
+LINE,Muroran Main,JRHokkaido,H,0,0,室蘭本線
+0x2A,0xC1,Muroran Main,Oshamambe,47,0,長万部
+LINE,Muroran Main,JRPageOneOnly,,0,0,室蘭本線
+0x2A,0xC2,Muroran Main,Asahihama,0,0,旭浜
+LINE,Muroran Main,JRHokkaido,H,0,0,室蘭本線
+0x2A,0xC3,Muroran Main,Shizukari,46,0,静狩
+0x2A,0xC4,Muroran Main,Koboro,45,0,小幌
+0x2A,0xC5,Muroran Main,Rebun,44,0,礼文
+0x2A,0xC9,Muroran Main,Toya,41,0,洞爺
+0x2A,0xCD,Muroran Main,Datemombetsu,38,0,伊達紋別
+0x2A,0xD4,Muroran Main,Higashi-Muroran,32,0,東室蘭
+0x2A,0xD7,Muroran Main,Horobetsu,30,0,幌別
+0x2A,0xDA,Muroran Main,Noboribetsu,28,0,登別
+0x2A,0xE0,Muroran Main,Shiraoi,23,0,白老
+0x2A,0xE3,Muroran Main,Nishikioka,21,0,錦岡
+0x2A,0xE5,Muroran Main,Itoi,20,0,糸井
+0x2A,0xE9,Muroran Main,Tomakomai,18,0,苫小牧
+0x2A,0xEB,Muroran Main,Numanohata,17,0,沼ノ端
+LINE,Muroran Main,JRPageOneOnly,,0,0,室蘭本線
+0x2A,0xEC,Muroran Main,Toasa,0,0,遠浅
+0x2A,0xED,Muroran Main,Hayakita,0,0,早来
+0x2A,0xEE,Muroran Main,Abira,0,0,安平
+LINE,Muroran Main,JRPageOneOnly,K,0,0,室蘭本線
+0x2A,0xEF,Muroran Main,Oiwake,15,0,追分

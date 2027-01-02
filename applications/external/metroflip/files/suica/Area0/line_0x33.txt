@@ -1,0 +1,8 @@
+LINE,Suigun,JRPageOneOnly,,0,0,水郡線
+0x33,0x02,Suigun,Minami-Sakaide,0,0,南酒出
+LINE,Onoda,JRPageOneOnly,,0,0,小野田線
+0x33,0x42,Onoda,Hamagochi,0,0,浜河内
+0x33,0x43,Onoda,Nagato-Motoyama,0,0,長門本山
+LINE,Hanawa,JRPageOneOnly,,0,0,花輪線
+0x33,0x81,Hanawa,Koma,0,0,好摩
+0x33,0x82,Hanawa,Higashi-Obuke,0,0,東大更

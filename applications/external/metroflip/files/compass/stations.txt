@@ -1,0 +1,69 @@
+# Stations of the Compass tickets, from Metrodroid.
+# Copyright (C) 2018 Toomas Losin, Apache License 2.0
+1,Waterfront
+2,Burrard
+3,Granville
+4,Stadium-Chinatown
+5,Main Street-Science World
+6,Broadway
+7,Nanaimo
+8,29th Ave
+9,Joyce-Collingwood
+10,Patterson
+11,Metrotown
+12,Royal Oak
+13,Edmonds
+14,22nd St
+15,New Westminster
+16,Columbia
+17,Scott Road
+18,Gateway
+19,Surrey Central
+20,King George
+31,VCC/Clark
+32,Commercial
+33,Renfrew
+34,Rupert
+35,Gilmore
+36,Brentwood
+37,Holdom
+38,Sperling-Burnaby Lake
+39,Lake City Way
+40,Production Way-University
+41,Lougheed
+42,Braid
+43,Sapperton
+50,Waterfront
+51,Vancouver City Centre
+52,Yaletown-Roundhouse
+53,Olympic Village
+54,Broadway-City Hall
+55,King Edward
+57,Oakridge-41st Avenue
+58,Langara-49th Avenue
+60,Marine Drive
+61,Bridgeport
+63,Aberdeen
+64,Lansdowne
+65,Brighouse
+70,Templeton
+71,Sea Island
+73,YVR
+75,London Drugs
+76,BC Ferries
+80,Waterfront
+81,Port Moody
+82,Coquitlam Central
+83,Port Coquitlam
+84,Pitt Meadows
+85,Maple Meadows
+86,Port Haney
+87,Mission City
+90,Lonsdale Quay
+91,Burquitlam
+93,Moody Centre
+94,Inlet Centre
+96,Coquitlam Central
+97,Lincoln
+98,Lafarge Lake
+99,Lincoln

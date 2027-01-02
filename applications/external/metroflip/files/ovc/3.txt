@@ -1,0 +1,1006 @@
+# Stations and stops of HTM for the OV-chipkaart, from Metrodroid, made with ovc-tools
+30201,Kurhaus
+30202,Kurhaus
+30204,Kurhaus
+30205,Kurhausweg
+30206,Kurhaus
+30207,Zwarte Pad
+30208,Zwarte Pad
+30209,Zwarte Pad
+30212,Zwarte Pad
+30214,Zwarte Pad
+30217,Harstenhoekplein
+30218,Harstenhoekplein
+30219,Stevinstraat
+30220,Stevinstraat
+30221,Gentsestraat
+30222,Gentsestraat
+30223,Duinkerksestraat
+30224,Duinkerksestraat
+30225,Doorniksestraat
+30226,Doorniksestraat
+30227,Pompstationsweg
+30228,Pompstationsweg
+30301,Cremerweg
+30302,Cremerweg
+30303,Wagenaarweg
+30304,Wagenaarweg
+30305,Badhuisweg
+30306,Badhuisweg
+30309,Maurits de Brauwweg
+30310,Maurits de Brauwweg
+30311,Plesmanweg
+30312,Plesmanweg
+30401,Bronovo Ziekenhuis
+30402,Bronovo Ziekenhuis
+30403,Bronovo Ziekenhuis
+30404,Bronovo Ziekenhuis
+30405,Waalsdorperweg
+30406,Waalsdorperweg
+30407,Else Mauhslaan
+30408,Stalpertstraat
+30409,Theo Mann Bouwmeesterlaan
+30411,Oostduinlaan
+30412,Oostduinlaan
+30413,Van der Woertstraat
+30414,Van der Woertstraat
+30415,Ruychrocklaan
+30416,Ruychrocklaan
+30417,Groenhovenstraat
+30418,Groenhovenstraat
+30419,Raamweg
+30420,Raamweg
+30424,Jozef Israelsplein
+30425,Jozef Israelsplein
+30426,Jozef Israelsplein
+30427,Jozef Israelsplein
+30428,Van Hoytemastraat
+30429,Van Hoytemastraat
+30430,Wassenaarseweg
+30431,Wassenaarseweg
+30432,Van Alkemadelaan
+30433,Van Alkemadelaan
+30436,Weissenbruchstraat
+30437,Weissenbruchstraat
+30438,Willem Witsenplein
+30439,Willem Witsenplein
+30440,Breitnerlaan
+30441,Laan van Clingendael
+30442,Laan van Clingendael
+30447,Wassenaarseweg
+30448,Wassenaarseweg
+30501,Ary van der Spuyweg
+30502,Ary van der Spuyweg
+30503,Bankaplein
+30504,Bankaplein
+30505,Riouwstraat
+30506,Riouwstraat
+30507,Vredespaleis
+30508,Vredespaleis
+30509,Vredespaleis
+30510,Nassauplein
+30511,Nassauplein
+30513,Laan Copes van Cattenburch
+30514,Laan Copes van Cattenburch
+30515,Alexanderplein
+30516,Alexanderplein
+30519,Javabrug
+30520,Javabrug
+30601,Madurodam
+30602,Madurodam
+30603,Madurodam
+30604,Madurodam
+30605,Kerkhoflaan
+30608,Madurodam
+30701,Strandweg
+30702,Badhuiskade
+30703,Badhuiskade
+30706,Scheveningseslag
+30707,Scheveningseslag
+30708,Circustheater
+30709,Circustheater
+30710,Vuurbaakstraat
+30711,Vuurbaakstraat
+30712,Stevinstraat
+30713,Stevinstraat
+30714,Keizerstraat
+30715,Keizerstraat
+30716,Duinstraat
+30717,Duinstraat
+30718,Duinstraat
+30719,Duinstraat
+30720,Prins Willemstraat
+30721,Prins Willemstraat
+30722,Duinstraat
+30723,Duinstraat
+30724,Haringkade
+30725,Haringkade
+30726,Nieuwe Parklaan
+30727,Nieuwe Parklaan
+30728,Nieuwe Duinweg
+30729,Nieuwe Duinweg
+30730,Douzastraat
+30731,Douzastraat
+30732,Statenlaan
+30733,Statenlaan
+30734,Rusthoekstraat
+30735,Rusthoekstraat
+30736,Strandweg
+30737,Statenlaan
+30801,Markenseplein
+30802,Markenseplein
+30803,Tesselseplein
+30804,Tesselseplein
+30805,Tholensestraat
+30806,Tholensestraat
+30807,Nieboerweg
+30808,Nieboerweg
+30809,Markenseplein
+30901,Statenlaan
+30902,Statenlaan
+30903,Van Boetzelaerlaan
+30904,Scheveningseweg
+30905,Scheveningseweg
+30906,Frankenslag
+30907,Frankenslag
+30909,Prins Mauritslaan
+30910,Prins Mauritsplein
+30911,Prins Mauritsplein
+30913,Willem de Zwijgerlaan
+30914,Willem de Zwijgerlaan
+30915,Frederik Hendriklaan
+30916,Frederik Hendriklaan
+30917,Willem de Zwijgerlaan
+30918,Willem de Zwijgerlaan
+30919,World Forum
+30920,World Forum
+30921,World Forum
+30922,World Forum
+30923,Boreelstraat
+30924,Boreelstraat
+30925,Statenplein
+30926,Statenplein
+30927,Statenplein
+30928,Statenplein
+30930,Aert van der Goesstraat
+30932,Van Boetzelaerlaan
+30934,Doornstraat
+30935,Doornstraat
+30936,World Forum
+30937,World Forum
+30938,Johan de Wittlaan
+30939,Johan de Wittlaan
+30940,Van Boetzelaerlaan
+30941,Frankenslag
+30942,Frankenslag
+30943,Van Boetzelaerlaan
+30944,Van Boetzelaerlaan
+31001,Adriaan Goekooplaan
+31002,Adriaan Goekooplaan
+31101,Houtrust
+31102,Houtrust
+31103,Cornelis de Wittlaan
+31104,Gemeentemuseum/Museon
+31105,Gemeentemuseum/Museon
+31106,Gemeentemuseum/Museon
+31107,Gemeentemuseum/Museon
+31108,Groot Hertoginnelaan
+31109,Groot Hertoginnelaan
+31110,Conradkade
+31111,Conradkade
+31112,Valeriusstraat
+31113,Valeriusstraat
+31114,Groot Hertoginnelaan
+31115,Groot Hertoginnelaan
+31116,Groot Hertoginnelaan
+31117,Banstraat
+31118,Banstraat
+31119,Conradkade
+31120,Conradkade
+31121,Van Speijkstraat
+31122,Van Speijkstraat
+31123,Laan van Meerdervoort
+31124,Laan van Meerdervoort
+31125,Cornelis de Wittlaan
+31126,Waldeck Pyrmontkade
+31127,Waldeck Pyrmontkade
+31128,Conradkade
+31129,Conradkade
+31201,Kwartellaan
+31202,Kwartellaan
+31203,Nieboerweg
+31204,Nieboerweg
+31205,Sportlaan
+31206,Sportlaan
+31207,Haga Ziekenhuis
+31208,Haga Ziekenhuis
+31209,Houtrustweg
+31210,Houtrustweg
+31211,Goudenregenplein
+31212,Goudenregenplein
+31213,Zonnebloemstraat
+31214,Zonnebloemstraat
+31217,Azaleaplein
+31218,Azaleaplein
+31301,Doctor van Welylaan
+31302,Doctor van Welylaan
+31303,Kruisbeklaan
+31304,Kruisbeklaan
+31305,Oude Buizerdlaan
+31306,Oude Buizerdlaan
+31307,Vliegenvangerlaan
+31308,Vliegenvangerlaan
+31403,Muurbloemweg
+31404,Muurbloemweg
+31405,Arabislaan
+31406,Arabislaan
+31407,de Savornin Lohmanlaan
+31408,de Savornin Lohmanlaan
+31411,Aronskelkweg
+31412,Aronskelkweg
+31415,Muurbloemweg
+31416,Muurbloemweg
+31417,Lobelialaan
+31418,Lobelialaan
+31419,de Savornin Lohmanplein
+31420,de Savornin Lohmanplein
+31421,Hoefbladlaan
+31422,Hoefbladlaan
+31423,Hoefbladlaan
+31424,Hoefbladlaan
+31425,Teunisbloemplein
+31426,Teunisbloemplein
+31427,de Savornin Lohmanplein
+31502,Kijkduin
+31504,Kijkduin Strand
+31506,Kijkduin Strand
+31508,Kijkduinsestraat
+31514,Kijkduinsestraat
+31516,Kijkduinsestraat
+31601,Kraayensteinlaan
+31602,Kraayensteinlaan
+31671,Kraayensteinlaan
+31677,Forellendaal
+31707,Loosduinse Hoofdstraat
+31708,Loosduinse Hoofdstraat
+31709,Burgemeester Hovylaan
+31710,Burgemeester Hovylaan
+31711,Kapelaan Meereboerweg
+31712,Kapelaan Meereboerweg
+31715,Houtwijklaan
+31716,Houtwijklaan
+31717,Dedemsvaartweg
+31718,Dedemsvaartweg
+31719,Albert Schweitzerlaan
+31721,Albert Schweitzerlaan
+31772,Zichtenburglaan
+31801,Heliotrooplaan
+31802,Heliotrooplaan
+31805,Pisuissestraat
+31806,Pisuissestraat
+31808,Groen van Prinstererlaan
+31809,Groen van Prinstererlaan
+31810,Buitentuinen
+31811,Buitentuinen
+31812,Mozartlaan
+31813,Mozartlaan
+31818,Arnold Spoelplein
+31820,Arnold Spoelplein
+31821,Arnold Spoelplein
+31822,Louis Armstrongplein
+31823,Louis Armstrongplein
+31824,Buitentuinen
+31825,Buitentuinen
+31828,Binnentuinen
+31829,Binnentuinen
+31834,Pisuissestraat
+31835,Pisuissestraat
+31872,Westduin
+31873,Westduin
+31903,Appelstraat
+31904,Appelstraat
+31907,Colijnplein
+31908,Colijnplein
+31911,Appelstraat
+31912,Appelstraat
+31913,Thorbeckelaan
+31914,Thorbeckelaan
+31915,Perenstraat
+31916,Perenstraat
+31917,Laan van Eik en Duinen
+31918,Laan van Eik en Duinen
+31919,Walnootstraat
+31920,Walnootstraat
+31921,Thorbeckelaan
+31922,Thorbeckelaan
+31923,Okkernootstraat
+31924,Okkernootstraat
+32002,Goudenregenstraat
+32003,Goudenregenstraat
+32004,Goudenregenstraat
+32005,Fahrenheitstraat
+32006,Fahrenheitstraat
+32007,Fahrenheitstraat
+32008,Fahrenheitstraat
+32010,Valkenbosplein
+32011,Valkenbosplein
+32012,Valkenbosplein
+32013,Valkenbosplein
+32015,Copernicusplein
+32016,Copernicusplein
+32017,Copernicusplein
+32018,Copernicusplein
+32019,Kamperfoeliestraat
+32020,Kamperfoeliestraat
+32021,Weimarstraat
+32022,Weimarstraat
+32101,Laan van Meerdervoort
+32102,Laan van Meerdervoort
+32103,Weimarstraat
+32104,Weimarstraat
+32105,Weimarstraat
+32106,Weimarstraat
+32107,Cartesiusstraat
+32108,Cartesiusstraat
+32201,Waldeck Pyrmontkade
+32202,Waldeck Pyrmontkade
+32210,Van Speijkstraat
+32211,Van Speijkstraat
+32212,Elandstraat
+32213,Elandstraat
+32216,Elandstraat
+32217,Elandstraat
+32220,Prins Hendrikstraat
+32301,Javastraat
+32302,Javastraat
+32306,Javastraat
+32307,Mauritskade
+32308,Mauritskade
+32309,Dr. Kuyperstraat
+32310,Dr. Kuyperstraat
+32313,Mauritskade
+32401,Malieveld
+32403,Malieveld
+32501,Overbosch
+32502,Overbosch
+32503,Reigersbergenweg
+32504,Reigersbergenweg
+32505,Barnsteenhorst
+32506,Barnsteenhorst
+32507,Saffierhorst
+32508,Saffierhorst
+32509,Carel Reinierszkade
+32510,Carel Reinierszkade
+32513,Reigersbergenweg
+32514,Reigersbergenweg
+32515,Vlamenburg
+32516,Vlamenburg
+32517,Hofzichtlaan
+32518,Hofzichtlaan
+32519,Het Kleine Loo
+32520,Het Kleine Loo
+32521,Margarethaland
+32522,Margarethaland
+32523,Margarethaland
+32524,Margarethaland
+32525,Station Mariahoeve
+32526,Station Mariahoeve
+32531,Reigersbergenweg
+32532,Aegonplein
+32533,Aegonplein
+32601,Centraal Station
+32602,Centraal Station
+32603,Centraal Station
+32604,Centraal Station
+32605,Centraal Station
+32606,Centraal Station
+32607,Centraal Station
+32608,Centraal Station
+32609,Centraal Station
+32611,Centraal Station
+32612,Centraal Station
+32613,Centraal Station
+32614,Centraal Station
+32615,Centraal Station
+32616,Centraal Station
+32631,Prins Clauslaan
+32632,Prins Clauslaan
+32633,Koningin Marialaan
+32634,Koningin Marialaan
+32635,Laan van Nieuw Oost Indie
+32636,Laan van Nieuw Oost Indie
+32637,Theresiastraat
+32638,Theresiastraat
+32639,Spaarwaterstraat
+32640,Spaarwaterstraat
+32641,De Eerensplein
+32642,De Eerensplein
+32645,Ternoot
+32646,Ternoot
+32647,Oostinje
+32648,Oostinje
+32649,Juliana van Stolberglaan
+32650,Juliana van Stolberglaan
+32651,Stuyvesantplein
+32652,Stuyvesantplein
+32655,Stuyvesantstraat
+32656,Stuyvesantstraat
+32658,Station Laan van NOI
+32659,Station Laan van NOI
+32662,Beatrixkwartier
+32663,Beatrixkwartier
+32665,Stuyvesantplein
+32682,Laan van NOI
+32683,Laan van NOI
+32703,Huijgenspark
+32705,Rijswijkseplein/Station HS
+32706,Rijswijkseplein/Station HS
+32707,Rijswijkseplein
+32708,Rijswijkseplein
+32711,Weteringplein
+32712,Weteringplein
+32713,Weteringkade
+32714,Weteringkade
+32715,Rijswijkseplein
+32716,Rijswijkseplein
+32717,Rijswijkseplein
+32719,Station Hollands Spoor
+32720,Station Hollands Spoor
+32721,Station Hollands Spoor
+32724,Station Hollands Spoor
+32728,Station Hollands Spoor
+32730,Station Hollands Spoor
+32731,Station Hollands Spoor
+32801,Noordwal
+32802,Noordwal
+32803,Kneuterdijk
+32804,Kneuterdijk
+32805,Buitenhof
+32806,Buitenhof
+32810,Malieveld
+32811,Malieveld
+32812,Korte Voorhout
+32813,Korte Voorhout
+32818,Gravenstraat
+32819,Gravenstraat
+32820,MCH Westeinde
+32821,Brouwersgracht
+32822,MCH Westeinde
+32823,Brouwersgracht
+32824,Brouwersgracht
+32825,Brouwersgracht
+32826,Brouwersgracht
+32828,Grote Markt
+32832,Centrum
+32833,Centrum
+32845,Amsterdamse Veerkade
+32846,Amsterdamse Veerkade
+32849,Bierkade
+32850,Bierkade
+32851,Bierkade
+32852,Bierkade
+32857,Nieuwe Haven
+32858,Nieuwe Haven
+32862,Kalvermarkt-Stadhuis
+32863,Kalvermarkt-Stadhuis
+32864,Buitenhof
+32865,Buitenhof
+32873,Kneuterdijk
+32874,Kneuterdijk
+32875,Brouwersgracht
+32880,Spui
+32881,Spui
+32882,Grote Markt
+32883,Grote Markt
+32901,Loosduinseweg
+32902,Loosduinseweg
+32903,Monstersestraat
+32904,Monstersestraat
+32908,Delftselaan
+32909,Vaillantplein
+32910,Vaillantplein
+32911,Hobbemaplein
+32912,Hobbemaplein
+32913,Hobbemaplein
+32914,Hobbemaplein
+32915,Vaillantlaan
+32916,Vaillantlaan
+32917,Om en Bij
+32918,Om en Bij
+32919,Hoefkade
+32920,Hoefkade
+32921,Wouwermanstraat
+32922,Wouwermanstraat
+32923,Wouwermanstraat
+32924,Wouwermanstraat
+32925,Jacob Catsstraat
+32926,Jacob Catsstraat
+32927,Jacob Catsstraat
+32928,Jacob Catsstraat
+32931,Hobbemaplein
+32932,Hobbemaplein
+32934,Delftselaan
+32935,Delftselaan
+33001,Loosduinseweg
+33002,Loosduinseweg
+33003,De La Reyweg
+33004,De La Reyweg
+33005,Paul Krugerplein
+33006,Paul Krugerplein
+33007,Paul Krugerplein
+33008,Paul Krugerplein
+33009,Schalk Burgerstraat
+33010,Schalk Burgerstraat
+33101,Kamperfoeliestraat
+33102,Kamperfoeliestraat
+33103,Valkenboslaan
+33104,Valkenboslaan
+33105,Loosduinseweg
+33106,Loosduinseweg
+33107,Fahrenheitstraat
+33108,Fahrenheitstraat
+33109,Tienhovenselaan
+33110,Tienhovenselaan
+33113,Escamplaan
+33114,Escamplaan
+33115,Nunspeetlaan
+33116,Nunspeetlaan
+33117,Soestdijkseplein
+33118,Soestdijkseplein
+33119,Soestdijkseplein
+33120,Soestdijkseplein
+33121,De La Reyweg
+33122,De La Reyweg
+33123,Escamplaan
+33125,Barneveldstraat
+33126,Barneveldstraat
+33129,Dierenselaan
+33130,Dierenselaan
+33201,Volendamlaan
+33202,Volendamlaan
+33203,Nieuwendamlaan
+33204,Nieuwendamlaan
+33205,Laan van Eik en Duinen
+33206,Laan van Eik en Duinen
+33209,Escamplaan
+33210,Escamplaan
+33211,Castricumplein
+33212,Castricumplein
+33213,Monnickendamplein
+33214,Monnickendamplein
+33215,Leyenburg
+33216,Leyenburg
+33217,Leyenburg
+33218,Leyenburg
+33219,Zuiderpark
+33220,Zuiderpark
+33223,Monnickendamplein
+33224,Monnickendamplein
+33225,Volendamlaan
+33227,Leyenburg
+33228,Leyenburg
+33302,Drapeniersgaarde
+33303,Drapeniersgaarde
+33305,Beresteinlaan
+33306,Beresteinlaan
+33309,Bouwlustlaan
+33310,Bouwlustlaan
+33311,De Rade
+33312,De Rade
+33313,De Stede
+33314,De Stede
+33318,Beresteinlaan
+33319,Beresteinlaan
+33320,Vrederustlaan
+33321,Vrederustlaan
+33322,Hertenrade
+33323,Hertenrade
+33327,De Dreef
+33328,De Dreef
+33330,Beresteinlaan
+33331,Beresteinlaan
+33333,Vrederustlaan
+33334,Vrederustlaan
+33335,Revalidatiecentrum
+33336,Revalidatiecentrum
+33337,Lozerlaan
+33339,Lozerlaan
+33340,Ambachtsweg
+33341,Ambachtsweg
+33342,Vrederustlaan
+33343,Vrederustlaan
+33350,De Uithof
+33357,Lozerlaan
+33358,Melis Stokelaan
+33359,Melis Stokelaan
+33361,Randveen
+33362,Randveen
+33363,Erasmusweg
+33364,Erasmusweg
+33371,Ambachtsweg
+33372,Revalidatiecentrum
+33373,Revalidatiecentrum
+33383,Randveen (Uithof)
+33399,Melis Stokelaan
+33401,Dedemsvaartweg
+33402,Dedemsvaartweg
+33403,Zuidwoldepad
+33404,Zuidwoldepad
+33405,Meppelweg
+33406,Meppelweg
+33407,Almeloplein
+33408,Almeloplein
+33409,Gramsbergenlaan
+33410,Gramsbergenlaan
+33411,Zweeloostraat
+33412,Zweeloostraat
+33413,Leyweg
+33414,Leyweg
+33417,Leggelostraat
+33418,Leggelostraat
+33419,Melis Stokelaan
+33420,Melis Stokelaan
+33422,Leyweg
+33423,Leyweg
+33424,Loevesteinlaan
+33425,Loevesteinlaan
+33426,Paterswoldestraat
+33427,Paterswoldestraat
+33436,Dalerveenstraat
+33437,Dalerveenstraat
+33438,Fluitenbergstraat
+33439,Fluitenbergstraat
+33442,Steenwijklaan
+33443,Steenwijklaan
+33601,Loevesteinlaan
+33602,Loevesteinlaan
+33603,Zuiderpark
+33604,Zuiderpark
+33605,Moerweg
+33606,Moerweg
+33607,Anna Bijnslaan
+33608,Anna Bijnslaan
+33609,Hardenbroekstraat
+33610,Hardenbroekstraat
+33612,Cannenburglaan
+33613,Cannenburglaan
+33614,Remmersteinstraat
+33615,Remmersteinstraat
+33616,Geysterenweg
+33617,Geysterenweg
+33618,Erasmusplein
+33619,Erasmusplein
+33620,Heeswijkplein
+33621,Heeswijkplein
+33624,Moerweg
+33625,Moerweg
+33626,Station Moerwijk
+33627,Station Moerwijk
+33628,Station Moerwijk
+33629,Station Moerwijk
+33635,Erasmusplein
+33701,Dynamostraat
+33702,Dynamostraat
+33708,Melis Stokelaan
+33709,Melis Stokelaan
+33801,Goudriaankade
+33802,Goudriaankade
+33803,Calandplein
+33804,Calandplein
+33805,Laakkade
+33806,Laakkade
+33807,Neherkade
+33808,Neherkade
+33809,Oudemansstraat
+33810,Oudemansstraat
+33813,Van Musschenbroekstraat
+33814,Van Musschenbroekstraat
+33815,Broeksloot
+33817,Van Zeggelenlaan
+33818,Van Zeggelenlaan
+33819,Jonckbloetplein
+33820,Jonckbloetplein
+33821,Jonckbloetplein
+33822,Jonckbloetplein
+33823,Lorentzplein
+33824,Lorentzplein
+33827,Wenckebachstraat
+33828,Wenckebachstraat
+33829,Alberdingk Thijmstraat
+33830,Alberdingk Thijmstraat
+33831,Ledeganckplein
+33832,Ledeganckplein
+33833,Jan van Beersstraat
+33834,Jan van Beersstraat
+33837,Broeksloot
+33838,Broeksloot
+33839,Leeghwaterplein
+33840,Leeghwaterplein
+33841,Alberdingk Thijmstraat
+33842,Alberdingk Thijmstraat
+33843,Stieltjesstraat
+33844,Stieltjesstraat
+33845,Jonckbloetplein
+33846,Station Hollands Spoor
+33847,Station Hollands Spoor
+33857,Megastores
+33858,Megastores
+33859,Megastores hoofdingang
+33860,Megastores hoofdingang
+33903,Poolsterstraat
+33904,Poolsterstraat
+33905,Wegastraat
+33906,Wegastraat
+33907,Zonweg
+33908,Zonweg
+33909,Melkwegstraat
+33910,Melkwegstraat
+33911,Saturnusstraat
+33916,Regulusweg
+33917,Regulusweg
+33919,Saturnusstraat
+34002,Laan van Wateringse Veld
+34005,Lage Veld
+34006,Lage Veld
+34009,Hoge Veld
+34010,Hoge Veld
+34011,Oosteinde
+34012,Oosteinde
+34013,Parijsplein
+34014,Parijsplein
+34015,Carry van Bruggenhof
+34016,Carry van Bruggenhof
+35101,Herenstraat
+35102,Herenstraat
+35103,Herenstraat
+35104,Herenstraat
+35105,Bilderdijklaan
+35106,Geestbrug
+35107,Hoornbrug
+35108,Hoornbrug
+35109,Herenstraat
+35205,Esdoornstraat
+35206,Esdoornstraat
+35209,Hendrik Ravesteijnplein
+35210,Hendrik Ravesteijnplein
+35211,Paulus Potterlaan
+35212,Paulus Potterlaan
+35215,Van Vredenburchweg
+35216,Van Vredenburchweg
+35217,Generaal Spoorlaan
+35218,Generaal Spoorlaan
+35301,Van Vredenburchweg
+35302,Van Vredenburchweg
+35303,Generaal Spoorlaan
+35304,Generaal Spoorlaan
+35305,Huis te Landelaan
+35306,Huis te Landelaan
+35307,Rijswijkse Schouwburg
+35308,Rijswijkse Schouwburg
+35309,Dr. H. Colijnlaan
+35310,Dr. H. Colijnlaan
+35405,In de Bogaard
+35406,In de Bogaard
+35409,Prinses Beatrixlaan
+35410,Prinses Beatrixlaan
+35411,Rijswijk Station
+35412,Rijswijk Station
+35413,In de Bogaard
+35414,In de Bogaard
+35421,Rijswijk Station
+35422,Rijswijk Station
+35501,Sammersweg
+35502,Sammersweg
+35503,De Schilp
+35504,De Schilp
+35509,Minister van den Tempellaan
+35510,Minister van den Tempellaan
+35514,Sir Winston Churchilllaan
+35515,Sir Winston Churchilllaan
+35519,Prinses Marijkesingel
+35520,Prinses Marijkesingel
+35601,Wethouder Brederodelaan
+35602,Wethouder Brederodelaan
+35603,Albert Schweitzerlaan
+35604,Albert Schweitzerlaan
+35605,Aletta Jacobsstraat
+35606,Aletta Jacobsstraat
+35613,Weidedreef
+35614,Weidedreef
+35615,Aletta Jacobsstraat
+35616,Aletta Jacobsstraat
+35617,Eikelenburg
+35618,Eikelenburg
+35620,Schaapweg
+35623,Pater Doumenstraat
+35624,Pater Doumenstraat
+35701,Admiraal Helfrichsingel
+35702,Admiraal Helfrichsingel
+35703,Admiraal Helfrichsingel
+35704,Admiraal Helfrichsingel
+35705,Klaroenstraat
+35706,Klaroenstraat
+35839,Handelskade
+35840,Handelskade
+35841,Patentlaan
+35842,Patentlaan
+35843,Volmerlaan
+35844,Volmerlaan
+35846,Treubstraat
+35847,Treubstraat
+35901,Broekpolder
+35902,Broekpolder
+35905,'s-Gravenmade
+35906,'s-Gravenmade
+35907,Verffabriek
+35908,Verffabriek
+35911,Vlietbrug
+35912,Vlietbrug
+35931,Laan van Hoornwijck
+35934,Broekpolder
+35935,Broekpolder
+35936,Laan van 's-Gravenmade
+35937,Laan van 's-Gravenmade
+35938,Laan van Ypenburg
+35939,Laan van Ypenburg
+35940,Plesmanlaan
+35941,Plesmanlaan
+35944,Ypenburg Centrum
+35945,Ypenburg Centrum
+35946,Anthony Fokkersingel
+35947,Anthony Fokkersingel
+36005,Plein
+36019,Dorpskade
+36020,Dorpskade
+36022,Dorpskade
+37002,Zwartelaan
+37003,Laan van Heldenburg
+37004,Laan van Heldenburg
+37101,Binckhorstlaan
+37102,Binckhorstlaan
+37103,Diaconessenhuis
+37104,Diaconessenhuis
+37105,Redenburgstraat
+37106,Laan van Middenburg
+37110,Voorburg Station
+37111,Voorburg Station
+37112,Sonnenburghlaan
+37113,Voorburg Station
+37116,Voorburg Station
+37201,Rozenboomlaan
+37202,Rozenboomlaan
+37211,Leidschendam-Voorburg
+37212,Leidschendam-Voorburg
+37411,Bruijnings Ingenhoeslaan
+37412,Bruijnings Ingenhoeslaan
+37505,Mgr. van Steelaan
+37506,Mgr. van Steelaan
+37507,Spinozalaan
+37508,Spinozalaan
+37509,Koningin Julianaplein
+37510,Koningin Julianaplein
+37601,Voorburg 't Loo
+37602,Voorburg 't Loo
+37603,Prinses Beatrixlaan
+37604,Prinses Beatrixlaan
+37610,Rodelaan
+37611,Voorburg 't Loo
+37612,Voorburg 't Loo
+37701,Station Mariahoeve
+37702,Station Mariahoeve
+37703,Essesteijn
+37704,Essesteijn
+37705,Elzendreef
+37706,Elzendreef
+38001,Centrum-West
+38004,Fonteinbos
+38006,Meerzichtlaan
+38008,Viaduct Afrikaweg
+38015,Gerrit Achterberghove
+38016,Hoflaan
+38018,Buytenparklaan
+38101,Voorweg Laag
+38102,Voorweg Laag
+38103,Centrum-West
+38104,Centrum-West
+38105,Stadhuis
+38106,Stadhuis
+38107,Palenstein
+38108,Palenstein
+38109,Seghwaert
+38110,Seghwaert
+38111,Leidsewallen
+38112,Leidsewallen
+38113,De Leyens
+38114,De Leyens
+38115,Buytenwegh
+38116,Buytenwegh
+38117,Voorweg Hoog
+38118,Voorweg Hoog
+38119,Meerzicht
+38120,Meerzicht
+38121,Driemanspolder
+38122,Driemanspolder
+38123,Delftsewallen
+38124,Delftsewallen
+38125,Dorp
+38126,Dorp
+38127,Centrum-West
+38128,Willem Dreeslaan
+38129,Willem Dreeslaan
+38130,Oosterheem
+38131,Oosterheem
+38132,Javalaan
+39003,Brasserskade
+39004,Brasserskade
+39005,Nieuwe Plantage
+39006,Nieuwe Plantage
+39007,Wateringsevest
+39008,Wateringsevest
+39009,Prinsenhof
+39010,Prinsenhof
+39017,Delft Station
+39018,Delft Station
+39101,Krakeelpolderweg
+39102,Krakeelpolderweg
+39103,Hovenpassage
+39104,Hovenpassage
+39105,Aart van der Leeuwlaan
+39106,Aart van der Leeuwlaan
+39107,Diepenbrockstraat
+39108,Diepenbrockstraat
+39109,Van der Slootsingel
+39110,Van der Slootsingel
+39111,Sadatweg
+39112,Sadatweg
+39113,Bikolaan
+39114,Bikolaan
+39115,Abtswoudsepark
+39116,Abtswoudsepark keerlus
+39117,Abtswoudsepark
+39501,Leidsenhage
+39502,Leidsenhage
+39503,Burgemeester Kolfschotenlaan
+39504,Burgemeester Kolfschotenlaan
+39505,Kastelenring
+39506,Kastelenring
+39507,Dillenburgsingel
+39508,Dillenburgsingel
+39509,MCH Antoniushove
+39515,Prins Bernhardlaan
+39519,Damlaan
+39521,MCH Antoniushove
+39549,Rotonde Houtkade
+39568,Spieringdam
+39573,MCH Antoniushove
+39574,Houtkade
+39576,Dillenburgsingel
+39577,Pijlkruidveld
+39578,Pijlkruidveld
+39580,Weigelia
+39581,Weigelia
+39582,Oosteinde
+39583,Oosteinde
+39584,Oude Middenweg
+39585,Oude Middenweg
+39586,Klaverveld
+39587,Klaverveld
+39588,Leidschenveen Centrum
+39589,Leidschenveen Centrum
+39590,Lanen
+39591,Lanen
+39594,Forepark
+39595,Forepark
+39596,Leidschenveen
+39597,Leidschenveen
+39810,Scholekstersingel
+39811,Scholekstersingel
+39812,Gruttosingel
+39813,Gruttosingel
+39814,Nootdorp Centrum
+39815,Nootdorp Centrum
+39817,Guirlande
+39819,Gruttosingel
+39831,Nootdorp Centrum
+39840,Station Ypenburg
+39841,Station Ypenburg

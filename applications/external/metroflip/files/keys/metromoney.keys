@@ -1,0 +1,38 @@
+Filetype: Flipper NFC keys
+Version: 1
+# Metromoney (Tbilisi)
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 000000000000FFFF
+Key A sector 0: 28 03 BC B0 C7 E1
+Key B sector 0: 4F A9 EB 49 F7 5E
+Key A sector 1: 9C 61 65 85 E2 6D
+Key B sector 1: D1 C7 1E 59 0D 16
+Key A sector 2: 9C 61 65 85 E2 6D
+Key B sector 2: A1 60 FC D5 EC 4C
+Key A sector 3: 9C 61 65 85 E2 6D
+Key B sector 3: A1 60 FC D5 EC 4C
+Key A sector 4: 9C 61 65 85 E2 6D
+Key B sector 4: A1 60 FC D5 EC 4C
+Key A sector 5: 9C 61 65 85 E2 6D
+Key B sector 5: A1 60 FC D5 EC 4C
+Key A sector 6: FF FF FF FF FF FF
+Key B sector 6: FF FF FF FF FF FF
+Key A sector 7: FF FF FF FF FF FF
+Key B sector 7: FF FF FF FF FF FF
+Key A sector 8: 11 22 33 44 55 66
+Key B sector 8: 36 1A 62 F3 5B C9
+Key A sector 9: 11 22 33 44 55 66
+Key B sector 9: 36 1A 62 F3 5B C9
+Key A sector 10: FF FF FF FF FF FF
+Key B sector 10: FF FF FF FF FF FF
+Key A sector 11: FF FF FF FF FF FF
+Key B sector 11: FF FF FF FF FF FF
+Key A sector 12: FF FF FF FF FF FF
+Key B sector 12: FF FF FF FF FF FF
+Key A sector 13: FF FF FF FF FF FF
+Key B sector 13: FF FF FF FF FF FF
+Key A sector 14: FF FF FF FF FF FF
+Key B sector 14: FF FF FF FF FF FF
+Key A sector 15: FF FF FF FF FF FF
+Key B sector 15: FF FF FF FF FF FF

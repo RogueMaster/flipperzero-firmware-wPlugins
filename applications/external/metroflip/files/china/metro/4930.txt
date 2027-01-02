@@ -1,0 +1,19 @@
+010001,1,Hongshan
+010002,1,Gushui
+010003,1,Qinling Lu
+010004,1,Wuhan Lu
+010005,1,Chang'an Lu
+010006,1,Shanghai Shichang
+010007,1,Mudan Guangchang
+010008,1,Qilihe
+010009,1,Wangcheng Gongyuan
+010010,1,Jiefang Lu
+010011,1,Zhouwangcheng Guangchang
+010012,1,Yingtianmen
+010013,1,Lijingmen
+010014,1,Qingnian Gong
+010015,1,Jiamaying
+010016,1,Qiming Nanlu
+010017,1,Tawan
+010018,1,Shijiawan
+010019,1,Yangwan

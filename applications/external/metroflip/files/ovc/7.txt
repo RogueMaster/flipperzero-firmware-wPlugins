@@ -1,0 +1,11 @@
+# Stations and stops of Veolia for the OV-chipkaart, from Metrodroid, made with ovc-tools
+1,Veolia Klantenservice
+10097,Station
+10485,Centraal Station
+10825,Station NS
+10860,Station NS
+11659,Centraal Station
+11678,Centraal Station
+12935,Velden Zuid
+14590,Station
+15116,Centraal Station

@@ -1,0 +1,15 @@
+LINE,Senzan,JRPageOneOnly,,0,0,仙山線
+0x2E,0x82,Senzan,Toshogu,0,0,東照宮
+0x2E,0x83,Senzan,Kita-Sendai,0,0,北仙台
+0x2E,0x84,Senzan,Kitayama,0,0,北山
+0x2E,0x85,Senzan,Tohoku-Fukushi-dai,0,0,東北福祉大前
+0x2E,0x86,Senzan,Kunimi,0,0,国見
+0x2E,0x87,Senzan,Kuzuoka,0,0,葛岡
+0x2E,0x88,Senzan,Rikuzen-Ochiai,0,0,陸前落合
+0x2E,0x89,Senzan,Ayashi,0,0,愛子
+LINE,Sekisho,JRPageOneOnly,K,0,0,石勝線
+0x2E,0xC4,Sekisho,Higashi-Oiwake,16,0,東追分
+0x2E,0xC5,Sekisho,Kawabata,17,0,川端
+0x2E,0xC9,Sekisho,Shin-Yubari,20,0,新夕張
+0x2E,0xCC,Sekisho,Shimukappu,21,0,占冠
+0x2E,0xCD,Sekisho,Tomamu,22,0,トマム

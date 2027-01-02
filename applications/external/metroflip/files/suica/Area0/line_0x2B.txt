@@ -1,0 +1,9 @@
+LINE,Mine,JRPageOneOnly,,0,0,美祢線
+0x2B,0x42,Mine,Yunoto,0,0,湯ノ峠
+LINE,San'in Main,JRPageOneOnly,,0,0,山陰本線
+0x2B,0x4F,San'in Main,Senzaki,0,0,仙崎
+LINE,Ominato,JRPageOneOnly,,0,0,大湊線
+0x2B,0x84,Ominato,Fukkoshi,0,0,吹越
+0x2B,0x86,Ominato,Mutsu-Yokohama,0,0,陸奥横浜
+LINE,Muroran Main,JRHokkaido,M,0,0,室蘭本線
+0x2B,0xC6,Muroran Main,Muroran,36,0,室蘭

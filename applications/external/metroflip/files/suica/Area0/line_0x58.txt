@@ -1,8 +1,26 @@
-0x58,0x03,Taita,Tajimi,7,0
-0x58,0x03,Taita,Koizummi,6,0
-0x58,0x04,Taita,Nemoto,5,0
-0x58,0x06,Taita,Hime,4,0
-0x58,0x07,Taita,Shimogiri,3,0
-0x58,0x09,Taita,Kani,2,0
-0x58,0x0A,Taita,Mino Kawai,1,0
-0x58,0x0B,Taita,Mino-Ota,0,0
+LINE,Taita,JRCentral,CI,0,0,太多線
+0x58,0x03,Taita,Tajimi,7,0,多治見
+0x58,0x03,Taita,Koizumi,6,0,小泉
+0x58,0x04,Taita,Nemoto,5,0,根本
+0x58,0x06,Taita,Hime,4,0,姫
+0x58,0x07,Taita,Shimogiri,3,0,下切
+0x58,0x09,Taita,Kani,2,0,可児
+0x58,0x0A,Taita,Mino Kawai,1,0,美濃川合
+0x58,0x0B,Taita,Mino-Ota,0,0,美濃太田
+LINE,Nagasaki Main,JRKyushu,JH,0,0,長崎本線
+0x58,0x42,Nagasaki Main,Shin-Tosu,2,B,新鳥栖
+0x58,0x43,Nagasaki Main,Hizen-Fumoto,3,B,肥前麓
+0x58,0x45,Nagasaki Main,Nakabaru,4,B,中原
+0x58,0x47,Nagasaki Main,Yoshinogari-Koen,5,B,吉野ケ里公園
+0x58,0x48,Nagasaki Main,Kanzaki,6,B,神埼
+0x58,0x4A,Nagasaki Main,Igaya,7,B,伊賀屋
+0x58,0x4C,Nagasaki Main,Saga,8,B,佐賀
+LINE,Nagasaki Main,JRPageOneOnly,,0,0,長崎本線
+0x58,0x4E,Nagasaki Main,Nabeshima,0,0,鍋島
+0x58,0x4F,Nagasaki Main,Balloon Saga,0,0,バルーンさが
+0x58,0x50,Nagasaki Main,Kubota,0,0,久保田
+0x58,0x51,Nagasaki Main,Ushizu,0,0,牛津
+0x58,0x53,Nagasaki Main,Kohoku,0,0,江北
+0x58,0x6B,Nagasaki Main,Isahaya,0,0,諫早
+0x58,0x73,Nagasaki Main,Uragami,0,0,浦上
+0x58,0x74,Nagasaki Main,Nagasaki,0,0,長崎

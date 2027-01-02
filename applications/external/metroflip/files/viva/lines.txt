@@ -1,0 +1,12 @@
+# Lines of the Lisboa Viva (operator,line,name), from Metrodroid (GPLv3+)
+2,4097,Blue
+2,8194,Yellow
+2,12291,Green
+2,16388,Red
+3,4096,Sintra-Azambuja
+4,8192,Cais do Sodre - Cacilhas
+7,0,Terreiro do Paco - Barreiro
+15,0,Lisboa - Setubal
+16,1,1
+16,2,2
+16,3,3

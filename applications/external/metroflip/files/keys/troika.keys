@@ -1,0 +1,38 @@
+Filetype: Flipper NFC keys
+Version: 1
+# Troika (Moscow)
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 000000000000FFFF
+Key A sector 0: A0 A1 A2 A3 A4 A5
+Key B sector 0: FB F2 25 DC 5D 58
+Key A sector 1: A8 26 07 B0 1C 0D
+Key B sector 1: 29 10 98 9B 68 80
+Key A sector 2: 2A A0 5E D1 85 6F
+Key B sector 2: EA AC 88 E5 DC 99
+Key A sector 3: 2A A0 5E D1 85 6F
+Key B sector 3: EA AC 88 E5 DC 99
+Key A sector 4: 73 06 8F 11 8C 13
+Key B sector 4: 2B 7F 32 53 FA C5
+Key A sector 5: FB C2 79 3D 54 0B
+Key B sector 5: D3 A2 97 DC 26 98
+Key A sector 6: 2A A0 5E D1 85 6F
+Key B sector 6: EA AC 88 E5 DC 99
+Key A sector 7: AE 3D 65 A3 DA D4
+Key B sector 7: 0F 1C 63 01 3D BA
+Key A sector 8: A7 3F 5D C1 D3 33
+Key B sector 8: E3 51 73 49 4A 81
+Key A sector 9: 69 A3 2F 1C 2F 19
+Key B sector 9: 6B 8B D9 86 07 63
+Key A sector 10: 9B EC DF 3D 92 73
+Key B sector 10: F8 49 34 07 79 9D
+Key A sector 11: 08 B3 86 46 32 29
+Key B sector 11: 5E FB AE CE F4 6B
+Key A sector 12: CD 4C 61 C2 6E 3D
+Key B sector 12: 31 C7 61 0D E3 B0
+Key A sector 13: A8 26 07 B0 1C 0D
+Key B sector 13: 29 10 98 9B 68 80
+Key A sector 14: 0E 8F 64 34 0B A4
+Key B sector 14: 4A CE C1 20 5D 75
+Key A sector 15: 2A A0 5E D1 85 6F
+Key B sector 15: EA AC 88 E5 DC 99

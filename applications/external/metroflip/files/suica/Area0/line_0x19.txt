@@ -1,0 +1,10 @@
+LINE,Tsurumi,JREast,JI,0,0,鶴見線
+0x19,0x02,Tsurumi,Kokudo,2,0,国道
+0x19,0x03,Tsurumi,Tsurumiono,3,0,鶴見小野
+0x19,0x04,Tsurumi,Bentembashi,4,0,弁天橋
+0x19,0x06,Tsurumi,Asano,5,0,浅野
+0x19,0x07,Tsurumi,Anzen,6,0,安善
+0x19,0x08,Tsurumi,Musashi-Shiraishi,7,0,武蔵白石
+0x19,0x09,Tsurumi,Hama-Kawasaki,8,0,浜川崎
+0x19,0x0B,Tsurumi,Showa,9,0,昭和
+0x19,0x0C,Tsurumi,Ogimachi,10,0,扇町

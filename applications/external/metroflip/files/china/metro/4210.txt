@@ -1,0 +1,57 @@
+00020220,2,Nanlu
+00020221,2,Dagang
+00020222,2,Shengmi
+00020223,2,Jiulonghu Nan
+00020224,2,Shimin Zhongxin
+00020225,2,Yingtan Jie
+00020226,2,Guobo
+00020227,2,Xizhan Nan Guangchang
+00020228,2,Nanchang Xizhan
+00020229,2,Longgang
+00020230,2,Guoti Zhongxin
+00020231,2,Wolongshan
+00020232,2,Lingbei
+00020233,2,Qianhu Dadao
+00020234,2,Xuefu Dadao Dong
+00020235,2,Cuiyuan Lu
+00020236,2,Ditie Dasha
+00020237,2,Yayuan Lu
+00020238,2,Hongguzhong Dadao
+00020239,2,Yangming Gongyuan
+00020240,2,Qingshan Lukou
+00020241,2,Fuzhou Lu
+00020242,2,Bayi Guangchang
+00020243,2,Yongshu Lu
+00020244,2,Dinggong Lu Nan
+00020245,2,Nanchang Huochezhan
+00020246,2,Shunwai
+00020247,2,Xinjia'an
+00040020,4,Baimashan
+00040021,4,Yufeng Jie
+00040022,4,Huangxi
+00040023,4,Zhongbao
+00040024,4,Lizhuangshan
+00040025,4,Xizhan Nan Guangchang
+00040026,4,Huaiyushan Dadao
+00040027,4,Anfeng
+00040028,4,Dongxin
+00040029,4,Xinhongchengda Shichang
+00040030,4,Dingjiazhou
+00040031,4,Guanzhou
+00040032,4,Yuntian Lu
+00040033,4,Guanying Lu
+00040034,4,Nanchang Daqiao Dong
+00040035,4,Taoyuan
+00040036,4,Shengjinta
+00040037,4,Tanzikou
+00040038,4,Dinggong Lu Nan
+00040039,4,Dinggong Lu Bei
+00040040,4,Renmin Gongyuan
+00040041,4,Shangshagou
+00040042,4,Qifeng Lu
+00040043,4,Qili
+00040044,4,Minyuan Lu Xi
+00040045,4,Huoju
+00040046,4,Beili
+00040047,4,Kejicheng
+00040048,4,Yuweizhou

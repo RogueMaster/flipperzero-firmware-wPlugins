@@ -1,0 +1,208 @@
+01000101,1,Shangshuangtang
+01000102,1,Zhongxin Guangchang
+01000103,1,Datuo
+01000104,1,Guihuaping
+01000105,1,Sheng Zhengfu
+01000106,1,Youyi Lu
+01000107,1,Tiedao Xueyuan
+01000108,1,Tujiachong
+01000109,1,Huangtuling
+0100010A,1,Nanhu Lu
+0100010B,1,Houjiatang
+0100010C,1,Nanmenkou
+0100010D,1,Huangxing Guangchang
+0100010E,1,Wuyi Guangchang
+0100010F,1,Peiyuanqiao
+01000110,1,Wenchangge
+01000111,1,Kaifusi
+01000112,1,Beichensanjiaozhou
+01000113,1,Machang
+01000114,1,Kaifuqu Zhengfu
+03000301,3,Shantang
+03000302,3,Yanghu Shidi
+03000303,3,Yanghu Xincheng
+03000304,3,Yangguang
+03000305,3,Zhongnan Daxue
+03000306,3,Fubuhe
+03000307,3,Lingguandu
+03000308,3,Houjiatang
+03000309,3,Dongtang
+0300030A,3,Guihua Gongyuan
+0300030B,3,Emiling
+0300030C,3,Chaoyangcun
+0300030D,3,Changsha Huochezhan
+0300030E,3,Lieshi Gongyuan Dong
+0300030F,3,Simaochong
+03000310,3,Sifangping
+03000311,3,Yaquehu
+03000312,3,Changsha Daxue
+03000313,3,Yuehu Gongyuan Bei
+03000314,3,Xianglong
+03000315,3,Xingsha
+03000316,3,Songyahu (Nan)
+03000317,3,Xingshawenti Zhongxin
+03000318,3,Luositang
+03000319,3,Guangsheng
+1F001F01,3,Shantang
+1F001F02,3,Dawangshan
+1F001F03,3,Tongxi
+1F001F04,3,Hongqiao
+1F001F05,3,Pingtang
+1F001F06,3,Shuanghu
+1F001F07,3,Huangjiawan
+1F001F08,3,Chuanxingshan
+1F001F09,3,Xiangtan Beizhan
+3C003C01,Maglev Express,Cifugaotie
+3C003C02,Maglev Express,Cifulangli
+3C003C03,Maglev Express,Cifu Jichang
+010001,1,Shangshuangtang
+010002,1,Zhongxin Guangchang
+010003,1,Datuo
+010004,1,Guihuaping
+010005,1,Sheng Zhengfu
+010006,1,Youyi Lu
+010007,1,Tiedao Xueyuan
+010008,1,Tujiachong
+010009,1,Huangtuling
+010010,1,Nanhu Lu
+010011,1,Houjiatang
+010012,1,Nanmenkou
+010013,1,Huangxing Guangchang
+010014,1,Wuyi Guangchang
+010015,1,Peiyuanqiao
+010016,1,Wenchangge
+010017,1,Kaifusi
+010018,1,Beichensanjiaozhou
+010019,1,Machang
+010020,1,Kaifuqu Zhengfu
+010021,1,Sulongqiao
+010022,1,Xiufengshan
+010023,1,Eyangshan
+010024,1,Jinxia
+010025,1,Jinpenqiu
+020001,2,Wangchengpo
+020002,2,Jinxing Lu
+020003,2,Xihu Gongyuan
+020004,2,Yingwanzhen
+020005,2,Juzizhou
+020006,2,Xiangjiang Zhonglu
+020007,2,Wuyi Guangchang
+020008,2,Furong Guangchang
+020009,2,Yingbin Lukou
+020010,2,Yuanjialing
+020011,2,Changsha Huochezhan
+020012,2,Jintai Guangchang
+020013,2,Wanjiali Guangchang
+020014,2,Renmin Donglu
+020015,2,Changsha Dadao
+020016,2,Shawan Gongyuan
+020017,2,Duhua Lu
+020018,2,Changshahuoche Nanzhan
+020019,2,Guangda
+020020,2,Meixihu Dong
+020021,2,Wenhua Yishu Zhongxin
+020022,2,Luyun Lu
+020023,2,Meixihu Xi
+030001,3,Shantang
+030002,3,Yanghu Shidi
+030003,3,Yanghu Xincheng
+030004,3,Yangguang
+030005,3,Zhongnan Daxue
+030006,3,Fubuhe
+030007,3,Lingguandu
+030008,3,Houjiatang
+030009,3,Dongtang
+030010,3,Guihua Gongyuan
+030011,3,Emiling
+030012,3,Chaoyangcun
+030013,3,Changsha Huochezhan
+030014,3,Lieshi Gongyuan Dong
+030015,3,Simaochong
+030016,3,Sifangping
+030017,3,Yaquehu
+030018,3,Changsha Daxue
+030019,3,Yuehu Gongyuan Bei
+030020,3,Xianglong
+030021,3,Xingsha
+030022,3,Songyahu (Nan)
+030023,3,Xingshawenti Zhongxin
+030024,3,Luositang
+030025,3,Guangsheng
+040001,4,Guanziling
+040002,4,Yueliangdao Xi
+040003,4,Xiangjiang Xincheng
+040004,4,Hanwangling Gongyuan
+040005,4,Fuyuan Daqiao Xi
+040006,4,Chazishan
+040007,4,Guanshaling
+040008,4,Liugoulong
+040009,4,Wangyuehu
+040010,4,Yingwanzhen
+040011,4,Hunanshida
+040012,4,Hunan Daxue
+040013,4,Fubuhe
+040014,4,Bishahu
+040015,4,Huangtuling
+040016,4,Shazitang
+040017,4,Chigangling
+040018,4,Shumuling
+040019,4,Guitang
+040020,4,Shawan Gongyuan
+040021,4,Sutang
+040022,4,Pingyang
+040023,4,Changshahuoche Nanzhan
+040024,4,Guangda
+040025,4,Dujiaping
+050017,5,Maozhutang
+050018,5,Bantangchong
+050019,5,Datang
+050020,5,Yuhuaqu Zhengfu
+050021,5,Muqiao
+050022,5,Guitang
+050023,5,Gaoqiao Nan
+050024,5,Gaoqiao Bei
+050025,5,Furongqu Zhengfu
+050026,5,Wanjiali Guangchang
+050027,5,Mawangdui
+050028,5,Huojucun
+050029,5,Yazipu
+050030,5,Malanshan
+050031,5,Yuehu Gongyuan Bei
+050032,5,Baimaopu
+050033,5,Tuqiao
+050034,5,Shuiduhe
+060001,6,Xiejiaqiao
+060002,6,Xiangbiwo
+060003,6,Zhongtang
+060004,6,Yi Shifan Xi Xiaoqu
+060005,6,Changqing
+060006,6,Hexinyuan
+060007,6,Changfeng
+060008,6,Lugu Tiyu Gongyuan
+060009,6,Lugu Gongyuan
+060010,6,Jiantang
+060011,6,Hunangongshang Daxue
+060012,6,Baigezui
+060013,6,Xiangyasan Yiyuan
+060014,6,Liugoulong
+060015,6,Wenchangge
+060016,6,Xiangya Yiyuan
+060017,6,Lieshi Gongyuan Nan
+060018,6,Yingbin Lukou
+060019,6,Yaolingxiangya'er Yiyuan
+060020,6,Chaoyangcun
+060021,6,Furongqu Zhengfu
+060022,6,Renmin Donglu
+060023,6,Huaqiao
+060024,6,Longpingshuidao Bowuguan
+060025,6,Nongkeyuannongda
+060026,6,Donghu
+060027,6,Shaoguang
+060028,6,Longhua
+060029,6,Tanmuqiao
+060030,6,Caojiaping
+060031,6,Longfeng
+060032,6,Dalucun
+060033,6,Mumaduan
+060034,6,Huanghua Jichang T1T2
+060035,6,Huanghua Jichang T3

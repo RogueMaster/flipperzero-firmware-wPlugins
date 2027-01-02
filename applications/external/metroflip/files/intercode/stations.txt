@@ -1,0 +1,54 @@
+# Stations of the French networks (network,operator,station,name), from Metrodroid (GPLv3+).
+# Gironde: from Cardpeek (GPLv3+), Pascal Terjan and Nicolas Derive
+0,23,2757,Gare Lille Europe
+0,23,4850,Gare Lille Flandres
+502,2,1897,Culoz
+502,2,15579,Bellegarde - gare
+502,3,1018,Grenoble - Ile Verte
+502,3,1019,Grenoble - Victor Hugo
+916,1,23,Arenes
+916,1,24,Argoulets
+916,1,25,Bagatelle
+916,1,26,Bellefontaine
+916,1,27,Balma Gramont
+916,1,29,Capitole
+916,1,30,Esquirol
+916,1,31,Esquirol
+916,1,32,Fontaine Lestang
+916,1,33,Jean Jaures
+916,1,35,Jolimont
+916,1,36,Marengo SNCF
+916,1,37,Basso Cambo
+916,1,40,Patte d'Oie
+916,1,42,Roseraie
+916,1,43,Saint-Cyprien Republique
+916,1,44,Borderouge
+916,1,45,Barriere de Paris
+916,1,46,Canal du Midi
+916,1,47,Carmes
+916,1,48,Compans Caffarelli
+916,1,49,Empalot
+916,1,50,Jean Jaures
+916,1,51,Jeanne d'Arc
+916,1,52,Jean Jaures
+916,1,53,Jean Jaures (A to B)
+916,1,54,Francois Verdier
+916,1,55,La Vache
+916,1,56,Minimes Claude Nougaro
+916,1,57,Palais de Justice
+916,1,58,Faculte de Pharmacie
+916,1,59,Ramonville (entree ouest)
+916,1,60,Ramonville (entree est)
+916,1,61,Rangueil
+916,1,62,Saint-Agne SNCF
+916,1,64,Saint-Michel Marcel Langer
+916,1,65,Trois Cocus
+916,1,66,Univ. Paul Sabatier
+916,1,75,Basso Cambo
+916,1,81,Jean Jaures (B to A)
+916,1,82,Hop. Rangueil (to UPS)
+916,1,83,Univ. Paul Sabatier
+916,1,84,Oncopole - Lise Enjalbert
+916,1,86,Hop. Rangueil (to Oncopole)
+921,16,1005,Merignac - Quatre Chemins
+921,16,6001,Andernos - Centre

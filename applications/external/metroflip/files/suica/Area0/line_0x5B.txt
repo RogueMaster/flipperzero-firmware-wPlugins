@@ -1,8 +1,15 @@
-0x5B,0x02,Osaka Loop,Fukushima,12,0
-0x5B,0x03,Osaka Loop,Noda,13,0
-0x5B,0x04,Osaka Loop,Nishikujo,14,0
-0x5B,0x06,Osaka Loop,Bentencho,15,0
-0x5B,0x07,Osaka Loop,Taisho,16,0
-0x5B,0x08,Osaka Loop,Ashiharabashi,17,0
-0x5B,0x0A,Osaka Loop,Imamiya,18,0
-0x5B,0x0B,Osaka Loop,Shin-Imamiya,19,0
+LINE,Osaka Loop,JRWest,O,-1,0,大阪環状線
+0x5B,0x02,Osaka Loop,Fukushima,12,0,福島
+0x5B,0x03,Osaka Loop,Noda,13,0,野田
+0x5B,0x04,Osaka Loop,Nishikujo,14,0,西九条
+0x5B,0x06,Osaka Loop,Bentencho,15,0,弁天町
+0x5B,0x07,Osaka Loop,Taisho,16,0,大正
+0x5B,0x08,Osaka Loop,Ashiharabashi,17,0,芦原橋
+0x5B,0x0A,Osaka Loop,Imamiya,18,0,今宮
+0x5B,0x0B,Osaka Loop,Shin-Imamiya,19,0,新今宮
+LINE,Chikuhi,JRKyushu,JK,0,0,筑肥線
+0x5B,0x50,Chikuhi,Karatsu,20,0,唐津
+0x5B,0x51,Chikuhi,Nishi-Karatsu,21,0,西唐津
+LINE,Karatsu,JRPageOneOnly,,0,0,唐津線
+0x5B,0x4E,Karatsu,Yamamoto,0,0,山本
+0x5B,0x4F,Karatsu,Onizuka,0,0,鬼塚

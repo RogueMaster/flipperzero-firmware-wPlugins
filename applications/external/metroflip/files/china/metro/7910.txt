@@ -1,0 +1,295 @@
+00010006,1,Xianyang Xizhan
+00010007,1,Baoquan Lu
+00010008,1,Zhonghua Xilu
+00010009,1,Angu
+0001000A,1,Chenyangzhai
+0001000B,1,Baimahe
+0001000C,1,Shaanxi Zhongyiyao Daxue
+0001000D,1,Fenghe Senlin Gongyuan
+0001000F,1,Beihuai
+00010011,1,Shanglin Lu
+00010013,1,Fengdongzimaoyuan
+00010015,1,Houweizhai
+00010017,1,Sanqiao
+00010019,1,Zaohe
+0001001B,1,Zaoyuan
+0001001D,1,Hancheng Lu
+0001001F,1,Kaiyuanmen
+00010021,1,Laodong Lu
+00010023,1,Yuxiangmen
+00010025,1,Sajinqiao
+00010027,1,Bei Dajie
+00010029,1,Wu Lukou
+0001002B,1,Chaoyangmen
+0001002D,1,Kangfu Lu
+0001002F,1,Tonghuamen
+00010031,1,Wanshou Lu
+00010033,1,Changlepo
+00010035,1,Chanhe
+00010037,1,Banpo
+00010039,1,Fangzhicheng
+00030015,3,Yuhuazhai
+00030017,3,Zhangba Beilu
+00030019,3,Yanpingmen
+0003001B,3,Keji Lu
+0003001D,3,Taibai Nanlu
+0003001F,3,Jixiangcun
+00030021,3,Xiaozhai
+00030023,3,Dayanta
+00030025,3,Beichitou
+00030027,3,Qinglongsi
+00030029,3,Yanxingmen
+0003002B,3,Xianning Lu
+0003002D,3,Changle Gongyuan
+0003002F,3,Tonghuamen
+00030031,3,Hujiamiao
+00030033,3,Shijia Jie
+00030035,3,Xinjiamiao
+00030037,3,Guangtaimen
+00030039,3,Taohuatan
+0003003B,3,Chanba Zhongxin
+0003003D,3,Xianghuwan
+0003003F,3,Wuzhuang
+00030041,3,Guoji Gangwuqu
+00030043,3,Shuangzhai
+00030045,3,Xinzhu
+00030047,3,Baoshuiqu
+00040015,4,Hangtian Xincheng
+00040017,4,Hangtian Donglu
+00040019,4,Shenzhou Dadao
+0004001B,4,Dongchang'an Jie
+0004001D,4,Feitian Lu
+0004001F,4,Hangtian Dadao
+00040021,4,Jinhutuo
+00040023,4,Qujiangchi Xi
+00040025,4,Datangfurongyuan
+00040027,4,Dayanta
+00040029,4,Xi'an Keji Daxue
+0004002B,4,Jianzhu Keji Daxue Lijiacun
+0004002D,4,Heping Men
+0004002F,4,Dachaishi
+00040031,4,Wu Lukou
+00040033,4,Xi'anzhan
+00040035,4,Hanyuandian
+00040037,4,Daminggong
+00040039,4,Daminggong Bei
+0004003B,4,Yujiazhai
+0004003D,4,Baihuacun
+0004003F,4,Changqing Lu
+00040041,4,Shizhongyi Yiyuan
+00040043,4,Xingzheng Zhongxin
+00040045,4,Wenjing Lu
+00040047,4,Fengcheng Jiulu
+00040049,4,Fengcheng Shi'erlu
+0004004B,4,Yuanshuo Lu
+0004004D,4,Xi'an Beizhan
+00050015,5,Xi'an Dongzhan
+00050017,5,Yanminghu
+00050019,5,Yuedengge
+0005001B,5,Matengkong
+0005001D,5,Huangqutou
+0005001F,5,Ligong Daqujiang Xiaoqu
+00050021,5,Qinglongsi
+00050023,5,Yanxianglubeikou
+00050025,5,Taiyi Lu
+00050027,5,Jianzhu Keji Daxue Lijiacun
+00050029,5,Wenyi Lu
+0005002B,5,Nanshaomen
+0005002D,5,Sheng Renmin Yiyuan Huangyancun
+0005002F,5,Bianjiacun
+00050031,5,Xibei Gongye Daxue
+00050033,5,Fengqing Gongyuan
+00050035,5,Jinguangmen
+00050037,5,Hancheng Nanlu
+00050039,5,Xiyaotou
+0005003B,5,Shiqiaolijiao
+0005003D,5,Epanggong Nan
+0005003F,5,Wangsi
+00050041,5,Doumen
+00050043,5,Fuxing Dadao Nan
+00050045,5,Haojing
+00050047,5,Huanlegu
+00050049,5,Wenjiaoyuan
+0005004B,5,Gaoqiao
+0005004D,5,Dongmafang
+0005004F,5,Fengxi Wenhua Gongyuan
+00050051,5,Diaotai
+00050053,5,Aoxiang Xiaozhen
+00050055,5,Chuangxin Gangdong
+00050057,5,Chuangxin Gang
+00060015,6,Xi'an Nanzhan
+00060017,6,Xidiankeda Nan Xiaoqu Weilai Zhitong
+00060019,6,Xi'an Guoji Yixue Zhongxin
+0006001B,6,Rencun
+0006001D,6,Guodu Xi
+0006001F,6,Xibu Dadao (Xitai Lukou)
+00060021,6,Zaozitai
+00060023,6,Zhangba Liulu
+00060025,6,Zhangba Silu
+00060027,6,Zhangba Yilu
+00060029,6,Sheng Tiyuguan
+0006002B,6,Mutasi
+0006002D,6,Ganjiazhai
+0006002F,6,Keji Lu
+00060031,6,Xibei Gongye Daxue
+00060033,6,Datangxishi
+00060035,6,Andingmen
+00060037,6,Qiaozikou
+00060039,6,Guangji Jie
+0006003B,6,Zhonglou
+0006003D,6,Dachaishi
+0006003F,6,Changlemen
+00060041,6,Jiaotong Daxue Xingqinggong
+00060043,6,Xianning Lu
+00060045,6,Gongyuan Nanlu
+00060047,6,Wanshou Nanlu
+00060049,6,Weixingcekong Zhongxin
+0006004B,6,Tianjiawan
+0006004D,6,Mujiangwang
+0006004F,6,Fangliu Lu
+00060051,6,Fang'er Lu
+00060053,6,Fangzhicheng
+00080015,8,Shanmenkou
+00080017,8,Anhuamen
+00080019,8,Dongyi Lu
+0008001B,8,Dianshita
+0008001D,8,Datangbuyecheng
+0008001F,8,Qujiangchi Xi
+00080021,8,Hanyao
+00080023,8,Xinkaimen
+00080025,8,Miaojiazhai
+00080027,8,Zhiwuyuan
+00080029,8,Matengkong
+0008002B,8,Dongdengjiapo
+0008002D,8,Xidengjiapo
+0008002F,8,Wanshou Nanlu
+00080031,8,Hansenzhai
+00080033,8,Wanshou Lu
+00080035,8,Xingfu Lindai Bei
+00080037,8,Mijiaya
+00080039,8,Guangtaimen
+0008003B,8,Beichen Donglu
+0008003D,8,Jingshangcun
+0008003F,8,Yujiazhai
+00080041,8,Shi Disan Yiyuan
+00080043,8,Shi Tushuguan
+00080045,8,Bachengmen
+00080047,8,Dafengge
+00080049,8,Hongmiaopo
+0008004B,8,Jingyaomen
+0008004D,8,Guanghuamen
+0008004F,8,Baijiakou
+00080051,8,Kaiyuanmen
+00080053,8,Tumen
+00080055,8,Jinguangmen
+00080057,8,Yanpingmen
+00080059,8,Keji Erlu
+0008005B,8,Mutasi Xi
+0008005D,8,Sheng Tiyuguan
+00090015,9,Fangzhicheng
+00090017,9,Xiangwang
+00090019,9,Baliu Erlu
+0009001B,9,Tianwang
+0009001D,9,Hongqing
+0009001F,9,Zixia Sanlu
+00090021,9,Fenghuangchi
+00090023,9,Yingwusi Gongyuan
+00090025,9,Zhiyang Guangchang
+00090027,9,Xi Gongcheng Da Xikeda
+00090029,9,Xi Huayuan
+0009002B,9,Huaqingchi
+0009002D,9,Dongsancha
+0009002F,9,Yinqiao Dadao
+00090031,9,Qinling Xi
+000A0015,10,Zhaohui Guangchang
+000A0017,10,Xingwang
+000A0019,10,Luyuan Dadao
+000A001B,10,Yuchu
+000A001D,10,Chonghuang
+000A001F,10,Junzhuang
+000A0021,10,Yangguanzhai
+000A0023,10,Jingweibandao
+000A0025,10,Shuiliu
+000A0027,10,Xibu
+000A0029,10,Weiyanghu
+000A002B,10,Jingjiabu
+000A002D,10,Xi'angongda Wude Lu
+000A002F,10,Hongqichang
+000A0031,10,Tuanjiecun
+000A0033,10,Mao'erzhong
+000A0035,10,Jingshangcun
+00100015,16,Shijingli
+00100017,16,Huanlegu
+00100019,16,Fengdongchengshi Guangchang
+0010001B,16,Xiliuying
+0010001D,16,Xi'an Guoji Zuqiu Zhongxin
+0010001F,16,Fuxing Dadao Bei
+00100021,16,Shanglin Lu
+00100023,16,Xixian Dasha
+00100025,16,Qinchuangyuan Zhongxin
+010001,Yunba,Yuhuazhai
+010002,Yunba,Xichao
+010003,Yunba,Tiangu Silu
+010004,Yunba,Shengtugaoxinguan
+010005,Yunba,Ruanjian Xincheng
+010006,Yunba,Jinye Lu Xi
+010007,Yunba,Zhangba Qilu
+010008,Yunba,Dongtan
+010009,Yunba,Zhangba Wulu
+01000A,Yunba,Zhangba Silu
+01000B,Yunba,Fucun
+01000C,Yunba,Ziweitianyuandushi
+01000D,Yunba,Shidai Guangchang
+01000E,Yunba,Fazhan Dadao
+01000F,Yunba,Xitai Lu
+010010,Yunba,Biyuan Erlu
+010011,Yunba,Zhucun
+010012,Yunba,Hengye Dadao
+020011,2,Caotan
+020013,2,Honghui Yiyuan Beiqu
+020015,2,Xi'an Beizhan
+020017,2,Beiyuan
+020019,2,Fengcheng Shilu
+02001B,2,Xingzheng Zhongxin
+02001D,2,Fengcheng Wulu
+02001F,2,Shi Tushuguan
+020021,2,Daminggong Xi
+020023,2,Longshouyuan
+020025,2,Anyuanmen
+020027,2,Bei Dajie
+020029,2,Zhonglou
+02002B,2,Yongningmen
+02002D,2,Nanshaomen
+02002F,2,Tiyuchang
+020031,2,Xiaozhai
+020033,2,Weiyi Jie
+020035,2,Dianshita
+020037,2,Sanyao
+020039,2,Fengqiyuan
+02003B,2,Hangtian Cheng
+02003D,2,Weiqu Nan
+02003F,2,Hejiaying
+020041,2,Changninggong
+0E0015,14,Jichang Xi
+0E0017,14,Jichang
+0E0019,14,Konggang Xincheng
+0E001B,14,Yishu Zhongxin
+0E001D,14,Baiqizhai
+0E001F,14,Changling
+0E0021,14,Qinhan Xincheng
+0E0023,14,Qingong
+0E0025,14,Weihe Nan
+0E0027,14,Xi'an Beizhan
+0E0029,14,Wenjingshan Gongyuan
+0E002B,14,Xi'angongda Wude Lu
+0E002D,14,Beichen
+0E002F,14,Aoti Zhongxin
+0E0031,14,Shuangzhai
+0E0033,14,Xinsi
+0E0035,14,Gangwu Dadao
+0E0037,14,Heshao
+240015,Xihu,Epanggong Nan
+240017,Xihu,Kunmingchi
+240019,Xihu,Mawang
+24001B,Xihu,Wuzhu
+24001D,Xihu,Huxian

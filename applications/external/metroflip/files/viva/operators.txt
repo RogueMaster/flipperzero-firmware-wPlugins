@@ -1,0 +1,13 @@
+# Operators of the Lisboa Viva, from Metrodroid (GPLv3+)
+1,Carris
+2,Metro
+3,CP
+4,Transtejo
+5,Transportes Sul do Tejo
+6,Rodoviaria de Lisboa
+7,Soflusa
+8,Coletivos do Barreiro
+9,Vimeca
+13,Barraqueiro
+15,Fertagus
+16,Metro Transportes do Sul

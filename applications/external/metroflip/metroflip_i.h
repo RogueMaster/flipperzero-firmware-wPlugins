@@ -8,7 +8,6 @@
 #include <gui/modules/validators.h>
 #include <gui/view_dispatcher.h>
 #include <gui/scene_manager.h>
-#include "api/nfc/mf_classic_key_cache.h"
 #include <flipper_application/plugins/composite_resolver.h>
 #include <loader/firmware_api/firmware_api.h>
 #include <flipper_application/plugins/plugin_manager.h>
@@ -25,6 +24,7 @@
 #include "scenes/metroflip_scene.h"
 #include <lib/flipper_format/flipper_format.h>
 #include <toolbox/name_generator.h>
+#include <lib/nfc/protocols/mf_classic/mf_classic.h>
 #include <lib/nfc/protocols/mf_ultralight/mf_ultralight.h>
 #include <lib/nfc/helpers/nfc_data_generator.h>
 #include <furi_hal_bt.h>
@@ -51,8 +51,9 @@
 #include "api/calypso/calypso_i.h"
 #include "api/suica/suica_structs.h"
 
-#define KEY_MASK_BIT_CHECK(key_mask_1, key_mask_2) (((key_mask_1) & (key_mask_2)) == (key_mask_1))
-#define METROFLIP_FILE_EXTENSION                   ".nfc"
+#define METROFLIP_FILE_EXTENSION ".nfc"
+typedef struct ClassicReader ClassicReader;
+
 typedef struct Metroflip {
     Gui* gui;
     SceneManager* scene_manager;
@@ -60,10 +61,7 @@ typedef struct Metroflip {
     NotificationApp* notifications;
     Submenu* submenu;
     TextInput* text_input;
-    TextBox* text_box;
-    ByteInput* byte_input;
     Popup* popup;
-    uint8_t mac_buf[GAP_MAC_ADDR_SIZE];
     FuriString* text_box_store;
     Widget* widget;
 
@@ -71,10 +69,7 @@ typedef struct Metroflip {
     NfcPoller* poller;
     NfcScanner* scanner;
     NfcDevice* nfc_device;
-    MfClassicKeyCache* mfc_key_cache;
     NfcDetectedProtocols* detected_protocols;
-    MfDesfireData* mfdes_data;
-    MfClassicData* mfc_data;
 
     // save stuff
     char save_buf[248];
@@ -86,16 +81,15 @@ typedef struct Metroflip {
     CompositeApiResolver* resolver;
 
     // card details:
-    uint32_t balance_lari;
-    uint8_t balance_tetri;
-    uint32_t card_number;
-    size_t sec_num;
-    float value;
-    char currency[4];
     const char* card_type;
     bool auto_mode;
-    bool ultralight_data_ready;
     CardType mfc_card_type;
+    bool keys_needed; // this MIFARE Classic card could not be read, or not enough of it
+    ClassicReader* classic_reader; // while it is read
+    uint32_t last_size; // of a DESFire card that could not be read completely
+    uint8_t same_sizes; // how many attempts got the same amount of data
+    uint8_t records_tries; // to read the DESFire files that the firmware leaves out
+    bool is_reading_records;
     NfcProtocol protocol;
     char file_path[256];
     char delete_file_path[256];
@@ -105,7 +99,7 @@ typedef struct Metroflip {
 
     // Calypso specific context
     CalypsoContext* calypso_context;
-    FuriString* calypso_file_data;
+    FuriString* calypso_file_data; // of any card that a plugin saves as text, empty for the others
 
     // Suica
     SuicaContext* suica_context;
@@ -143,7 +137,6 @@ enum MetroflipCustomEvent {
     MetroflipCustomEventCardLost,
     MetroflipCustomEventCardDetected,
     MetroflipCustomEventWrongCard,
-    MetroflipCustomEventAtrComplete,
     MetroflipCustomEventSaveRequest,
     MetroflipCustomEventDeleteRequest,
     MetroflipCustomEventTick,
@@ -171,21 +164,34 @@ typedef enum {
     MetroflipViewCardView, /* Persistent card view - never conflicts with plugin views */
 } MetroflipView;
 
-typedef enum {
-    SUCCESSFUL,
-    INCOMPLETE_KEYFILE,
-    MISSING_KEYFILE
-} KeyfileManager;
-
 CardType determine_card_type(Nfc* nfc, MfClassicData* mfc_data, bool data_loaded);
+
+/* Reads the MIFARE Classic card at the antenna. Its type is known from a few keys that are tried
+ * first, or unknown. Many cards have keys that are all different, and can only be recognised by
+ * their data. If this one was saved in the NFC app before, that has left the keys on the SD card.
+ *
+ * The start returns false if the card was moved away. Otherwise the firmware reads the card in the
+ * background with app->poller, until MetroflipCustomEventPollerSuccess. Then stop the poller, and
+ * finish puts the card into app->nfc_device. Free the reader after the poller in any case */
+bool classic_reader_start(Metroflip* app);
+void classic_reader_finish(Metroflip* app);
+bool classic_reader_is_card_gone(Metroflip* app); // to be called on each tick
+void classic_reader_free(Metroflip* app);
+
+/* Ends this app and opens the NFC app, which can find the keys of a card. When the user leaves it,
+ * this one starts again and scans */
+void metroflip_open_nfc_app(Metroflip* app);
+
+/* Starts to read the files with records of the DESFire card in app->nfc_device with app->poller, or
+ * returns false if none are missing. At the end there is a MetroflipCustomEventPollerSuccess, or a
+ * MetroflipCustomEventCardLost */
+bool desfire_start_reading_records(Metroflip* app);
 
 #ifdef FW_ORIGIN_Official
 #define submenu_add_lockable_item(                                             \
     submenu, label, index, callback, callback_context, locked, locked_message) \
     if(!(locked)) submenu_add_item(submenu, label, index, callback, callback_context)
 #endif
-
-char* bit_slice(const char* bit_representation, int start, int end);
 
 void metroflip_plugin_manager_alloc(Metroflip* app);
 
@@ -194,5 +200,3 @@ void metroflip_plugin_manager_alloc(Metroflip* app);
 #define Metroflip_POLLER_MAX_BUFFER_SIZE 1024
 
 #define epoch 852073200
-
-int binary_to_decimal(const char binary[]);

@@ -1,7 +1,8 @@
-0xD2,0x02,Den-en-toshi,Shibuya,1,0
-0xD2,0x04,Den-en-toshi,Ikejiri-ohashi,2,0
-0xD2,0x06,Den-en-toshi,Sangen-jaya,3,0
-0xD2,0x08,Den-en-toshi,Komazawa-daigaku,4,0
-0xD2,0x0A,Den-en-toshi,Sakura-shinmachi,5,0
-0xD2,0x0C,Den-en-toshi,Yoga,6,0
-0xD2,0x0E,Den-en-toshi,Futako-tamagawa,7,0
+LINE,Den-en-toshi,Tokyu,DT,0,0,田園都市線
+0xD2,0x02,Den-en-toshi,Shibuya,1,0,渋谷
+0xD2,0x04,Den-en-toshi,Ikejiri-ohashi,2,0,池尻大橋
+0xD2,0x06,Den-en-toshi,Sangen-jaya,3,0,三軒茶屋
+0xD2,0x08,Den-en-toshi,Komazawa-daigaku,4,0,駒沢大学
+0xD2,0x0A,Den-en-toshi,Sakura-shinmachi,5,0,桜新町
+0xD2,0x0C,Den-en-toshi,Yoga,6,0,用賀
+0xD2,0x0E,Den-en-toshi,Futako-tamagawa,7,0,二子玉川

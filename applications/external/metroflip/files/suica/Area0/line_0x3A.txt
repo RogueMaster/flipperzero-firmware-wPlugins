@@ -1,0 +1,18 @@
+LINE,Narita,JREast,JO,0,0,成田線
+0x3A,0x14,Narita,Narita Airport T2-3,36,0,空港第2ビル
+0x3A,0x16,Narita,Narita Airport T1,37,0,成田空港
+LINE,Kururi,JRPageOneOnly,,0,0,久留里線
+0x3A,0x01,Kururi,Kisarazu,0,0,木更津
+0x3A,0x02,Kururi,Gion,0,0,祇園
+0x3A,0x03,Kururi,Kazusa-Kiyokawa,0,0,上総清川
+0x3A,0x04,Kururi,Higashi-Kiyokawa,0,0,東清川
+0x3A,0x05,Kururi,Yokota,0,0,横田
+0x3A,0x06,Kururi,Higashi-Yokota,0,0,東横田
+0x3A,0x07,Kururi,Makuta,0,0,馬来田
+0x3A,0x08,Kururi,Shimogori,0,0,下郡
+0x3A,0x0A,Kururi,Obitsu,0,0,小櫃
+0x3A,0x0B,Kururi,Tawarada,0,0,俵田
+0x3A,0x0C,Kururi,Kururi,0,0,久留里
+0x3A,0x0D,Kururi,Hirayama,0,0,平山
+0x3A,0x0F,Kururi,Kazusa-Matsuoka,0,0,上総松丘
+0x3A,0x10,Kururi,Kazusa-Kameyama,0,0,上総亀山

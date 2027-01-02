@@ -1,0 +1,9 @@
+LINE,Hakushin,JRPageOneOnly,,0,0,白新線
+0x57,0x02,Hakushin,Nishi-Shibata,0,0,西新発田
+0x57,0x03,Hakushin,Sasaki,0,0,佐々木
+0x57,0x04,Hakushin,Kuroyama,0,0,黒山
+0x57,0x06,Hakushin,Toyosaka,0,0,豊栄
+0x57,0x07,Hakushin,Hayadori,0,0,早通
+0x57,0x08,Hakushin,Niizaki,0,0,新崎
+0x57,0x09,Hakushin,Ogata,0,0,大形
+0x57,0x0B,Hakushin,Higashi-Niigata,0,0,東新潟

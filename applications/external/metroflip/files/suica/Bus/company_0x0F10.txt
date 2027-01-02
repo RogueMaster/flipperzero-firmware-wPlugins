@@ -1,0 +1,5 @@
+COMPANY,下津井電鉄,Shimotsui Dentetsu,0
+0x0005,岡山駅 構内,Okayama Station
+0x0F05,倉敷駅前,Kurashiki-eki-mae
+0x300F,帯江亀山,Obie-kameyama
+0x303C,茶屋町駅前,Chayamachi-eki-mae

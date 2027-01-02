@@ -1,0 +1,28 @@
+00010015,1,Pingchao
+00010016,1,Nantong Xizhan
+00010017,1,Jichengcun
+00010018,1,Hekou
+00010019,1,Tangzha Gongyuan
+0001001A,1,Puxian Lu
+0001001B,1,Shilifang
+0001001C,1,Chenggang Lu
+0001001D,1,Shuguang
+0001001E,1,Cha'andian
+0001001F,1,Hai'er Xiang
+00010020,1,Heping Qiao
+00010021,1,Youyi Qiao
+00010022,1,Xuetian
+00010023,1,Wenfeng
+00010024,1,Cishan Bowuguan
+00010025,1,Zhengwu Zhongxin
+00010026,1,Shiji Dadao
+00010027,1,Tushuguan
+00010028,1,Nantong Daxue
+00010029,1,Panxiang Lu
+0001002A,1,Chongzhou Dadao
+0001002B,1,Jinghai Dadao
+0001002C,1,Dajuyuan
+0001002D,1,Zilanghu
+0001002E,1,Nengda Shangwuqu
+0001002F,1,Hangyun Xueyuan
+00010030,1,Zhenxing Lu

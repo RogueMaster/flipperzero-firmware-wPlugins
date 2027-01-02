@@ -1,0 +1,2 @@
+LINE,Miyajima Ferry,JRPageOneOnly,,0,0,宮島航路
+0x4F,0xFE,Miyajima Ferry,Miyajima,0,0,宮島

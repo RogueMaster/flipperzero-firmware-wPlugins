@@ -1,0 +1,18 @@
+101,KJ1 Gombak
+102,KJ2 Taman Melati
+103,KJ3 Wangsa Maju
+104,KJ4 Sri Rampai
+105,KJ5 Setiawangsa
+106,KJ6 Jelatek
+107,KJ7 Dato' Keramat
+108,KJ8 Damai
+109,KJ9 Ampang Park
+110,KJ10 KLCC
+111,KJ11 Kampung Baru
+112,KJ12 Dang Wangi
+113,KJ13 Masjid Jamek
+114,KJ14 Pasar Seni
+115,KJ15 KL Sentral
+501,MR1 KL Sentral
+512,MR11 Titiwangsa
+718,SBK18 Bukit Bintang

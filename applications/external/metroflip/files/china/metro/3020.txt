@@ -1,0 +1,98 @@
+010001,1,Yanqiao
+010002,1,Xibeiyunhe
+010003,1,Xizhang
+010004,1,Tianyi
+010005,1,Liutan
+010006,1,Zhuangqian
+010007,1,Minfeng
+010008,1,Wuxi Huochezhan
+010009,1,Shengli Men
+01000A,1,Sanyang Guangchang
+01000B,1,Nanchansi
+01000C,1,Tanduqiao
+01000D,1,Taihu Guangchang
+01000E,1,Qingmingqiao
+01000F,1,Renmin Yiyuan
+010010,1,Huaqing Daqiao
+010011,1,Yangming
+010012,1,Nanhu Jiayuan
+010013,1,Tangtieqiao
+010014,1,Jinkui Gongyuan
+010015,1,Shimin Zhongxin
+010016,1,Wenhuagong
+010017,1,Jiangnan Daxue
+010018,1,Changguangxi
+010019,1,Xuelang
+01001A,1,Gedaiqiao
+01001B,1,Nanfangquan
+020001,2,Meiyuankaiyuansi
+020002,2,Rongxiang
+020003,2,Xiaotaoyuan
+020004,2,Heliekou
+020005,2,Dawangji
+020006,2,Liangxi Daqiao
+020007,2,Wu'ai Guangchang
+020008,2,Sanyang Guangchang
+020009,2,Donglin Guangchang
+02000A,2,Shangmadun
+02000B,2,Jinghai
+02000C,2,Guangyi
+02000D,2,Baizhuang
+02000E,2,Dongting
+02000F,2,Zhuangqiao
+020010,2,Yunlin
+020011,2,Jiulihe Gongyuan
+020012,2,Zhaqiao
+020013,2,Yingyuehu Gongyuan
+020014,2,Yingbin Guangchang
+020015,2,Wuxi Dongzhan
+020016,2,Anzhen
+030015,3,Sumiao
+030016,3,Qianqiao
+030017,3,Longshanshao
+030018,3,Shimen Lu
+030019,3,Sheng'an
+03001A,3,Wuqiao
+03001B,3,Beizhakou
+03001C,3,Wuxi Huochezhan
+03001D,3,Guangrui
+03001E,3,Jinghai
+03001F,3,Dongfeng
+030020,3,Xufeng
+030021,3,Taihu Huayuan
+030022,3,Xinguang Lu
+030023,3,Wangzhuang Lu
+030024,3,Huangshan Lu
+030025,3,Gaolang Donglu
+030026,3,Zhoujing Xiang
+030027,3,Wuxi Xinqu Zhan
+030028,3,Changjiang Nanlu
+030029,3,Shuofang Jichang
+040015,4,Liutan
+040016,4,Guangshi Lu
+040017,4,Huangxiang
+040018,4,Sheng'an
+040019,4,Huishan Guzhen
+04001A,4,Qingshanwanrongyuan
+04001B,4,Heliekou
+04001C,4,Xiyuannong
+04001D,4,Tiyu Zhongxin
+04001E,4,Xiajiabian
+04001F,4,Lihu Daqiao
+040020,4,Dajuyuan
+040021,4,Wuhu Dadao
+040022,4,Zhouxinyuan
+040023,4,Shimin Zhongxin
+040024,4,Wudu Lu
+040025,4,Fengrun Dao
+040026,4,Bolan Zhongxin
+140015,S1,Jiangyinwaitan
+140016,S1,Zhongshan Gongyuan
+140017,S1,Nanmen
+140018,S1,Jiangyinzhong Yiyuan
+140019,S1,Jiangyin Gaotiezhan
+14001A,S1,Nanzha
+14001B,S1,Qiaoqi
+14001C,S1,Qingyang
+14001D,S1,Xiakewan Kexuecheng
+14001E,S1,Mazhen

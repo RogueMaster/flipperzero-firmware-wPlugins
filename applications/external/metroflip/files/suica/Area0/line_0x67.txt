@@ -1,0 +1,13 @@
+LINE,Bantan,JRPageOneOnly,,0,0,播但線
+0x67,0x0A,Bantan,Teramae,0,0,寺前
+0x67,0x0F,Bantan,Fukusaki,0,0,福崎
+0x67,0x10,Bantan,Mizoguchi,0,0,溝口
+0x67,0x11,Bantan,Koro,0,0,香呂
+0x67,0x12,Bantan,Nibuno,0,0,仁豊野
+0x67,0x15,Bantan,Nozato,0,0,野里
+0x67,0x16,Bantan,Kyoguchi,0,0,京口
+LINE,Uchiko,JRShikoku,U,0,0,内子線
+0x67,0x82,Uchiko,Niiya,13,0,新谷
+0x67,0x83,Uchiko,Kitayama,12,0,喜多山
+0x67,0x84,Uchiko,Ikazaki,11,0,五十崎
+0x67,0x86,Uchiko,Uchiko,10,0,内子

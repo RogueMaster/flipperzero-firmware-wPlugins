@@ -1,0 +1,5 @@
+COMPANY,岡山電気軌道,Okaden,0
+0x0005,岡山駅,Okayama-eki
+0x0032,天満屋BT,Tenmaya Bus Terminal
+0x0241,清輝橋,Seikibashi
+0x0823,後楽園前,Korakuen-mae

@@ -1,0 +1,5 @@
+LINE,Iiyama,JRPageOneOnly,,0,0,飯山線
+0x54,0x0C,Iiyama,Togari-Nozawaonsen,0,0,戸狩野沢温泉
+0x54,0x15,Iiyama,Mori-Miyanohara,0,0,森宮野原
+0x54,0x1F,Iiyama,Tokamachi,0,0,十日町
+0x54,0x20,Iiyama,Uonuma-Nakajo,0,0,魚沼中条

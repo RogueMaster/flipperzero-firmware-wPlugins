@@ -1,0 +1,5 @@
+LINE,Keikyu Zushi,Keikyu,KK,0,0,京急逗子線
+0xD8,0x01,Keikyu Zushi,Kanazawa-hakkei,50,0,金沢八景
+0xD8,0x02,Keikyu Zushi,Mutsuura,51,0,六浦
+0xD8,0x04,Keikyu Zushi,Jimmuji,52,0,神武寺
+0xD8,0x06,Keikyu Zushi,Zushi-Hayama,53,0,逗子・葉山

@@ -1,0 +1,6 @@
+LINE,Naruto,JRShikoku,N,0,0,鳴門線
+0x65,0x81,Naruto,Ikenotani,4,0,池谷
+0x65,0x82,Naruto,Awa-Otani,5,0,阿波大谷
+0x65,0x83,Naruto,Tatsumichi,6,0,立道
+0x65,0x84,Naruto,Kyokaimae,7,0,教会前
+0x65,0x86,Naruto,Konpiramae,8,0,金比羅前

@@ -1,0 +1,109 @@
+0101,1,Yaojia
+0102,1,Dalian Beizhan
+0103,1,Huabei Lu
+0104,1,Huanan Bei
+0105,1,Huanan Guangchang
+0106,1,Qianshan Lu
+0107,1,Songjiang Lu
+0108,1,Dongwei Lu
+0109,1,Chunliu
+010A,1,Xianggong Jie
+010B,1,Zhongchang Jie
+010C,1,Xinggong Jie
+010D,1,Xi'an Lu
+010E,1,Fuguo Jie
+010F,1,Huizhan Zhongxin
+0110,1,Xinghai Guangchang
+0111,1,Dayi'eryuan
+0112,1,Heishijiao
+0113,1,Xueyuan Guangchang
+0114,1,Haishi Daxue
+0115,1,Qixianling
+0116,1,Hekou
+0201,2,Haizhiyun
+0202,2,Donghai
+0203,2,Donggang
+0204,2,Huiyi Zhongxin
+0205,2,Gangwan Guangchang
+0206,2,Zhongshan Guangchang
+0207,2,Youhao Guangchang
+0208,2,Qingniwaqiao
+0209,2,Yi'er Jiujie
+020A,2,Renmin Guangchang
+020B,2,Lianhe Lu
+020C,2,Jiaotong Daxue
+020D,2,Liaoshida
+020E,2,Malan Guangchang
+020F,2,Wanjia
+0210,2,Hongqi Xilu
+0211,2,Hongjin Lu
+0212,2,Honggang Lu
+0213,2,Jichang
+0214,2,Xinzhaizi
+0215,2,Qiange
+0216,2,Zhongge
+0217,2,Gezhenpu
+0218,2,Houge
+0219,2,Weisheng Zhongxin
+021A,2,Tiyu Zhongxin
+021B,2,Nanguanling
+0301,3,Dalianzhan
+0302,3,Xianglujiao
+0303,3,Jinjia Jie
+0304,3,Quanshui
+0305,3,Houyan
+0306,3,Dalianwan
+0307,3,Jinma Lu
+0308,3,Kaifaqu
+0309,3,Baoshuiqu
+030A,3,Shuang D Gang
+030B,3,Jinshitan
+030D,3,Xiaoyaowan
+030F,3,Tongshitai
+0310,3,Hongweilanshan
+0311,3,Dongshan Lu
+0312,3,Heping Lu
+0313,3,Shijiuju
+0314,3,Jiuli
+0501,5,Hutan Xinqu
+0502,5,Hutan Gongyuan
+0503,5,Xiuyue Jie
+0504,5,Taoyuan
+0505,5,Qingyun Jie
+0506,5,Shikui Lu
+0507,5,Laodong Gongyuan
+0508,5,Qingniwaqiao
+0509,5,Dalianzhan
+050A,5,Suoyuwan Nan
+050B,5,Suoyuwan
+050C,5,Ganjingzi Jie
+050D,5,Ganbei Lu
+050E,5,Zhonghua Donglu
+050F,5,Quanshui Dong
+0510,5,Longhua Lu
+0511,5,Houyan
+0512,5,Houguan
+0801,12,Hekou
+0802,12,Caidaling
+0803,12,Huangnichuan
+0804,12,Longwangtang
+0805,12,Tahewan
+0806,12,Lvshun
+0807,12,Tieshan
+0808,12,Lvshunxingang
+0D15,13,Shisanli
+0D16,13,Ershilipu
+0D17,13,Xisanshili
+0D18,13,Sanshilipu
+0D19,13,Sishili
+0D1A,13,Wushili
+0D1B,13,Shihehuangqi
+0D1C,13,Puwan Tiyuchang
+0D1D,13,Shihebeihai
+0D1E,13,Wulitai
+0D1F,13,Changdianpu
+0D20,13,Dayisanyuan
+0D21,13,Haiwangaozhong
+0D22,13,Pulandian Kaifaqu
+0D23,13,Ping'anhe
+0D24,13,Pulandianzhenxing Jie

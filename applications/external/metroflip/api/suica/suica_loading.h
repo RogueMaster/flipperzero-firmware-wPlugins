@@ -52,10 +52,11 @@ static void load_suica_data(void* context, FlipperFormat* format, bool is_metrof
     app->suica_context->view_history = view_alloc();
     view_set_context(app->suica_context->view_history, app);
     view_allocate_model(
-        app->suica_context->view_history, ViewModelTypeLockFree, sizeof(SuicaHistoryViewModel));
+        app->suica_context->view_history, ViewModelTypeLocking, sizeof(SuicaHistoryViewModel));
     SuicaHistoryViewModel* model = view_get_model(app->suica_context->view_history);
     suica_model_initialize(model, 20); // Initialize with a capacity of 20 entries
     if(!is_metroflip_file) {
+        view_commit_model(app->suica_context->view_history, false);
         return;
     }
 
@@ -78,6 +79,7 @@ static void load_suica_data(void* context, FlipperFormat* format, bool is_metrof
         }
         suica_add_entry(model, block_data);
     }
+    view_commit_model(app->suica_context->view_history, false);
     furi_string_free(entry_preamble);
     free(byte_array_buffer);
 }

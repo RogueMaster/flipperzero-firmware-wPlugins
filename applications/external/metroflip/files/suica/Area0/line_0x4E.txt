@@ -1,0 +1,3 @@
+LINE,Himi,JRPageOneOnly,,0,0,氷見線
+0x4E,0x02,Himi,Etchu-Nakagawa,0,0,越中中川
+0x4E,0x09,Himi,Himi,0,0,氷見

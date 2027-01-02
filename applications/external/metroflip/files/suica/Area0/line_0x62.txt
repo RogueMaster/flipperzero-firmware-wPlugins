@@ -1,0 +1,7 @@
+LINE,San'yo Main,JRPageOneOnly,,0,0,山陽本線
+0x62,0x03,San'yo Main,Wadamisaki,0,0,和田岬
+LINE,Kyudai Main,JRPageOneOnly,,0,0,久大本線
+0x62,0x4F,Kyudai Main,Chikugo-Oishi,0,0,筑後大石
+0x62,0x51,Kyudai Main,Yoake,0,0,夜明
+0x62,0x54,Kyudai Main,Hita,0,0,日田
+0x62,0x63,Kyudai Main,Yufuin,0,0,由布院

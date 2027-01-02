@@ -1,0 +1,11 @@
+LINE,Yahiko,JRPageOneOnly,,0,0,弥彦線
+0x56,0x01,Yahiko,Yahiko,0,0,弥彦
+0x56,0x02,Yahiko,Yahagi,0,0,矢作
+0x56,0x03,Yahiko,Yoshida,0,0,吉田
+0x56,0x04,Yahiko,Nishi-Tsubame,0,0,西燕
+0x56,0x05,Yahiko,Tsubame,0,0,燕
+0x56,0x06,Yahiko,Tsubame-Sanjo,0,0,燕三条
+0x56,0x07,Yahiko,Kita-Sanjo,0,0,北三条
+LINE,Ibusuki,JRPageOneOnly,,0,0,指宿枕崎線
+0x56,0x44,Ibusuki,Usuki,0,0,宇宿
+0x56,0x46,Ibusuki,Taniyama,0,0,谷山

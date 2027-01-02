@@ -1,0 +1,350 @@
+00010001,1,Xilang
+00010002,1,Kengkou
+00010003,1,Huadiwan
+00010004,1,Fangcun
+00010005,1,Huangsha
+00010006,1,Changshou Lu
+00010007,1,Chenjiaci
+00010008,1,Ximenkou
+00010009,1,Gongyuan Qian
+00010010,1,Nongjiangsuo
+00010011,1,Lieshilingyuan
+00010012,1,Dongshankou
+00010013,1,Yangji
+00010014,1,Tiyu Xilu
+00010015,1,Tiyu Zhongxin
+00010016,1,Guangzhou Dongzhan
+00020009,2,Jiangnan Xi
+00020010,2,Shi'ergong
+00020011,2,Haizhu Guangchang
+00020012,2,Gongyuan Qian
+00020013,2,Jiniantang
+00020014,2,Yuexiu Gongyuan
+00020015,2,Guangzhou Huochezhan
+00020016,2,Sanyuanli
+00020017,2,Feixiang Gongyuan
+00020018,2,Baiyun Gongyuan
+00020019,2,Baiyun Wenhua Guangchang
+00020020,2,Xiaogang
+00020021,2,Jiangxia
+00020022,2,Huangbian
+00020023,2,Jiahewanggang
+00020041,2,Changgang
+00020042,2,Jiangtai Lu
+00020043,2,Dongxiao Nan
+00020044,2,Nanzhou
+00020045,2,Luoxi
+00020046,2,Nanpu
+00020047,2,Huijiang
+00020048,2,Shibi
+00020049,2,Guangzhou Nanzhan
+00030001,3,Guangzhou Dongzhan
+00030002,3,Linhe Xi
+00030003,3,Tiyu Xilu
+00030004,3,Zhujiang Xincheng
+00030005,3,Guangzhouta
+00030006,3,Kecun
+00030007,3,Datang
+00030008,3,Lijiao
+00030009,3,Xiajiao
+00030010,3,Dashi
+00030011,3,Hanxichanglong
+00030012,3,Shiqiao
+00030013,3,Panyu Guangchang
+00030014,3,Tianhe Keyunzhan
+00030015,3,Wushan
+00030016,3,Huashi
+00030017,3,Gangding
+00030018,3,Shipaiqiao
+00040005,4,Huangcun
+00040006,4,Chebei
+00040007,4,Chebei Nan
+00040008,4,Wanshengwei
+00040009,4,Guanzhou
+00040010,4,Daxuecheng Bei
+00040011,4,Daxuecheng Nan
+00040012,4,Xinzao
+00040013,4,Shiqi
+00040014,4,Haibang
+00040015,4,Dichong
+00040016,4,Dongchong
+00040017,4,Huangge Qichecheng
+00040018,4,Huangge
+00040019,4,Jiaomen
+00040020,4,Jinzhou
+00040021,4,Feishajiao
+00040022,4,Guanglong
+00040023,4,Dachong
+00040024,4,Tangkeng
+00040025,4,Nanheng
+00040026,4,Nansha Keyun Gang
+00040027,4,Qingsheng
+00050001,5,Jiaokou
+00050002,5,Tanwei
+00050003,5,Zhongshanba
+00050004,5,Xichang
+00050005,5,Xicun
+00050006,5,Guangzhou Huochezhan
+00050007,5,Xiaobei
+00050008,5,Taojin
+00050009,5,Ouzhuang
+00050010,5,Dongwuyuan
+00050011,5,Yangji
+00050012,5,Wuyangcun
+00050013,5,Zhujiang Xincheng
+00050014,5,Liede
+00050015,5,Tancun
+00050016,5,Yuancun
+00050017,5,Keyun Lu
+00050018,5,Chebei Nan
+00050019,5,Dongpu
+00050020,5,Sanxi
+00050021,5,Yuzhu
+00050022,5,Dashadi
+00050023,5,Dasha Dong
+00050024,5,Wenchong
+00060001,6,Xunfenggang
+00060002,6,Hengsha
+00060003,6,Shabei
+00060004,6,Hesha
+00060005,6,Tanwei
+00060006,6,Ruyifang
+00060007,6,Huangsha
+00060008,6,Wenhua Gongyuan
+00060009,6,Yide Lu
+00060010,6,Haizhu Guangchang
+00060011,6,Beijing Lu
+00060012,6,Tuanyida Guangchang
+00060013,6,Donghu
+00060014,6,Dongshankou
+00060015,6,Ouzhuang
+00060016,6,Huanghuagang
+00060017,6,Shaheding
+00060018,6,Shahe
+00060019,6,Tianpingjia
+00060020,6,Yantang
+00060021,6,Tianhe Keyunzhan
+00060022,6,Changban
+00060023,6,Zhiwuyuan
+00060024,6,Longdong
+00060025,6,Kemulang
+00060026,6,Gaotangshi
+00060027,6,Huangbei
+00060028,6,Jinfeng
+00060029,6,Xiangang
+00060030,6,Suyuan
+00060031,6,Luogang
+00060032,6,Xiangxue
+00070001,7,Guangzhou Nanzhan
+00070002,7,Shibi
+00070003,7,Xiecun
+00070004,7,Zhongcun
+00070005,7,Hanxichanglong
+00070006,7,Nancunwanbo
+00070007,7,Yuangang
+00070008,7,Banqiao
+00070009,7,Daxuecheng Nan
+00070025,7,Meidi Dadao
+00070026,7,Beijiao Gongyuan
+00070027,7,Meidi
+00070028,7,Nanchong
+00070029,7,Jinlong
+00070030,7,Chencun
+00070031,7,Chencun Bei
+00070032,7,Dazhou
+00080001,8,Shijing
+00080002,8,Xiaoping
+00080003,8,Shitan
+00080004,8,Julong
+00080005,8,Shangbu
+00080006,8,Tongde
+00080007,8,Ezhangtan
+00080008,8,Xicun
+00080009,8,Caihongqiao
+00080010,8,Chenjiaci
+00080011,8,Hualinsi
+00080012,8,Wenhua Gongyuan
+00080013,8,Tongfu Xi
+00080014,8,Fenghuang Xincun
+00080015,8,Shayuan
+00080016,8,Baogang Dadao
+00080017,8,Changgang
+00080018,8,Xiaogang
+00080019,8,Zhongda
+00080020,8,Lujiang
+00080021,8,Kecun
+00080022,8,Chigang
+00080023,8,Modiesha
+00080024,8,Xingang Dong
+00080025,8,Pazhou
+00080026,8,Wanshengwei
+00080027,8,Tinggang
+00080028,8,Jiaoxin
+00090001,9,Fei'eling
+00090002,9,Huadu Qichecheng
+00090003,9,Guangzhou Beizhan
+00090004,9,Huacheng Lu
+00090005,9,Huaguoshan Gongyuan
+00090006,9,Huadu Guangchang
+00090007,9,Ma'anshan Gongyuan
+00090008,9,Liantang
+00090009,9,Qingbu
+00090010,9,Qingtang
+00090011,9,Gaozeng
+00110001,11,Chisha
+00110002,11,Pazhou
+00110003,11,Yuancun
+00110004,11,Tianhe Gongyuan
+00110005,11,Huajing Lu
+00110006,11,Huashi
+00110007,11,Longkou Xi
+00110008,11,Guangzhou Dongzhan
+00110009,11,Shahe
+00110010,11,Yuntai Huayuan
+00110011,11,Dajinzhong Lu
+00110012,11,Zhongyiyao Daxue
+00110013,11,Ziyuangang
+00110014,11,Guangzhou Huochezhan
+00110015,11,Liuhua
+00110016,11,Caihongqiao
+00110017,11,Zhongshanba
+00110018,11,Ruyifang
+00110019,11,Shiweitang
+00110020,11,Fangcun
+00110021,11,Dachongkou
+00110022,11,Shachong
+00110023,11,Hedong Dong
+00110024,11,Diyuan
+00110025,11,Yangang
+00110026,11,Jiangtai Lu
+00110027,11,Wufeng
+00110028,11,Yijing Lu
+00110029,11,Shangchong
+00110030,11,Datang
+00110031,11,Longtan
+00130001,13,Yuzhu
+00130002,13,Yufengwei
+00130003,13,Shuanggang
+00130004,13,Nanhaishenmiao
+00130005,13,Xiayuan
+00130006,13,Nangang
+00130007,13,Shacun
+00130008,13,Baijiang
+00130009,13,Xintang
+00130010,13,Guanhu
+00130011,13,Xinsha
+00140001,14,Dongfeng
+00140002,14,Conghua Keyunzhan
+00140003,14,Chicao
+00140004,14,Shengang
+00140005,14,Taiping
+00140006,14,Xinhe
+00140007,14,Mali
+00140008,14,Zhongluotan
+00140009,14,Zhuliao
+00140010,14,Taihe
+00140011,14,Xialiang
+00140012,14,Baiyundongping
+00140013,14,Jiahewanggang
+00180001,18,Guangzhou Dongzhan
+00180002,18,Xiancun
+00180003,18,Modiesha
+00180004,18,Longtan
+00180005,18,Shaxi
+00180006,18,Nancunwanbo
+00180007,18,Panyu Guangchang
+00180008,18,Hengli
+00180009,18,Wanqingsha
+00210001,21,Yuancun
+00210002,21,Tianhe Gongyuan
+00210003,21,Tangdong
+00210004,21,Huangcun
+00210005,21,Daguan Nanlu
+00210006,21,Tianhe Zhihui Cheng
+00210007,21,Shenzhou Lu
+00210008,21,Kexuecheng
+00210009,21,Suyuan
+00210010,21,Shuixi
+00210011,21,Changping
+00210012,21,Jinkeng
+00210013,21,Zhenlong Xi
+00210014,21,Zhenlong
+00210015,21,Zhongxin
+00210016,21,Kengbei
+00210017,21,Fenggang
+00210018,21,Zhucun
+00210019,21,Shantian
+00210020,21,Zhonggang
+00210021,21,Zengcheng Guangchang
+00220001,22,Fangcun
+00220002,22,Xilang
+00220003,22,Nanjiao
+00220004,22,Nanpu Xi
+00220005,22,Chentougang
+00220006,22,Guangzhou Nanzhan
+00220007,22,Shiguang Lu
+00220008,22,Panyu Guangchang
+00300001,3,Jichang Bei
+00300002,3,Jichang Nan
+00300003,3,Gaozeng
+00300004,3,Renhe
+00300005,3,Longgui
+00300006,3,Baiyun Dadao Bei
+00300007,3,Yongtai
+00300008,3,Tonghe
+00300009,3,Jingxinanfang Yiyuan
+00300010,3,Mei Huayuan
+00300011,3,Yantang
+00320001,14,Xinhe
+00320002,14,Hongwei
+00320003,14,Xinnan
+00320004,14,Fengxia
+00320005,14,Zhishicheng
+00320006,14,Hetangxia
+00320007,14,Wangcun
+00320008,14,Tangcun
+00320009,14,Zhenlong Bei
+00320010,14,Zhenlong
+00600001,Guangfo,Kuiqi Lu
+00600002,Guangfo,Jihuayuan
+00600003,Guangfo,Tongji Lu
+00600004,Guangfo,Zumiao
+00600005,Guangfo,Pujun Beilu
+00600006,Guangfo,Chao'an
+00600007,Guangfo,Guicheng
+00600008,Guangfo,Nangui Lu
+00600009,Guangfo,Leigang
+00600010,Guangfo,Qiandenghu
+00600011,Guangfo,Jinrong Gaoxinqu
+00600012,Guangfo,Longxi
+00600013,Guangfo,Jushu
+00600014,Guangfo,Xilang
+00600015,Guangfo,Hedong
+00600016,Guangfo,Shachong
+00600017,Guangfo,Shayuan
+00600018,Guangfo,Yangang
+00600019,Guangfo,Shixi
+00600020,Guangfo,Nanzhou
+00600021,Guangfo,Lijiao
+00600022,Guangfo,Lanshi
+00600023,Guangfo,Shiji Lian
+00600024,Guangfo,Dongping
+00600025,Guangfo,Xincheng Dong
+00680001,APM,Linhe Xi
+00680002,APM,Tiyu Zhongxin Nan
+00680003,APM,Tianhe Nan
+00680004,APM,Huangpu Dadao
+00680005,APM,Fu'er Zhongxin
+00680006,APM,Huacheng Dadao
+00680007,APM,Dajuyuan
+00680008,APM,Haixinsha
+00680009,APM,Guangzhouta
+00700001,Guangqing Intercity,Qingcheng
+00700002,Guangqing Intercity,Longtangzhen
+00700003,Guangqing Intercity,Yinzhan
+00700004,Guangqing Intercity,Shiling
+00700005,Guangqing Intercity,Letong
+00700006,Guangqing Intercity,Huadu
+00710001,Guangzhou East Ring,Huacheng Jie
+00710002,Guangzhou East Ring,Huashanzhen
+00710003,Guangzhou East Ring,Baiyun Jichang Bei

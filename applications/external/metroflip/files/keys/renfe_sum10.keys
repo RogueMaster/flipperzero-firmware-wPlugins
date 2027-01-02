@@ -1,0 +1,22 @@
+Filetype: Flipper NFC keys
+Version: 1
+# RENFE Suma 10 and Mobilis 30 (Spain). The other keys are not known
+Mifare Classic type: 1K
+Key A map: 000000000000FFFF
+Key B map: 0000000000000000
+Key A sector 0: A8 84 4B 0B CA 06
+Key A sector 1: CB 5E D0 E5 7B 08
+Key A sector 2: 74 99 34 CC 8E D3
+Key A sector 3: AE 38 1E A0 81 1B
+Key A sector 4: 40 45 4E E6 42 29
+Key A sector 5: 66 A4 93 28 16 D3
+Key A sector 6: B5 4D 99 61 8A DC
+Key A sector 7: 08 D6 A7 76 56 40
+Key A sector 8: 3E 05 57 27 39 82
+Key A sector 9: C0 C1 C2 C3 C4 C5
+Key A sector 10: C0 C1 C2 C3 C4 C5
+Key A sector 11: C0 C1 C2 C3 C4 C5
+Key A sector 12: FF FF FF FF FF FF
+Key A sector 13: FF FF FF FF FF FF
+Key A sector 14: FF FF FF FF FF FF
+Key A sector 15: FF FF FF FF FF FF

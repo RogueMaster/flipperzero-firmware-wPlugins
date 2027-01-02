@@ -1,0 +1,2 @@
+LINE,Joetsu,JRPageOneOnly,,0,0,上越線
+0x17,0x03,Joetsu,Gala-Yuzawa,0,0,ガーラ湯沢

@@ -184,8 +184,12 @@ footer:
 
     if(m->show_save) {
         canvas_draw_str(canvas, 42, 63, "OK=Save");
+    } else if(m->is_delete_asked) {
+        canvas_draw_str(canvas, 23, 63, "Delete it? OK=Yes");
     } else if(m->show_delete) {
         canvas_draw_str(canvas, 42, 63, "OK=Del");
+    } else if(m->show_nfc_app) {
+        canvas_draw_str(canvas, 38, 63, "OK=NFC app");
     }
 }
 
@@ -205,6 +209,11 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
     }
 
     if(event->type == InputTypeShort || event->type == InputTypeRepeat) {
+        if(event->key != InputKeyOk) {
+            with_view_model(
+                app->card_view, MetroflipCardViewModel * m, { m->is_delete_asked = false; }, false);
+        }
+
         switch(event->key) {
         case InputKeyUp: {
             with_view_model(
@@ -255,22 +264,31 @@ static bool metroflip_card_view_input(InputEvent* event, void* context) {
             return true;
         }
         case InputKeyOk: {
-            if(!app->card_view) break;
+            if(!app->card_view || event->type != InputTypeShort) break;
             bool do_save = false;
             bool do_delete = false;
+            bool do_open_nfc_app = false;
             with_view_model(
                 app->card_view,
                 MetroflipCardViewModel * m,
                 {
                     do_save = m->show_save;
-                    do_delete = m->show_delete;
+                    // Ask before. OK may have been pressed twice in the list of files
+                    do_delete = m->show_delete && m->is_delete_asked;
+                    m->is_delete_asked = m->show_delete && !do_delete;
+                    // Only once, this app ends then
+                    do_open_nfc_app = m->show_nfc_app;
+                    m->show_nfc_app = false;
                 },
-                false);
+                true);
             if(do_save) {
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneSave);
                 return true;
             } else if(do_delete) {
                 scene_manager_next_scene(app->scene_manager, MetroflipSceneDelete);
+                return true;
+            } else if(do_open_nfc_app) {
+                metroflip_open_nfc_app(app);
                 return true;
             }
             break;
@@ -467,8 +485,28 @@ void metroflip_card_view_set_delete(View* view, bool show) {
     with_view_model(view, MetroflipCardViewModel * m, { m->show_delete = show; }, true);
 }
 
+void metroflip_card_view_set_nfc_app(View* view, bool show) {
+    with_view_model(view, MetroflipCardViewModel * m, { m->show_nfc_app = show; }, true);
+}
+
 void metroflip_card_view_show(Metroflip* app) {
     view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewCardView);
+}
+
+void metroflip_card_view_tick(Metroflip* app) {
+    /* Note: no view_get_model() check here - on a Locking model it would take
+       the model mutex and never release it (deadlock). */
+    if(app->card_view) {
+        with_view_model(
+            app->card_view,
+            MetroflipCardViewModel * m,
+            {
+                if(m->anim[0]) {
+                    m->anim_frame = (m->anim_frame + 1) % METROFLIP_CARD_VIEW_ANIM_FRAMES;
+                }
+            },
+            true);
+    }
 }
 
 void metroflip_card_view_free(Metroflip* app) {
@@ -482,9 +520,7 @@ void metroflip_card_view_free(Metroflip* app) {
 
 void metroflip_card_view_destroy(Metroflip* app) {
     if(app->card_view) {
-        view_set_draw_callback(app->card_view, NULL);
-        view_set_input_callback(app->card_view, NULL);
-        view_set_previous_callback(app->card_view, NULL);
+        // This waits until the screen has drawn it. Its callbacks have to stay up to then
         view_dispatcher_remove_view(app->view_dispatcher, MetroflipViewCardView);
         with_view_model(
             app->card_view, MetroflipCardViewModel * m, { card_view_model_clear(m); }, false);

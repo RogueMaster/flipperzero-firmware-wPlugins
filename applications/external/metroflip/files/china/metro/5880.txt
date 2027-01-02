@@ -1,0 +1,50 @@
+00420001,2,Nanzhuang
+00420002,2,Huchong
+00420003,2,Lvdaohu
+00420004,2,Zhihui Xincheng
+00420005,2,Zhangcha
+00420006,2,Shiwan
+00420007,2,Shagang
+00420008,2,Kuiqi Lu
+00420009,2,Shiliang
+00420010,2,Wanhua
+00420011,2,Dengzhou
+00420012,2,Huahuishijie
+00420013,2,Xianchong
+00420014,2,Shizhou
+00420015,2,Linyue Xi
+00420016,2,Linyue Dong
+00420017,2,Guangzhou Nanzhan
+00430001,3,Shundegang
+00430002,3,Shunde Xueyuan Zhan
+00430003,3,Shundehuanlehai'an
+00430004,3,Shundeyizhong
+00430005,3,Jurong Beilu
+00430006,3,Dongle Lu
+00430007,3,Daliangzhonglou
+00430008,3,Huanshi Bei
+00430009,3,Shunde Renmin Yiyuan
+00430010,3,Licun
+00430011,3,Lunjiao
+00430012,3,Guangjiao
+00430013,3,Beijiao Gongyuan
+00430014,3,Gaocun
+00430015,3,Beijiao Xizhan
+00430016,3,Tanzhou Huizhan
+00430017,3,Yuebu
+00430018,3,Dadun
+00430019,3,Dongping
+00430020,3,Wanhua
+00430021,3,Yayi Gongyuan
+00430022,3,Jihua Liulu
+00430023,3,Zhen'an
+00610001,Nanhai Tram 1,Leigang
+00610002,Nanhai Tram 1,Huacui Lu
+00610003,Nanhai Tram 1,Xiaxi
+00610004,Nanhai Tram 1,Xiadong
+00610005,Nanhai Tram 1,Kangyi Gongyuan
+00610006,Nanhai Tram 1,Pingxi
+00610007,Nanhai Tram 1,Pingnan
+00610008,Nanhai Tram 1,Yuqi Jie
+00610009,Nanhai Tram 1,Zhongqu
+00610010,Nanhai Tram 1,Sanshan Xincheng Bei

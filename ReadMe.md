@@ -84,6 +84,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Added: [Where Is It? v1.3 (By Savedal)](https://github.com/Savedal/Where_Is_It)
 - Updated: [wM-Buster v2.3.0 (By navysuntum)](https://github.com/navysuntum/wmbuster/commit/9be94d3) adds meter type filters
 - Fixed: [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock/commit/d8b7b267591a036793ca961df56d2f959b4784fe) checks app state allocation at startup with the fix from v0.6.1
+- Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
 
 <a name="release"></a>
 

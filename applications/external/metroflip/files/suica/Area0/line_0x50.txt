@@ -1,0 +1,20 @@
+LINE,Etsumi-Hoku,JRPageOneOnly,,0,0,越美北線
+0x50,0x06,Etsumi-Hoku,Echizen-Togo,0,0,越前東郷
+0x50,0x07,Etsumi-Hoku,Ichijodani,0,0,一乗谷
+0x50,0x1B,Etsumi-Hoku,Echizen-Shimoyama,0,0,越前下山
+0x50,0x1C,Etsumi-Hoku,Kuzuryuko,0,0,九頭竜湖
+LINE,Senmo Main,JRHokkaido,B,0,0,釧網本線
+0x50,0xC3,Senmo Main,Toya,55,0,遠矢
+0x50,0xC4,Senmo Main,Kushiro-Shitsugen,56,0,釧路湿原
+0x50,0xC5,Senmo Main,Hosooka,57,0,細岡
+0x50,0xCB,Senmo Main,Isobunnai,62,0,磯分内
+0x50,0xCD,Senmo Main,Minami-Teshikaga,63,0,南弟子屈
+0x50,0xCE,Senmo Main,Mashu,64,0,摩周
+0x50,0xCF,Senmo Main,Biruwa,65,0,美留和
+0x50,0xD8,Senmo Main,Shiretoko-Shari,72,0,知床斜里
+0x50,0xD9,Senmo Main,Yamubetsu,73,0,止別
+0x50,0xDA,Senmo Main,Hama-Koshimizu,74,0,浜小清水
+0x50,0xDD,Senmo Main,Kitahama,76,0,北浜
+0x50,0xDE,Senmo Main,Mokoto,77,0,藻琴
+0x50,0xDF,Senmo Main,Masuura,78,0,鱒浦
+0x50,0xE1,Senmo Main,Katsuradai,79,0,桂台

@@ -1,0 +1,77 @@
+# Metro stations of Saint Petersburg by the numbers of the Podorozhnik, from Metrodroid (GPLv3+)
+101,Prospekt veteranov
+102,Prospekt veteranov
+103,Leninskiy prospekt
+104,Leninskiy prospekt
+105,Avtovo
+106,Kirovskiy zavod
+107,Narvskaya
+108,Baltiyskaya
+109,Pushkinskaya
+110,Vladimirskaya
+111,Ploschad Vosstaniya
+112,Ploschad Vosstaniya
+113,Chernyshevskaya
+114,Ploschad Lenina
+115,Ploschad Lenina
+116,Vyborgskaya
+117,Lesnaya
+118,Ploschad Muzhestva
+119,Politekhnicheskaya
+120,Akademicheskaya
+121,Grazhdanskiy prospekt
+122,Devyatkino
+201,Kupchino
+202,Zvyozdnaya
+203,Moskovskaya
+204,Moskovskaya
+205,Park Pobedy
+206,Elektrosila
+207,Moskovskye Vorota
+208,Frunzenskaya
+209,Tekhnologicheskiy Institut
+210,Sennaya Ploschad
+211,Sennaya Ploschad
+212,Nevskiy prospekt
+213,Nevskiy prospekt
+214,Gorkovskaya
+215,Petrogradskaya
+216,Chornaya rechka
+217,Pionerskaya
+218,Udelnaya
+219,Ozerki
+220,Prospekt Prosvescheniya
+221,Parnas
+301,Primorskaya
+302,Vasileostrovskaya
+303,Gostiny dvor
+304,Mayakovskaya
+305,Ploschad A. Nevskogo-1
+306,Yelizarovskaya
+307,Lomonosovskaya
+308,Proletarskaya
+309,Obukhovo
+310,Rybatskoye
+311,Zenit (Novokrestovskaya)
+313,Begovaya
+401,Ulitsa Dybenko
+402,Ulitsa Dybenko
+403,Prospekt bolshevikov
+404,Ladozhskaya
+405,Novocherkasskaya
+406,Ploschad A. Nevskogo-2
+407,Ligovskiy prospekt
+408,Dostoyevskaya
+409,Spasskaya
+505,Mezhdunarodnaya
+506,Bukharestskaya
+507,Volkovskaya
+508,Obvodny kanal
+509,Zvenigorodskaya
+510,Sadovaya
+511,Admiralteyskaya
+512,Sportivnaya
+513,Chkalovskaya
+514,Krestovsky ostrov
+515,Staraya derevnya
+516,Komendantskiy prospekt

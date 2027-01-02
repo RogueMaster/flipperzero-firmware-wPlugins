@@ -1,0 +1,103 @@
+LINE,Takasaki,JRPageOneOnly,,0,0,高崎線
+0x04,0x01,Takasaki,Omiya,0,0,大宮
+0x04,0x03,Takasaki,Miyahara,0,0,宮原
+0x04,0x05,Takasaki,Ageo,0,0,上尾
+0x04,0x06,Takasaki,Kita-Ageo,0,0,北上尾
+0x04,0x07,Takasaki,Okegawa,0,0,桶川
+0x04,0x09,Takasaki,Kitamoto,0,0,北本
+0x04,0x0B,Takasaki,Konosu,0,0,鴻巣
+0x04,0x0C,Takasaki,Kita-Konosu,0,0,北鴻巣
+0x04,0x0D,Takasaki,Fukiage,0,0,吹上
+0x04,0x0E,Takasaki,Gyoda,0,0,行田
+0x04,0x0F,Takasaki,Kumagaya,0,0,熊谷
+0x04,0x10,Takasaki,Kumagaya Freight,0,0,熊谷貨物ターミナル
+0x04,0x11,Takasaki,Kagohara,0,0,籠原
+0x04,0x12,Takasaki,Fukaya,0,0,深谷
+0x04,0x13,Takasaki,Okabe,0,0,岡部
+0x04,0x15,Takasaki,Honjo,0,0,本庄
+0x04,0x16,Takasaki,Jimbohara,0,0,神保原
+0x04,0x17,Takasaki,Shinmachi,0,0,新町
+0x04,0x19,Takasaki,Kuragano,0,0,倉賀野
+0x04,0x1A,Takasaki,Takasaki,0,0,高崎
+
+LINE,Shin'etsu Main,JRPageOneOnly,,0,0,信越本線
+0x04,0x1B,Shin'etsu Main,Kita-Takasaki,0,0,北高崎
+0x04,0x1C,Shin'etsu Main,Gumma-Yawata,0,0,群馬八幡
+0x04,0x1D,Shin'etsu Main,Annaka,0,0,安中
+0x04,0x1E,Shin'etsu Main,Isobe,0,0,磯部
+0x04,0x20,Shin'etsu Main,Matsuida,0,0,松井田
+0x04,0x21,Shin'etsu Main,Nishi-Matsuida,0,0,西松井田
+0x04,0x22,Shin'etsu Main,Yokokawa,0,0,横川
+
+LINE,Shinetsu Main,JREast,SE,0,0,信越本線
+0x04,0x35,Shinetsu Main,Shinonoi,9,0,篠ノ井
+# Imai's code is a guess, no list has it
+0x04,0x34,Shinetsu Main,Imai?,10,0,今井?
+0x04,0x36,Shinetsu Main,Kawanakajima,11,0,川中島
+0x04,0x37,Shinetsu Main,Amori,12,0,安茂里
+0x04,0x38,Shinetsu Main,Nagano,13,0,長野
+
+LINE,Kita-Shinano,ShinanoPageOneOnly,,0,0,北しなの線
+0x04,0x39,Kita-Shinano,Kita-Nagano,0,0,北長野
+0x04,0x3A,Kita-Shinano,Sansai,0,0,三才
+0x04,0x3B,Kita-Shinano,Toyono,0,0,豊野
+0x04,0x3C,Kita-Shinano,Mure,0,0,牟礼
+0x04,0x3D,Kita-Shinano,Furuma,0,0,古間
+0x04,0x3F,Kita-Shinano,Kurohime,0,0,黒姫
+0x04,0x40,Kita-Shinano,Myoko-Kogen,0,0,妙高高原
+
+LINE,Myoko Haneuma,ETRPageOneOnly,,0,0,はねうま線
+0x04,0x41,Myoko Haneuma,Sekiyama,0,0,関山
+0x04,0x42,Myoko Haneuma,Nihongi,0,0,二本木
+0x04,0x44,Myoko Haneuma,Arai,0,0,新井
+0x04,0x45,Myoko Haneuma,Kita-Arai,0,0,北新井
+0x04,0x46,Myoko Haneuma,Joetsumyoko,0,0,上越妙高
+0x04,0x47,Myoko Haneuma,Minami-Takada,0,0,南高田
+0x04,0x49,Myoko Haneuma,Takada,0,0,高田
+0x04,0x4A,Myoko Haneuma,Kasugayama,0,0,春日山
+
+LINE,Shin'etsu Main,JRPageOneOnly,,0,0,信越本線
+0x04,0x4B,Shin'etsu Main,Naoetsu,0,0,直江津
+0x04,0x4C,Shin'etsu Main,Kuroi,0,0,黒井
+0x04,0x4E,Shin'etsu Main,Saigata,0,0,犀潟
+0x04,0x4F,Shin'etsu Main,Dosokohama,0,0,土底浜
+0x04,0x50,Shin'etsu Main,Katamachi,0,0,潟町
+0x04,0x51,Shin'etsu Main,Jogehama,0,0,上下浜
+0x04,0x53,Shin'etsu Main,Kakizaki,0,0,柿崎
+0x04,0x54,Shin'etsu Main,Yoneyama,0,0,米山
+0x04,0x55,Shin'etsu Main,Kasashima,0,0,笠島
+0x04,0x56,Shin'etsu Main,Omigawa,0,0,青海川
+0x04,0x58,Shin'etsu Main,Kujiranami,0,0,鯨波
+0x04,0x59,Shin'etsu Main,Kashiwazaki,0,0,柏崎
+0x04,0x5A,Shin'etsu Main,Ibarame,0,0,茨目
+0x04,0x5B,Shin'etsu Main,Yasuda,0,0,安田
+0x04,0x5D,Shin'etsu Main,Kitajo,0,0,北条
+0x04,0x5E,Shin'etsu Main,Echigo-Hirota,0,0,越後広田
+0x04,0x5F,Shin'etsu Main,Nagatori,0,0,長鳥
+0x04,0x60,Shin'etsu Main,Tsukayama,0,0,塚山
+0x04,0x62,Shin'etsu Main,Echigo-Iwatsuka,0,0,越後岩塚
+0x04,0x63,Shin'etsu Main,Raikoji,0,0,来迎寺
+0x04,0x64,Shin'etsu Main,Maekawa,0,0,前川
+0x04,0x65,Shin'etsu Main,Miyauchi,0,0,宮内
+0x04,0x66,Shin'etsu Main,Minami-Nagaoka Freight,0,0,南長岡
+0x04,0x67,Shin'etsu Main,Nagaoka,0,0,長岡
+0x04,0x68,Shin'etsu Main,Kita-Nagaoka,0,0,北長岡
+0x04,0x69,Shin'etsu Main,Oshikiri,0,0,押切
+0x04,0x6A,Shin'etsu Main,Mitsuke,0,0,見附
+0x04,0x6C,Shin'etsu Main,Obiori,0,0,帯織
+0x04,0x6D,Shin'etsu Main,Tokoji,0,0,東光寺
+0x04,0x6E,Shin'etsu Main,Sanjo,0,0,三条
+0x04,0x6F,Shin'etsu Main,Higashi-Sanjo,0,0,東三条
+0x04,0x70,Shin'etsu Main,Tsubame-Sanjo,0,0,燕三条
+0x04,0x71,Shin'etsu Main,Honai,0,0,保内
+0x04,0x72,Shin'etsu Main,Kamo,0,0,加茂
+0x04,0x73,Shin'etsu Main,Hanyuda,0,0,羽生田
+0x04,0x74,Shin'etsu Main,Tagami,0,0,田上
+0x04,0x76,Shin'etsu Main,Yashiroda,0,0,矢代田
+0x04,0x77,Shin'etsu Main,Furutsu,0,0,古津
+0x04,0x78,Shin'etsu Main,Niitsu,0,0,新津
+0x04,0x79,Shin'etsu Main,Satsukino,0,0,さつき野
+0x04,0x7A,Shin'etsu Main,Ogikawa,0,0,荻川
+0x04,0x7B,Shin'etsu Main,Kameda,0,0,亀田
+0x04,0x7C,Shin'etsu Main,Echigo-Ishiyama,0,0,越後石山
+0x04,0x7D,Shin'etsu Main,Niigata,0,0,新潟

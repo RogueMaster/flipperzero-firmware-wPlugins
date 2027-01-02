@@ -1,0 +1,2 @@
+COMPANY,東京急行電鉄,Tokyu Corporation,Tokyu
+0x0000,世田谷線共通,Setagaya Line

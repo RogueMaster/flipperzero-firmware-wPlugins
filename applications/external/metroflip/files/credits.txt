@@ -1,0 +1,159 @@
+#Credits:
+
+Created by luu176
+Inspired by Metrodroid
+
+Special Thanks:
+WillyJL
+
+Info Slaves:
+equipter, TheDingo8MyBaby
+ry4000, WillyJL
+
+#Parser Credits:
+
+BIP GTT Parser:
+filippo-ferrando
+
+Santo Domingo Data:
+DIVIADAR
+
+Bip! Parser:
+rbasoalto, gornekich
+
+CharlieCard Parser:
+zacharyweiss
+
+Clipper Parser:
+ke6jjj
+
+ITSO Parser:
+gsp8181, hedger, gornekich
+
+Go Card Parser:
+luu176
+
+Intertic Parser:
+luu176, gentilkiwi
+
+Metromoney Parser:
+Leptopt1los
+
+myki Parser:
+gornekich
+
+Navigo Parser:
+luu176, DocSystem
+
+nol Parser:
+zinongli
+
+Octopus Parser:
+zinongli
+
+Opal Parser:
+gornekich
+
+Opus Parser:
+DocSystem
+
+Rav-Kav Parser:
+luu176
+
+RENFE Parser:
+BocamoCM
+
+SmartRider Parser:
+luu176
+
+Suica Parser:
+zinongli
+
+T-Mobilitat Parser:
+luu176
+
+T-Money Parser:
+Justus Perlwitz
+
+Troika Parser:
+gornekich
+
+TRT Parser:
+luu176, zinongli
+
+#v2.0 Fixes:
+
+Memory Safety:
+FatherDivine
+
+#Card Formats:
+
+Most of the other cards:
+Metrodroid, by
+Michael Farrell, Google,
+Eric Butler and others
+
+Russia:
+Leptoptilos, Assasinfil,
+krolchonok, DNZ1393,
+WillyJL (Momentum)
+
+China:
+SocialSisterYi, sinpolib,
+nfc.im, HaoTian22, iebb
+
+South Korea:
+iebb, zinongli
+
+Singapore:
+smolbun
+
+Navigo, Rav-Kav:
+Cardpeek, by L1L1
+and Anthony Berkow
+
+Clipper Tickets:
+FareBot, by Eric Butler
+
+Atlanta Tickets:
+haw8411
+
+#Station Names:
+
+United Kingdom:
+Contains public sector
+information licensed under
+the Open Government
+Licence v3.0 (ORR)
+
+Brisbane: Queensland's
+Dept. of Transport and
+Main Roads (CC BY 4.0)
+
+Perth: Public Transport
+Authority of WA, jakcron
+
+Seoul, Busan: KORAIL,
+MOLIT, Seoul City
+
+Singapore: LTA
+
+China: SocialSisterYi,
+Domosekai Limited and
+contributors (CC BY 4.0)
+
+Lisbon: Opendatasoft
+
+Brussels: STIB/MIVB,
+MOBIB Extractor project
+
+Milan: AMAT
+
+Vancouver: Toomas Losin
+
+France: Pascal Terjan,
+Nicolas Derive
+
+All sources and licences:
+CREDITS.md in the
+repository

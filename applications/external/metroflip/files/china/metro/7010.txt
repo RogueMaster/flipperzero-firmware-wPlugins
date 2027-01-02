@@ -1,0 +1,99 @@
+0101,1,Douguan
+0102,1,Xiamai Xi
+0103,1,Laowantang
+0104,1,Yueshanhu Gongyuan
+0105,1,Lincheng Xilu
+0106,1,Guanshanhu Gongyuan
+0107,1,Guoji Shengtai Huiyi Zhongxin
+0108,1,Yangguan
+0109,1,Xinzhai
+0110,1,Bailuhu
+0111,1,Guiyang Beizhan
+0112,1,Yaguan
+0113,1,Nanya Lu
+0114,1,Bageyan
+0115,1,Beijing Lu
+0116,1,Penshuichi
+0117,1,Zhongshan Xilu
+0118,1,Hebin Gongyuan
+0119,1,Guiyang Huochezhan
+0120,1,Shachong Lu
+0121,1,Wangchengpo
+0122,1,Zhujiang Lu
+0123,1,Changjiang Lu
+0124,1,Qingshuijiang Lu
+0125,1,Xiaomeng Gongyeyuan
+0201,2,Baiyun Beilu
+0202,2,Baiyun Zhonglu
+0203,2,Yunfeng Dadao
+0204,2,Quanhu Gongyuan
+0205,2,Fenglin Lu
+0206,2,Chengxin Lu
+0207,2,Lincheng Xilu
+0208,2,Guanshan Xilu
+0209,2,Xingzhu Lu
+0210,2,Jinyang Yiyuan
+0211,2,Jinyang Nanlu
+0212,2,Chayuan
+0213,2,Baihua Dadao
+0214,2,Mawangmiao
+0215,2,Beijing Xilu
+0216,2,Gaicha Lu
+0217,2,Qianchun Lu
+0218,2,Yan'an Xilu
+0219,2,Zilin'an
+0220,2,Penshuichi
+0221,2,Yangmingci
+0222,2,Sheng Renmin Yiyuan
+0223,2,Baoshan Nanlu
+0224,2,Youzha Jie
+0225,2,Guigang
+0226,2,Fuyuan Beilu
+0227,2,Senlin Gongyuan
+0228,2,Jianlongdong
+0229,2,Longdongbao Jichang
+0230,2,Xiaobi
+0231,2,Yunpan
+0232,2,Zhongxing Lu
+0301,3,Tongmuling
+0302,3,Langfengguan
+0303,3,Huaxi Nanzhan
+0304,3,Mingzhu Dadao
+0305,3,Xueshi Lu
+0306,3,Huaxi Gongyuan
+0307,3,Guizhou Daxue
+0308,3,Kongxuetang
+0309,3,Shilihetan
+0310,3,Zhongcaosi
+0311,3,Ganyintang
+0312,3,Sifanghe
+0313,3,Zaojiaojing
+0314,3,Taiciqiao
+0315,3,Wulichong
+0316,3,Huaguoyuan
+0317,3,Songhua Lu
+0318,3,Yan'an Xilu
+0319,3,Qianlingshan Gongyuan
+0320,3,Beijing Lu
+0321,3,Guiyi
+0322,3,Dayingpo
+0323,3,Chadian
+0324,3,Shunhai
+0325,3,Xintian
+0326,3,Gaoxin Lu
+0327,3,Shifan Xueyuan
+0328,3,Dongfeng
+0329,3,Luowan
+0501,S1,Zaojiaoba
+0502,S1,Gui'an
+0503,S1,Dakecheng
+0504,S1,Shugu Dadao
+0505,S1,Xingyuehu
+0506,S1,Dalongjing
+0507,S1,Tianhetan
+0508,S1,Shibanshao
+0509,S1,Jinzhu
+0510,S1,Zhongcaosi
+0511,S1,Jinjiang Lu
+0512,S1,Xiaohe
+0513,S1,Wangchengpo

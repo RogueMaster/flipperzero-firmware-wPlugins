@@ -1,0 +1,7 @@
+# Operators of the French networks (network,operator,name), from Metrodroid (GPLv3+)
+0,23,Ilevia
+502,2,SNCF
+502,3,TAG
+916,1,Tisseo
+921,16,TransGironde
+921,21,TBM

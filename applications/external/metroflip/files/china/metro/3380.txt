@@ -1,0 +1,27 @@
+00010011,Jinyidong,Jinhuazhan
+00010012,Jinyidong,Shuangxi Xilu
+00010013,Jinyidong,Bayi Nanjie
+00010014,Jinyidong,Wanda Guangchang
+00010015,Jinyidong,Dayanhe Jie
+00010016,Jinyidong,Guidao Dasha
+00010017,Jinyidong,Jinhua Nanzhan
+00010018,Jinyidong,Tangya
+00010019,Jinyidong,Zongbaoqu
+00010020,Jinyidong,Xinqu
+00010021,Jinyidong,Donghua Jie
+00010022,Jinyidong,Yiting
+00010023,Jinyidong,Guantang
+00010024,Jinyidong,Choujiang
+00010025,Jinyidong,Xiuhu
+00010026,Jinyidong,Lingyun
+00010027,Jinyidong,Chunhan
+00010028,Jinyidong,Qintang
+00010029,Jinyidong,Guoji Shangmaocheng
+00010030,Jinyidong,Zheyisiyuan
+00010031,Jinyidong,Jiangdong
+00010032,Jinyidong,Mudiaocheng
+00010033,Jinyidong,Geshan Lu
+00010034,Jinyidong,Renmin Lu
+00010035,Jinyidong,Huizhan Zhongxin
+00010036,Jinyidong,Tiyuguan
+00010037,Jinyidong,Mingqinggong

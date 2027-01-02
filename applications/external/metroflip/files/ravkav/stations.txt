@@ -1,0 +1,71 @@
+# Stations of Israel Railways, from Cardpeek (GPLv3), (c) 2013 Anthony Berkow and Alain Pannetrat
+1,Tel Aviv Center - Savidor
+2,Herzliya
+3,Beit Yehoshua
+4,Netanya
+5,Hadera West
+6,Binyamina
+7,Caesarea - Pardes Hana
+8,Atlit
+9,Haifa Bat Galim
+10,Haifa - Hutsot HaMifrats
+11,Kiryat Hayim
+12,Kiryat Motzkin
+13,Akko
+14,Haifa Hof HaKarmel (Razi'el)
+15,Kfar Saba - Nordau (A. Kostyuk)
+16,Nahariya
+17,Jerusalem Biblical Zoo
+18,Beit Shemesh
+19,Kiryat Gat
+20,Lod
+21,Be'er Sheva North / University
+22,Kfar Habbad
+23,Tel Aviv HaShalom
+24,Haifa East
+25,Haifa Center HaShmona
+26,Ramla
+27,Rosh Ha'Ayin North
+28,Be'er Ya'akov
+29,Rehovot E. Hadar
+30,Yavne East
+31,Rishon Le'Tziyon - HaRishonim
+32,Ashdod Ad Halom (M. Bar Kochva)
+33,Rosh Ha'Ayin South
+34,Petah-Tikva - Sgula
+35,Bnei Brak
+36,Tel Aviv - University
+37,Be'er Sheva Center
+38,Haifa - HaMifrats Central
+39,Tel Aviv HaHagana
+40,Ben Gurion Airport
+41,Jerusalem Malha
+42,Ashkelon
+43,Dimona
+44,Hod HaSharon - Sokolov
+45,Petah-Tikva - Kiryat Arye
+46,Lod Ganey Aviv
+47,Lehavim - Rahat
+48,Modi'in - Pa'atei Modi'in
+49,Modi'in Center
+50,Holon Junction
+51,Holon - Wolfson
+52,Bat Yam - Yoseftal
+53,Bat Yam - Komemiyyut
+54,Rishon Le'Tziyon - Moshe Dayan
+55,Yavne West
+56,Sderot
+57,Netivot
+58,Ofakim
+59,Netanya Sapir
+60,Yokneam - Kfar Yehoshua
+61,Migdal HaEmek - Kfar Barukh
+62,Afula
+63,Beit She'an
+64,Ahihud
+65,Carmiel
+66,Ra'anana West
+67,Ra'anana South
+68,Kiryat Malakhi - Yoav
+69,Jerusalem - Yitshak Navon
+70,Mazkeret Batya

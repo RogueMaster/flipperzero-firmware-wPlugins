@@ -1,0 +1,5 @@
+# Tickets of the Mobib, from Metrodroid (GPLv3+). Not known yet: 250, 320, 2361, 2406
+2053,Airport Bus
+10241,Jump 1 Trip
+10243,Jump 10 Trips
+12349,Jump 24h + Airport Bus

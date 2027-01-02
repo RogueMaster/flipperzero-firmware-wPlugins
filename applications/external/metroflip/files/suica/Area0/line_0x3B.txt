@@ -1,0 +1,7 @@
+LINE,Togane,JRPageOneOnly,,0,0,東金線
+0x3B,0x02,Togane,Fukutawara,0,0,福俵
+0x3B,0x03,Togane,Togane,0,0,東金
+0x3B,0x04,Togane,Gumyo,0,0,求名
+LINE,Gono,JRPageOneOnly,,0,0,五能線
+0x3B,0x84,Gono,Kita-Noshiro,0,0,北能代
+0x3B,0x86,Gono,Torigata,0,0,鳥形

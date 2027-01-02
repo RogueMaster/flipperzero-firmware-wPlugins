@@ -1,0 +1,50 @@
+COMPANY,コトデン,Kotoden,0
+0x0000,高松駅前,Takamatsu-eki-mae
+0x001E,今里町,Imazatocho
+0x003E,香川日産前,Kagawa Nissan-mae
+0x0042,春日川,Kasugagawa
+0x004D,上福岡,Kami-fukuoka
+0x005B,木太町,Kitacho
+0x0063,健康ランド前,Kenko Land-mae
+0x0064,県庁北通り,Kencho-kita-dori
+0x0065,県庁通り中央公園前,Kencho-dori-chuo-koen-mae
+0x0072,ウェルシティ高松香川厚生年金会館前,Welcity Takamatsu Kagawa Kosei-nenkin-kaikan-mae
+0x0074,郷東橋,Gotobashi
+0x0079,コカ・コーラ前,Coca-Cola-mae
+0x0081,ことでん高田駅,Kotoden Takata-eki
+0x0082,ことでん八栗駅前,Kotoden Yakuri-eki-mae
+0x0083,寿町,Kotobukicho
+0x0084,五番町,Gobancho
+0x0087,紺屋町,Konyamachi
+0x0090,三条,Sanjo
+0x0095,シーサイドテニスクラブ前,Seaside Tennis Club-mae
+0x0097,塩江,Shionoe
+0x009C,市図書館前,Shi-toshokan-mae
+0x00A5,商工中金前,Shoko Chukin-mae
+0x00A7,昭和町,Showacho
+0x00AA,新川,Shinkawa
+0x00AC,新北町口,Shin-kitamachiguchi
+0x00B6,セシール前,Cecile-mae
+0x00BE,高松駅,Takamatsu-eki
+0x00BF,高松空港,Takamatsu Airport
+0x00C3,高松築港,Takamatsu-chikko
+0x00C9,田町,Tamachi
+0x00CA,玉藻中学前,Tamamo-chugaku-mae
+0x00D9,中新町,Nakajincho
+0x00F3,馬場先,Babasaki
+0x00F5,花園町,Hanazonocho
+0x0101,百石,Hyakkoku
+0x0102,兵庫町,Hyogomachi
+0x0104,フジグラン十川,Fuji Grand Sogawa
+0x010E,古馬場町,Furubabacho
+0x011B,三越前,Mitsukoshi-mae
+0x0123,南新町,Minami-shimmachi
+0x0128,宮脇町,Miyawakicho
+0x0133,屋島南御殿,Yashima-minami-goten
+0x013A,ゆめタウン高松,You Me Town Takamatsu
+0x0140,栗林公園,Ritsurin-koen
+0x0148,瓦町,Kawaramachi
+0x0156,ニューレオマシャトルバス,New Reoma Shuttle Bus
+0x0186,卸センター中通り,Oroshi Center-nakadori
+0x019F,イオン高松ショッピングセンター,Aeon Takamatsu Shopping Center
+0xC38D,浜北,Hamakita

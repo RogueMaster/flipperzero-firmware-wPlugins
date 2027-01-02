@@ -1,0 +1,17 @@
+LINE,Kakogawa,JRPageOneOnly,,0,0,加古川線
+0x5E,0x13,Kakogawa,Hioka,0,0,日岡
+0x5E,0x15,Kakogawa,Kanno,0,0,神野
+0x5E,0x17,Kakogawa,Yakujin,0,0,厄神
+0x5E,0x18,Kakogawa,Ichiba,0,0,市場
+0x5E,0x19,Kakogawa,Onomachi,0,0,小野町
+0x5E,0x23,Kakogawa,Nishiwakishi,0,0,西脇市
+0x5E,0x27,Kakogawa,Nihon-heso-koen,0,0,日本へそ公園
+0x5E,0x28,Kakogawa,Kurodasho,0,0,黒田庄
+0x5E,0x2B,Kakogawa,Funamachiguchi,0,0,船町口
+0x5E,0x2D,Kakogawa,Kugemura,0,0,久下村
+LINE,Omura,JRPageOneOnly,,0,0,大村線
+0x5E,0x42,Omura,Huis Ten Bosch,0,0,ハウステンボス
+0x5E,0x43,Omura,Haenosaki,0,0,南風崎
+0x5E,0x44,Omura,Ogushigo,0,0,小串郷
+0x5E,0x45,Omura,Kawatana,0,0,川棚
+0x5E,0x4D,Omura,Omura,0,0,大村

@@ -1,0 +1,16 @@
+LINE,Soya Main,JRHokkaido,A,0,0,宗谷本線
+0x0F,0x02,Soya Main,Asahikawa-Yojo,29,0,旭川四条
+0x0F,0x03,Soya Main,Shin-Asahikawa,30,0,新旭川
+LINE,Soya Main,JRHokkaido,W,0,0,宗谷本線
+0x0F,0x05,Soya Main,Nagayama,31,0,永山
+0x0F,0x12,Soya Main,Shibetsu,42,0,士別
+0x0F,0x13,Soya Main,Shimo-Shibetsu,43,0,下士別
+0x0F,0x14,Soya Main,Tayoro,44,0,多寄
+0x0F,0x15,Soya Main,Mizuho,45,0,瑞穂
+0x0F,0x16,Soya Main,Furen,46,0,風連
+0x0F,0x17,Soya Main,Nayoro-Koko,47,0,名寄高校
+0x0F,0x18,Soya Main,Nayoro,48,0,名寄
+0x0F,0x19,Soya Main,Nisshin,49,0,日進
+0x0F,0x27,Soya Main,Otoineppu,61,0,音威子府
+0x0F,0x3F,Soya Main,Minami-Wakkanai,79,0,南稚内
+0x0F,0x40,Soya Main,Wakkanai,80,0,稚内

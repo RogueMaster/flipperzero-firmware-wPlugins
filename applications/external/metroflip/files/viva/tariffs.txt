@@ -1,0 +1,15 @@
+# Tickets of the Lisboa Viva (operator,tariff,name), from Metrodroid (GPLv3+). 30 and 31 are several
+# operators together
+15,73,Palmela to Lisbon
+15,193,Fogueteiro to Lisbon
+15,217,Pragal to Lisbon
+16,5,MTS Pass
+30,113,Metro / RL 12
+30,316,Red A1
+30,454,Metro + CP Rio Mouro/Melecas
+30,720,Navegante Urbano
+30,725,Navegante Rede
+30,733,Navegante SL TCB Barreiro
+30,1088,Fertagus Palmela-Lisbon + ML
+31,906,Navegante Lisboa
+31,33592,Zapping

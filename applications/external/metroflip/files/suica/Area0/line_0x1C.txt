@@ -1,0 +1,2 @@
+LINE,Tsurumi,JREast,JI,0,0,鶴見線
+0x1C,0x02,Tsurumi,Okawa,61,0,大川

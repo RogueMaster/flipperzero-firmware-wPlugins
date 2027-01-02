@@ -9,13 +9,41 @@
 #include "keys.h"
 #include <nfc/protocols/mf_classic/mf_classic.h>
 #include <nfc/protocols/mf_ultralight/mf_ultralight.h>
+#include "ultralight.h"
+#include <nfc/protocols/st25tb/st25tb.h>
+#include <nfc/protocols/felica/felica.h>
+#include <nfc/nfc_device.h>
+
+// The number of the chip is not a part of what the protocols load, but some cards have no other one
+static void load_uid(NfcDevice* device, FlipperFormat* format) {
+    uint8_t uid[ISO14443_3A_MAX_UID_SIZE];
+    uint32_t uid_len;
+    flipper_format_rewind(format);
+    if(flipper_format_get_value_count(format, "UID", &uid_len) && uid_len <= sizeof(uid) &&
+       flipper_format_read_hex(format, "UID", uid, uid_len)) {
+        nfc_device_set_uid(device, uid, uid_len);
+    }
+}
+
+// The cards that are saved as text, which their plugin reads. NULL if it is not one of them
+static const char* load_text_type(const char* card_type) {
+    static const char* const types[] = {"calypso", "tmoney", "atr"};
+    for(size_t i = 0; i < COUNT_OF(types); i++) {
+        if(strcmp(card_type, types[i]) == 0) return types[i];
+    }
+    return NULL;
+}
 
 void metroflip_scene_load_on_enter(void* context) {
     Metroflip* app = (Metroflip*)context;
 
     // Initial state
     app->data_loaded = false;
-    app->card_type = "unknown"; // Default card type
+    app->is_desfire = false;
+    app->mfc_card_type = CARD_TYPE_UNKNOWN;
+    app->keys_needed = false;
+    app->hist_bytes_count = 0;
+    app->card_type = "Unknown Card"; // Default card type
 
     // Show "Parsing" popup so main menu doesn't flash during file loading
     popup_reset(app->popup);
@@ -35,21 +63,18 @@ void metroflip_scene_load_on_enter(void* context) {
     FuriString* file_path = furi_string_alloc_set(browser_options.base_path);
 
     if(dialog_file_browser_show(app->dialogs, file_path, file_path, &browser_options)) {
-        FlipperFormat* format = flipper_format_file_alloc(storage);
+        FlipperFormat* format = flipper_format_buffered_file_alloc(storage);
 
         do {
-            if(!flipper_format_file_open_existing(format, furi_string_get_cstr(file_path))) break;
+            if(!flipper_format_buffered_file_open_existing(format, furi_string_get_cstr(file_path)))
+                break;
 
-            bool read_device_type = false;
-            do {
-                read_device_type = flipper_format_read_string(format, "Device Type", device_type);
-                if(read_device_type) break;
-
-                flipper_format_file_close(format);
-                flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
-                // Reopen file because Flipper Format likes to clip stream if key was invalid first try
+            // Looking for a key that is not there leaves the file at its end, hence the rewinds
+            bool read_device_type = flipper_format_read_string(format, "Device Type", device_type);
+            if(!read_device_type) {
+                flipper_format_rewind(format);
                 read_device_type = flipper_format_read_string(format, "Device type", device_type);
-            } while(0);
+            }
 
             if(!read_device_type) {
                 // Try to assume it's a Mifare Classic card and proceed
@@ -57,13 +82,20 @@ void metroflip_scene_load_on_enter(void* context) {
             }
 
             const char* protocol_name = furi_string_get_cstr(device_type);
+            for(app->protocol = 0; app->protocol < NfcProtocolNum; app->protocol++) {
+                if(strcmp(protocol_name, nfc_device_get_protocol_name(app->protocol)) == 0) break;
+            }
+            // Older files have the kind of chip there
+            if(strcmp(protocol_name, "Mifare Ultralight") == 0 ||
+               strcmp(protocol_name, "NTAG") == 0) {
+                app->protocol = NfcProtocolMfUltralight;
+            }
 
             if(!flipper_format_read_string(format, "Card Type", card_type_str)) {
                 // Try to detect card type dynamically
-                flipper_format_file_close(format);
-                flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
+                flipper_format_rewind(format);
 
-                if(strcmp(protocol_name, "Mifare Classic") == 0) {
+                if(app->protocol == NfcProtocolMfClassic) {
                     MfClassicData* mfc_data = mf_classic_alloc();
                     if(!mf_classic_load(mfc_data, format, 2)) {
                         mf_classic_free(mfc_data);
@@ -71,49 +103,16 @@ void metroflip_scene_load_on_enter(void* context) {
                     }
 
                     CardType card_type = determine_card_type(app->nfc, mfc_data, true);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
                     mf_classic_free(mfc_data);
+                    load_uid(app->nfc_device, format);
                     app->mfc_card_type = card_type;
                     app->data_loaded = true;
-                    app->is_desfire = false;
 
-                    switch(card_type) {
-                    case CARD_TYPE_METROMONEY:
-                        app->card_type = "metromoney";
-                        FURI_LOG_I(TAG, "Detected: Metromoney");
-                        break;
-                    case CARD_TYPE_CHARLIECARD:
-                        app->card_type = "charliecard";
-                        break;
-                    case CARD_TYPE_SMARTRIDER:
-                        app->card_type = "smartrider";
-                        break;
-                    case CARD_TYPE_TROIKA:
-                        app->card_type = "troika";
-                        break;
-                    case CARD_TYPE_RENFE_SUM10:
-                        app->card_type = "renfe_sum10";
-                        break;
-                    case CARD_TYPE_RENFE_REGULAR:
-                        app->card_type = "renfe_regular";
-                        FURI_LOG_I(TAG, "Detected: RENFE Regular");
-                        break;
-                    case CARD_TYPE_GOCARD:
-                        app->card_type = "gocard";
-                        break;
-                    case CARD_TYPE_TWO_CITIES:
-                        app->card_type = "two_cities";
-                        break;
-                    case CARD_TYPE_SANTO_DOMINGO:
-                        app->card_type = "santo_domingo";
-                        FURI_LOG_I(TAG, "Detected: Santo Domingo");
-                        break;
-                    case CARD_TYPE_UNKNOWN:
-                    default:
-                        app->card_type = "unknown";
-                        break;
-                    }
+                    app->card_type = card_type_get_plugin_name(card_type);
+                    FURI_LOG_I(TAG, "Detected: %s", app->card_type);
 
-                } else if(strcmp(protocol_name, "Mifare DESFire") == 0) {
+                } else if(app->protocol == NfcProtocolMfDesfire) {
                     MfDesfireData* data = mf_desfire_alloc();
                     if(!mf_desfire_load(data, format, 2)) {
                         mf_desfire_free(data);
@@ -125,44 +124,56 @@ void metroflip_scene_load_on_enter(void* context) {
                     app->card_type =
                         desfire_type(data); // This must return a static literal string
 
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfDesfire, data);
                     mf_desfire_free(data);
-                } else if(strcmp(protocol_name, "FeliCa") == 0) {
+                    load_uid(app->nfc_device, format);
+                } else if(app->protocol == NfcProtocolFelica) {
                     do {
                         uint32_t data_format_version = 0;
                         bool read_success = flipper_format_read_uint32(
                             format, "Data format version", &data_format_version, 1);
-                        if(!read_success || data_format_version != 2) break;
-                        // data format version 2 => post API 87.0 i.e. OFW #4254
+                        if(!read_success || data_format_version < 2) break;
+                        // data format version 2 and up => post API 87.0 i.e. OFW #4254
+                        // felica_load handles the differences between the newer versions
                         // If we didn't find a format version, it should be saved by previous Metroflip version
                         // So we let it fall through to the Japan Transit IC logic below
                         app->card_type = "suica";
-                        app->is_desfire = false;
                         app->data_loaded = true;
+                        if(flipper_format_read_string(format, "System 00", card_type_str) &&
+                           (furi_string_start_with_str(card_type_str, "90B7") ||
+                            furi_string_start_with_str(card_type_str, "9373"))) {
+                            app->card_type = "kmt"; // the trains and the metro of Jakarta
+                            FelicaData* data = felica_alloc();
+                            flipper_format_rewind(format);
+                            felica_load(data, format, 4);
+                            nfc_device_set_data(app->nfc_device, NfcProtocolFelica, data);
+                            felica_free(data);
+                            break;
+                        }
                         load_suica_data(app, format, false);
                         FURI_LOG_I(TAG, "Detected: FeliCa (API 87.0+)");
                     } while(false);
-                } else if(strcmp(protocol_name, "ST25TB") == 0) {
+                } else if(app->protocol == NfcProtocolSt25tb) {
+                    St25tbData* st25tb_data = st25tb_alloc();
+                    st25tb_load(st25tb_data, format, 4);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolSt25tb, st25tb_data);
+                    st25tb_free(st25tb_data);
+                    load_uid(app->nfc_device, format);
                     app->card_type = "intertic";
-                    app->is_desfire = false;
                     app->data_loaded = true;
-                } else if(
-                    strcmp(protocol_name, "Mifare Ultralight") == 0 ||
-                    strcmp(protocol_name, "NTAG") == 0 ||
-                    strcmp(protocol_name, "NTAG/Ultralight") == 0) {
-                    flipper_format_file_close(format);
-                    flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
-
+                } else if(app->protocol == NfcProtocolMfUltralight) {
                     MfUltralightData* ul_data = mf_ultralight_alloc();
                     if(mf_ultralight_load(ul_data, format, 2)) {
-                        // Route to the same plugin live Ultralight scans use.
-                        // (There is no "ventra" plugin - the old mapping made
-                        // every saved Ultralight file fail to load.)
-                        app->card_type = "trt";
-                        app->is_desfire = false;
+                        app->card_type = ultralight_type(ul_data);
                         app->data_loaded = true;
+                        nfc_device_set_data(app->nfc_device, NfcProtocolMfUltralight, ul_data);
+                        load_uid(app->nfc_device, format);
                         FURI_LOG_I(TAG, "Loaded: Ultralight card");
                     }
                     mf_ultralight_free(ul_data);
+                } else if(app->protocol < NfcProtocolNum) {
+                    app->card_type = "Unknown Card";
+                    app->data_loaded = true;
                 }
             } else {
                 const char* card_str = furi_string_get_cstr(card_type_str);
@@ -170,43 +181,37 @@ void metroflip_scene_load_on_enter(void* context) {
                 if(strcmp(card_str, "Japan Transit IC") == 0) {
                     FURI_LOG_I(TAG, "Detected: Japan Transit IC");
                     app->card_type = "suica";
-                    app->is_desfire = false;
                     app->data_loaded = true;
                     load_suica_data(app, format, true);
                     // This format is deprecated after OFW #4254 but kept for backward compatibility
-                } else if(strcmp(card_str, "calypso") == 0) {
-                    app->card_type = "calypso";
-                    app->is_desfire = false;
+                } else if(load_text_type(card_str)) {
+                    app->card_type = load_text_type(card_str);
                     app->data_loaded = true;
                 } else if(strcmp(card_str, "renfe_sum10") == 0) {
-                    // For RENFE cards, we need to load the MFC data and set it up properly
-                    flipper_format_file_close(format);
-                    flipper_format_file_open_existing(format, furi_string_get_cstr(file_path));
+                    flipper_format_rewind(format);
 
                     MfClassicData* mfc_data = mf_classic_alloc();
-                    if(!mf_classic_load(mfc_data, format, 2)) {
-                        mf_classic_free(mfc_data);
-                        break;
-                    }
+                    bool loaded = mf_classic_load(mfc_data, format, 2);
+                    nfc_device_set_data(app->nfc_device, NfcProtocolMfClassic, mfc_data);
+                    mf_classic_free(mfc_data);
+                    if(!loaded) break;
+                    load_uid(app->nfc_device, format);
 
                     app->card_type = "renfe_sum10";
                     app->mfc_card_type = CARD_TYPE_RENFE_SUM10;
                     app->data_loaded = true;
-                    app->is_desfire = false;
                 } else {
-                    app->card_type = "unknown";
+                    app->card_type = "Unknown Card";
                     app->data_loaded = false;
                 }
             }
 
             // Set file path
-            strncpy(app->file_path, furi_string_get_cstr(file_path), sizeof(app->file_path) - 1);
-            app->file_path[sizeof(app->file_path) - 1] = '\0';
-            strncpy(
+            strlcpy(app->file_path, furi_string_get_cstr(file_path), sizeof(app->file_path));
+            strlcpy(
                 app->delete_file_path,
                 furi_string_get_cstr(file_path),
-                sizeof(app->delete_file_path) - 1);
-            app->delete_file_path[sizeof(app->delete_file_path) - 1] = '\0';
+                sizeof(app->delete_file_path));
 
         } while(0);
 

@@ -1,0 +1,8 @@
+LINE,Keikyu Daishi,Keikyu,KK,0,0,京急大師線
+0xD7,0x01,Keikyu Daishi,Keikyu Kawasaki,20,0,京急川崎
+0xD7,0x02,Keikyu Daishi,Minatocho,21,0,港町
+0xD7,0x03,Keikyu Daishi,Suzukicho,22,0,鈴木町
+0xD7,0x04,Keikyu Daishi,Kawasakidaishi,23,0,川崎大師
+0xD7,0x05,Keikyu Daishi,Higashimonzen,24,0,東門前
+0xD7,0x06,Keikyu Daishi,Daishibashi,25,0,大師橋
+0xD7,0x07,Keikyu Daishi,Kojimashinden,26,0,小島新田

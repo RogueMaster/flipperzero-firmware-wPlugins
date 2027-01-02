@@ -1,0 +1,648 @@
+04430001,BRT 1,Demaozhuang
+04430002,BRT 1,Dongyingfang
+04430003,BRT 1,Liuyingmen
+04430004,BRT 1,Donggaodi
+04430005,BRT 1,Xiwadi
+04430006,BRT 1,Sanyingmen
+04430007,BRT 1,Heyi Nanzhan
+04430008,BRT 1,Heyinongchang
+04430009,BRT 1,Jiujingzhuang
+0443000A,BRT 1,Dahongmenqiao
+0443000B,BRT 1,Dahongmenxili
+0443000C,BRT 1,Nanyuanluguoyuan
+0443000D,BRT 1,Muxiyuanqiao
+0443000E,BRT 1,Shazikou
+0443000F,BRT 1,Yongdingmennei
+04430010,BRT 1,Tiantanximen
+04430011,BRT 1,Qianmen
+B3B20001,BRT 2,Yangzha
+B3B20002,BRT 2,Yangzhahuandao Xi
+B3B20003,BRT 2,Guanzhuang
+B3B20004,BRT 2,Zhoujiajing
+B3B20005,BRT 2,Chaoyanglusanjianfang
+B3B20006,BRT 2,Di'er Waiguoyu Xueyuan
+B3B20007,BRT 2,Dingfuzhuang
+B3B20008,BRT 2,Dahuangzhuangqiao Xi
+B3B20009,BRT 2,Minhang Yiyuan
+B3B2000A,BRT 2,Taipingzhuang
+B3B2000B,BRT 2,Qingnian Lunankou
+B3B2000C,BRT 2,Shilipu
+B3B2000D,BRT 2,Dongbalizhuang
+B3B2000E,BRT 2,Ciyunsi
+B3B2000F,BRT 2,Yingjiafen
+B3B20010,BRT 2,Hongmiao Lukou Xi
+B3B20011,BRT 2,Xiaozhuang Lukou Xi
+B3B20012,BRT 2,Hujialou Xi/Dong Daqiao Dong/Dong Daqiao
+B3B20013,BRT 2,Chaoyangmen/Dong Daqiao
+B3B20014,BRT 2,Chaoyangmen
+B3B30001,BRT 3,Andingmen
+B3B30002,BRT 3,Jiangzhaikou
+B3B30003,BRT 3,Anzhenqiao Bei
+B3B30004,BRT 3,Wuluju
+B3B30005,BRT 3,Yanhuang Yishuguan
+B3B30006,BRT 3,Huizhongbeili
+B3B30007,BRT 3,Huahuishangsha
+B3B30008,BRT 3,Yangshanqiao Nan
+B3B30009,BRT 3,Yangshanqiao Bei
+B3B3000A,BRT 3,Tian Leyuan Xiaoqu
+B3B3000B,BRT 3,Lishuiqiao Nanzhan
+B3B3000C,BRT 3,Lishuiqiao Beizhan
+B3B3000D,BRT 3,Ditielishuiqiaozhan
+B3B3000E,BRT 3,Tiantongxiyuan Nan
+B3B3000F,BRT 3,Tiantongxiyuan Bei
+B3B30010,BRT 3,Tiantongyuantaipingzhuang
+B3B30011,BRT 3,Dongsanqi Nanzhan
+B3B30012,BRT 3,Ditietiantongyuan Beizhan
+B3B30013,BRT 3,Dongsanqi
+B3B30014,BRT 3,Pingxiwangfu Lukou Nan
+B3B30015,BRT 3,Wangfuwenxin Gongyu
+B3B30016,BRT 3,Pingxiwangfu Xi
+B3B30017,BRT 3,Wendushuicheng
+B3B30018,BRT 3,Hongfuyuan Xiaoqu Nan
+B3B30019,BRT 3,Hongfuyuan Xiaoqu Xi
+B3B40001,BRT 4,Longquanxigongjiaochangzhan
+B3B40002,BRT 4,Zhongmensi Jie
+B3B40003,BRT 4,Mentougoujiaowei Xiaoqu
+B3B40004,BRT 4,Shuangyuhuandao Xi
+B3B40005,BRT 4,Houzhuangzi
+B3B40006,BRT 4,Mayu
+B3B40007,BRT 4,Shijingshan Huochezhan
+B3B40008,BRT 4,Guangningcun
+B3B40009,BRT 4,Jin'anqiao
+B3B4000A,BRT 4,Yangzhuang
+B3B4000B,BRT 4,Yangzhuang Dong
+B3B4000C,BRT 4,Gongcundongkou
+B3B4000D,BRT 4,Shashi Lukou
+B3B4000E,BRT 4,Fuyu Lukou
+B3B4000F,BRT 4,Fuyong Lukou Xi
+B3B40010,BRT 4,Xidiaoyutai
+B3B40011,BRT 4,Baiduizikou Dong/Xi
+B3B40012,BRT 4,Zhanlan Lu
+B3B40013,BRT 4,Fuchengmen
+010001,1,Gaojing
+010002,1,Fushouling
+010003,1,Pingguoyuan
+010004,1,Gucheng
+010005,1,Bajiao Youleyuan
+010006,1,Babaoshan
+010007,1,Yuquan Lu
+010008,1,Wukesong
+010009,1,Wanshou Lu
+01000A,1,Gongzhufen
+01000B,1,Junshi Bowuguan
+01000C,1,Muxidi
+01000D,1,Nanlishi Lu
+01000E,1,Fuxingmen
+01000F,1,Xidan
+010010,1,Tian'anmen Xi
+010011,1,Tian'anmen Dong
+010012,1,Wangfujing
+010013,1,Dongdan
+010014,1,Jianguomen
+010015,1,Yong'anli
+010016,1,Guomao
+010017,1,Dawang Lu
+010018,1,Sihui
+010019,1,Sihui Dong
+020001,2,Xizhimen
+020002,2,Chegongzhuang
+020003,2,Fuchengmen
+020004,2,Fuxingmen
+020005,2,Changchun Jie
+020006,2,Xuanwumen
+020007,2,Heping Men
+020008,2,Qianmen
+020009,2,Chongwenmen
+02000A,2,Beijingzhan
+02000B,2,Jianguomen
+02000C,2,Chaoyangmen
+02000D,2,Dongsishitiao
+02000E,2,Dongzhimen
+02000F,2,Yonghegong
+020010,2,Andingmen
+020011,2,Gulou Dajie
+020012,2,Jishuitan
+030015,3,Dongsishitiao
+030017,3,Gongren Tiyuchang
+030019,3,Tuanjiehu
+03001B,3,Chaoyang Gongyuan
+03001D,3,Shifoying
+03001F,3,Chaoyangzhan
+030021,3,Yao Jiayuan
+030023,3,Dongba Nan
+030025,3,Dongba
+030027,3,Dongba Bei
+040015,4,Anheqiao Bei
+040017,4,Beigongmen
+040019,4,Xiyuan
+04001B,4,Yuanmingyuan
+04001D,4,Beijing Daxue Dongmen
+04001F,4,Zhongguancun
+040021,4,Haidianhuangzhuang
+040023,4,Renmin Daxue
+040025,4,Weigongcun
+040027,4,Guojia Tushuguan
+040029,4,Dongwuyuan
+04002B,4,Xizhimen
+04002D,4,Xinjiekou
+04002F,4,Ping'anli
+040031,4,Xisi
+040033,4,Lingjinghutong
+040035,4,Xidan
+040037,4,Xuanwumen
+040039,4,Caishikou
+04003B,4,Taoranting
+04003D,4,Beijing Nanzhan
+04003F,4,Majiapu
+040041,4,Jiaomen Xi
+040043,4,Gongyixiqiao
+050015,5,Tiantongyuan Bei
+050017,5,Tiantongyuan
+050019,5,Tiantongyuan Nan
+05001B,5,Lishuiqiao
+05001D,5,Lishuiqiao Nan
+05001F,5,Beiyuan Lu Bei
+050021,5,Datun Lu Dong
+050023,5,Huixinxijiebeikou
+050025,5,Huixinxijienankou
+050027,5,Heping Xiqiao
+050029,5,Heping Libei Jie
+05002B,5,Yonghegong
+05002D,5,Beixinqiao
+05002F,5,Zhangzizhong Lu
+050031,5,Dongsi
+050033,5,Dengshikou
+050035,5,Dongdan
+050037,5,Chongwenmen
+050039,5,Ciqikou
+05003B,5,Tiantandongmen
+05003D,5,Puhuangyu
+05003F,5,Liujiayao
+050041,5,Songjiazhuang
+060009,6,Jin'anqiao
+06000B,6,Pingguoyuan
+06000D,6,Yangzhuang
+06000F,6,Xihuangcun
+060011,6,Liaogongzhuang
+060013,6,Tiancun
+060015,6,Haidianwuluju
+060017,6,Cishousi
+060019,6,Huayuan Qiao
+06001B,6,Baishiqiao Nan
+06001D,6,Erligou
+06001F,6,Chegongzhuang Xi
+060021,6,Chegongzhuang
+060023,6,Ping'anli
+060025,6,Beihai Bei
+060027,6,Nanluogu Xiang
+060029,6,Dongsi
+06002B,6,Chaoyangmen
+06002D,6,Dong Daqiao
+06002F,6,Hujialou
+060031,6,Jintai Lu
+060033,6,Shilipu
+060035,6,Qingnian Lu
+060037,6,Dalianpo
+060039,6,Huangqu
+06003B,6,Changying
+06003D,6,Caofang
+06003F,6,Wuzi Xueyuan Lu
+060041,6,Tongzhoubeiguan
+060043,6,Tongyunmen
+060045,6,Beiyunhe Xi
+060047,6,Beiyunhe Dong
+060049,6,Haojiafu
+06004B,6,Dongxiayuan
+06004D,6,Lucheng
+070015,7,Beijing Xizhan
+070017,7,Wanzi
+070019,7,Daguanying
+07001B,7,Guang'anmennei
+07001D,7,Caishikou
+07001F,7,Hufangqiao
+070021,7,Zhushikou
+070023,7,Qiaowan
+070025,7,Ciqikou
+070027,7,Guangqumennei
+070029,7,Guangqumenwai
+07002B,7,Shuangjing
+07002D,7,Jiulongshan
+07002F,7,Dajiaoting
+070031,7,Baiziwan
+070033,7,Huagong
+070035,7,Nanlouzizhuang
+070037,7,Huanlegu Jingqu
+070039,7,Fatou
+07003B,7,Shuanghe
+07003D,7,Jiaohuachang
+07003F,7,Huangchang
+070041,7,Langxinzhuang
+070043,7,Heizhuanghu
+070045,7,Wansheng Xi
+070047,7,Wansheng Dong
+070049,7,Qunfang
+07004B,7,Gaoloujin
+07004D,7,Huazhuang
+07004F,7,Huanqiu Dujiaqu
+080005,8,Zhuxinzhuang
+080007,8,Yuzhi Lu
+080009,8,Pingxifu
+08000B,8,Huilongguan Dong Dajie
+08000D,8,Huoying
+08000F,8,Yuxin
+080011,8,Xixiaokou
+080013,8,Yongtaizhuang
+080015,8,Lincuiqiao
+080017,8,Senlin Gongyuan Nanmen
+080019,8,Aolinpike Gongyuan
+08001B,8,Aoti Zhongxin
+08001D,8,Beitucheng
+08001F,8,Anhuaqiao
+080021,8,Andeli Beijie
+080023,8,Gulou Dajie
+080025,8,Shichahai
+080027,8,Nanluogu Xiang
+080029,8,Zhongguo Meishuguan
+08002B,8,Jinyuhutong
+08002D,8,Wangfujing
+08002F,8,Qianmen
+080031,8,Zhushikou
+080033,8,Tianqiao
+080035,8,Yongdingmenwai
+080037,8,Muxiyuan
+080039,8,Haihutun
+08003B,8,Dahongmen
+08003D,8,Dahongmen Nan
+08003F,8,Heyi
+080041,8,Donggaodi
+080043,8,Huojianwanyuan
+080045,8,Wufutang
+080047,8,Demao
+080049,8,Yinghai
+090015,9,Guojia Tushuguan
+090017,9,Baishiqiao Nan
+090019,9,Baiduizi
+09001B,9,Junshi Bowuguan
+09001D,9,Beijing Xizhan
+09001F,9,Liuliqiao Dong
+090021,9,Liuliqiao
+090023,9,Qilizhuang
+090025,9,Fengtai Dong Dajie
+090027,9,Fengtai Nanlu
+090029,9,Keyi Lu
+09002B,9,Fengtai Keji Yuan
+09002D,9,Guogongzhuang
+0A0001,10,Bagou
+0A0003,10,Suzhou Jie
+0A0005,10,Haidianhuangzhuang
+0A0007,10,Zhichunli
+0A0009,10,Zhichun Lu
+0A000B,10,Xitucheng
+0A000D,10,Mudanyuan
+0A000F,10,Jiandemen
+0A0011,10,Beitucheng
+0A0013,10,Anzhenmen
+0A0015,10,Huixinxijienankou
+0A0017,10,Shaoyaoju
+0A0019,10,Taiyanggong
+0A001B,10,Sanyuanqiao
+0A001D,10,Liangmaqiao
+0A001F,10,Nongye Zhanlanguan
+0A0021,10,Tuanjiehu
+0A0023,10,Hujialou
+0A0025,10,Jintaixizhao
+0A0027,10,Guomao
+0A0029,10,Shuangjing
+0A002B,10,Jinsong
+0B0015,11,Moshikou
+0B0017,11,Jin'anqiao
+0B0019,11,Beixin'an
+0B001B,11,Xinshougang
+0C0015,12,Sijiqingqiao
+0C0017,12,Landianchang
+0C0019,12,Changchunqiao
+0C001B,12,Suzhouqiao
+0C001D,12,Renmin Daxue
+0C001F,12,Dazhongsi
+0C0021,12,Jimenqiao
+0C0023,12,Beitaipingzhuang
+0C0025,12,Madianqiao
+0C0027,12,Anhuaqiao
+0C0029,12,Anzhenqiao
+0C002B,12,Heping Xiqiao
+0C002D,12,Guangximen
+0C002F,12,Xibahe
+0C0031,12,Sanyuanqiao
+0C0033,12,Jiangtai Xi
+0C0035,12,Gao Jiayuan
+0C0037,12,Tuofangying
+0C0039,12,Dongba Xi
+0C003B,12,Dongba Bei
+0D0015,13,Xizhimen
+0D0017,13,Dazhongsi
+0D0019,13,Zhichun Lu
+0D001B,13,Wudaokou
+0D001D,13,Shangdi
+0D001E,13,Qinghezhan
+0D001F,13,Xi'erqi
+0D0021,13,Longze
+0D0023,13,Huilongguan
+0D0025,13,Huoying
+0D0027,13,Lishuiqiao
+0D0029,13,Beiyuan
+0D002B,13,Wangjing Xi
+0D002D,13,Shaoyaoju
+0D002F,13,Guangximen
+0D0031,13,Liufang
+0D0033,13,Dongzhimen
+0E0015,14,Zhangguozhuang
+0E0017,14,Yuanboyuan
+0E0019,14,Dawayao
+0E001B,14,Guozhuangzi
+0E001D,14,Dajing
+0E001F,14,Qilizhuang
+0E0021,14,Xiju
+0E0023,14,Dongguantou
+0E0025,14,Lize Shangwuqu
+0E0027,14,Caihuying
+0E0029,14,Xitieying
+0E002B,14,Jingfengmen
+0E002D,14,Beijing Nanzhan
+0E002F,14,Taoranqiao
+0E0031,14,Yongdingmenwai
+0E0033,14,Jingtai
+0E0035,14,Puhuangyu
+0E0037,14,Fangzhuang
+0E0039,14,Shilihe
+0E003B,14,Nanbalizhuang
+0E003D,14,Beigongdaximen
+0E003F,14,Ping Leyuan
+0E0041,14,Jiulongshan
+0E0043,14,Dawang Lu
+0E0045,14,Hongmiao
+0E0047,14,Jintai Lu
+0E0049,14,Chaoyang Gongyuan
+0E004B,14,Zaoying
+0E004D,14,Dongfengbeiqiao
+0E004F,14,Jiangtai
+0E0051,14,Gao Jiayuan
+0E0053,14,Wangjing Nan
+0E0055,14,Futong
+0E0057,14,Wangjing
+0E0059,14,Donghuqu
+0E005B,14,Laiguangying
+0E005D,14,Shangezhuang
+0F0019,15,Qinghuadongluxikou
+0F001B,15,Liudaokou
+0F001D,15,Beishatan
+0F001F,15,Aolinpike Gongyuan
+0F0021,15,Anli Lu
+0F0023,15,Datun Lu Dong
+0F0025,15,Guanzhuang
+0F0027,15,Wangjing Xi
+0F0029,15,Wangjing
+0F002B,15,Wangjing Dong
+0F002D,15,Cuigezhuang
+0F002F,15,Maquanying
+0F0031,15,Sunhe
+0F0033,15,Guozhan
+0F0035,15,Hualikan
+0F0037,15,Houshayu
+0F0039,15,Nanfaxin
+0F003B,15,Shimen
+0F003D,15,Shunyi
+0F003F,15,Fengbo
+100015,16,Bei'anhe
+100017,16,Wenyang Lu
+100019,16,Daoxianghu Lu
+10001B,16,Tundian
+10001D,16,Yongfeng
+10001F,16,Yongfeng Nan
+100021,16,Xibeiwang
+100023,16,Malianwa
+100025,16,Nongda Nanlu
+100027,16,Xiyuan
+100029,16,Wanquanheqiao
+10002B,16,Suzhou Jie
+10002D,16,Suzhouqiao
+10002F,16,Wanshousi
+100031,16,Guojia Tushuguan
+100033,16,Erligou
+100035,16,Ganjiakou
+100037,16,Yuyuantandongmen
+100039,16,Muxidi
+10003B,16,Daguanying
+10003D,16,Honglian Nanlu
+10003F,16,Lize Shangwuqu
+100041,16,Dongguantou Nan
+100043,16,Fengtaizhan
+100045,16,Fengtai Nanlu
+100047,16,Fufengqiao
+100049,16,Kandan
+10004B,16,Yushuzhuang
+10004D,16,Hongtaizhuang
+10004F,16,Wanpingcheng
+110015,17,Weilai Kexuecheng Bei
+110017,17,Weilai Kexuecheng Nan
+110019,17,Tiantongyuan Dong
+11001B,17,Qingheying
+11001D,17,Yongshiying
+11001F,17,Wangjing Xi
+110021,17,Taiyanggong
+110023,17,Xibahe
+110025,17,Zuojiazhuang
+110027,17,Gongren Tiyuchang
+110029,17,Dong Daqiao
+11002B,17,Yong'anli
+11002D,17,Guangqumenwai
+11002F,17,Pan Jiayuan Xi
+110031,17,Shilihe
+110033,17,Zhoujiazhuang
+110035,17,Shibalidian
+110037,17,Beishenshu
+110039,17,Ciqu Bei
+11003B,17,Ciqu
+11003D,17,Jiahuihu
+130015,19,Mudanyuan
+130017,19,Beitaipingzhuang
+130019,19,Jishuitan
+13001B,19,Ping'anli
+13001D,19,Taipingqiao
+13001F,19,Niujie
+130021,19,Jingfengmen
+130023,19,Caoqiao
+130025,19,Xinfadi
+130027,19,Xingong
+4F0015,Yizhuang T1,Dinghaiyuan
+4F0017,Yizhuang T1,Dinghaiyuan Xi
+4F0019,Yizhuang T1,Jinghai Yilu
+4F001B,Yizhuang T1,Yichuang Huizhan Zhongxin
+4F001D,Yizhuang T1,Rongchang Dongjie
+4F001F,Yizhuang T1,Yizhuangtongren
+4F0021,Yizhuang T1,Lujuan Dong
+4F0023,Yizhuang T1,Taihe Lu
+4F0025,Yizhuang T1,Jiuhaocun
+4F0027,Yizhuang T1,Sihaizhuang
+4F0029,Yizhuang T1,Taiheqiao Bei
+4F002B,Yizhuang T1,Ruihezhuang
+4F002D,Yizhuang T1,Rongxing Jie
+4F002F,Yizhuang T1,Quzhuang
+4F0031,Yizhuang T1,Laoguanli
+520015,Tongmi,Miyun Bei
+520017,Tongmi,Huairou
+520019,Tongmi,Niulanshan
+52001B,Tongmi,Shunyi
+52001D,Tongmi,Tongzhou Xi
+530015,S2,Shacheng
+530017,S2,Kangzhuang
+53001F,S2,Yanqing
+530021,S2,Badaling
+530023,S2,Nankou
+530025,S2,Huangtudian
+540011,Huaimi,Beijing Bei
+540013,Huaimi,Qinghe
+540015,Huaimi,Huangtudian
+540017,Huaimi,Changping Bei
+540019,Huaimi,Yanqihu
+54001B,Huaimi,Huairou Bei
+54001D,Huaimi,Heishansi
+54001F,Huaimi,Gubeikou
+550013,Sub-Center,Liangxiang
+550015,Sub-Center,Yamenkou
+550017,Sub-Center,Beijing Xi
+550019,Sub-Center,Beijing
+55001B,Sub-Center,Beijing Dong
+55001D,Sub-Center,Tongzhou
+55001F,Sub-Center,Qiaozhuang Dong
+580015,Daxing Airport,Lize Shangwuqu
+580017,Daxing Airport,Caoqiao
+580019,Daxing Airport,Daxing Xincheng
+58001B,Daxing Airport,Daxing Jichang
+590015,Xijiao,Xiangshan
+590017,Xijiao,Guojia Zhiwuyuan
+590019,Xijiao,Wan'an
+59001B,Xijiao,Chapeng
+59001D,Xijiao,Yiheyuanximen
+59001F,Xijiao,Bagou
+5A0017,10,Pan Jiayuan
+5A0019,10,Shilihe
+5A001B,10,Fenzhongsi
+5A001D,10,Chengshousi
+5A001F,10,Songjiazhuang
+5A0021,10,Shiliuzhuang
+5A0023,10,Dahongmen
+5A0025,10,Jiaomen Dong
+5A0027,10,Jiaomen Xi
+5A0029,10,Caoqiao
+5A002B,10,Jijiamiao
+5A002D,10,Shoujingmao
+5A002F,10,Fengtaizhan
+5A0031,10,Niwa
+5A0033,10,Xiju
+5A0035,10,Liuliqiao
+5A0037,10,Lianhuaqiao
+5A0039,10,Gongzhufen
+5A003B,10,Xidiaoyutai
+5A003D,10,Cishousi
+5A003F,10,Chedaogou
+5A0041,10,Changchunqiao
+5A0043,10,Huoqiying
+5B0015,S1,Shichang
+5B0017,S1,Xiaoyuan
+5B0019,S1,Liyuanzhuang
+5B001B,S1,Shang'an
+5B001D,S1,Qiaohuying
+5B001F,S1,Sidaoqiao
+5B0021,S1,Jin'anqiao
+5B0023,S1,Pingguoyuan
+5C0015,Yanfang,Yanshan
+5C0017,Yanfang,Fangshanchengguan
+5C0019,Yanfang,Raolefu
+5C001B,Yanfang,Magezhuang
+5C001D,Yanfang,Dashihe Dong
+5C001F,Yanfang,Xingcheng
+5C0021,Yanfang,Yancun
+5C0023,Yanfang,Zicaowu
+5C0025,Yanfang,Yancun Dong
+5D0013,Daxing,Gongyixiqiao
+5D0015,Daxing,Xingong
+5D0017,Daxing,Xihongmen
+5D0019,Daxing,Gaomidian Bei
+5D001B,Daxing,Gaomidian Nan
+5D001D,Daxing,Zaoyuan
+5D001F,Daxing,Qingyuan Lu
+5D0021,Daxing,Huangcun Xi Dajie
+5D0023,Daxing,Huangcun Huochezhan
+5D0025,Daxing,Yihezhuang
+5D0027,Daxing,Shengwuyiyao Jidi
+5D0029,Daxing,Tiangongyuan
+5E0013,Changping,Changpingxishankou
+5E0015,Changping,Shisanling Jingqu
+5E0017,Changping,Changping
+5E0019,Changping,Changpingdongguan
+5E001B,Changping,Beishaowa
+5E001D,Changping,Nanshao
+5E001F,Changping,Shahe Gaojiaoyuan
+5E0021,Changping,Shahe
+5E0023,Changping,Gonghuacheng
+5E0025,Changping,Zhuxinzhuang
+5E0027,Changping,Shengming Kexueyuan
+5E0029,Changping,Xi'erqi
+5E002B,Changping,Qinghezhan
+5E002D,Changping,Zhufang Bei
+5E002F,Changping,Qinghexiaoyingqiao
+5E0031,Changping,Xuezhiyuan
+5E0033,Changping,Liudaokou
+5E0035,Changping,Xueyuan Qiao
+5E0037,Changping,Xitucheng
+5E0039,Changping,Jimenqiao
+5F000D,Fangshan,Dongguantou Nan
+5F000F,Fangshan,Shoujingmao
+5F0011,Fangshan,Huaxiangdongqiao
+5F0013,Fangshan,Baipenyao
+5F0015,Fangshan,Guogongzhuang
+5F0017,Fangshan,Dabaotai
+5F0019,Fangshan,Daotian
+5F001B,Fangshan,Changyang
+5F001D,Fangshan,Libafang
+5F001F,Fangshan,Guangyangcheng
+5F0021,Fangshan,Liangxiang Daxuecheng Bei
+5F0023,Fangshan,Liangxiang Daxuecheng
+5F0025,Fangshan,Liangxiang Daxuecheng Xi
+5F0027,Fangshan,Liangxiangnanguan
+5F0029,Fangshan,Suzhuang
+5F002B,Fangshan,Yancun Dong
+600015,Yizhuang,Songjiazhuang
+600017,Yizhuang,Xiaocun
+600019,Yizhuang,Xiaohongmen
+60001B,Yizhuang,Jiugong
+60001D,Yizhuang,Yizhuangqiao
+60001F,Yizhuang,Yizhuang Wenhua Yuan
+600021,Yizhuang,Wanyuan Jie
+600023,Yizhuang,Rongjing Dongjie
+600025,Yizhuang,Rongchang Dongjie
+600027,Yizhuang,Tongji Nanlu
+600029,Yizhuang,Jinghai Lu
+60002B,Yizhuang,Ciqu Nan
+60002D,Yizhuang,Ciqu
+60002F,Yizhuang,Yizhuang Huochezhan
+610001,Batong,Sihui
+610002,Batong,Sihui Dong
+610003,Batong,Gaobeidian
+610004,Batong,Chuanmei Daxue
+610005,Batong,Shuangqiao
+610006,Batong,Guanzhuang
+610007,Batong,Baliqiao
+610008,Batong,Tongzhoubeiyuan
+610009,Batong,Guoyuan
+61000A,Batong,Jiukeshu
+61000B,Batong,Liyuan
+61000C,Batong,Linheli
+61000D,Batong,Tuqiao
+61000F,Batong,Huazhuang
+610010,Batong,Huanqiu Dujiaqu
+620013,Capital Airport,Beixinqiao
+620015,Capital Airport,Dongzhimen
+620017,Capital Airport,Sanyuanqiao
+620019,Capital Airport,T2
+62001B,Capital Airport,T3

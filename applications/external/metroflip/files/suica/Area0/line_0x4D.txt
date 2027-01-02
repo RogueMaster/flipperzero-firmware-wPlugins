@@ -1,0 +1,13 @@
+LINE,Fukuhoku,JRKyushu,JC,0,0,福北ゆたか線
+0x4D,0x42,Fukuhoku,Yusu,2,B,柚須
+0x4D,0x43,Fukuhoku,Harumachi,3,B,原町
+0x4D,0x44,Fukuhoku,Chojabaru,4,B,長者原
+0x4D,0x45,Fukuhoku,Kadomatsu,5,B,門松
+0x4D,0x46,Fukuhoku,Sasaguri,6,B,篠栗
+0x4D,0x48,Fukuhoku,Chikuzen-Yamate,7,B,筑前山手
+0x4D,0x49,Fukuhoku,Kido-Nanzoin-mae,8,B,城戸南蔵院前
+0x4D,0x4B,Fukuhoku,Kurobaru,9,B,九郎原
+0x4D,0x4C,Fukuhoku,Chikuzen-Daibu,10,B,筑前大分
+0x4D,0x4E,Fukuhoku,Keisen,11,B,桂川
+LINE,Johana,JRPageOneOnly,,0,0,城端線
+0x4D,0x02,Johana,Futatsuka,0,0,二塚

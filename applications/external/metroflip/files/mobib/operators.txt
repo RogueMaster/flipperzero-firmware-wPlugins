@@ -1,0 +1,6 @@
+# Transports of the Mobib, from Metrodroid (GPLv3+)
+0,Metro
+6,Tram
+7,Premetro
+15,Bus
+22,Tram

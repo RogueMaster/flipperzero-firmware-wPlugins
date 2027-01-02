@@ -1,0 +1,2 @@
+COMPANY,大阪市交通局,Osaka City,0
+0x052C,駒川,Komagawa

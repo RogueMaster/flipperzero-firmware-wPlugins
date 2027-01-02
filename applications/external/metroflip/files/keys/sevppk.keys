@@ -1,0 +1,43 @@
+Filetype: Flipper NFC keys
+Version: 1
+# SevPPK, suburban trains of Yaroslavl
+# From the parser of the Momentum firmware (GPLv3)
+Mifare Classic type: 2K
+Key A map: 000000000048FFFF
+Key B map: 000000000048FFFF
+Key A sector 0: FF FF FF FF FF FF
+Key B sector 0: FF FF FF FF FF FF
+Key A sector 1: FF FF FF FF FF FF
+Key B sector 1: FF FF FF FF FF FF
+Key A sector 2: FF FF FF FF FF FF
+Key B sector 2: FF FF FF FF FF FF
+Key A sector 3: FF FF FF FF FF FF
+Key B sector 3: FF FF FF FF FF FF
+Key A sector 4: FF FF FF FF FF FF
+Key B sector 4: FF FF FF FF FF FF
+Key A sector 5: FF FF FF FF FF FF
+Key B sector 5: FF FF FF FF FF FF
+Key A sector 6: FF FF FF FF FF FF
+Key B sector 6: FF FF FF FF FF FF
+Key A sector 7: FF FF FF FF FF FF
+Key B sector 7: FF FF FF FF FF FF
+Key A sector 8: FF FF FF FF FF FF
+Key B sector 8: FF FF FF FF FF FF
+Key A sector 9: FF FF FF FF FF FF
+Key B sector 9: FF FF FF FF FF FF
+Key A sector 10: FF FF FF FF FF FF
+Key B sector 10: FF FF FF FF FF FF
+Key A sector 11: FF FF FF FF FF FF
+Key B sector 11: FF FF FF FF FF FF
+Key A sector 12: FF FF FF FF FF FF
+Key B sector 12: FF FF FF FF FF FF
+Key A sector 13: FF FF FF FF FF FF
+Key B sector 13: FF FF FF FF FF FF
+Key A sector 14: FF FF FF FF FF FF
+Key B sector 14: FF FF FF FF FF FF
+Key A sector 15: FF FF FF FF FF FF
+Key B sector 15: FF FF FF FF FF FF
+Key A sector 19: 9A C9 A9 B5 E8 09
+Key B sector 19: 55 8B 8E 45 E5 68
+Key A sector 22: AB 50 BD E9 CD 04
+Key B sector 22: 67 99 1D 67 8A ED

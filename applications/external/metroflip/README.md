@@ -91,9 +91,81 @@ This is a list of metro cards and transit systems that need support or have part
 | **T-Mobilitat**    | 🇪🇸 Barcelona, Spain                          | ISO 14443-4A      |
 | **Troika**         | 🇷🇺 Moscow, Russia                            | MIFARE Classic    |
 | **Trt**            | 🇨🇳 Tianjin, China                            | MIFARE Ultralight |
-| **Ventra**         | 🇺🇸 Chicago, IL, USA                          | MIFARE Ultralight |
 
+### New in the beta
 
+How these cards store their data is known from other open source projects, mostly Metrodroid: see
+[CREDITS.md](CREDITS.md). The last column tells how the app was tested:
+
+- ✅ with the data of a real card
+- 🧪 only with made-up cards so far. If you have one of these, please tell in an
+  [issue](https://github.com/luu176/Metroflip/issues) whether everything is right. The saved file helps a lot, but it
+  holds everything that is on the card, so think twice before you publish the one of a personal card
+
+| **Card / Agency** | **City / Country** | **Card Type** | **Shows** | |
+|---|---|---|---|---|
+| **Cashbee** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations, top-ups | ✅ trips and payments only |
+| **EZ-Link, NETS FlashPay** | 🇸🇬 Singapore | ISO 14443-4B (CEPAS) | Balance, last trips and top-ups | ✅ |
+| **HSL**, also the paper ticket | 🇫🇮 Helsinki, Finland | MIFARE DESFire, Ultralight | Balance, tickets, last trips | ✅ |
+| **MOBIB** | 🇧🇪 Brussels / Belgium | Calypso | Tickets, last trips | ✅ blank card only |
+| **Movilidad Integrada** | 🇲🇽 Mexico City, Mexico | Calypso | Balance, last top-up, last trips with the line | ✅ |
+| **ORCA** (first version) | 🇺🇸 Seattle, WA, USA | MIFARE DESFire | Balance, last trips and top-ups | ✅ |
+| **OV-chipkaart** | 🇳🇱 Netherlands | MIFARE Classic, needs keys | Balance, trips, top-ups, products | ✅ |
+| **T-Money** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips with their stations | ✅ |
+| **T-Union** (交通联合) | 🇨🇳 China | ISO 14443-4A | Balance, last trips with their stations | ✅ |
+| **Compass**, paper ticket | 🇨🇦 Vancouver, BC, Canada | MIFARE Ultralight | Ticket, last taps, card number | ✅ |
+| **Moscow**, paper tickets | 🇷🇺 Moscow, Russia | MIFARE Ultralight | Ticket, trips left, last trip | ✅ |
+| **Ventra**, paper ticket | 🇺🇸 Chicago, IL, USA | MIFARE Ultralight | Ticket, last taps | ✅ |
+| **Bilhete Único** | 🇧🇷 São Paulo, Brazil | MIFARE Classic, needs keys | Balance, last trip and top-up | 🧪 |
+| **Bonobús** | 🇪🇸 Cádiz, Spain | MIFARE Classic, needs keys | Balance, last trips and top-ups | 🧪 |
+| **Carta Mobile**, also the paper ticket | 🇮🇹 Pisa, Italy | Calypso, MIFARE Ultralight | Tickets, last trips | 🧪 |
+| **City cards of China**: Beijing, Shenzhen Tong, Wuhan Tong, Suzhou Tong, Tianfu Tong, Lingnan Pass, City Union (Shanghai and others) | 🇨🇳 China | ISO 14443-4A | Balance, last trips and top-ups, in Shanghai, Shenzhen and Hangzhou with the station | 🧪 |
+| **Clipper**, paper ticket | 🇺🇸 San Francisco, CA, USA | MIFARE Ultralight | Ticket, last rides | 🧪 |
+| **Envibus, KorriGo, OùRA, Pass Pass, TaM, Tisséo (Pastel), TransGironde** | 🇫🇷 Sophia Antipolis, Brittany, Grenoble, Lille, Montpellier, Toulouse, Gironde | Calypso | Tickets, last trips | 🧪 |
+| **Gautrain** | 🇿🇦 Johannesburg and Pretoria, South Africa | MIFARE Classic, needs keys | Balance, trips, card number | 🧪 |
+| **Hafilat** | 🇦🇪 Abu Dhabi, UAE | MIFARE DESFire | Tickets, last trips | 🧪 |
+| **K-Cash, MOIBA, NAMANE, Rail+** | 🇰🇷 South Korea | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
+| **Kartu Multi Trip, MRT Jakarta** | 🇮🇩 Jakarta, Indonesia | FeliCa | Balance, last trips | 🧪 |
+| **Kazan** | 🇷🇺 Kazan, Russia | MIFARE Classic | Balance or ticket, last trip | 🧪 |
+| **Lisboa Viva** | 🇵🇹 Lisbon, Portugal | Calypso | Tickets, Zapping balance, last trips | 🧪 |
+| **Macau Pass** | 🇲🇴 Macau | ISO 14443-4A | Balance, last payments | 🧪 |
+| **metroCARD** | 🇦🇺 Adelaide, SA, Australia | MIFARE DESFire | Tickets, last trips | 🧪 |
+| **METRO Q Card** | 🇺🇸 Houston, TX, USA | MIFARE Classic, needs keys | Balance, kind of ticket | 🧪 |
+| **Moscow Social Card** | 🇷🇺 Moscow, Russia | MIFARE Classic | Tickets, last trip | 🧪 |
+| **Oyster** (first type) | 🇬🇧 London, United Kingdom | MIFARE Classic, needs keys | Balance, tickets, trips | 🧪 |
+| **Podorozhnik**, also in the Two Cities card | 🇷🇺 Saint Petersburg, Russia | MIFARE Classic | Balance, last trip and top-up | 🧪 |
+| **RicaricaMi** | 🇮🇹 Milan, Italy | MIFARE Classic, needs keys | Tickets, last trips | 🧪 |
+| **Snapper** | 🇳🇿 Wellington, New Zealand | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
+| **Suburban trains**: SZPPK, SevPPK, SKPPK | 🇷🇺 Saint Petersburg, Yaroslavl, North Caucasus, Russia | MIFARE Classic | Tickets, last trip | 🧪 |
+| **Touch 'n Go** | 🇲🇾 Malaysia | MIFARE Classic, needs keys | Balance, trips, top-up | 🧪 |
+| **U-Money** | 🇲🇳 Ulaanbaatar, Mongolia | ISO 14443-4A | Balance, last trips and top-ups | 🧪 |
+| **Umarsh**: Yoshkar-Ola, Strizh, Barnaul, Vladimir, Kirov, SitiCard, OMKA, Penza, Ekarta, Crimea | 🇷🇺 Russia | MIFARE Classic, needs keys | Balance or ticket, last trip | 🧪 |
+| **Venezia Unica**, also the paper ticket | 🇮🇹 Venice, Italy | Calypso, MIFARE Ultralight | Tickets, last trips | 🧪 |
+| **Waltti** | 🇫🇮 39 other regions of Finland | MIFARE DESFire | Balance, tickets, last trips | 🧪 |
+| **Warsaw City Card** | 🇵🇱 Warsaw, Poland | MIFARE Classic, needs keys | Ticket, last trips | 🧪 |
+| **Zolotaya Korona** | 🇷🇺 Russia | MIFARE Classic, needs keys | Balance, last trip and top-up | 🧪 |
+
+Any other Calypso card with a purse shows its balance, the last top-up and the last payments.
+
+Only the number can be read from these, the rest is locked or not on the card: **AT HOP** (Auckland), **Astana
+Transcard**, **Compass, Breeze, EASY and FREEDOM** (Vancouver, Atlanta, Miami, Philadelphia), **HOLO** (Honolulu),
+**Hop Fastpass** (Portland), **Istanbulkart**, **Nortic** (Norway and Sweden), **PRESTO** (Ontario).
+
+## 🔑 MIFARE Classic cards that need keys
+
+Some MIFARE Classic cards have keys of their own. When Metroflip says "Keys needed":
+
+1. Press OK to open the NFC app of the Flipper Zero, and read the card there
+2. [Find all of its keys](https://flipper.wiki/mifareclassic/)
+3. Save the card in the NFC app. It only keeps the keys of cards that are saved
+4. Leave the NFC app. Metroflip comes back and scans, hold the card to it again: it uses these keys
+
+A file that the NFC app has saved can be opened too: copy it from `nfc` to `apps_data/metroflip` on the SD card, and choose
+"Saved" in the menu.
+
+## 🛠️ Add a card
+
+[scenes/plugins/README.md](scenes/plugins/README.md) explains how.
 
 ---
 
@@ -122,8 +194,8 @@ This is a list of metro cards and transit systems that need support or have part
 - **T-Money Parser:** [@justus-perlwitz](https://github.com/justus-perlwitz)
 - **Troika Parser:** [@gornekich](https://github.com/gornekich)
 - **TRT Parser:** [@luu176](https://github.com/luu176), [@zinongli](https://github.com/zinongli)
-- **Ventra Parser**: [@hazardousvoltage](https://github.com/hazardousvoltage), [@FatherDivine](https://github.com/FatherDivine)
 - **v1.1 Memory Safety:** [@FatherDivine](https://github.com/FatherDivine)
+- **All other cards, the stations and their licences:** [CREDITS.md](CREDITS.md)
 
 ---
 

@@ -1,0 +1,16 @@
+COMPANY,岡山電気軌道,Okaden,0
+0xBC02,岡山駅前,Okayama-eki-mae
+0xBC04,西川,Nishikawa
+0xBC06,柳川,Yanagawa
+0xBC08,城下,Shiroshita
+0xBC0A,県庁通り,Kencho-dori
+0xBC0C,西大寺町,Saidaijicho
+0xBC0E,小橋,Kobashi
+0xBC10,中納言,Chunagon
+0xBC12,門田屋敷,Kadotayashiki
+0xBC14,東山,Higashiyama
+0xBC18,郵便局前,Yubinkyoku-mae
+0xBC1A,田町,Tamachi
+0xBC1C,新西大寺町筋,Shin-saidaijicho-suji
+0xBC1E,大雲寺前,Daiunji-mae
+0xBC20,清輝橋,Seikibashi

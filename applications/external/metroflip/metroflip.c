@@ -4,11 +4,7 @@
 #include "api/metroflip/metroflip_api.h"
 #include "api/metroflip/metroflip_api_interface.h"
 #include "metroflip_plugins.h"
-struct MfClassicKeyCache {
-    MfClassicDeviceKeys keys;
-    MfClassicKeyType current_key_type;
-    uint8_t current_sector;
-};
+#include <loader/loader.h>
 
 static bool metroflip_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
@@ -32,10 +28,6 @@ static bool metroflip_back_event_callback(void* context) {
 Metroflip* metroflip_alloc() {
     Metroflip* app = malloc(sizeof(Metroflip));
     app->gui = furi_record_open(RECORD_GUI);
-    app->poller = NULL;
-    app->scanner = NULL;
-    app->auto_mode = false;
-    app->ultralight_data_ready = false;
     //nfc device
     app->nfc = nfc_alloc();
     app->nfc_device = nfc_device_alloc();
@@ -43,9 +35,6 @@ Metroflip* metroflip_alloc() {
 
     // calypso data
     app->calypso_file_data = furi_string_alloc();
-
-    // key cache
-    app->mfc_key_cache = mf_classic_key_cache_alloc();
 
     // notifs
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
@@ -96,7 +85,11 @@ Metroflip* metroflip_alloc() {
     view_dispatcher_add_view(app->view_dispatcher, MetroflipViewLoading, app->scan_anim);
 
     app->data_loaded = false;
+
+    // Not before the first card: the screen may be busy with many key presses that came while the
+    // card was read, and a new view would have to wait for it
     app->card_view = NULL;
+    metroflip_card_view_alloc(app);
     return app;
 }
 
@@ -111,9 +104,6 @@ void metroflip_free(Metroflip* app) {
     //calypso data
     furi_string_free(app->calypso_file_data);
 
-    // key cache
-    mf_classic_key_cache_free(app->mfc_key_cache);
-
     //notifs
     furi_record_close(RECORD_NOTIFICATION);
     app->notifications = NULL;
@@ -125,19 +115,6 @@ void metroflip_free(Metroflip* app) {
     text_input_free(app->text_input);
     view_dispatcher_remove_view(app->view_dispatcher, MetroflipViewPopup);
     popup_free(app->popup);
-
-    // Clear callbacks on persistent views BEFORE freeing -
-    // prevents pending GUI/input events from calling unmapped code
-    if(app->scan_anim) {
-        view_set_draw_callback(app->scan_anim, NULL);
-        view_set_input_callback(app->scan_anim, NULL);
-        view_set_previous_callback(app->scan_anim, NULL);
-    }
-    if(app->main_menu) {
-        view_set_draw_callback(app->main_menu, NULL);
-        view_set_input_callback(app->main_menu, NULL);
-        view_set_previous_callback(app->main_menu, NULL);
-    }
 
     // Card view (persistent - only destroyed at app exit)
     metroflip_card_view_destroy(app);
@@ -209,34 +186,7 @@ void metroflip_save_widget_callback(GuiButtonType result, InputType type, void* 
     }
 }
 
-void metroflip_delete_widget_callback(GuiButtonType result, InputType type, void* context) {
-    Metroflip* app = context;
-    UNUSED(result);
-
-    if(type == InputTypeShort) {
-        scene_manager_next_scene(app->scene_manager, MetroflipSceneDelete);
-    }
-}
-
 // Calypso
-
-void byte_to_binary(uint8_t byte, char* bits) {
-    for(int i = 7; i >= 0; i--) {
-        bits[7 - i] = (byte & (1 << i)) ? '1' : '0';
-    }
-    bits[8] = '\0';
-}
-
-int binary_to_decimal(const char binary[]) {
-    int decimal = 0;
-    int length = strlen(binary);
-
-    for(int i = 0; i < length; i++) {
-        decimal = decimal * 2 + (binary[i] - '0');
-    }
-
-    return decimal;
-}
 
 void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time) {
     // helper to print datetimes
@@ -255,33 +205,44 @@ void locale_format_datetime_cat(FuriString* out, const DateTime* dt, bool time) 
     furi_string_free(s);
 }
 
-// read file
-uint8_t read_file[5] = {0x94, 0xb2, 0x01, 0x04, 0x1D};
-//                                 ^^^
-//                                 |||
-//                                 FID
+// This app starts much faster than that. If it took longer, others were started before it
+#define METROFLIP_MAX_START_TIME_MS 15000
 
-// select app
-uint8_t select_app[8] = {0x94, 0xA4, 0x00, 0x00, 0x02, 0x20, 0x00, 0x00};
-//                                                    ^^^^^^^^^
-//                                                    |||||||||
-//                                                    AID: 20XX
-
-uint8_t apdu_success[2] = {0x90, 0x00};
-
-char* bit_slice(const char* bit_representation, int start, int end) {
-    static char bit_slice[32 * 8 + 1];
-    strncpy(bit_slice, bit_representation + start, end - start + 1);
-    bit_slice[end - start + 1] = '\0';
-    return bit_slice;
+// Puts this app at the end of the loader's queue. The time is its argument
+static void metroflip_start_later(Loader* loader, uint32_t queue_time) {
+    FuriString* path = furi_string_alloc();
+    if(loader_get_application_launch_path(loader, path)) {
+        char args[20];
+        snprintf(args, sizeof(args), "scan %lu", queue_time);
+        loader_enqueue_launch(
+            loader, furi_string_get_cstr(path), args, LoaderDeferredLaunchFlagGui);
+    }
+    furi_string_free(path);
 }
 
-int bit_slice_to_dec(const char* bit_representation, int start, int end) {
-    return binary_to_decimal(bit_slice(bit_representation, start, end));
+void metroflip_open_nfc_app(Metroflip* app) {
+    Loader* loader = furi_record_open(RECORD_LOADER);
+    loader_enqueue_launch(loader, "NFC", NULL, LoaderDeferredLaunchFlagGui);
+    metroflip_start_later(loader, 0);
+    furi_record_close(RECORD_LOADER);
+
+    view_dispatcher_stop(app->view_dispatcher);
 }
 
 extern int32_t metroflip(void* p) {
-    UNUSED(p);
+    /* The NFC app was opened from here and is closed now. If the user has started MFKey there,
+     * that and the NFC app are next in the queue, and it is their turn. So go to its end, until
+     * nothing else was started in between */
+    uint32_t queue_time = 0;
+    bool is_back = p && sscanf(p, "scan %lu", &queue_time) == 1;
+    uint32_t now = furi_get_tick();
+    if(is_back &&
+       (!queue_time || now - queue_time > furi_ms_to_ticks(METROFLIP_MAX_START_TIME_MS))) {
+        Loader* loader = furi_record_open(RECORD_LOADER);
+        metroflip_start_later(loader, now);
+        furi_record_close(RECORD_LOADER);
+        return 0;
+    }
 
     /*
     plugin_manager_load_single(PluginManager * manager, const char* path)
@@ -297,94 +258,12 @@ extern int32_t metroflip(void* p) {
     Metroflip* app = metroflip_alloc();
     scene_manager_set_scene_state(app->scene_manager, MetroflipSceneStart, MetroflipSceneAuto);
     scene_manager_next_scene(app->scene_manager, MetroflipSceneStart);
+    if(is_back) scene_manager_next_scene(app->scene_manager, MetroflipSceneAuto);
     view_dispatcher_run(app->view_dispatcher);
+    // No scene is left after Back. But the app can also be closed from a computer during a scan
+    scene_manager_stop(app->scene_manager);
     metroflip_free(app);
     return 0;
-}
-
-KeyfileManager manage_keyfiles(
-    char uid_str[],
-    const uint8_t* uid,
-    size_t uid_len,
-    MfClassicKeyCache* instance,
-    uint64_t key_mask_a_required,
-    uint64_t key_mask_b_required) {
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    File* source = storage_file_alloc(storage);
-    char source_path[64];
-    UNUSED(key_mask_b_required);
-
-    FURI_LOG_I("TAG", "%s", uid_str);
-    size_t source_required_size =
-        strlen("/ext/nfc/.cache/") + strlen(uid_str) + strlen(".keys") + 1;
-    snprintf(source_path, source_required_size, "/ext/nfc/.cache/%s.keys", uid_str);
-    bool cache_file = storage_file_open(source, source_path, FSAM_READ, FSOM_OPEN_EXISTING);
-
-    /*-----------------Open assets cache file (if exists)------------*/
-
-    File* dest = storage_file_alloc(storage);
-    char dest_path[64];
-    size_t dest_required_size =
-        strlen("/ext/nfc/assets/.") + strlen(uid_str) + strlen(".keys") + 1;
-    snprintf(dest_path, dest_required_size, "/ext/nfc/assets/.%s.keys", uid_str);
-    bool dest_cache_file = storage_file_open(dest, dest_path, FSAM_READ, FSOM_OPEN_EXISTING);
-    /*-----------------Check cache file------------*/
-    KeyfileManager result = MISSING_KEYFILE;
-
-    if(!cache_file) {
-        /*-----------------Check assets cache file------------*/
-        FURI_LOG_I("TAG", "cache dont exist, checking assets");
-
-        if(!dest_cache_file) {
-            FURI_LOG_I("TAG", "assets dont exist, prompting user to fix..");
-            result = MISSING_KEYFILE;
-        } else {
-            size_t dest_file_length = storage_file_size(dest);
-
-            FURI_LOG_I(
-                "TAG", "assets exist, but cache doesnt, proceeding to copy assets to cache");
-            storage_file_close(source);
-            storage_file_close(dest);
-            storage_file_open(source, source_path, FSAM_WRITE, FSOM_OPEN_ALWAYS);
-            storage_file_open(dest, dest_path, FSAM_READ, FSOM_OPEN_EXISTING);
-            FURI_LOG_I("TAG", "creating cache file at %s from %s", source_path, dest_path);
-            uint8_t* cloned_buffer = malloc(dest_file_length);
-            storage_file_read(dest, cloned_buffer, dest_file_length);
-            storage_file_write(source, cloned_buffer, dest_file_length);
-            free(cloned_buffer);
-            result = SUCCESSFUL;
-        }
-    } else {
-        size_t source_file_length = storage_file_size(source);
-
-        storage_file_close(source);
-        mf_classic_key_cache_load(instance, uid, uid_len);
-
-        if(KEY_MASK_BIT_CHECK(key_mask_a_required, instance->keys.key_a_mask) &&
-           KEY_MASK_BIT_CHECK(key_mask_b_required, instance->keys.key_b_mask)) {
-            FURI_LOG_I("TAG", "cache exist, creating assets cache if not already exists");
-            storage_file_close(dest);
-            storage_file_open(dest, dest_path, FSAM_WRITE, FSOM_OPEN_ALWAYS);
-            storage_file_open(source, source_path, FSAM_READ, FSOM_OPEN_EXISTING);
-            FURI_LOG_I("TAG", "creating assets cache");
-            uint8_t* cloned_buffer = malloc(source_file_length);
-            storage_file_read(source, cloned_buffer, source_file_length);
-            storage_file_write(dest, cloned_buffer, source_file_length);
-            free(cloned_buffer);
-            result = SUCCESSFUL;
-        } else {
-            FURI_LOG_I("TAG", "incomplete cache file, aborting.");
-            result = INCOMPLETE_KEYFILE;
-        }
-    }
-
-    /* Single cleanup path - always free file handles and close storage */
-    storage_file_close(source);
-    storage_file_close(dest);
-    storage_file_free(source);
-    storage_file_free(dest);
-    furi_record_close(RECORD_STORAGE);
-    return result;
 }
 
 void uid_to_string(const uint8_t* uid, size_t uid_len, char* uid_str, size_t max_len) {
@@ -395,37 +274,6 @@ void uid_to_string(const uint8_t* uid, size_t uid_len, char* uid_str, size_t max
     }
 
     uid_str[pos] = '\0'; // Null-terminate the string
-}
-
-void handle_keyfile_case(
-    Metroflip* app,
-    const char* message_title,
-    const char* log_message,
-    FuriString* parsed_data,
-    char card_type[]) {
-    FURI_LOG_I(card_type, log_message);
-    dolphin_deed(DolphinDeedNfcReadSuccess);
-    furi_string_reset(parsed_data);
-
-    furi_string_printf(
-        parsed_data,
-        "\e#%s\n\n"
-        "To read a %s, \nyou need to read \nit in NFC "
-        "app on \nthe flipper, and it\nneeds to show \n32/32 keys and\n"
-        "16/16 sectors read\n"
-        "Here is a guide to \nfollow to read \nMIFARE Classic:\n"
-        "https://flipper.wiki/mifareclassic/\n"
-        "Once completed, Scan again\n\n",
-        message_title,
-        card_type);
-
-    widget_add_text_scroll_element(app->widget, 0, 0, 128, 64, furi_string_get_cstr(parsed_data));
-
-    widget_add_button_element(
-        app->widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-
-    view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-    metroflip_app_blink_stop(app);
 }
 
 void metroflip_plugin_manager_alloc(Metroflip* app) {

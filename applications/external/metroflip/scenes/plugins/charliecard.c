@@ -74,23 +74,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
-#include "../../metroflip_plugins.h"
-#include "../../api/metroflip/metroflip_api.h"
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include <dolphin/dolphin.h>
+#include "common/card_plugin.h"
+
 #include <bit_lib.h>
 #include <datetime.h>
 #include <furi_hal.h>
 #include <locale/locale.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-
-#define TAG "Metroflip:Scene:CharlieCard"
+#include <nfc/protocols/mf_classic/mf_classic.h>
 
 // starts Wednesday 2003/1/1 @ midnight
 #define CHARLIE_EPOCH          \
@@ -103,13 +93,6 @@
 #define CHARLIE_N_TRANSACTION_HISTORY 10
 #define CHARLIE_N_PASSES              4
 
-// always from the same set of keys (cf. default keys dict for list w/o multiplicity)
-// we only care about the data in the first half of the sectors
-// second half sectors keys seemingly change position sometimes across cards?
-// no data stored there, but might want to impl some custom read function
-// accounting for this such that reading is faster (else it seems to fall back on dict
-// approach for remaining keys)...
-
 typedef struct {
     uint16_t dollars;
     uint8_t cents;
@@ -121,24 +104,8 @@ typedef struct {
 // no data stored there, but might want to impl some custom read function
 // accounting for this such that reading is faster (else it seems to fall back on dict
 // approach for remaining keys)...
-const MfClassicKeyPair charliecard_1k_keys[] = {
-    {.a = 0x3060206F5B0A, .b = 0xF1B9F5669CC8},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x5EC39B022F2B, .b = 0xF662248E7E89},
-    {.a = 0x3A09594C8587, .b = 0x62387B8D250D},
-    {.a = 0xF238D78FF48F, .b = 0x9DC282D46217},
-    {.a = 0xAFD0BA94D624, .b = 0x92EE4DC87191},
-    {.a = 0xB35A0E4ACC09, .b = 0x756EF55E2507},
-    {.a = 0x447AB7FD5A6B, .b = 0x932B9CB730EF},
-    {.a = 0x1F1A0A111B5B, .b = 0xAD9E0A1CA2F7},
-    {.a = 0xD58023BA2BDC, .b = 0x62CED42A6D87},
-    {.a = 0x2548A443DF28, .b = 0x2ED3B15E7C0F},
-};
+// All the sectors with data have this one, except the first
+#define CHARLIECARD_KEY 0x5EC39B022F2B
 
 #define FARE_BUS \
     (Money) {    \
@@ -171,6 +138,7 @@ typedef struct {
 
 typedef struct {
     Money balance;
+    bool is_negative;
     uint16_t type;
     DateTime issued;
     DateTime end_validity;
@@ -665,10 +633,6 @@ static bool get_map_item(uint16_t id, const IdMapping* map, size_t sz, const cha
     return false;
 }
 
-uint32_t time_now() {
-    return furi_hal_rtc_get_timestamp();
-}
-
 static bool is_debug() {
     return furi_hal_rtc_is_flag_set(FuriHalRtcFlagDebug);
 }
@@ -797,6 +761,11 @@ static Transaction
 // ******************* SECTOR PARSING ***********************
 // **********************************************************
 
+static bool is_read(const MfClassicData* data, uint8_t sector, uint8_t block) {
+    return mf_classic_is_block_read(
+        data, mf_classic_get_first_block_num_of_sector(sector) + block);
+}
+
 static uint32_t mfg_sector_parse(const MfClassicData* data) {
     // Manufacturer data (Sector 0)
     //
@@ -878,8 +847,10 @@ static BalanceSector balance_sector_parse(const MfClassicData* data, uint8_t act
     // bitshift (2bytes = 16 bits) by 6bits for just first 10bits
     const uint16_t type = pos_to_num(data, active_sector, 1, 0, 2) >> 6;
     const Money bal = money_parse(data, active_sector, 1, 5);
+    // The last trip may take the balance below zero: the first bit is its sign (from Metrodroid)
+    const bool is_negative = *pos_to_ptr(data, active_sector, 1, 5) & 0x80;
 
-    return (BalanceSector){bal, type, issued, end_validity};
+    return (BalanceSector){bal, is_negative, type, issued, end_validity};
 }
 
 static Pass* passes_parse(const MfClassicData* data) {
@@ -942,6 +913,13 @@ static Transaction* transactions_parse(const MfClassicData* data) {
         }
     }
 
+    // One of the next ones may be from the same minute
+    for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
+        const int next = (max_idx + 1) % CHARLIE_N_TRANSACTION_HISTORY;
+        if(!dt_eq(transactions[next].date, transactions[max_idx].date)) break;
+        max_idx = next;
+    }
+
     // Sort by rotating
     for(int r = 0; r < (max_idx + 1); r++) {
         // Store the first element
@@ -996,11 +974,6 @@ static void charlie_type_to_str(uint16_t type, char* out, size_t len) {
     }
 }
 
-/* Format money value into string */
-static void charlie_money_to_str(Money money, char* out, size_t len) {
-    snprintf(out, len, "$%u.%02u", money.dollars, money.cents);
-}
-
 /* Get location string for a transaction */
 static void charlie_location_to_str(Transaction* t, char* out, size_t len) {
     const char* sta;
@@ -1020,43 +993,44 @@ static void charlie_location_to_str(Transaction* t, char* out, size_t len) {
 // **********************************************************
 
 /* Parse MfClassic data and populate card view */
-static bool
-    charliecard_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
-    bool parsed = false;
+static bool charliecard_show(View* view, const NfcDeviceData* device_data) {
+    const MfClassicData* data = device_data;
+    // Verify key
+    // arbitrary sector in the main data portion
+    const uint8_t verify_sector = 3;
+    const MfClassicSectorTrailer* sec_tr =
+        mf_classic_get_sector_trailer_by_sector(data, verify_sector);
 
-    do {
-        // Verify key
-        // arbitrary sector in the main data portion
-        const uint8_t verify_sector = 3;
-        const MfClassicSectorTrailer* sec_tr =
-            mf_classic_get_sector_trailer_by_sector(data, verify_sector);
+    const uint64_t key_a =
+        bit_lib_bytes_to_num_be(sec_tr->key_a.data, COUNT_OF(sec_tr->key_a.data));
 
-        const uint64_t key_a =
-            bit_lib_bytes_to_num_be(sec_tr->key_a.data, COUNT_OF(sec_tr->key_a.data));
+    if(key_a != CHARLIECARD_KEY) return false;
 
-        if(key_a != charliecard_1k_keys[verify_sector].a) break;
+    // parse card data
+    const uint32_t card_number = mfg_sector_parse(data);
+    const CounterSector counter_sector = counter_sector_parse(data);
+    const BalanceSector balance_sector =
+        balance_sector_parse(data, counter_sector.active_balance_sector);
+    Pass* passes = passes_parse(data);
+    Transaction* transactions = transactions_parse(data);
 
-        // parse card data
-        const uint32_t card_number = mfg_sector_parse(data);
-        const CounterSector counter_sector = counter_sector_parse(data);
-        const BalanceSector balance_sector =
-            balance_sector_parse(data, counter_sector.active_balance_sector);
-        Pass* passes = passes_parse(data);
-        Transaction* transactions = transactions_parse(data);
+    char val[METROFLIP_CARD_VIEW_VALUE_LEN];
 
-        /* Allocate card view */
-        View* view = metroflip_card_view_alloc(app);
-        metroflip_card_view_set_title(view, "CharlieCard");
+    /* Page: Overview */
+    uint8_t p = metroflip_card_view_add_page(view, "Overview");
 
-        char val[METROFLIP_CARD_VIEW_VALUE_LEN];
+    snprintf(val, sizeof(val), "5-%lu", card_number);
+    metroflip_card_view_add_field(view, p, "Serial", val, false);
 
-        /* Page: Overview */
-        uint8_t p = metroflip_card_view_add_page(view, "Overview");
-
-        snprintf(val, sizeof(val), "5-%lu", card_number);
-        metroflip_card_view_add_field(view, p, "Serial", val, false);
-
-        charlie_money_to_str(balance_sector.balance, val, sizeof(val));
+    // Without the counters, nothing tells which of the two balances is the right one
+    const uint8_t sector = counter_sector.active_balance_sector;
+    const bool has_balance = is_read(data, 1, 1) && is_read(data, 1, 2) &&
+                             is_read(data, sector, 0) && is_read(data, sector, 1);
+    if(has_balance) {
+        const Money balance = balance_sector.balance;
+        const bool is_negative = balance_sector.is_negative && (balance.dollars || balance.cents);
+        snprintf(
+            val, sizeof(val), "%s$%u.%02u", is_negative ? "-" : "", balance.dollars, balance.cents);
         metroflip_card_view_add_field(view, p, "Balance", val, true);
 
         charlie_type_to_str(balance_sector.type, val, sizeof(val));
@@ -1064,268 +1038,100 @@ static bool
 
         snprintf(val, sizeof(val), "%u", counter_sector.n_uses);
         metroflip_card_view_add_field(view, p, "Trip Count", val, false);
+    } else {
+        metroflip_card_view_add_field(view, p, "Balance", "Keys needed", true);
+    }
 
-        /* Page: Card Details */
-        p = metroflip_card_view_add_page(view, "Card Details");
+    // Some cards have a second number (Sector 8, from Metrodroid)
+    const uint32_t second_number = pos_to_num(data, 8, 0, 0, 4);
+    const bool has_second_number = second_number != 0 && second_number != 0xFFFFFFFF;
 
+    /* Page: Card Details */
+    if(has_balance || has_second_number) p = metroflip_card_view_add_page(view, "Card Details");
+
+    if(has_second_number) {
+        snprintf(val, sizeof(val), "A%010lu", second_number);
+        metroflip_card_view_add_field(view, p, "2nd Number", val, false);
+    }
+
+    if(has_balance) {
         charlie_format_datetime(&balance_sector.issued, val, sizeof(val));
         metroflip_card_view_add_field(view, p, "Issued", val, false);
+    }
 
-        if(!dt_eq(balance_sector.end_validity, CHARLIE_EPOCH) &&
-           dt_ge(balance_sector.end_validity, balance_sector.issued)) {
-            charlie_format_datetime(&balance_sector.end_validity, val, sizeof(val));
-            metroflip_card_view_add_field(view, p, "Expiry", val, false);
-        }
+    if(has_balance && !dt_eq(balance_sector.end_validity, CHARLIE_EPOCH) &&
+       dt_ge(balance_sector.end_validity, balance_sector.issued)) {
+        charlie_format_datetime(&balance_sector.end_validity, val, sizeof(val));
+        metroflip_card_view_add_field(view, p, "Expiry", val, false);
+    }
 
-        /* Transaction history pages (one transaction per page) */
-        for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
-            char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
-            snprintf(hdr, sizeof(hdr), "Transaction %d", i + 1);
+    /* Transaction history pages (one transaction per page) */
+    int number = 0;
+    for(int i = 0; i < CHARLIE_N_TRANSACTION_HISTORY; i++) {
+        // Never used, or not read
+        if(dt_eq(transactions[i].date, CHARLIE_EPOCH)) continue;
 
-            p = metroflip_card_view_add_page(view, hdr);
+        char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
+        snprintf(hdr, sizeof(hdr), "Transaction %d", ++number);
 
-            Transaction* t = &transactions[i];
+        p = metroflip_card_view_add_page(view, hdr);
 
-            charlie_format_datetime(&t->date, val, sizeof(val));
-            metroflip_card_view_add_field(view, p, "Date", val, false);
+        Transaction* t = &transactions[i];
 
-            snprintf(
-                val,
-                sizeof(val),
-                "%s$%u.%02u",
-                !!(t->g_flag & 0x1) ? "-" : "+",
-                t->fare.dollars,
-                t->fare.cents);
-            metroflip_card_view_add_field(view, p, "Amount", val, true);
+        charlie_format_datetime(&t->date, val, sizeof(val));
+        metroflip_card_view_add_field(view, p, "Date", val, false);
 
-            charlie_location_to_str(t, val, sizeof(val));
-            metroflip_card_view_add_field(view, p, "Location", val, false);
+        snprintf(
+            val,
+            sizeof(val),
+            "%s$%u.%02u",
+            !!(t->g_flag & 0x1) ? "-" : "+",
+            t->fare.dollars,
+            t->fare.cents);
+        metroflip_card_view_add_field(view, p, "Amount", val, true);
 
-            if(is_debug()) {
-                snprintf(val, sizeof(val), "%x %x", t->g_flag, t->f_flag);
-                metroflip_card_view_add_field(view, p, "Flags", val, false);
-            }
-        }
+        charlie_location_to_str(t, val, sizeof(val));
+        metroflip_card_view_add_field(view, p, "Location", val, false);
 
-        /* Passes pages (debug only) */
         if(is_debug()) {
-            bool any_valid = false;
+            snprintf(val, sizeof(val), "%x %x", t->g_flag, t->f_flag);
+            metroflip_card_view_add_field(view, p, "Flags", val, false);
+        }
+    }
+
+    /* Passes pages (debug only) */
+    if(is_debug()) {
+        bool any_valid = false;
+        for(size_t i = 0; i < CHARLIE_N_PASSES; i++) {
+            any_valid |= passes[i].valid;
+        }
+        if(any_valid) {
             for(size_t i = 0; i < CHARLIE_N_PASSES; i++) {
-                any_valid |= passes[i].valid;
-            }
-            if(any_valid) {
-                for(size_t i = 0; i < CHARLIE_N_PASSES; i++) {
-                    if(!passes[i].valid) continue;
+                if(!passes[i].valid) continue;
 
-                    char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
-                    snprintf(hdr, sizeof(hdr), "Pass %u (DBG)", (unsigned)(i + 1));
-                    p = metroflip_card_view_add_page(view, hdr);
+                char hdr[METROFLIP_CARD_VIEW_HEADER_LEN];
+                snprintf(hdr, sizeof(hdr), "Pass %u (DBG)", (unsigned)(i + 1));
+                p = metroflip_card_view_add_page(view, hdr);
 
-                    snprintf(val, sizeof(val), "%u", passes[i].pre);
-                    metroflip_card_view_add_field(view, p, "Pre", val, false);
+                snprintf(val, sizeof(val), "%u", passes[i].pre);
+                metroflip_card_view_add_field(view, p, "Pre", val, false);
 
-                    charlie_type_to_str(passes[i].post, val, sizeof(val));
-                    metroflip_card_view_add_field(view, p, "Post", val, false);
+                charlie_type_to_str(passes[i].post, val, sizeof(val));
+                metroflip_card_view_add_field(view, p, "Post", val, false);
 
-                    charlie_format_datetime(&passes[i].date, val, sizeof(val));
-                    metroflip_card_view_add_field(view, p, "Date", val, false);
-                }
+                charlie_format_datetime(&passes[i].date, val, sizeof(val));
+                metroflip_card_view_add_field(view, p, "Date", val, false);
             }
         }
-
-        free(transactions);
-        free(passes);
-
-        /* Button configuration */
-        if(from_file) {
-            metroflip_card_view_set_delete(view, true);
-        } else {
-            metroflip_card_view_set_save(view, true);
-        }
-
-        metroflip_card_view_show(app);
-        parsed = true;
-    } while(false);
-
-    return parsed;
-}
-
-// **********************************************************
-// **************** NFC PLUGIN BOILERPLATE ******************
-// **********************************************************
-
-static NfcCommand
-    metroflip_scene_charlicard_poller_callback(NfcGenericEvent event, void* context) {
-    furi_assert(context);
-    furi_assert(event.event_data);
-    furi_assert(event.protocol == NfcProtocolMfClassic);
-
-    NfcCommand command = NfcCommandContinue;
-    const MfClassicPollerEvent* mfc_event = event.event_data;
-    Metroflip* app = context;
-
-    if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
-        command = NfcCommandContinue;
-    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
-        app->sec_num = 0;
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
-        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        MfClassicKey key = {0};
-        bit_lib_num_to_bytes_be(charliecard_1k_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-
-        MfClassicKeyType key_type = MfClassicKeyTypeA;
-        mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-        mfc_event->data->read_sector_request_data.key = key;
-        mfc_event->data->read_sector_request_data.key_type = key_type;
-        mfc_event->data->read_sector_request_data.key_provided = true;
-        if(app->sec_num == 16) {
-            mfc_event->data->read_sector_request_data.key_provided = false;
-            app->sec_num = 0;
-        }
-        app->sec_num++;
-    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        /* Hand off to the main thread - building/registering/switching the
-           card view must not happen on the NFC worker thread. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
-        FURI_LOG_I(TAG, "fail");
-        command = NfcCommandContinue;
     }
 
-    return command;
+    free(transactions);
+    free(passes);
+    return true;
 }
 
-static void charliecard_on_enter(Metroflip* app) {
-    dolphin_deed(DolphinDeedNfcRead);
-
-    app->sec_num = 0;
-
-    if(app->data_loaded) {
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
-            MfClassicData* mfc_data = mf_classic_alloc();
-            mf_classic_load(mfc_data, ff, 2);
-
-            if(!charliecard_display_card_view(mfc_data, app, true)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-
-            mf_classic_free(mfc_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
-            Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-    } else {
-        Popup* popup = app->popup;
-        popup_set_header(
-            popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);
-        popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
-        nfc_poller_start(app->poller, metroflip_scene_charlicard_poller_callback, app);
-
-        metroflip_app_blink_start(app);
-    }
-}
-
-static bool charliecard_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventPollerSuccess) {
-            /* Read finished on the worker thread; build the card view here on
-               the main/GUI thread. */
-            metroflip_app_blink_stop(app);
-            dolphin_deed(DolphinDeedNfcReadSuccess);
-            const MfClassicData* mfc_data =
-                nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-            if(!charliecard_display_card_view(mfc_data, app, false)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardDetected) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Wrong card type", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Read failed!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void charliecard_on_exit(Metroflip* app) {
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-
-    if(app->poller && !app->data_loaded) {
-        nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
-    }
-}
-
-/* Actual implementation of app<>plugin interface */
-static const MetroflipPlugin charliecard_plugin = {
-    .card_name = "Charliecard",
-    .plugin_on_enter = charliecard_on_enter,
-    .plugin_on_event = charliecard_on_event,
-    .plugin_on_exit = charliecard_on_exit,
-
+const CardPlugin card_plugin = {
+    .title = "CharlieCard",
+    .protocol = NfcProtocolMfClassic,
+    .show = charliecard_show,
 };
-
-/* Plugin descriptor to comply with basic plugin specification */
-static const FlipperAppPluginDescriptor charliecard_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &charliecard_plugin,
-};
-
-/* Plugin entry point - must return a pointer to const descriptor  */
-const FlipperAppPluginDescriptor* charliecard_plugin_ep(void) {
-    return &charliecard_plugin_descriptor;
-}

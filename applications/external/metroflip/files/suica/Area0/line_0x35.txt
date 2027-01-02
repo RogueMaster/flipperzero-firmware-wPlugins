@@ -1,4 +1,22 @@
-0,0x35,0x42,Seto-Ohashi,Uematsu,9,0
-0,0x35,0x43,Seto-Ohashi,Kimi,10,0
-0,0x35,0x45,Seto-Ohashi,Kaminocho,11,0
-0,0x35,0x47,Seto-Ohashi,Kojima,12,0
+LINE,Chuo OY-SJ,JRPageOneOnly,,0,0,中央本線
+0x35,0x02,Chuo OY-SJ,Kawagishi,0,0,川岸
+0x35,0x04,Chuo OY-SJ,Tatsuno,0,0,辰野
+0x35,0x05,Chuo OY-SJ,Shinano-Kawashima,0,0,信濃川島
+0x35,0x06,Chuo OY-SJ,Ono,0,0,小野
+
+LINE,Saikyo,JREast,JA,0,0,埼京線
+0x35,0x0B,Saikyo,Kita-Yono,25,0,北与野
+0x35,0x0D,Saikyo,Yonohommachi,24,0,与野本町
+0x35,0x0F,Saikyo,Minami-Yono,23,0,南与野
+0x35,0x11,Saikyo,Naka-Urawa,22,0,中浦和
+0x35,0x15,Saikyo,Kita-Toda,20,0,北戸田
+0x35,0x17,Saikyo,Toda,19,0,戸田
+0x35,0x19,Saikyo,Toda-Koen,18,0,戸田公園
+0x35,0x1B,Saikyo,Ukima-funado,17,0,浮間舟渡
+0x35,0x1D,Saikyo,Kita-Akabane,16,0,北赤羽
+
+LINE,Seto-Ohashi,JRWest,M,-1,0,瀬戸大橋線
+0x35,0x42,Seto-Ohashi,Uematsu,9,0,植松
+0x35,0x43,Seto-Ohashi,Kimi,10,0,木見
+0x35,0x45,Seto-Ohashi,Kaminocho,11,0,上の町
+0x35,0x47,Seto-Ohashi,Kojima,12,0,児島

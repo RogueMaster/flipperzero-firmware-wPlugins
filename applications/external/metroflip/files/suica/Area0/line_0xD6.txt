@@ -1,6 +1,8 @@
-0xD6,0x01,Keikyu Airport,Keikyu Kamata,11,0
-0xD6,0x02,Keikyu Airport,Kojiya,12,0
-0xD6,0x03,Keikyu Airport,Otorii,13,0
-0xD6,0x04,Keikyu Airport,Anamori-Inari,14,0
-0xD6,0x05,Keikyu Airport,Tenkubashi,15,0
-0xD6,0x06,Keikyu Airport,Haneda-Airport,16,0
+LINE,Keikyu Airport,Keikyu,KK,0,0,京急空港線
+0xD6,0x01,Keikyu Airport,Keikyu Kamata,11,0,京急蒲田
+0xD6,0x02,Keikyu Airport,Kojiya,12,0,糀谷
+0xD6,0x03,Keikyu Airport,Otorii,13,0,大鳥居
+0xD6,0x04,Keikyu Airport,Anamori-Inari,14,0,穴守稲荷
+0xD6,0x05,Keikyu Airport,Tenkubashi,15,0,天空橋
+0xD6,0x06,Keikyu Airport,Haneda Airport T3,16,0,羽田空港第3ターミナル
+0xD6,0x07,Keikyu Airport,Haneda Airport T1-2,17,0,羽田空港第1・第2

@@ -1,0 +1,6 @@
+COMPANY,大阪空港交通,Osaka Airport Transport,0
+0x0001,大阪空港南ターミナル,Osaka Airport South Terminal
+0x0002,大阪空港北ターミナル,Osaka Airport North Terminal
+0x0004,なんば,Namba
+0x000B,近鉄上本町,Kintetsu Uehommachi
+0x000D,京都駅南口,Kyoto-eki-minamiguchi

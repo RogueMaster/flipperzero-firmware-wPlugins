@@ -1,0 +1,9 @@
+LINE,Uetsu Main,JRPageOneOnly,,0,0,羽越本線
+0x13,0x02,Uetsu Main,Kyogase,0,0,京ヶ瀬
+0x13,0x03,Uetsu Main,Suibara,0,0,水原
+0x13,0x04,Uetsu Main,Kamiyama,0,0,神山
+0x13,0x06,Uetsu Main,Tsukioka,0,0,月岡
+0x13,0x07,Uetsu Main,Nakaura,0,0,中浦
+0x13,0x08,Uetsu Main,Shibata,0,0,新発田
+0x13,0x26,Uetsu Main,Tsuruoka,0,0,鶴岡
+0x13,0x2F,Uetsu Main,Sakata,0,0,酒田

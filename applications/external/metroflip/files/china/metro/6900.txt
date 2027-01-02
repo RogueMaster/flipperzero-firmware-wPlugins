@@ -1,0 +1,333 @@
+00010001,Yunba,Chengyu Gaotiezhan
+00010002,Yunba,Shapo
+00010003,Yunba,Gaoguanyin
+00010004,Yunba,Liujiazui
+00010005,Yunba,Lianhuahu
+00010006,Yunba,Shuangyu
+00010007,Yunba,Jujin Dadao
+00010008,Yunba,Ertong Gongyuan
+00010009,Yunba,Dongyue Gongyuan
+0001000A,Yunba,Xiushuiwan
+0001000B,Yunba,Xiuhu Gongyuan
+0001000C,Yunba,Qiancengyan
+0001000D,Yunba,Jingshan Lu
+0001000E,Yunba,Kechuang Xiaozhen
+0001000F,Yunba,1 Haoditiezhan
+0101,1,Chaotianmen
+0102,1,Xiaoshizi
+0103,1,Jiaochangkou
+0104,1,Qixinggang
+0105,1,Liang Lukou
+0106,1,Eling
+0107,1,Daping
+0108,1,Shiyou Lu
+0109,1,Xietaizi
+0110,1,Shiqiaopu
+0111,1,Gaomiaocun
+0112,1,Majiayan
+0113,1,Xiaolongkan
+0114,1,Shapingba
+0115,1,Yanggongqiao
+0116,1,Lieshimu
+0117,1,Ciqikou
+0118,1,Shijingpo
+0119,1,Shuangbei
+0120,1,Laijiaqiao
+0121,1,Weidianyuan
+0122,1,Chenjiaqiao
+0123,1,Daxuecheng
+0124,1,Jiandingpo
+0125,1,Bishan
+0201,2,Jiaochangkou
+0202,2,Linjiangmen
+0203,2,Huang Huayuan
+0204,2,Daxigou
+0205,2,Zengjiayan
+0206,2,Niujiaotuo
+0207,2,Liziba
+0208,2,Fotuguan
+0209,2,Daping
+0210,2,Yuanjiagang
+0211,2,Xiejiawan
+0212,2,Yangjiaping
+0213,2,Dongwuyuan
+0214,2,Dayancun
+0215,2,Mawangchang
+0216,2,Ping'an
+0217,2,Dadukou
+0218,2,Xinshancun
+0219,2,Tiantangbao
+0220,2,Jianqiao
+0221,2,Jinjiawan
+0222,2,Liujiaba
+0223,2,Baijusi
+0224,2,Dajiang
+0225,2,Yudong
+0301,3,Yudong
+0302,3,Jinzhu
+0303,3,Yuhu Lu
+0304,3,Xuetangwan
+0305,3,Dashancun
+0306,3,Huaxi
+0307,3,Cha Lukou
+0308,3,Jiugongli
+0309,3,Qilong
+0310,3,Bagongli
+0311,3,Chongqing Jiaotong Daxue
+0312,3,Liugongli
+0313,3,Chongqinggongshang Daxue
+0314,3,Sigongli
+0315,3,Nanping
+0316,3,Gongmao
+0317,3,Tongyuanju
+0318,3,Liang Lukou
+0319,3,Niujiaotuo
+0320,3,Huaxin Jie
+0321,3,Guanyinqiao
+0322,3,Hongqihegou
+0323,3,Jiazhou Lu
+0324,3,Zhengjiayuanzi
+0325,3,Tangjiayuanzi
+0326,3,Shiziping
+0327,3,Chongqing Beizhan Nan Guangchang
+0328,3,Longtousi
+0329,3,Tongjiayuanzi
+0330,3,Jinyu
+0331,3,Jintong Lu
+0332,3,Yuanyang
+0333,3,Yuanboyuan
+0334,3,Cuiyun
+0335,3,Changfu Lu
+0336,3,Huixing
+0337,3,Shuanglong
+0338,3,Bijin
+0339,3,Jiangbei Jichang T2 Hangzhanlou
+0340,3,Shuangfengqiao
+0341,3,Konggang Guangchang
+0342,3,Gaobaohu
+0343,3,Guanyue Lu
+0344,3,Lianhua
+0345,3,Jurenba
+0401,4,Min'an Dadao
+0402,4,Chongqing Beizhan Bei Guangchang
+0403,4,Toutang
+0404,4,Baoshuigang
+0405,4,Cuntan
+0406,4,Heishizi
+0407,4,Gangcheng
+0408,4,Taipingchong
+0409,4,Tangjiatuo
+0410,4,Tieshanping
+0411,4,Luqi
+0412,4,Guoyuan Wuliu Shuniu
+0413,4,Yuzui
+0414,4,Yanping
+0415,4,Shiheqing
+0416,4,Fusheng
+0417,4,Sanbanxi
+0418,4,Longyi Dadao
+0419,4,Longxing
+0420,4,Gaoshita
+0421,4,Pufu
+0422,4,Tongzilin
+0423,4,Shichuan
+0424,4,Huangling
+0501,5,Yuanbo Zhongxin
+0502,5,Danhe
+0503,5,Huxia Jie
+0504,5,Chongguang
+0505,5,Hemu Lu
+0506,5,Renhe
+0507,5,Xingfu Guangchang
+0508,5,Ranjiaba
+0509,5,Dalongshan
+0510,5,Dashiba
+0511,5,Zhongshutuo
+0512,5,Hongyancun
+0513,5,Xietaizi
+0514,5,Shiqiaopu
+0515,5,Shixin Lu
+0516,5,Bashan
+0517,5,Fengxi Lu
+0518,5,Chongqing Xizhan
+0519,5,Huayansi
+0520,5,Huacheng Lu
+0521,5,Banshan
+0522,5,Zhongliangshan
+0523,5,Jinjian Lu
+0524,5,Huayan Zhongxin
+0525,5,Tiaodeng
+0526,5,Yuhegou
+0527,5,Ganyue Dadao
+0528,5,Lujiagou
+0529,5,Zhongyang Gongyuan Xi
+0530,5,Chunxuan Dadao
+0531,5,Yuegang Dadao
+0532,5,Yuegang Beilu
+0601,6,Chayuan
+0602,6,Qiujiawan
+0603,6,Changshengqiao
+0604,6,Liujiaping
+0605,6,Shangxin Jie
+0606,6,Xiaoshizi
+0607,6,Dajuyuan
+0608,6,Jiangbeicheng
+0609,6,Wulidian
+0610,6,Hongtudi
+0611,6,Huangnibang
+0612,6,Hongqihegou
+0613,6,Huahuiyuan
+0614,6,Dalongshan
+0615,6,Ranjiaba
+0616,6,Guangdianyuan
+0617,6,Dazhulin
+0618,6,Kangzhuang
+0619,6,Jiuquhe
+0620,6,Lijia
+0621,6,Jinshansi
+0622,6,Caojiawan
+0623,6,Caijia
+0624,6,Xiangjiagang
+0625,6,Longfengxi
+0626,6,Zhuangyuanbei
+0627,6,Xinan Daxue
+0628,6,Beibei
+0901,9,Xinqiao
+0902,9,Gaotanyan
+0903,9,Tianli Lu
+0904,9,Shapingba
+0905,9,Xiaolongkan
+0906,9,Tuwan
+0907,9,Hongyancun
+0908,9,Fuhua Lu
+0909,9,Hualongqiao
+0910,9,Lijiaping
+0911,9,Mahuangliang
+0912,9,Guanyinqiao
+0913,9,Liyuchi
+0914,9,Liujiatai
+0915,9,Jiangbeicheng
+0916,9,Wulidian
+0917,9,Gailanxi
+0918,9,Toutang
+0919,9,Baoshuigang
+0920,9,Youlunmugang
+0921,9,Hejialiang
+0922,9,Shipanhe
+0923,9,Shangwan Lu
+0924,9,Qinggangping
+0925,9,Baoshenghu
+0926,9,Xingke Dadao
+0927,9,Chunhua Dadao
+0928,9,Langui Dadao
+0929,9,Zhongyang Gongyuan Dong
+0930,9,Congyansi
+0931,9,Huashigou
+1001,10,Lanhua Lu
+1002,10,Nanhu
+1003,10,Wanshou Lu
+1004,10,Nanping
+1005,10,Houbao
+1006,10,Qixinggang
+1007,10,Dalitang
+1008,10,Zengjiayan
+1009,10,Liyuchi
+1010,10,Hongtudi
+1011,10,Longtousi Gongyuan
+1012,10,Chongqing Beizhan Nan Guangchang
+1013,10,Chongqing Beizhan Bei Guangchang
+1014,10,Minxinjiayuan
+1015,10,Sanyawan
+1016,10,Shangwan Lu
+1017,10,Huanshan Gongyuan
+1018,10,Changhe
+1019,10,Jiangbei Jichang T3 Hangzhanlou
+1020,10,Jiangbei Jichang T2 Hangzhanlou
+1021,10,Yubei Guangchang
+1022,10,Lushan
+1023,10,Zhongyang Gongyuan Dong
+1024,10,Zhongyang Gongyuan
+1025,10,Zhongyang Gongyuan Xi
+1026,10,Yuelai
+1027,10,Wangjiazhuang
+1801,18,Tiaodeng Nan
+1802,18,Tiaodeng
+1803,18,Jin'aoshan
+1804,18,Funiuxi
+1805,18,Baijusi
+1806,18,Qiezixi
+1807,18,Babin Lu Shidi Gongyuan
+1808,18,Huaxi Gongyeyuan
+1809,18,Chongqing Ligong Daxue
+1810,18,Lijiatuo Daqiao
+1811,18,Dianchang
+1812,18,Sichuanmeishu Xueyuan
+1813,18,Huangjueping
+1814,18,Tanzikou
+1815,18,Yangjiaping
+1816,18,Shipingqiao
+1817,18,Aoti Zhongxin
+1818,18,Xietaizi
+1819,18,Fuhua Lu
+5001,Loop,Chongqing Xizhan
+5002,Loop,Shangqiao
+5003,Loop,Fengmingshan
+5004,Loop,Chongqing Tushuguan
+5005,Loop,Tianxingqiao
+5006,Loop,Shapingba
+5007,Loop,Chongqing Daxue
+5008,Loop,Yudaishan
+5009,Loop,Nanqiaosi
+5010,Loop,Tiyu Gongyuan
+5011,Loop,Ranjiaba
+5012,Loop,Dongbu Gongyuan
+5013,Loop,Honghu Donglu
+5014,Loop,Min'an Dadao
+5015,Loop,Chongqing Beizhan Nan Guangchang
+5016,Loop,Yulu
+5017,Loop,Wulidian
+5018,Loop,Danzishi
+5019,Loop,Tushan
+5020,Loop,Renji
+5021,Loop,Shangxin Jie
+5022,Loop,Shanghao
+5023,Loop,Haitangxi
+5024,Loop,Luojiaba
+5025,Loop,Sigongli
+5026,Loop,Nanhu
+5027,Loop,Haixia Lu
+5028,Loop,Xiejiawan
+5029,Loop,Aoti Zhongxin
+5030,Loop,Chenjiaping
+5031,Loop,Caiyunhu
+5032,Loop,Erlang
+5033,Loop,Hualong
+5101,Jiangtiao,Tiaodeng
+5102,Jiangtiao,Shilinsi
+5103,Jiangtiao,Jiulongyuan
+5104,Jiangtiao,Shuangfu
+5105,Jiangtiao,Xiangtang
+5106,Jiangtiao,Jiangjingaotie
+5107,Jiangtiao,Shengquansi
+5601,Guobo,Lijia
+5602,Guobo,Huanlegu
+5603,Guobo,Huangmaoping
+5604,Guobo,Gaoyikou
+5605,Guobo,Guobo Zhongxin
+5606,Guobo,Yuelai
+5607,Guobo,Wangjiazhuang
+5608,Guobo,Qingxihe
+5609,Guobo,Liujiayuanzi
+5610,Guobo,Siyuan
+5611,Guobo,Fuxing
+5612,Guobo,Hongyanping
+5613,Guobo,Shaheba
+7201,Bitong,Tongliang Xi
+7202,Bitong,Tonglianglongchengtian Jie
+7203,Bitong,Kechuang Xincheng
+7204,Bitong,Qinglong
+7205,Bitong,Dalu
+7206,Bitong,Qinglonghu
+7207,Bitong,Hebian
+7208,Bitong,Bicheng
+7209,Bitong,Bishan

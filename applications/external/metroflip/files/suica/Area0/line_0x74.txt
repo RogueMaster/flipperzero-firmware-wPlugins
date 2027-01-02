@@ -1,0 +1,12 @@
+LINE,Gotoji,JRKyushu,JJ,0,0,後藤寺線
+0x74,0x43,Gotoji,Kami-Mio,2,0,上三緒
+0x74,0x44,Gotoji,Shimo-Kamoo,3,0,下鴨生
+0x74,0x45,Gotoji,Chikuzen-Shonai,4,0,筑前庄内
+0x74,0x47,Gotoji,Funao,5,0,船尾
+LINE,Kishin,JRPageOneOnly,,0,0,姫新線
+0x74,0x03,Kishin,Harima-Takaoka,0,0,播磨高岡
+0x74,0x04,Kishin,Yobe,0,0,余部
+0x74,0x07,Kishin,Hon-Tatsuno,0,0,本竜野
+0x74,0x08,Kishin,Higashi-Hashisaki,0,0,東觜崎
+0x74,0x09,Kishin,Harima-Shingu,0,0,播磨新宮
+0x74,0x10,Kishin,Sayo,0,0,佐用

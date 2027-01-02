@@ -1,0 +1,20 @@
+LINE,Nikko,JRPageOneOnly,,0,0,日光線
+0x2F,0x02,Nikko,Tsuruta,0,0,鶴田
+0x2F,0x03,Nikko,Kanuma,0,0,鹿沼
+0x2F,0x04,Nikko,Fubasami,0,0,文挟
+0x2F,0x06,Nikko,Shimotsuke-Osawa,0,0,下野大沢
+0x2F,0x07,Nikko,Imaichi,0,0,今市
+0x2F,0x08,Nikko,Nikko,0,0,日光
+LINE,Kisuki,JRPageOneOnly,,0,0,木次線
+0x2F,0x48,Kisuki,Kisuki,0,0,木次
+0x2F,0x51,Kisuki,Yakawa,0,0,八川
+0x2F,0x52,Kisuki,Izumo Sakane,0,0,出雲坂根
+LINE,Rikuu East,JRPageOneOnly,,0,0,陸羽東線
+0x2F,0x82,Rikuu East,Kitaura,0,0,北浦
+0x2F,0x85,Rikuu East,Furukawa,0,0,古川
+LINE,Rikuu West,JRPageOneOnly,,0,0,陸羽西線
+0x2F,0xA5,Rikuu West,Tsuya,0,0,津谷
+0x2F,0xA7,Rikuu West,Furukuchi,0,0,古口
+LINE,Sekisho,JRHokkaido,Y,0,0,石勝線
+0x2F,0xC6,Sekisho,Shikanotani,24,0,鹿ノ谷
+0x2F,0xC7,Sekisho,Yubari,25,0,夕張

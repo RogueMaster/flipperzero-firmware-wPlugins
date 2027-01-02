@@ -1,10 +1,11 @@
-0x8C,0x16,Nanko PortTown,Cosmosquare,9,0
-0x8C,0x1A,Nanko PortTown,Trade Center-mae,10,0
-0x8C,0x1C,Nanko PortTown,Nakafuto,11,0
-0x8C,0x1E,Nanko PortTown,Port Town-nishi,12,0
-0x8C,0x20,Nanko PortTown,Port Town-higashi,13,0
-0x8C,0x22,Nanko PortTown,Ferry Terminal,14,0
-0x8C,0x24,Nanko PortTown,Nanko-higashi,15,0
-0x8C,0x26,Nanko PortTown,Nanko-guchi,16,0
-0x8C,0x28,Nanko PortTown,Hirabayashi,17,0
-0x8C,0x2A,Nanko PortTown,Suminoekoen,18,0
+LINE,Nanko PortTown,OsakaMetro,P,0,0,ニュートラム
+0x8C,0x16,Nanko PortTown,Cosmosquare,9,0,コスモスクエア
+0x8C,0x1A,Nanko PortTown,Trade Center-mae,10,0,トレードセンター前
+0x8C,0x1C,Nanko PortTown,Nakafuto,11,0,中ふ頭
+0x8C,0x1E,Nanko PortTown,Port Town-nishi,12,0,ポートタウン西
+0x8C,0x20,Nanko PortTown,Port Town-higashi,13,0,ポートタウン東
+0x8C,0x22,Nanko PortTown,Ferry Terminal,14,0,フェリーターミナル
+0x8C,0x24,Nanko PortTown,Nanko-higashi,15,0,南港東
+0x8C,0x26,Nanko PortTown,Nanko-guchi,16,0,南港口
+0x8C,0x28,Nanko PortTown,Hirabayashi,17,0,平林
+0x8C,0x2A,Nanko PortTown,Suminoekoen,18,0,住之江公園

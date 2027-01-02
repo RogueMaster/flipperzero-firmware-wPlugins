@@ -1,0 +1,89 @@
+LINE,Kagoshima Main,JRKyushu,JA,0,0,鹿児島本線
+0x06,0x01,Kagoshima Main,Mojiko,31,0,門司港
+0x06,0x02,Kagoshima Main,Komorie,30,0,小森江
+0x06,0x03,Kagoshima Main,Moji,29,0,門司
+0x06,0x04,Kagoshima Main,Kitakyushu Freight,0,0,（貨）北九州貨物
+0x06,0x05,Kagoshima Main,Higashi-Kokura Freight,0,0,（貨）東小倉
+0x06,0x06,Kagoshima Main,Kokura,28,0,小倉
+0x06,0x07,Kagoshima Main,Nishi-Kokura,27,0,西小倉
+0x06,0x08,Kagoshima Main,Hama-Kokura Freight,0,0,（貨）浜小倉
+0x06,0x09,Kagoshima Main,Kyushukodai-mae,26,0,九州工大前
+0x06,0x0A,Kagoshima Main,Tobata,25,0,戸畑
+0x06,0x0B,Kagoshima Main,Edamitsu,24,0,枝光
+0x06,0x0C,Kagoshima Main,Space World,23,0,スペースワールド
+0x06,0x0D,Kagoshima Main,Yahata,22,0,八幡
+0x06,0x0E,Kagoshima Main,Kurosaki,21,0,黒崎
+0x06,0x0F,Kagoshima Main,Higashi-Orio Yard,0,0,東折尾信号場
+0x06,0x10,Kagoshima Main,Jinnoharu,20,0,陣原
+0x06,0x11,Kagoshima Main,Orio,19,0,折尾
+0x06,0x12,Kagoshima Main,Mizumaki,18,0,水巻
+0x06,0x13,Kagoshima Main,Ongagawa,17,0,遠賀川
+0x06,0x15,Kagoshima Main,Ebitsu,16,0,海老津
+0x06,0x17,Kagoshima Main,Kyoikudai-mae,15,0,教育大前
+0x06,0x18,Kagoshima Main,Akama,14,0,赤間
+0x06,0x19,Kagoshima Main,Togo,13,0,東郷
+0x06,0x1A,Kagoshima Main,Higashi-Fukuma,12,0,東福間
+0x06,0x1C,Kagoshima Main,Fukuma,11,0,福間
+0x06,0x1D,Kagoshima Main,Chidori,10,0,千鳥
+0x06,0x1E,Kagoshima Main,Koga,9,0,古賀
+0x06,0x1F,Kagoshima Main,Shishibu,8,0,ししぶ
+0x06,0x20,Kagoshima Main,Shingu-Chuo,7,0,新宮中央
+0x06,0x21,Kagoshima Main,Fukkodai-mae,6,0,福工大前
+0x06,0x22,Kagoshima Main,Kyusandai-mae,5,0,九産大前
+0x06,0x23,Kagoshima Main,Kashii,4,0,香椎
+0x06,0x24,Kagoshima Main,Chihaya,3,0,千早
+0x06,0x25,Kagoshima Main,Hakozaki,2,0,箱崎
+0x06,0x26,Kagoshima Main,Yoshizuka,1,0,吉塚
+0x06,0x27,Kagoshima Main,Hakata,0,0,博多
+LINE,Kagoshima Main,JRKyushu,JB,0,0,鹿児島本線
+0x06,0x28,Kagoshima Main,Takeshita,1,0,竹下
+0x06,0x29,Kagoshima Main,Sasabaru,2,0,笹原
+0x06,0x2A,Kagoshima Main,Minami-Fukuoka,3,0,南福岡
+0x06,0x2B,Kagoshima Main,Kasuga,4,0,春日
+0x06,0x2C,Kagoshima Main,Onojo,5,0,大野城
+0x06,0x2D,Kagoshima Main,Mizuki,6,0,水城
+0x06,0x2E,Kagoshima Main,Dazaifu Signal Yard,0,0,太宰府信号場
+0x06,0x2F,Kagoshima Main,Tofurominami,7,0,都府楼南
+0x06,0x30,Kagoshima Main,Futsukaichi,8,0,二日市
+0x06,0x31,Kagoshima Main,Tenpaizan,9,0,天拝山
+0x06,0x32,Kagoshima Main,Haruda,10,0,原田
+0x06,0x33,Kagoshima Main,Keyakidai,11,0,けやき台
+0x06,0x34,Kagoshima Main,Kiyama,12,0,基山
+0x06,0x35,Kagoshima Main,Yayoigaoka,13,0,弥生が丘
+0x06,0x36,Kagoshima Main,Tashiro,14,0,田代
+0x06,0x37,Kagoshima Main,Tosu Freight,0,0,鳥栖貨物ターミナル
+0x06,0x38,Kagoshima Main,Tosu,15,0,鳥栖
+0x06,0x39,Kagoshima Main,Hizen-Asahi,16,0,肥前旭
+0x06,0x3B,Kagoshima Main,Kurume,17,0,久留米
+0x06,0x3D,Kagoshima Main,Araki,18,0,荒木
+0x06,0x3F,Kagoshima Main,Nishimuta,19,0,西牟田
+0x06,0x41,Kagoshima Main,Hainuzuka,20,0,羽犬塚
+0x06,0x43,Kagoshima Main,Chikugo-Funagoya,21,0,筑後船小屋
+0x06,0x45,Kagoshima Main,Setaka,22,0,瀬高
+0x06,0x47,Kagoshima Main,Minami-Setaka,23,0,南瀬高
+0x06,0x49,Kagoshima Main,Wataze,24,0,渡瀬
+0x06,0x4A,Kagoshima Main,Yoshino,25,0,吉野
+0x06,0x4B,Kagoshima Main,Ginsui,26,0,銀水
+0x06,0x4D,Kagoshima Main,Omuta,27,0,大牟田
+0x06,0x4F,Kagoshima Main,Arao,28,0,荒尾
+
+LINE,Kagoshima,JRPageOneOnly,,0,0,鹿児島本線
+0x06,0x55,Kagoshima,Onoshimo,0,0,大野下
+0x06,0x57,Kagoshima,Tamana,0,0,玉名
+0x06,0x62,Kagoshima,Sojodaigakumae,0,0,崇城大学前
+0x06,0x63,Kagoshima,Kamikumamoto,0,0,上熊本
+0x06,0x65,Kagoshima,Kumamoto,0,0,熊本
+0x06,0x67,Kagoshima,Kawashiri,0,0,川尻
+0x06,0x68,Kagoshima,Uto,0,0,宇土
+0x06,0x6C,Kagoshima,Ogawa,0,0,小川
+0x06,0x71,Kagoshima,Shinyatsushiro,0,0,新八代
+0x06,0x72,Kagoshima,Yatsushiro,0,0,八代
+0x06,0x91,Kagoshima,Sendai,0,0,川内
+0x06,0x92,Kagoshima,Kumanojo,0,0,隈之城
+0x06,0x96,Kagoshima,Kushikino,0,0,串木野
+0x06,0x9D,Kagoshima,Ijuin,0,0,伊集院
+0x06,0x9F,Kagoshima,Satsumamatsumoto,0,0,薩摩松元
+0x06,0xA0,Kagoshima,Kamiijuin,0,0,上伊集院
+0x06,0xA1,Kagoshima,Hiroki,0,0,広木
+0x06,0xA2,Kagoshima,KagoshimaChuo,0,0,鹿児島中央
+0x06,0xA4,Kagoshima,Kagoshima,0,0,鹿児島

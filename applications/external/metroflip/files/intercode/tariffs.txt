@@ -1,0 +1,16 @@
+# Tickets of the French networks (network,operator,tariff,name), from Metrodroid (GPLv3+). Without an
+# operator the name is good for all of them
+0,,24577,Ilevia 1 Trip
+0,,24578,Ilevia 10 Trips
+0,,25738,Ilevia Month
+0,,25743,Ilevia 10 Months
+502,2,26113,Normal Ticket
+916,,300,10 Tickets
+916,,307,1 Ticket
+916,,335,Month
+916,,336,Month
+916,,455,Year
+916,,672,Year (under 26)
+916,,674,Month (under 26)
+916,,676,10 Tickets (under 26)
+916,,950,Bicycle Parking

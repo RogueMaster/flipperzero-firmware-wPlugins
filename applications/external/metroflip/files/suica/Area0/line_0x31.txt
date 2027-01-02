@@ -1,0 +1,16 @@
+LINE,Sakai,JRPageOneOnly,,0,0,境線
+0x31,0x41,Sakai,Yonago,0,0,米子
+0x31,0x42,Sakai,Bakuromachi,0,0,博労町
+0x31,0x43,Sakai,Fujimicho,0,0,富士見町
+0x31,0x44,Sakai,Goto,0,0,後藤
+0x31,0x4C,Sakai,Oshinozucho,0,0,大篠津町
+0x31,0x4D,Sakai,Yonago Airport,0,0,米子空港
+LINE,Tazawako,JRPageOneOnly,,0,0,田沢湖線
+0x31,0x81,Tazawako,Morioka,0,0,盛岡
+0x31,0x82,Tazawako,Okama,0,0,大釜
+0x31,0x83,Tazawako,Koiwai,0,0,小岩井
+0x31,0x84,Tazawako,Shizukuishi,0,0,雫石
+0x31,0x86,Tazawako,Harukiba,0,0,春木場
+0x31,0x87,Tazawako,Akabuchi,0,0,赤渕
+0x31,0x88,Tazawako,Tazawako,0,0,田沢湖
+0x31,0x8D,Tazawako,Kakunodate,0,0,角館

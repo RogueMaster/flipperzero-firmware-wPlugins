@@ -1,0 +1,22 @@
+0231,2,Suyang
+0232,2,Shadi
+0233,2,Shangjie
+0234,2,Jinyu
+0235,2,Fuzhou Daxue
+0236,2,Dongyu Fujianshida
+0237,2,Houting
+0238,2,Juyuanzhou
+0239,2,Hongwan
+0240,2,Jinshan
+0241,2,Jinxiang
+0242,2,Xiangban
+0243,2,Ninghua
+0244,2,Xiyang
+0245,2,Nanmendou
+0246,2,Shuibu
+0247,2,Ziyang
+0248,2,Wuliting
+0249,2,Qianyu
+0250,2,Shangyang
+0251,2,Gushan
+0252,2,Yangli

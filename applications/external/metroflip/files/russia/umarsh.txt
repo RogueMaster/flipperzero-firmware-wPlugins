@@ -1,0 +1,34 @@
+12-287F00,- Adult
+18-0A7F00,- Adult
+18-1E7F00,- Student
+18-247F00,- School student
+18-587F00,- Adult
+22-0A002E,- E-wallet
+43-5000FF,- Adult
+52-0A7F00,R 60-min transfer purse
+52-0A007F,R 60-min transfer purse
+52-21007F,R Sarov e-wallet
+52-2564FF,U Unified, 3 days
+52-31002F,R 90-min transfer purse
+52-33690F,T Unified, 16 trips
+52-34690F,T Unified, 30 trips
+52-3C7F00,- Cable car
+55-5700FF,R School purse
+55-5780FF,R School purse
+55-6300FF,R Citizen card
+55-6000FF,R Citizen card
+55-5800FF,R Student purse
+55-5900FF,R Pensioner purse
+55-15EAFF,T Social
+55-5500FF,U School, 15 days
+55-5600FF,U School, 1 month
+55-5B00FF,U Adult, 15 days
+55-5C00FF,U Adult, 1 month
+55-6100FF,T Adult, 60 trips in 60 days
+55-5300FF,T Adult, 60 trips in 60 days
+55-6200FF,T Adult, 30 trips in 60 days
+55-5400FF,T Adult, 30 trips in 60 days
+58-1400FF,- Adult
+66-42640F,U Monthly
+91-3D7F00,U Parus school card
+91-467F00,U Trolleybus card

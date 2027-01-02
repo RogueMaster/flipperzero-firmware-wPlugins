@@ -1,0 +1,9 @@
+LINE,Oito,JRPageOneOnly,,0,0,大糸線
+0x51,0x01,Oito,Matsumoto,0,0,松本
+0x51,0x02,Oito,Kita-Matsumoto,0,0,北松本
+0x51,0x03,Oito,Shimauchi,0,0,島内
+0x51,0x17,Oito,Minami-Omachi,0,0,南大町
+0x51,0x18,Oito,Shinano-Omachi,0,0,信濃大町
+0x51,0x24,Oito,Hakuba,0,0,白馬
+0x51,0x29,Oito,Minami-Otari,0,0,南小谷
+0x51,0x2E,Oito,Kotaki,0,0,小滝

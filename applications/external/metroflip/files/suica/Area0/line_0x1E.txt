@@ -1,0 +1,9 @@
+LINE,Yokosuka,JREast,JO,0,0,横須賀線
+0x1E,0x02,Yokosuka,Kita-Kamakura,8,0,北鎌倉
+0x1E,0x03,Yokosuka,Kamakura,7,0,鎌倉
+0x1E,0x04,Yokosuka,Zushi,6,0,逗子
+0x1E,0x06,Yokosuka,Higashi-Zushi,5,0,東逗子
+0x1E,0x07,Yokosuka,Taura,4,0,田浦
+0x1E,0x08,Yokosuka,Yokosuka,3,0,横須賀
+0x1E,0x09,Yokosuka,Kinugasa,2,0,衣笠
+0x1E,0x0B,Yokosuka,Kurihama,1,0,久里浜

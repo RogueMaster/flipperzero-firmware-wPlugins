@@ -6,10 +6,8 @@
 
 #ifndef CALYPSO_I_H
 #define CALYPSO_I_H
-#define CALYPSO_MAX_FILE_COUNT (10U)
-#define CALYPSO_MAX_FILE_SIZE  (30U)
 
-#include <lib/flipper_format/flipper_format.h>
+#define CALYPSO_RECORD_SIZE 29 // bytes in a record of the ticketing files
 
 typedef enum {
     CALYPSO_CARD_MOBIB,
@@ -26,43 +24,40 @@ typedef enum {
     CALYPSO_CARD_GIRONDE,
     CALYPSO_CARD_RAVKAV,
     CALYPSO_CARD_GTT,
+    CALYPSO_CARD_MEXICO,
+    CALYPSO_CARD_PISA,
+    CALYPSO_CARD_VENEZIA,
+    CALYPSO_CARD_TCL,
+    CALYPSO_CARD_LIGNES_AZUR,
+    CALYPSO_CARD_CTS,
+    CALYPSO_CARD_TAO,
+    CALYPSO_CARD_FLUO,
+    CALYPSO_CARD_ANDANTE,
     CALYPSO_CARD_UNKNOWN
 } CALYPSO_CARD_TYPE;
 
-/*
-typedef struct {
-    uint8_t data[30]; // max bytes per file 30 
-} CalypsoFile;
+typedef struct CalypsoTicketing CalypsoTicketing;
 
+/* What was read from the card, kept until the scene is left */
 typedef struct {
-    uint16_t aid; 
-    CalypsoFile files[10]; // max files per app up to 10
-} CalypsoApp;
-*/
-typedef struct {
-    NavigoCardData* navigo;
-    OpusCardData* opus;
-    RavKavCardData* ravkav;
-    GttCardData* gtt;
-
     CALYPSO_CARD_TYPE card_type;
     unsigned int card_number;
+    uint8_t icc[CALYPSO_RECORD_SIZE]; // all zeros when the card does not have it
+    int country_num;
+    int network_num;
 
-    int contracts_count;
     int events_count;
     int special_events_count;
 
-    int country_num;
-    int network_num;
-    //CalypsoApp apps[10]; // max apps to 10
-    //size_t app_count;
-} CalypsoCardData;
-
-typedef struct {
-    CalypsoCardData* card;
-    int page_id;
-    // mutex
-    FuriMutex* mutex;
+    // As told by card_type. The networks without a type here have their records in ticketing
+    union {
+        void* data;
+        NavigoCardData* navigo;
+        OpusCardData* opus;
+        RavKavCardData* ravkav;
+        GttCardData* gtt;
+        CalypsoTicketing* ticketing;
+    };
 } CalypsoContext;
 
 #endif // CALYPSO_I_H

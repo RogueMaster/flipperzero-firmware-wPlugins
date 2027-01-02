@@ -1,0 +1,18 @@
+LINE,Karasuyama,JRPageOneOnly,,0,0,烏山線
+0x30,0x02,Karasuyama,Shimotsuke-Hanaoka,0,0,下野花岡
+0x30,0x03,Karasuyama,Niita,0,0,仁井田
+0x30,0x04,Karasuyama,Konoyama,0,0,鴻野山
+0x30,0x06,Karasuyama,Ogane,0,0,大金
+0x30,0x07,Karasuyama,Kobana,0,0,小塙
+0x30,0x08,Karasuyama,Taki,0,0,滝
+0x30,0x09,Karasuyama,Karasuyama,0,0,烏山
+LINE,Kitakami,JRPageOneOnly,,0,0,北上線
+0x30,0x81,Kitakami,Kitakami,0,0,北上
+0x30,0x82,Kitakami,Yanagihara,0,0,柳原
+0x30,0x83,Kitakami,Ezuriko,0,0,江釣子
+0x30,0x84,Kitakami,Fujine,0,0,藤根
+0x30,0x86,Kitakami,Tatekawame,0,0,立川目
+0x30,0x8C,Kitakami,Hottoyuda,0,0,ほっとゆだ
+LINE,Hidaka Main,JRPageOneOnly,,0,0,日高本線
+0x30,0xE4,Hidaka Main,Nishi-Samani,0,0,西様似
+0x30,0xE5,Hidaka Main,Samani,0,0,様似

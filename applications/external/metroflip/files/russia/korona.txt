@@ -1,0 +1,17 @@
+230100,Krasnodar ETK
+560200,Orenburg EKG
+562300,Orenburg school
+562400,Orenburg student
+632600,Samara ETK
+631500,Samara school
+632700,Samara student
+633500,Samara garden-dacha
+760500,Yaroslavl ETK
+01.00,Standard, online
+01.01,Standard, airtag
+01.21,Standard, airtag
+04.01,Student, 50%
+04.02,Student, travel
+00.02,School, 50%
+05.05,Social, large family
+05.28,Social, disability

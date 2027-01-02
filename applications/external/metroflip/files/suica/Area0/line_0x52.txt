@@ -1,0 +1,16 @@
+LINE,Shinonoi,JREast,SN,0,0,篠ノ井線
+0x52,0x02,Shinonoi,Hirooka,2,0,広丘
+0x52,0x03,Shinonoi,Murai,3,0,村井
+0x52,0x04,Shinonoi,Hirata,4,0,平田
+0x52,0x05,Shinonoi,Minami-Matsumoto,5,0,南松本
+
+LINE,Misumi,JRPageOneOnly,,0,0,三角線
+0x52,0x42,Misumi,Midorikawa,0,0,緑川
+0x52,0x43,Misumi,Sumiyoshi,0,0,住吉
+0x52,0x44,Misumi,Higo-Nagahama,0,0,肥後長浜
+0x52,0x46,Misumi,Oda,0,0,網田
+0x52,0x47,Misumi,Akase,0,0,赤瀬
+0x52,0x48,Misumi,Ishiuchi Dam,0,0,石打ダム
+0x52,0x49,Misumi,Hataura,0,0,波多浦
+0x52,0x4A,Misumi,Misumi,0,0,三角
+

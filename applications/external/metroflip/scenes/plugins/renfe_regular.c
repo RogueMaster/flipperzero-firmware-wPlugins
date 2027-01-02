@@ -1,23 +1,8 @@
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include "../../api/metroflip/metroflip_api.h"
-
-#include <dolphin/dolphin.h>
-#include <bit_lib.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-#include <storage/storage.h>
 #include <ctype.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
-
-#define TAG "Metroflip:Scene:RenfeRegular"
+#include <nfc/protocols/mf_classic/mf_classic.h>
+#include "renfe_stations.h"
 
 // ---------------------------------------------------------------------------
 // LSB-first bit reader (matches Renfe card encoding)
@@ -58,112 +43,16 @@ static bool renfe_decode_time(const uint8_t* data, uint16_t start, int* h, int* 
 }
 
 // ---------------------------------------------------------------------------
-// Station name cache
+// Station names
 // ---------------------------------------------------------------------------
 
-#define MAX_STATION_NAME_LENGTH 28
-#define MAX_CACHED_STATIONS     50
-
-typedef struct {
-    uint16_t code;
-    char name[MAX_STATION_NAME_LENGTH];
-} StationEntry;
-
-static struct {
-    StationEntry stations[MAX_CACHED_STATIONS];
-    size_t count;
-    bool loaded;
-    char current_region[16];
-} station_cache = {0};
-
-static void renfe_regular_clear_station_cache(void) {
-    station_cache.count = 0;
-    station_cache.loaded = false;
-    memset(station_cache.current_region, 0, sizeof(station_cache.current_region));
-    memset(station_cache.stations, 0, sizeof(station_cache.stations));
-}
-
-static bool renfe_regular_load_station_file(const char* region) {
-    if(!region) return false;
-    if(station_cache.loaded && strcmp(station_cache.current_region, region) == 0) return true;
-
-    renfe_regular_clear_station_cache();
-
-    FuriString* file_path = furi_string_alloc();
-    furi_string_printf(file_path, "/ext/apps_assets/metroflip/renfe/stations/%s.txt", region);
-
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    File* file = storage_file_alloc(storage);
-    bool success = false;
-
-    if(storage_file_open(file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char line_buffer[64];
-        while(station_cache.count < MAX_CACHED_STATIONS) {
-            size_t line_pos = 0;
-            bool end_of_file = false;
-            while(line_pos < sizeof(line_buffer) - 1) {
-                char c;
-                if(storage_file_read(file, &c, 1) == 0) {
-                    end_of_file = true;
-                    break;
-                }
-                if(c == '\n') break;
-                if(c != '\r') line_buffer[line_pos++] = c;
-            }
-            if(end_of_file && line_pos == 0) break;
-            line_buffer[line_pos] = '\0';
-            if(line_buffer[0] == '#' || line_buffer[0] == '\0' || strlen(line_buffer) < 3) {
-                if(end_of_file) break;
-                continue;
-            }
-            char* comma = strchr(line_buffer, ',');
-            if(comma) {
-                *comma = '\0';
-                uint16_t code = 0;
-                if(sscanf(line_buffer, "0x%hX", &code) == 1) {
-                    station_cache.stations[station_cache.count].code = code;
-                    strncpy(
-                        station_cache.stations[station_cache.count].name,
-                        comma + 1,
-                        MAX_STATION_NAME_LENGTH - 1);
-                    station_cache.stations[station_cache.count].name[MAX_STATION_NAME_LENGTH - 1] =
-                        '\0';
-                    station_cache.count++;
-                }
-            }
-            if(end_of_file) break;
-        }
-        if(station_cache.count > 0) {
-            strncpy(
-                station_cache.current_region, region, sizeof(station_cache.current_region) - 1);
-            station_cache.current_region[sizeof(station_cache.current_region) - 1] = '\0';
-            station_cache.loaded = true;
-            success = true;
-        }
-        storage_file_close(file);
-    }
-
-    storage_file_free(file);
-    furi_record_close(RECORD_STORAGE);
-    furi_string_free(file_path);
-    return success;
-}
-
-static const char* renfe_regular_get_station_name(uint16_t station_code, const char* region) {
-    if(station_code == 0x0000 || station_code == 0xFFFF) return NULL;
-    if(region && renfe_regular_load_station_file(region)) {
-        for(size_t i = 0; i < station_cache.count; i++) {
-            if(station_cache.stations[i].code == station_code)
-                return station_cache.stations[i].name;
-        }
-    }
-    if(renfe_regular_load_station_file("general")) {
-        for(size_t i = 0; i < station_cache.count; i++) {
-            if(station_cache.stations[i].code == station_code)
-                return station_cache.stations[i].name;
-        }
-    }
-    return NULL;
+static bool renfe_regular_get_station_name(
+    uint16_t station_code,
+    const char* region,
+    char* name,
+    size_t name_size) {
+    return renfe_find_station(region, station_code, name, name_size) ||
+           renfe_find_station("general", station_code, name, name_size);
 }
 
 // ---------------------------------------------------------------------------
@@ -203,21 +92,7 @@ static const char* renfe_regular_get_region(const MfClassicData* data) {
         if(b2[2] == 0x5B && b2[3] == 0x9E) return "pais_vasco";
     }
 
-    if(mf_classic_is_block_read(data, 12)) {
-        const uint8_t* b12 = data->block[12].data;
-        if(b12[0] == 0xE3 && b12[1] == 0x01) return "aragon";
-        if(b12[0] == 0xE7 && (b12[1] == 0x03 || b12[1] == 0x04)) return "castilla_leon";
-        if(b12[0] == 0xE8 && b12[1] == 0x05) return "galicia";
-        if(b12[0] == 0xE9 && b12[1] == 0x06) return "asturias";
-        if(b12[0] == 0xEA && b12[1] == 0x07) return "pais_vasco";
-        if(b12[0] == 0xEB && b12[1] == 0x08) return "cantabria";
-        if(b12[0] == 0xE4 && b12[1] == 0x02) {
-            uint16_t code = ((uint16_t)b12[10] << 8) | b12[11];
-            if(code >= 0x1000 && code <= 0x1FFF) return "madrid";
-        }
-        if(b12[2] == 0x02 && b12[3] == 0x00) return "cataluna";
-        if(b12[0] == 0xE5 || b12[0] == 0xE6) return "andalucia";
-    }
+    // Block 12 says nothing about the region: it has the price and the trips left
 
     if(mf_classic_is_block_read(data, 13)) {
         const uint8_t* b13 = data->block[13].data;
@@ -316,54 +191,12 @@ static const char* renfe_classify_tx(const uint8_t* bd) {
 }
 
 // ---------------------------------------------------------------------------
-// Keys
-// ---------------------------------------------------------------------------
-
-const MfClassicKeyPair renfe_regular_keys[16] = {
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 0
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 1
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 2
-    {.a = 0x747734CC8ED3, .b = 0x78778869ffff}, // Sector 3
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 4
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 5
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 6
-    {.a = 0xffffffffffff, .b = 0x78778869ffff}, // Sector 7
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 8
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 9
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 10
-    {.a = 0x749934CC8ED3, .b = 0x78778869ffff}, // Sector 11
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 12
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 13
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 14
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 15
-};
-
-typedef struct {
-    uint8_t data_sector;
-    const MfClassicKeyPair* keys;
-} RenfeRegularCardConfig;
-
-static bool renfe_regular_get_card_config(RenfeRegularCardConfig* config, MfClassicType type) {
-    if(type != MfClassicType1k && type != MfClassicType4k) return false;
-    config->data_sector = 5;
-    config->keys = renfe_regular_keys;
-    return true;
-}
-
-// ---------------------------------------------------------------------------
 // Display card view
 // ---------------------------------------------------------------------------
 
-static bool
-    renfe_regular_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
-    if(!data) return false;
-
-    RenfeRegularCardConfig cfg;
-    memset(&cfg, 0, sizeof(cfg));
-    if(!renfe_regular_get_card_config(&cfg, data->type)) return false;
-
-    View* view = metroflip_card_view_alloc(app);
-    metroflip_card_view_set_title(view, "RENFE Regular");
+static bool renfe_regular_show(View* view, const NfcDeviceData* card) {
+    const MfClassicData* data = card;
+    if(data->type != MfClassicType1k && data->type != MfClassicType4k) return false;
 
     char val[METROFLIP_CARD_VIEW_VALUE_LEN];
     const char* region = renfe_regular_get_region(data);
@@ -598,14 +431,10 @@ static bool
             // Station lookup (bytes 9-10 BE)
             uint16_t station_code = ((uint16_t)bd[9] << 8) | bd[10];
             if(station_code != 0x0000 && station_code != 0xFFFF) {
-                const char* sname = renfe_regular_get_station_name(station_code, region);
-                if(sname) {
-                    snprintf(val, sizeof(val), "%.23s", sname);
-                    metroflip_card_view_add_field(view, hp, "Station", val, false);
-                } else {
+                if(!renfe_regular_get_station_name(station_code, region, val, 24)) {
                     snprintf(val, sizeof(val), "0x%04X", station_code);
-                    metroflip_card_view_add_field(view, hp, "Station", val, false);
                 }
+                metroflip_card_view_add_field(view, hp, "Station", val, false);
             }
 
             // Fare detail (byte 7: 0x10 = standard fare)
@@ -655,141 +484,11 @@ static bool
         }
     }
 
-    // Buttons
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// Plugin lifecycle
-// ---------------------------------------------------------------------------
-
-static void renfe_regular_on_enter(Metroflip* app) {
-    if(!app) return;
-
-    dolphin_deed(DolphinDeedNfcRead);
-
-    if(app->data_loaded) {
-        MfClassicData* mfc_data = NULL;
-        bool should_free = false;
-
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
-            mfc_data = mf_classic_alloc();
-            mf_classic_load(mfc_data, ff, 2);
-            should_free = true;
-        }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-
-        if(mfc_data) {
-            if(!renfe_regular_display_card_view(mfc_data, app, true)) {
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            if(should_free) mf_classic_free(mfc_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
-            Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-    } else {
-        Widget* widget = app->widget;
-        if(!widget || !app->view_dispatcher) return;
-
-        FuriString* message = furi_string_alloc();
-        furi_string_printf(message, "\e# RENFE REGULAR\n\n");
-        furi_string_cat_printf(message, " Live reading not supported\n\n");
-        furi_string_cat_printf(message, "These cards use specific keys\n");
-        furi_string_cat_printf(message, "that vary by card.\n\n");
-        furi_string_cat_printf(message, " Load your dump from:\n");
-        furi_string_cat_printf(message, "   Saved -> [filename].nfc\n\n");
-        furi_string_cat_printf(message, " Supports all 18 regions:\n");
-        furi_string_cat_printf(message, "   Valencia, Madrid, Catalunya,\n");
-        furi_string_cat_printf(message, "   Andalucia, Pais Vasco,\n");
-        furi_string_cat_printf(message, "   Galicia, and 12 more...\n\n");
-        furi_string_cat_printf(message, " Use Proxmark3 or similar\n");
-        furi_string_cat_printf(message, "   to dump the card first.");
-
-        widget_add_text_scroll_element(widget, 0, 0, 128, 52, furi_string_get_cstr(message));
-        widget_add_button_element(
-            widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-
-        furi_string_free(message);
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-    }
-}
-
-static bool renfe_regular_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventCardDetected) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Wrong card", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            Popup* popup = app->popup;
-            popup_set_header(popup, "Read failed", 68, 30, AlignLeft, AlignTop);
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void renfe_regular_on_exit(Metroflip* app) {
-    if(!app) return;
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-    renfe_regular_clear_station_cache();
-}
-
-// ---------------------------------------------------------------------------
-// Plugin descriptor
-// ---------------------------------------------------------------------------
-
-static const MetroflipPlugin renfe_regular_plugin = {
-    .card_name = "RENFE Regular",
-    .plugin_on_enter = renfe_regular_on_enter,
-    .plugin_on_event = renfe_regular_on_event,
-    .plugin_on_exit = renfe_regular_on_exit,
+const CardPlugin card_plugin = {
+    .title = "RENFE Regular",
+    .protocol = NfcProtocolMfClassic,
+    .show = renfe_regular_show,
 };
-
-static const FlipperAppPluginDescriptor renfe_regular_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &renfe_regular_plugin,
-};
-
-const FlipperAppPluginDescriptor* renfe_regular_plugin_ep(void) {
-    return &renfe_regular_plugin_descriptor;
-}

@@ -4,33 +4,52 @@
 #ifndef RAVKAV_I_H
 #define RAVKAV_I_H
 
+#define RAVKAV_CONTRACT_COUNT 8
+#define RAVKAV_EVENT_COUNT    6
+
+typedef enum {
+    RavKavTicketTrips = 1,
+    RavKavTicketPass = 2,
+    RavKavTicketFree = 4,
+    RavKavTicketMoney = 6,
+    RavKavTicketTrips2 = 7,
+} RavKavTicket;
+
+/* What the counter of a contract stands for */
+typedef enum {
+    RavKavCounterUnused = 0,
+    RavKavCounterTrips = 2,
+    RavKavCounterMoney = 3,
+} RavKavCounter;
+
 typedef struct {
     int version;
     int provider;
-    int tariff;
+    int ticket; // RavKavTicket
+    int counter_use; // RavKavCounter
+    int counter; // trips left, or balance in agorot
     int sale_device;
     int sale_number;
     DateTime start_date;
     DateTime sale_date;
-    int interchange;
 
     //bitmap elements
     int restrict_code;
     int restrict_duration;
     DateTime end_date;
+    int months;
     bool restrict_code_available;
     bool restrict_duration_available;
     bool end_date_available;
+    bool months_available;
 
     bool present;
-    float balance;
 } RavKavCardContract;
 
 typedef struct {
-    int event_version;
     int service_provider;
     int contract_id;
-    int area_id;
+    int line_type;
     int type;
     DateTime time;
     int interchange_flag;
@@ -46,23 +65,24 @@ typedef struct {
 
     int fare_code;
     bool fare_code_available;
-    float debit_amount;
+    int debit_amount; // trips, or agorot
     bool debit_amount_available;
 } RavKavCardEvent;
 
 typedef struct {
     int app_version;
-    int network_num;
     int app_num;
     int pay_method;
     DateTime end_dt;
     DateTime issue_dt;
+    bool personalised;
+    int profile;
 } RavKavCardEnv;
 
 typedef struct {
     RavKavCardEnv environment;
-    RavKavCardContract contracts[4];
-    RavKavCardEvent events[3];
+    RavKavCardContract contracts[RAVKAV_CONTRACT_COUNT];
+    RavKavCardEvent events[RAVKAV_EVENT_COUNT];
 } RavKavCardData;
 
 #endif // RAVKAV_I_H

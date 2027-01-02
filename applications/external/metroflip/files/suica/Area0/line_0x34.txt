@@ -1,0 +1,12 @@
+LINE,Furano,JRHokkaido,T,0,0,富良野線
+0x34,0xC1,Furano,Furano,30,0,富良野
+LINE,Furano,JRHokkaido,F,0,0,富良野線
+0x34,0xC2,Furano,Gakuden,44,0,学田
+0x34,0xC3,Furano,Shikauchi,43,0,鹿討
+0x34,0xC4,Furano,Naka-Furano,42,0,中富良野
+0x34,0xC5,Furano,Lavender Farm,41,0,ラベンダー畑
+0x34,0xC6,Furano,Nishinaka,40,0,西中
+0x34,0xC7,Furano,Kami-Furano,39,0,上富良野
+0x34,0xC8,Furano,Bibaushi,38,0,美馬牛
+0x34,0xC9,Furano,Biei,37,0,美瑛
+0x34,0xD3,Furano,Kaguraoka,29,0,神楽岡

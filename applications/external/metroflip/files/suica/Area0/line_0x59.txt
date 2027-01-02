@@ -1,0 +1,9 @@
+LINE,Maizuru,JRPageOneOnly,,0,0,舞鶴線
+0x59,0x06,Maizuru,Magura,0,0,真倉
+0x59,0x07,Maizuru,Nishi-Maizuru,0,0,西舞鶴
+0x59,0x09,Maizuru,Higashi-Maizuru,0,0,東舞鶴
+LINE,Obama,JRPageOneOnly,,0,0,小浜線
+0x59,0x25,Obama,Nishi-Tsuruga,0,0,西敦賀
+LINE,Nagasaki Main,JRPageOneOnly,,0,0,長崎本線
+0x59,0x47,Nagasaki Main,Honkawachi,0,0,本川内
+0x59,0x49,Nagasaki Main,Nagayo,0,0,長与

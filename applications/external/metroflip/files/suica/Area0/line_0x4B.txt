@@ -1,0 +1,4 @@
+LINE,Nanao,JRPageOneOnly,,0,0,七尾線
+0x4B,0x0E,Nanao,Hakui,0,0,羽咋
+0x4B,0x17,Nanao,Nanao,0,0,七尾
+0x4B,0x18,Nanao,Wakura-Onsen,0,0,和倉温泉

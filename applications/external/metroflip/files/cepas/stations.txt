@@ -1,0 +1,173 @@
+# Station codes on the cards of Singapore. From Metrodroid (GPLv3+) and flipper-cepas (GPLv3) by smolbun.
+# Contains information from "Train Station Codes and Chinese Names", accessed on 12 August 2018 from
+# mytransport.sg, made available under the terms of the Singapore Open Data Licence version 1.0
+ADM,Admiralty
+ALJ,Aljunied
+AMK,Ang Mo Kio
+BBS,Bras Basah
+BBT,Bukit Batok
+BCL,Bencoolen
+BDK,Bedok
+BDL,Braddell
+BDM,Bendemeer
+BDN,Bedok North
+BDR,Bedok Reservoir
+BFD,Bayfront
+BFT,Bayfront
+BGB,Bukit Gombak
+BGD,Bugis
+BGK,Buangkok
+BGS,Bugis
+BHC,Bishan
+BLY,Bartley
+BNK,Boon Keng
+BNL,Boon Lay
+BNV,Buona Vista
+BP1,Choa Chu Kang
+BP2,South View
+BP3,Keat Hong
+BP4,Teck Whye
+BP5,Phoenix
+BP6,Bukit Panjang
+BP7,Petir
+BP8,Pending
+BP9,Bangkit
+BPJ,Bukit Panjang
+BSC,Bishan
+BSH,Bishan
+BTN,Botanic Gardens
+BTW,Beauty World
+CCK,Choa Chu Kang
+CDT,Caldecott
+CGA,Changi Airport
+CLE,Clementi
+CND,Chinatown
+CNG,Chinese Garden
+CNT,Chinatown
+COM,Commonwealth
+CQY,Clarke Quay
+CSW,Cashew
+CTH,City Hall
+DBG,Dhoby Ghaut
+DBN,Dhoby Ghaut
+DKT,Dakota
+DTN,Downtown
+DVR,Dover
+EPN,Esplanade
+EUN,Eunos
+FCN,Fort Canning
+FRP,Farrer Park
+FRR,Farrer Road
+GCL,Gul Circle
+GLB,Geylang Bahru
+GTM,Ticket machine
+HBC,HarbourFront
+HBF,HarbourFront
+HGN,Hougang
+HLV,Holland Village
+HPV,Haw Par Villa
+HVW,Hillview
+JKN,Joo Koon
+JLB,Jalan Besar
+JUR,Jurong East
+KAL,Kallang
+KAP,King Albert Park
+KEM,Kembangan
+KKB,Kaki Bukit
+KRG,Kent Ridge
+KRJ,Kranji
+KTB,Khatib
+KVN,Kovan
+LBD,Labrador Park
+LKS,Lakeside
+LRC,Lorong Chuan
+LTI,Little India
+LVR,Lavender
+MBT,Mountbatten
+MPS,MacPherson
+MRB,Marina Bay
+MRM,Marymount
+MSL,Marsiling
+MSP,Marina South Pier
+MTR,Mattar
+NCH,Nicoll Highway
+NEW,Newton
+NOV,Novena
+NTD,Newton
+ONH,one-north
+ORC,Orchard
+OTN,Outram Park
+OTP,Outram Park
+PE1,Cove
+PE2,Meridian
+PE3,Coral Edge
+PE4,Riviera
+PE5,Kadaloor
+PE6,Oasis
+PE7,Damai
+PGL,Punggol
+PMD,Promenade
+PMN,Promenade
+PNR,Pioneer
+PPJ,Pasir Panjang
+PSC,Service centre
+PSR,Pasir Ris
+PTP,Potong Pasir
+PW1,Sam Kee
+PW2,Teck Lee
+PW3,Punggol Point
+PW4,Samudera
+PW5,Nibong
+PW6,Sumang
+PW7,Soo Teck
+PYL,Paya Lebar
+QUE,Queenstown
+RCR,Rochor
+RDH,Redhill
+RFP,Raffles Place
+SAV,Sixth Avenue
+SBW,Sembawang
+SDM,Stadium
+SE1,Compassvale
+SE2,Rumbia
+SE3,Bakau
+SE4,Kangkar
+SE5,Ranggung
+SER,Serangoon
+SIM,Simei
+SKG,Sengkang
+SOM,Somerset
+SRC,Serangoon
+STV,Stevens
+SW1,Cheng Lim
+SW2,Farmway
+SW3,Kupang
+SW4,Thanggam
+SW5,Fernvale
+SW6,Layar
+SW7,Tongkang
+SW8,Renjong
+TAM,Tampines
+TAP,Toa Payoh
+TAS,Tai Seng
+TCR,Tuas Crescent
+TIB,Tiong Bahru
+TKK,Tan Kah Kee
+TL,TransitLink office
+TLA,Telok Ayer
+TLB,Telok Blangah
+TLK,Tuas Link
+TNM,Tanah Merah
+TPE,Tampines East
+TPG,Tanjong Pagar
+TPW,Tampines West
+TSG,Tai Seng
+TWR,Tuas West Road
+UBI,Ubi
+UPC,Upper Changi
+WDL,Woodlands
+WLH,Woodleigh
+XPO,Expo
+YCK,Yio Chu Kang
+YIS,Yishun
+YWT,Yew Tee

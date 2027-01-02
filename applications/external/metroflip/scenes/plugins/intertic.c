@@ -403,7 +403,8 @@ static bool intertic_display_card_view(const St25tbData* data, Metroflip* app, b
             40,
             20);
         break;
-    case 0x11 | 0x19:
+    case 0x11:
+    case 0x19:
         FURI_LOG_I(TAG, "PID 0x11|0x19");
         append_bytes(
             distributionData,
@@ -715,6 +716,9 @@ static NfcCommand intertic_poller_callback(NfcGenericEvent event, void* context)
         nfc_device_set_data(app->nfc_device, NfcProtocolSt25tb, nfc_poller_get_data(app->poller));
         view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
         return NfcCommandStop;
+    } else if(st25tb_event->type == St25tbPollerEventTypeFailure) {
+        // The ticket ignores the greeting once it was selected, until it is without power
+        return NfcCommandReset;
     }
 
     return NfcCommandContinue;
@@ -725,35 +729,18 @@ static void intertic_on_enter(Metroflip* app) {
 
     if(app->data_loaded) {
         FURI_LOG_I(TAG, "Star loaded");
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
-            St25tbData* st25tb_data = st25tb_alloc();
-            st25tb_load(st25tb_data, ff, 4);
-
-            if(!intertic_display_card_view(st25tb_data, app, true)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-
-            st25tb_free(st25tb_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
+        // The scene before this one has read the file
+        const St25tbData* st25tb_data = nfc_device_get_data(app->nfc_device, NfcProtocolSt25tb);
+        if(!intertic_display_card_view(st25tb_data, app, true)) {
+            FURI_LOG_I(TAG, "Unknown card type");
             Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
+            FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
+            widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
             widget_add_button_element(
                 widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
+            furi_string_free(s);
             view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
         }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
     } else {
         FURI_LOG_I(TAG, "Star not loaded");
         // Setup view

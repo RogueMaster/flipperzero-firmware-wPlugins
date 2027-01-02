@@ -1,0 +1,36 @@
+010001,1,Baoshun Lu
+010002,1,Huashan Lu
+010003,1,Taishan Lu
+010004,1,Hengshan Lu
+010005,1,Longshan Lu
+010006,1,Anshan Lu
+010007,1,Gangwan Lu
+010008,1,Yu'an Lu
+010009,1,Wuyishan Lu
+01000A,1,Gangyi Lu
+01000B,1,Tianzhushan Lu
+01000C,1,Tianmenshan Lu
+01000D,1,Chizhushan Lu
+01000E,1,Zheshan Lu
+01000F,1,Zheshan Gongyuan
+010010,1,Zhongshan Beilu
+010011,1,Jiuzi Guangchang
+010012,1,Huancheng Beilu
+010013,1,Aoti Zhongxin
+010014,1,Honghuashan Lu
+010015,1,Bolan Zhongxin
+010016,1,Wenjin Donglu
+010017,1,Henglangshan Lu
+010018,1,Wuhu Nanzhan
+010019,1,Baimashan
+020001,2,Wanchunhu Lu
+020002,2,Mengxi Lu
+020003,2,Huizhou Lu
+020004,2,Haiyan Lu
+020005,2,Zhengwu Zhongxin
+020006,2,Yuncong Lu
+020007,2,Shenshan Gongyuan
+020008,2,Wuhu Huochezhan
+020009,2,Shenshankou
+02000A,2,Wenhua Lu
+02000B,2,Jiuzi Guangchang

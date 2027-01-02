@@ -1,0 +1,46 @@
+LINE,Chuo-Sobu,JREast,JB,0,0,中央・総武線
+0x16,0x01,Chuo-Sobu,Ochanomizu,18,0,御茶ノ水
+0x16,0x02,Chuo-Sobu,Akihabara,19,AKB,秋葉原
+0x16,0x03,Chuo-Sobu,Asakusabashi,20,0,浅草橋
+0x16,0x04,Chuo-Sobu,Ryogoku,21,0,両国
+0x16,0x06,Chuo-Sobu,Kinshicho,22,0,錦糸町
+0x16,0x07,Chuo-Sobu,Kameido,23,0,亀戸
+0x16,0x08,Chuo-Sobu,Hirai,24,0,平井
+0x16,0x09,Chuo-Sobu,Shin-Koiwa,25,0,新小岩
+0x16,0x0B,Chuo-Sobu,Koiwa,26,0,小岩
+0x16,0x0C,Chuo-Sobu,Ichikawa,27,0,市川
+0x16,0x0D,Chuo-Sobu,Motoyawata,28,0,本八幡
+0x16,0x0E,Chuo-Sobu,Shimosa-Nakayama,29,0,下総中山
+0x16,0x10,Chuo-Sobu,Nishi-Funabashi,30,0,西船橋
+0x16,0x11,Chuo-Sobu,Funabashi,31,0,船橋
+0x16,0x12,Chuo-Sobu,Higashi-Funabashi,32,0,東船橋
+0x16,0x13,Chuo-Sobu,Tsudanuma,33,0,津田沼
+0x16,0x14,Chuo-Sobu,Makuharihongo,34,0,幕張本郷
+0x16,0x15,Chuo-Sobu,Makuhari,35,0,幕張
+0x16,0x16,Chuo-Sobu,Shin-Kemigawa,36,0,新検見川
+0x16,0x17,Chuo-Sobu,Inage,37,0,稲毛
+0x16,0x18,Chuo-Sobu,Nishi-Chiba,38,0,西千葉
+0x16,0x1A,Chuo-Sobu,Chiba,39,0,千葉
+LINE,Sobu Rapid,JREast,JO,0,0,総武線快速
+0x16,0x1B,Sobu Rapid,Higashi-Chiba,29,0,東千葉
+0x16,0x1D,Sobu Rapid,Tsuga,30,0,都賀
+0x16,0x1F,Sobu Rapid,Yotsukaido,31,0,四街道
+0x16,0x21,Sobu Rapid,Monoi,32,0,物井
+0x16,0x22,Sobu Rapid,Sakura,33,0,佐倉
+LINE,Sobu Main,JRPageOneOnly,,0,0,総武本線
+0x16,0x23,Sobu Main,Minami-Shisui,0,0,南酒々井
+0x16,0x24,Sobu Main,Enokido,0,0,榎戸
+0x16,0x26,Sobu Main,Yachimata,0,0,八街
+0x16,0x28,Sobu Main,Hyuga,0,0,日向
+0x16,0x2A,Sobu Main,Naruto,0,0,成東
+0x16,0x2C,Sobu Main,Matsuo,0,0,松尾
+0x16,0x2D,Sobu Main,Yokoshiba,0,0,横芝
+0x16,0x2E,Sobu Main,Iigura,0,0,飯倉
+0x16,0x2F,Sobu Main,Yokaichiba,0,0,八日市場
+0x16,0x31,Sobu Main,Higata,0,0,干潟
+0x16,0x32,Sobu Main,Asahi,0,0,旭
+0x16,0x33,Sobu Main,Iioka,0,0,飯岡
+0x16,0x34,Sobu Main,Kurahashi,0,0,倉橋
+0x16,0x36,Sobu Main,Saruda,0,0,猿田
+0x16,0x37,Sobu Main,Matsugishi,0,0,松岸
+0x16,0x38,Sobu Main,Choshi,0,0,銚子

@@ -1,0 +1,73 @@
+# Train stations of the SmartRider, from Metrodroid, contributed by jakcron. Derived from the GTFS feed
+# of Transperth, provided by the Public Transport Authority of Western Australia
+5192,Greenwood
+5200,Clarkson
+5202,Butler
+9731,Thornlie
+10073,Daglish
+10080,Shenton Park
+10081,Karrakatta
+10082,Loch Street
+10083,Whitfords
+10084,Subiaco
+10085,Showgrounds
+10086,Claremont
+10087,Swanbourne
+10088,Grant Street
+10089,Cottesloe
+10096,Mosman Park
+10097,Victoria Street
+10098,North Fremantle
+10099,Fremantle
+10100,West Leederville
+10101,City West
+10102,Perth
+10103,Mciver
+10104,Claisebrook
+10105,Perth Stadium
+10112,Burswood
+10113,Victoria Park
+10114,Carlisle
+10115,Oats Street
+10117,Welshpool
+10118,Queens Park
+10119,Cannington
+10120,Beckenham
+10121,Kenwick
+10128,Maddington
+10129,Gosnells
+10130,Seaforth
+10131,Kelmscott
+10132,Challis
+10133,Sherwood
+10134,Armadale
+10135,Currambine
+10136,Joondalup
+10137,Edgewater
+10240,Warwick
+10241,Stirling
+10242,Glendalough
+10243,Leederville
+10244,East Perth
+10245,Mt Lawley
+10246,Maylands
+10247,Meltham
+10248,Bayswater
+10249,Ashfield
+10256,Bassendean
+10257,Success Hill
+10258,Guildford
+10259,East Guildford
+10260,Woodbridge
+10261,Midland
+12297,Elizabeth Quay
+12312,Canning Bridge
+12327,Bull Creek
+12342,Murdoch
+12357,Cockburn Central
+12368,Aubin Grove
+12372,Kwinana
+12387,Wellard
+12402,Rockingham
+12417,Warnbro
+12432,Mandurah

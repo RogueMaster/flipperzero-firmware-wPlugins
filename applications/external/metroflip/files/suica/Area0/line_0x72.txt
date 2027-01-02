@@ -1,0 +1,2 @@
+LINE,Meisho,JRPageOneOnly,,0,0,名松線
+0x72,0x02,Meisho,Kaminosho,0,0,上ノ庄

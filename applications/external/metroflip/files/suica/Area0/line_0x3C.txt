@@ -1,0 +1,11 @@
+LINE,Kashima,JRPageOneOnly,,0,0,鹿島線
+0x3C,0x0D,Kashima,Kashima-Jingu,0,0,鹿島神宮
+0x3C,0x0E,Kashima,Nobukata,0,0,延方
+0x3C,0x10,Kashima,Itako,0,0,潮来
+0x3C,0x11,Kashima,Junikyo,0,0,十二橋
+LINE,Oga,JRPageOneOnly,,0,0,男鹿線
+0x3C,0x81,Oga,Oiwake,0,0,追分
+0x3C,0x82,Oga,Detohama,0,0,出戸浜
+0x3C,0x83,Oga,Kami-Futada,0,0,上二田
+0x3C,0x84,Oga,Futada,0,0,二田
+0x3C,0x86,Oga,Tenno,0,0,天王

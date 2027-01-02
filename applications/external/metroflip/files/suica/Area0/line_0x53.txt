@@ -1,0 +1,11 @@
+LINE,Koumi,JRPageOneOnly,,0,0,小海線
+0x53,0x18,Koumi,Otabe,0,0,太田部
+0x53,0x19,Koumi,Nakagomi,0,0,中込
+0x53,0x1A,Koumi,Namezu,0,0,滑津
+0x53,0x1B,Koumi,Kita-Nakagomi,0,0,北中込
+0x53,0x1C,Koumi,Iwamurada,0,0,岩村田
+0x53,0x1D,Koumi,Sakudaira,0,0,佐久平
+LINE,Hisatsu,JRPageOneOnly,,0,0,肥薩線
+0x53,0x4C,Hisatsu,Kyusendo,0,0,球泉洞
+0x53,0x4D,Hisatsu,Isshochi,0,0,一勝地
+0x53,0x52,Hisatsu,Hitoyoshi,0,0,人吉

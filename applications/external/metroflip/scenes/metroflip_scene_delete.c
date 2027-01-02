@@ -2,7 +2,7 @@
 #include "../api/metroflip/metroflip_api.h"
 #include <stdio.h>
 enum PopupEvent {
-    PopupEventExit,
+    PopupEventExit = MetroflipSceneNum, // the menu opens a scene for each of the numbers before
 };
 
 static void metroflip_scene_delete_popup_callback(void* context) {
@@ -17,10 +17,12 @@ void metroflip_scene_delete_on_enter(void* context) {
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     FURI_LOG_I("PATH", "PATH: %s", app->delete_file_path);
-    bool success = storage_simply_remove(storage, app->delete_file_path);
+    // Without a file there would be no error
+    bool success = storage_file_exists(storage, app->delete_file_path) &&
+                   storage_simply_remove(storage, app->delete_file_path);
     furi_record_close(RECORD_STORAGE);
     if(success) {
-        popup_set_icon(popup, 0, 2, &I_DolphinMafia_115x62);
+        popup_set_icon(popup, 0, 2, &I_DolphinMafia_119x62);
         popup_set_header(popup, "Deleted", 80, 19, AlignLeft, AlignBottom);
         popup_enable_timeout(popup);
     } else {

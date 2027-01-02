@@ -1,0 +1,175 @@
+COMPANY,神姫,Shinki,0
+0x0601,津山駅,Tsuyama-eki
+0x10A9,新宮駅,Shingu-eki
+0x114E,JR網干駅,JR Aboshi-eki
+0x1175,綾部山梅園入口,Ayabeyama-baien-iriguchi
+0x1217,青山ゴルフ場前,Aoyama-golf-jo-mae
+0x1378,山崎,Yamasaki
+0x1400,姫路駅前,Himeji-eki-mae
+0x1401,大手前通り,Otemae-dori
+0x1402,十二所前,Junisho-mae
+0x1404,花影町,Hanakagecho
+0x1405,下手野東口,Shimo-teno-higashiguchi
+0x140C,西庄北口,Saisho-kitaguchi
+0x1414,東今宿,Higashi-imajuku
+0x1416,御子岡前,Mikooka-mae
+0x1420,白鷺橋,Hakurobashi
+0x1496,北今宿南口,Kita-imajuku-minamiguchi
+0x14A4,農試前,Noshi-mae
+0x160E,辻井南口,Tsujii-minamiguchi
+0x1612,安室,Yasumuro
+0x1614,田寺,Tadera
+0x1616,四軒屋,Shikenya
+0x171E,市立図書館安室分館前,Shiritsu-toshokan-yasumuro-bunkan-mae
+0x171F,西川病院前,Nishikawa-byoin-mae
+0x1C03,姫路城大手門前,Himejijo-otemon-mae
+0x1E47,アスティアかさい,Astia Kasai
+0x2400,加古川駅,Kakogawa-eki
+0x2406,県立病院前,Kenritsu-byoin-mae
+0x24ED,別府,Befu
+0x2506,坂元西口（加古川市）,Sakamoto-nishiguchi (Kakogawa)
+0x250A,野口（加古川市）,Noguchi (Kakogawa)
+0x253A,播磨町駅,Harimacho-eki
+0x2614,西明石北口,Nishi-akashi-kitaguchi
+0x266A,百丁場口,Hyakuchobaguchi
+0x2696,西明石駅,Nishi-akashi-eki
+0x2E00,三木本町,Miki-hommachi
+0x2E01,三木中町,Miki-nakamachi
+0x2E03,福有橋,Fukuyubashi
+0x2E33,草谷公民館前,Kusadani-kominkan-mae
+0x3006,市場,Ichiba
+0x3008,大島,Oshima
+0x300A,小野本町一丁目,Ono-hommachi 1-chome
+0x3015,小野サティ前,Ono Saty-mae
+0x3017,敷地,Shikiji
+0x3D09,明石北高校前,Akashi-kita-koko-mae
+0x3E2B,天郷,Tengo
+0x3E2C,上新地,Kami-shinchi
+0x3E2E,岩岡中学校前,Iwaoka-chugakko-mae
+0x3E30,岩岡連絡所前,Iwaoka-renrakusho-mae
+0x3E32,西場,Nishiba
+0x3E34,上岩岡,Kami-iwaoka
+0x3E48,上岩岡北,Kami-iwaoka-kita
+0x3E4D,神出弁財天,Kande-benzaiten
+0x3F5B,芝崎,Shibasaki
+0x3F5D,春日台４丁目,Kasugadai 4-chome
+0x3F5F,春日プラザ前,Kasuga Plaza-mae
+0x3F61,春日台３丁目,Kasugadai 3-chome
+0x3F63,春日台２丁目,Kasugadai 2-chome
+0x3F65,美賀多台４丁目,Mikatadai 4-chome
+0x3F67,美賀多台３丁目,Mikatadai 3-chome
+0x3F69,美賀多台２丁目,Mikatadai 2-chome
+0x3F97,車庫前,Shako-mae
+0x3F99,変電所前,Hendensho-mae
+0x3F9B,吉田,Yoshida
+0x3F9D,玉津曙,Tamatsu-akebono
+0x3F9F,西神戸サティ前,Nishi-kobe Saty-mae
+0x3FA1,王塚台7丁目,Otsukadai 7-chome
+0x3FA3,出合橋,Deaibashi
+0x3FA5,西区役所前,Nishi-kuyakusho-mae
+0x3FA7,玉津インター前,Tamatsu Inter-mae
+0x3FA9,神戸西高校前,Kobe-nishi-koko-mae
+0x3FAB,向井,Mukai
+0x3FAD,環境西事業所前,Kankyo-nishi-jigyosho-mae
+0x3FAF,平野小学校前,Hirano-shogakko-mae
+0x3FB1,平野橋,Hiranobashi
+0x3FB3,西戸田上,Nishi-toda-kami
+0x3FB5,北古口,Kitakoguchi
+0x3FB7,田井南口,Tai-minamiguchi
+0x3FB9,田井北口,Tai-kitaguchi
+0x3FBB,老ノ口,Oinoguchi
+0x3FBD,山西,Yamanishi
+0x3FBF,広谷,Hirotani
+0x3FC1,小束野,Kozukano
+0x3FC3,小林,Obayashi
+0x3FC5,鶯谷,Uguisudani
+0x4100,明石駅,Akashi-eki
+0x4102,鷹匠町,Takajomachi
+0x4104,明石市民病院口（二越橋）,Akashi-shimin-byoinguchi (Futagoebashi)
+0x4106,玉津南公民館前,Tamatsu-minami-kominkan-mae
+0x4108,新方,Shimpo
+0x410A,西河原,Nishigawara
+0x410C,高津橋,Kozuhashi
+0x410E,高津橋北,Kozuhashi-kita
+0x4110,今津,Imazu
+0x4112,西建設事務所前,Nishi-kensetsu-jimusho-mae
+0x4114,二ツ屋東口,Futatsuya-higashiguchi
+0x4116,松本南口,Matsumoto-minamiguchi
+0x4118,松本,Matsumoto
+0x411A,菅野,Sugano
+0x411C,谷口,Taniguchi
+0x411E,栃木,Tochinoki
+0x4120,長谷南口,Nagatani-minamiguchi
+0x4122,櫨谷連絡所前,Hasetani-renrakusho-mae
+0x4183,堅田,Katata
+0x4185,養田下,Yoda-shimo
+0x466D,丁の山公園,Chonoyama-koen
+0x4687,伊川谷駅,Ikawadani-eki
+0x4689,前開,Zenkai
+0x468B,新川橋,Shinkawabashi
+0x468D,太山寺小学校前,Taisanji-shogakko-mae
+0x468F,学園東町,Gakuen-higashimachi
+0x46BF,水谷２丁目,Mitani 2-chome
+0x46D7,井吹台西町３丁目,Ibukidai-nishimachi 3-chome
+0x4700,西神中央駅,Seishin-chuo-eki
+0x4702,高塚高校前,Takatsuka-koko-mae
+0x4704,高塚台５丁目,Takatsukadai 5-chome
+0x4706,食品団地前,Shokuhin-danchi-mae
+0x4708,高塚台２丁目,Takatsukadai 2-chome
+0x4715,高塚橋,Takatsukabashi
+0x4717,高塚公園前,Takatsuka-koen-mae
+0x4719,西神工業会館前,Seishin-kogyo-kaikan-mae
+0x471B,機械金属団地前,Kikai-kinzoku-danchi-mae
+0x471D,興亜池公園,Koaike-koen
+0x471F,興亜池公園北,Koaike-koen-kita
+0x4723,高塚緑地,Takatsuka-ryokuchi
+0x4735,藤原橋,Fujiwarabashi
+0x4747,西盛,Nishimori
+0x4767,緑が丘,Midorigaoka
+0x4A00,三ノ宮,Sannomiya
+0x5102,三田学園前,Sanda-gakuen-mae
+0x5202,八景中学校,Hakkei-chugakko
+0x5365,宅原,Eibara
+0x5379,イオン神戸北ショッピングセンター,Aeon Kobe-kita Shopping Center
+0x5400,三田駅,Sanda-eki
+0x5402,平成大橋,Heisei-ohashi
+0x5404,三田本町,Sanda-hommachi
+0x5406,京口,Kyoguchi
+0x5408,市立図書館前,Shiritsu-toshokan-mae
+0x540A,法務局前,Homukyoku-mae
+0x5414,市役所前(三田),Shiyakusho-mae (Sanda)
+0x5416,三田大橋,Sanda-ohashi
+0x5418,三田庁舎前,Sanda-chosha-mae
+0x5422,御霊神社,Goryo-jinja
+0x5427,三田市民病院,Sanda-shimin-byoin
+0x551E,フラワータウンセンター,Flower Town Center
+0x5564,新三田駅,Shin-sanda-eki
+0x5566,北摂中央口,Hokusetsu-chuoguchi
+0x5568,市民病院前(三田),Shimin-byoin-mae (Sanda)
+0x558D,すずかけ台3丁目,Suzukakedai 3-chome
+0x558F,住宅展示場前,Jutaku-tenjijo-mae
+0x559A,けやき台小学校前,Keyakidai-shogakko-mae
+0x559C,けやき台4丁目,Keyakidai 4-chome
+0x559E,けやき台5丁目南,Keyakidai 5-chome-minami
+0x55A0,ウッディタウン中央駅,Woody Town-chuo-eki
+0x55A1,センチュリープラザ前,Century Plaza-mae
+0x55A3,あかしあ台ハイツ前,Akashiadai Heights-mae
+0x5680,後川上,Shitsukawakami
+0x5802,相野駅,Aino-eki
+0x5804,上相野,Kami-aino
+0x5833,ガーデンタウン口,Garden Town-guchi
+0x5834,つつじが丘南2丁目,Tsutsujigaoka-minami 2-chome
+0x5835,ショッピングモール前,Shopping Mall-mae
+0x5836,つつじが丘南おりば,Tsutsujigaoka-minami-oriba
+0x5837,小学校前,Shogakko-mae
+0x5838,つつじが丘南4丁目,Tsutsujigaoka-minami 4-chome
+0x583A,つつじが丘北口,Tsutsujigaoka-kitaguchi
+0x583E,大川瀬東口,Okawase-higashiguchi
+0x5840,大川瀬,Okawase
+0x5842,大川瀬大滝,Okawase-otaki
+0x5C35,曽地口,Sojiguchi
+0x702F,東加古川駅,Higashi-kakogawa-eki
+0x703F,浜の宮駅,Hamanomiya-eki
+0xC968,姫路駅前,Himeji-eki-mae
+0xD200,緑が丘駅,Midorigaoka-eki
+0xD2AB,桜が丘中町５丁目,Sakuragaoka-nakamachi 5-chome

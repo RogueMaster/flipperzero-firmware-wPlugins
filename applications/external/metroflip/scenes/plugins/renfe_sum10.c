@@ -1,21 +1,8 @@
-#include <flipper_application.h>
-#include "../../metroflip_i.h"
+#include "common/card_plugin.h"
 
-#include <nfc/protocols/mf_classic/mf_classic_poller_sync.h>
-#include <nfc/protocols/mf_classic/mf_classic.h>
-#include <nfc/protocols/mf_classic/mf_classic_poller.h>
-#include "../../api/metroflip/metroflip_api.h"
-
-#include <dolphin/dolphin.h>
 #include <bit_lib.h>
-#include <furi_hal.h>
-#include <nfc/nfc.h>
-#include <nfc/nfc_device.h>
-#include <nfc/nfc_listener.h>
-#include <storage/storage.h>
-#include <ctype.h>
-#include "../../api/metroflip/metroflip_api.h"
-#include "../../metroflip_plugins.h"
+#include <nfc/protocols/mf_classic/mf_classic.h>
+#include "renfe_stations.h"
 
 #define TAG "Metroflip:Scene:RenfeSum10"
 typedef struct {
@@ -24,33 +11,12 @@ typedef struct {
     int block_number;
 } HistoryEntry;
 
-// Station name cache structure
-#define MAX_STATION_NAME_LENGTH 20
-#define MAX_CACHED_STATIONS     50
-typedef struct {
-    uint16_t code;
-    char name[MAX_STATION_NAME_LENGTH];
-} StationEntry;
-
-typedef struct {
-    StationEntry stations[MAX_CACHED_STATIONS];
-    size_t count;
-    bool loaded;
-    char current_region[16]; // Reduced from 32
-} StationCache;
-
-// Global station cache - will be allocated dynamically
-static StationCache* station_cache = NULL;
-
 // Forward declarations for helper functions
 static bool renfe_sum10_is_history_entry(const uint8_t* block_data);
 static uint32_t renfe_sum10_extract_timestamp(const uint8_t* block_data);
 static void renfe_sum10_sort_history_entries(HistoryEntry* entries, int count);
 static const char* renfe_sum10_transaction_type_name(uint8_t transaction_type);
 static bool renfe_sum10_has_history_data(const MfClassicData* data);
-static bool renfe_sum10_load_station_file(const char* region);
-static const char* renfe_sum10_get_station_name_from_cache(uint16_t station_code);
-static void renfe_sum10_clear_station_cache(void);
 static const char* renfe_sum10_get_station_name_dynamic(uint16_t station_code);
 static bool renfe_sum10_is_travel_history_block(const uint8_t* block_data, int block_number);
 static bool renfe_sum10_is_default_station_code(uint16_t station_code);
@@ -143,26 +109,6 @@ static char renfe_sum10_normalize_accent(uint8_t byte) {
         return 0; // Invalid character
     }
 }
-
-// Keys for RENFE Suma 10 cards - specific keys found in real dumps
-const MfClassicKeyPair renfe_sum10_keys[16] = {
-    {.a = 0xA8844B0BCA06, .b = 0xffffffffffff}, // Sector 0 - RENFE specific key
-    {.a = 0xCB5ED0E57B08, .b = 0xffffffffffff}, // Sector 1 - RENFE specific key
-    {.a = 0x749934CC8ED3, .b = 0xffffffffffff}, // Sector 2
-    {.a = 0xAE381EA0811B, .b = 0xffffffffffff}, // Sector 3
-    {.a = 0x40454EE64229, .b = 0xffffffffffff}, // Sector 4 - Contains block 18 (history)
-    {.a = 0x66A4932816D3, .b = 0xffffffffffff}, // Sector 5 - Contains block 22 (history)
-    {.a = 0xB54D99618ADC, .b = 0xffffffffffff}, // Sector 6
-    {.a = 0x08D6A7765640, .b = 0xffffffffffff}, // Sector 7 - Contains blocks 28,29,30 (history)
-    {.a = 0x3E0557273982, .b = 0xffffffffffff}, // Sector 8
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 9
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 10
-    {.a = 0xC0C1C2C3C4C5, .b = 0xffffffffffff}, // Sector 11 - Contains blocks 44,45,46 (history)
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 12
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 13
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 14
-    {.a = 0xffffffffffff, .b = 0xffffffffffff}, // Sector 15
-};
 
 // Check if a station code is problematic (appears in empty cards)
 static bool renfe_sum10_is_default_station_code(uint16_t station_code) {
@@ -428,148 +374,7 @@ static void renfe_sum10_sort_history_entries(HistoryEntry* entries, int count) {
     }
 }
 
-// Clear the station cache
-static void renfe_sum10_clear_station_cache(void) {
-    if(station_cache) {
-        station_cache->count = 0;
-        station_cache->loaded = false;
-        memset(station_cache->current_region, 0, sizeof(station_cache->current_region));
-        memset(station_cache->stations, 0, sizeof(station_cache->stations));
-    }
-}
-
-// Load station names from file (Valencia-specific files)
-static bool renfe_sum10_load_station_file(const char* region) {
-    if(!region) {
-        return false;
-    }
-
-    // Allocate cache if not already allocated
-    if(!station_cache) {
-        station_cache = malloc(sizeof(StationCache));
-        if(!station_cache) {
-            return false;
-        }
-        memset(station_cache, 0, sizeof(StationCache));
-    }
-
-    // Check if we already have this file loaded
-    if(station_cache->loaded && strcmp(station_cache->current_region, region) == 0) {
-        return true;
-    }
-
-    // Clear existing cache
-    renfe_sum10_clear_station_cache();
-
-    // Build file path
-    FuriString* file_path = furi_string_alloc();
-    furi_string_printf(file_path, "/ext/apps_assets/metroflip/renfe/stations/%s.txt", region);
-
-    Storage* storage = furi_record_open(RECORD_STORAGE);
-    File* file = storage_file_alloc(storage);
-
-    bool success = false;
-    if(storage_file_open(file, furi_string_get_cstr(file_path), FSAM_READ, FSOM_OPEN_EXISTING)) {
-        char line_buffer[64];
-        station_cache->count = 0;
-
-        // Read file line by line using simple character reading
-        while(station_cache->count < MAX_CACHED_STATIONS) {
-            size_t line_pos = 0;
-            bool end_of_file = false;
-
-            // Read line character by character
-            while(line_pos < sizeof(line_buffer) - 1) {
-                char c;
-                size_t bytes_read = storage_file_read(file, &c, 1);
-                if(bytes_read == 0) {
-                    // End of file
-                    end_of_file = true;
-                    break;
-                }
-
-                if(c == '\n') {
-                    // End of line
-                    break;
-                }
-
-                if(c != '\r') { // Skip carriage returns
-                    line_buffer[line_pos++] = c;
-                }
-            }
-
-            if(end_of_file && line_pos == 0) {
-                // End of file with no more data
-                break;
-            }
-
-            line_buffer[line_pos] = '\0';
-
-            // Skip comments and empty lines
-            if(line_buffer[0] == '#' || line_buffer[0] == '\0' || strlen(line_buffer) < 3) {
-                if(end_of_file) break;
-                continue;
-            }
-
-            // Parse format: 0xCODE,Station Name
-            char* comma = strchr(line_buffer, ',');
-            if(comma && station_cache->count < MAX_CACHED_STATIONS) {
-                *comma = '\0';
-                char* code_str = line_buffer;
-                char* name_str = comma + 1;
-
-                // Parse hex code
-                uint16_t code = 0;
-                if(sscanf(code_str, "0x%hX", &code) == 1) {
-                    // Store in cache
-                    station_cache->stations[station_cache->count].code = code;
-                    strncpy(
-                        station_cache->stations[station_cache->count].name,
-                        name_str,
-                        MAX_STATION_NAME_LENGTH - 1);
-                    station_cache->stations[station_cache->count]
-                        .name[MAX_STATION_NAME_LENGTH - 1] = '\0';
-                    station_cache->count++;
-                }
-            }
-
-            if(end_of_file) break;
-        }
-
-        if(station_cache->count > 0) {
-            strncpy(
-                station_cache->current_region, region, sizeof(station_cache->current_region) - 1);
-            station_cache->current_region[sizeof(station_cache->current_region) - 1] = '\0';
-            station_cache->loaded = true;
-            success = true;
-        }
-
-        storage_file_close(file);
-    }
-
-    storage_file_free(file);
-    furi_record_close(RECORD_STORAGE);
-    furi_string_free(file_path);
-
-    return success;
-}
-
-// Get station name from cache
-static const char* renfe_sum10_get_station_name_from_cache(uint16_t station_code) {
-    if(!station_cache || !station_cache->loaded) {
-        return "Unknown";
-    }
-
-    for(size_t i = 0; i < station_cache->count; i++) {
-        if(station_cache->stations[i].code == station_code) {
-            return station_cache->stations[i].name;
-        }
-    }
-
-    return "Unknown";
-}
-
-// Dynamic station name lookup
+// Station name lookup. The name is only valid until the next lookup
 static const char* renfe_sum10_get_station_name_dynamic(uint16_t station_code) {
     // Handle special case
     if(station_code == 0x0000) {
@@ -577,24 +382,9 @@ static const char* renfe_sum10_get_station_name_dynamic(uint16_t station_code) {
     }
 
     // Always use Valencia since these cards are Valencia-specific
-    if(renfe_sum10_load_station_file("valencia")) {
-        const char* station_name = renfe_sum10_get_station_name_from_cache(station_code);
-        if(strcmp(station_name, "Unknown") != 0) {
-            return station_name;
-        }
-    }
-
-    // Try Valencia fallback files
-    const char* fallback_files[] = {
-        "cercanias_valencia", "metro_valencia", "tranvia_valencia", NULL};
-
-    for(int i = 0; fallback_files[i] != NULL; i++) {
-        if(renfe_sum10_load_station_file(fallback_files[i])) {
-            const char* station_name = renfe_sum10_get_station_name_from_cache(station_code);
-            if(strcmp(station_name, "Unknown") != 0) {
-                return station_name;
-            }
-        }
+    static char station_name[20];
+    if(renfe_find_station("valencia", station_code, station_name, sizeof(station_name))) {
+        return station_name;
     }
 
     return "Unknown";
@@ -612,52 +402,9 @@ static uint16_t renfe_sum10_extract_zone_code(const uint8_t* block5_data) {
     return zone_code;
 }
 
-// Extract zone code specifically for MOBILIS 30 cards from different blocks
-static uint16_t renfe_sum10_extract_mobilis_zone_code(const MfClassicData* data) {
-    if(!data) return 0x0000;
-
-    // Check Block 12 for MOBILIS 30 zone information
-    if(mf_classic_is_block_read(data, 12)) {
-        const uint8_t* block12 = data->block[12].data;
-        // Block 12: 81 F8 01 02 FF 2D 00 00 00 E0 8F 71 30 02 00 93
-        // Byte 3 (02) might be zone indicator
-        if(block12[3] >= 0x01 && block12[3] <= 0x06) {
-            return (uint16_t)(0x8100 + (block12[3] * 0x10)); // Convert to zone format
-        }
-
-        // Check byte 11-12 for zone pattern: 30 02
-        if(block12[11] == 0x30 && block12[12] == 0x02) {
-            return 0x8200; // Zone 1 pattern
-        }
-    }
-
-    // Check Block 10 for alternative zone information
-    if(mf_classic_is_block_read(data, 10)) {
-        const uint8_t* block10 = data->block[10].data;
-        // Block 10: 00 00 00 00 00 00 58 00 00 00 81 C4 9B B9 25 3B
-        // Byte 6 (58) could be zone related
-        if(block10[6] >= 0x50 && block10[6] <= 0x5F) {
-            return (uint16_t)(0x6000 +
-                              ((block10[6] - 0x50) * 0x200)); // Convert to zone A-F format
-        }
-    }
-
-    // Check Block 1 for zone information (sometimes stored there in MOBILIS)
-    if(mf_classic_is_block_read(data, 1)) {
-        const uint8_t* block1 = data->block[1].data;
-        // Block 1: 00 00 00 00 00 02 42 20 00 00 00 00 00 00 00 05
-        // Byte 5 (02) might indicate zone
-        if(block1[5] >= 0x01 && block1[5] <= 0x06) {
-            return (uint16_t)(0x6C00 - (block1[5] - 1) * 0x200); // Zone A=6C00, B=6A00, etc.
-        }
-    }
-
-    return 0x0000; // No zone found
-}
-
-// Get zone name from zone code (simplified for memory efficiency)
-static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
-    switch(zone_code & 0xFF00) {
+// The name of a zone or of a part of it, or NULL
+static const char* renfe_sum10_find_zone_name(uint16_t zone_code) {
+    switch(zone_code) {
     case 0x6C00:
         return "ABC";
     case 0x6200:
@@ -795,7 +542,7 @@ static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
     case 0x9300:
         return "Centro";
     case 0x9110:
-        return "Periférico";
+        return "Periferico";
     case 0x9310:
         return "Norte";
     case 0x0B00:
@@ -805,7 +552,7 @@ static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
 
     // RENFE Especiales
     case 0xF000:
-        return "Cercanías Nacional";
+        return "Cercanias Nacional";
     case 0xF100:
         return "AVE Nacional";
     case 0xF200:
@@ -818,8 +565,16 @@ static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
     case 0x0000:
         return "N/A";
     default:
-        return "Unknown";
+        return NULL;
     }
+}
+
+// Get zone name from zone code
+static const char* renfe_sum10_get_zone_name(uint16_t zone_code) {
+    // The third digit is for the parts of some zones, the last one is not part of the name
+    const char* name = renfe_sum10_find_zone_name(zone_code & 0xFFF0);
+    if(!name) name = renfe_sum10_find_zone_name(zone_code & 0xFF00);
+    return name ? name : "Unknown";
 }
 
 // Map a history entry transaction type byte to its display name
@@ -851,29 +606,6 @@ static const char* renfe_sum10_transaction_type_name(uint8_t transaction_type) {
     default:
         return "Unknown";
     }
-}
-
-typedef struct {
-    uint8_t data_sector;
-    const MfClassicKeyPair* keys;
-} RenfeSum10CardConfig;
-
-static bool renfe_sum10_get_card_config(RenfeSum10CardConfig* config, MfClassicType type) {
-    bool success = true;
-
-    if(type == MfClassicType1k) {
-        config->data_sector = 5; // Primary data sector for trips
-        config->keys = renfe_sum10_keys;
-    } else if(type == MfClassicType4k) {
-        // Mifare Plus 2K/4K configured as 1K for RENFE Suma 10 compatibility
-        // Treat it exactly like a 1K card - only use the first 1K sectors
-        config->data_sector = 5; // Same as 1K - RENFE only uses first 1K sectors
-        config->keys = renfe_sum10_keys;
-    } else {
-        success = false;
-    }
-
-    return success;
 }
 
 // Check if a specific block likely contains travel history (not configuration)
@@ -946,18 +678,13 @@ static bool renfe_sum10_has_history_data(const MfClassicData* data) {
 }
 
 // Display card view for RENFE Suma 10 cards
-static bool
-    renfe_sum10_display_card_view(const MfClassicData* data, Metroflip* app, bool from_file) {
-    if(!data) return false;
-
-    RenfeSum10CardConfig cfg;
-    memset(&cfg, 0, sizeof(cfg));
-    if(!renfe_sum10_get_card_config(&cfg, data->type)) return false;
+static bool renfe_sum10_show(View* view, const NfcDeviceData* device_data) {
+    const MfClassicData* data = device_data;
+    if(data->type == MfClassicTypeMini) return false;
 
     const char* card_variant = renfe_sum10_detect_card_variant(data);
 
     /* Card view setup */
-    View* view = metroflip_card_view_alloc(app);
     {
         char title[METROFLIP_CARD_VIEW_TITLE_LEN];
         snprintf(title, sizeof(title), "RENFE %.13s", card_variant);
@@ -1162,30 +889,21 @@ static bool
     /* Page: Zone & Trips */
     p = metroflip_card_view_add_page(view, "Zone & Trips");
 
-    // Zone
-    uint16_t zone_code = 0x0000;
-    const char* zone_name = "N/A";
-
-    if(strcmp(card_variant, "MOBILIS 30") == 0) {
-        zone_code = renfe_sum10_extract_mobilis_zone_code(data);
-        zone_name = renfe_sum10_get_zone_name(zone_code);
-    } else {
+    // Zone. It is not known where a MOBILIS 30 has it
+    if(strcmp(card_variant, "MOBILIS 30") != 0) {
+        const char* zone_name = "N/A";
         if(mf_classic_is_block_read(data, 5)) {
-            const uint8_t* block5 = data->block[5].data;
-            if(block5 != NULL) {
-                zone_code = renfe_sum10_extract_zone_code(block5);
-                zone_name = renfe_sum10_get_zone_name(zone_code);
-            }
+            uint16_t zone_code = renfe_sum10_extract_zone_code(data->block[5].data);
+            zone_name = renfe_sum10_get_zone_name(zone_code);
         }
+        metroflip_card_view_add_field(view, p, "Zone", zone_name, false);
     }
-    snprintf(val, sizeof(val), "%s", zone_name ? zone_name : "N/A");
-    metroflip_card_view_add_field(view, p, "Zone", val, false);
 
     // Trips
     if(mf_classic_is_block_read(data, 5)) {
         const uint8_t* block5 = data->block[5].data;
-        if(block5 != NULL && block5[0] == 0x01 && block5[1] == 0x00 && block5[2] == 0x00 &&
-           block5[3] == 0x00) {
+        if(block5 != NULL && (block5[0] == 0x01 || block5[0] == 0x03) && block5[1] == 0x00 &&
+           block5[2] == 0x00 && block5[3] == 0x00) {
             int viajes = (int)block5[4];
             snprintf(val, sizeof(val), "%d", viajes);
             metroflip_card_view_add_field(view, p, "Trips", val, true);
@@ -1280,265 +998,11 @@ static bool
         }
     }
 
-    /* Buttons */
-    if(from_file) {
-        metroflip_card_view_set_delete(view, true);
-    } else {
-        metroflip_card_view_set_save(view, true);
-    }
-
-    metroflip_card_view_show(app);
     return true;
 }
 
-static NfcCommand renfe_sum10_poller_callback(NfcGenericEvent event, void* context) {
-    // Check for null pointers instead of asserting
-    if(!context) {
-        return NfcCommandStop;
-    }
-
-    if(!event.event_data) {
-        return NfcCommandStop;
-    }
-
-    if(event.protocol != NfcProtocolMfClassic) {
-        return NfcCommandStop;
-    }
-
-    NfcCommand command = NfcCommandContinue;
-    const MfClassicPollerEvent* mfc_event = event.event_data;
-    Metroflip* app = context;
-
-    if(mfc_event->type == MfClassicPollerEventTypeCardDetected) {
-        // Ensure nfc_device is allocated
-        if(!app->nfc_device) {
-            app->nfc_device = nfc_device_alloc();
-        }
-
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardDetected);
-        command = NfcCommandContinue;
-    } else if(mfc_event->type == MfClassicPollerEventTypeCardLost) {
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventCardLost);
-        app->sec_num = 0;
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestMode) {
-        mfc_event->data->poller_mode.mode = MfClassicPollerModeRead;
-
-    } else if(mfc_event->type == MfClassicPollerEventTypeRequestReadSector) {
-        // Set data during sector reading (like working version)
-        nfc_device_set_data(
-            app->nfc_device, NfcProtocolMfClassic, nfc_poller_get_data(app->poller));
-        const MfClassicData* mfc_data = nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic);
-
-        // Determine maximum sectors based on card type
-        uint8_t max_sectors = 16; // Default for 1K
-        if(mfc_data && mfc_data->type == MfClassicType4k) {
-            max_sectors = 16; // RENFE Suma 10 only uses first 16 sectors even on 4K cards
-        }
-
-        // Check if we have more sectors to read
-        if(app->sec_num < max_sectors) {
-            MfClassicKey key = {0};
-            MfClassicKeyType key_type = MfClassicKeyTypeA;
-
-            // Verify sector number is within key array bounds
-            if(app->sec_num >= sizeof(renfe_sum10_keys) / sizeof(renfe_sum10_keys[0])) {
-                return NfcCommandStop;
-            }
-
-            // Use the correct key for this sector
-            bit_lib_num_to_bytes_be(
-                renfe_sum10_keys[app->sec_num].a, COUNT_OF(key.data), key.data);
-
-            mfc_event->data->read_sector_request_data.sector_num = app->sec_num;
-            mfc_event->data->read_sector_request_data.key = key;
-            mfc_event->data->read_sector_request_data.key_type = key_type;
-            mfc_event->data->read_sector_request_data.key_provided = true;
-
-            app->sec_num++;
-        } else {
-            // No more sectors to read
-            mfc_event->data->read_sector_request_data.key_provided = false;
-            app->sec_num = 0;
-        }
-    } else if(mfc_event->type == MfClassicPollerEventTypeSuccess) {
-        /* Hand off to the main thread - building/registering/switching the
-           card view must not happen on the NFC worker thread. The data was
-           already captured into app->nfc_device during the sector reads. */
-        view_dispatcher_send_custom_event(app->view_dispatcher, MetroflipCustomEventPollerSuccess);
-        command = NfcCommandStop;
-    } else if(mfc_event->type == MfClassicPollerEventTypeFail) {
-        command = NfcCommandStop;
-    }
-
-    return command;
-}
-
-static void renfe_sum10_on_enter(Metroflip* app) {
-    if(!app) {
-        return;
-    }
-
-    dolphin_deed(DolphinDeedNfcRead);
-
-    app->sec_num = 0;
-
-    if(app->data_loaded) {
-        MfClassicData* mfc_data = NULL;
-        bool should_free_mfc_data = false;
-
-        // Load from file (original behavior)
-        Storage* storage = furi_record_open(RECORD_STORAGE);
-        FlipperFormat* ff = flipper_format_file_alloc(storage);
-        if(flipper_format_file_open_existing(ff, app->file_path)) {
-            mfc_data = mf_classic_alloc();
-            mf_classic_load(mfc_data, ff, 2);
-            should_free_mfc_data = true;
-        }
-        flipper_format_free(ff);
-        furi_record_close(RECORD_STORAGE);
-
-        if(mfc_data) {
-            if(!renfe_sum10_display_card_view(mfc_data, app, true)) {
-                Widget* widget = app->widget;
-                FuriString* s = furi_string_alloc_set("\e#Unknown card\n");
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, furi_string_get_cstr(s));
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                furi_string_free(s);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-
-            if(should_free_mfc_data) mf_classic_free(mfc_data);
-        } else {
-            FURI_LOG_E(TAG, "Failed to open saved file: %s", app->file_path);
-            Widget* widget = app->widget;
-            widget_add_text_scroll_element(
-                widget, 0, 0, 128, 64, "\e#Error\nFailed to open\nsaved file.");
-            widget_add_button_element(
-                widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-            view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-        }
-    } else {
-        // Setup view
-        Popup* popup = app->popup;
-        if(!popup) {
-            return;
-        }
-
-        if(!app->view_dispatcher) {
-            return;
-        }
-
-        popup_set_header(
-            popup, "Scanning...\nApply card\nto the back", 68, 30, AlignLeft, AlignTop);
-        popup_set_icon(popup, 0, 3, &I_RFIDDolphinReceive_97x61);
-
-        // Start worker
-        view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewPopup);
-
-        app->poller = nfc_poller_alloc(app->nfc, NfcProtocolMfClassic);
-        if(!app->poller) {
-            return;
-        }
-
-        nfc_poller_start(app->poller, renfe_sum10_poller_callback, app);
-
-        metroflip_app_blink_start(app);
-    }
-}
-
-static bool renfe_sum10_on_event(Metroflip* app, SceneManagerEvent event) {
-    bool consumed = false;
-
-    if(event.type == SceneManagerEventTypeCustom) {
-        if(event.event == MetroflipCustomEventPollerSuccess) {
-            /* Read finished on the worker thread; build the card view here on
-               the main/GUI thread. */
-            metroflip_app_blink_stop(app);
-            const MfClassicData* mfc_data =
-                app->nfc_device ? nfc_device_get_data(app->nfc_device, NfcProtocolMfClassic) :
-                                  NULL;
-            if(!mfc_data || !renfe_sum10_display_card_view(mfc_data, app, false)) {
-                FURI_LOG_I(TAG, "Unknown card type");
-                Widget* widget = app->widget;
-                widget_add_text_scroll_element(widget, 0, 0, 128, 64, "\e#Unknown card\n");
-                widget_add_button_element(
-                    widget, GuiButtonTypeRight, "Exit", metroflip_exit_widget_callback, app);
-                view_dispatcher_switch_to_view(app->view_dispatcher, MetroflipViewWidget);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardDetected) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Card found!\nDon't move...", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventCardLost) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Card lost!\nTry again", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventWrongCard) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Wrong card", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        } else if(event.event == MetroflipCustomEventPollerFail) {
-            if(app->popup) {
-                Popup* popup = app->popup;
-                popup_set_header(popup, "Read failed", 68, 30, AlignLeft, AlignTop);
-            }
-            consumed = true;
-        }
-    } else if(event.type == SceneManagerEventTypeBack) {
-        scene_manager_search_and_switch_to_previous_scene(app->scene_manager, MetroflipSceneStart);
-        consumed = true;
-    }
-
-    return consumed;
-}
-
-static void renfe_sum10_on_exit(Metroflip* app) {
-    if(!app) {
-        return;
-    }
-
-    widget_reset(app->widget);
-    popup_reset(app->popup);
-    metroflip_app_blink_stop(app);
-
-    if(app->poller && !app->data_loaded) {
-        nfc_poller_stop(app->poller);
-        nfc_poller_free(app->poller);
-        app->poller = NULL;
-    }
-
-    // Clear station cache to free memory
-    renfe_sum10_clear_station_cache();
-
-    // Free the dynamically allocated station cache
-    if(station_cache) {
-        free(station_cache);
-        station_cache = NULL;
-    }
-}
-
-static const MetroflipPlugin renfe_sum10_plugin = {
-    .card_name = "RENFE Suma 10",
-    .plugin_on_enter = renfe_sum10_on_enter,
-    .plugin_on_event = renfe_sum10_on_event,
-    .plugin_on_exit = renfe_sum10_on_exit,
+const CardPlugin card_plugin = {
+    .title = "RENFE",
+    .protocol = NfcProtocolMfClassic,
+    .show = renfe_sum10_show,
 };
-
-static const FlipperAppPluginDescriptor renfe_sum10_plugin_descriptor = {
-    .appid = METROFLIP_SUPPORTED_CARD_PLUGIN_APP_ID,
-    .ep_api_version = METROFLIP_SUPPORTED_CARD_PLUGIN_API_VERSION,
-    .entry_point = &renfe_sum10_plugin,
-};
-
-const FlipperAppPluginDescriptor* renfe_sum10_plugin_ep(void) {
-    return &renfe_sum10_plugin_descriptor;
-}

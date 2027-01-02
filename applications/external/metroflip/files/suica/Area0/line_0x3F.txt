@@ -1,0 +1,23 @@
+LINE,Keiyo,JREast,JE,0,0,京葉線
+0x3F,0x02,Keiyo,Hatchobori,2,0,八丁堀
+0x3F,0x03,Keiyo,Etchujima,3,0,越中島
+0x3F,0x04,Keiyo,Shiomi,4,0,潮見
+0x3F,0x05,Keiyo,Shin-Kiba,5,0,新木場
+0x3F,0x07,Keiyo,Kasairinkaikoen,6,0,葛西臨海公園
+0x3F,0x08,Keiyo,Maihama,7,0,舞浜
+0x3F,0x0A,Keiyo,Shin-Urayasu,8,0,新浦安
+0x3F,0x0B,Keiyo,Ichikawashiohama,9,0,市川塩浜
+0x3F,0x0D,Keiyo,Futamatashimmachi,10,0,二俣新町
+0x3F,0x0F,Keiyo,Minami-Funabashi,11,0,南船橋
+0x3F,0x10,Keiyo,Shin-Narashino,12,0,新習志野
+0x3F,0x12,Keiyo,Kaihimmakuhari,14,0,海浜幕張
+0x3F,0x13,Keiyo,Kemigawahama,15,0,検見川浜
+0x3F,0x14,Keiyo,Inagekaigan,16,0,稲毛海岸
+0x3F,0x16,Keiyo,Chibaminato,17,0,千葉みなと
+LINE,Keiyo,JRPageOneOnly,,0,0,京葉線
+0x3F,0x18,Keiyo,Soga,0,0,蘇我
+LINE,Aterazawa,JRPageOneOnly,,0,0,左沢線
+0x3F,0x86,Aterazawa,Uzen-Kanezawa,0,0,羽前金沢
+0x3F,0x87,Aterazawa,Uzen-Nagasaki,0,0,羽前長崎
+LINE,Hokuriku Shink.,JRPageOneOnly,,0,0,北陸新幹線
+0x3F,0xC3,Hokuriku Shink.,Annaka-Haruna,0,0,安中榛名

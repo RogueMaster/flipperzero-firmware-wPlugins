@@ -1,0 +1,6 @@
+LINE,Hokuriku Shink.,JRPageOneOnly,,0,0,北陸新幹線
+0x49,0x0B,Hokuriku Shink.,Annaka-Haruna,0,0,安中榛名
+0x49,0x0D,Hokuriku Shink.,Karuizawa,0,0,軽井沢
+0x49,0x0F,Hokuriku Shink.,Sakudaira,0,0,佐久平
+0x49,0x11,Hokuriku Shink.,Ueda,0,0,上田
+0x49,0x13,Hokuriku Shink.,Nagano,0,0,長野

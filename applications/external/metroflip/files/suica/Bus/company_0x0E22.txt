@@ -1,0 +1,410 @@
+COMPANY,阪急,Hankyu,0
+0x0001,新大阪,Shin-osaka
+0x0002,センイシティー南,Seni City-minami
+0x0003,西宮原二丁目,Nishi-miyahara 2-chome
+0x0004,三国本町,Mikuni-hommachi
+0x0005,梅田,Umeda
+0x0006,済生会病院前,Saiseikai-byoin-mae
+0x0007,中津六丁目,Nakatsu 6-chome
+0x0008,十三,Juso
+0x0009,淀川警察署前,Yodogawa-keisatsusho-mae
+0x000A,野中南二丁目,Nonaka-minami 2-chome
+0x000B,野中北一丁目,Nonaka-kita 1-chome
+0x000C,新高一丁目,Niitaka 1-chome
+0x000D,新三国橋,Shin-mikunibashi
+0x000E,日出町二丁目,Hinodecho 2-chome
+0x000F,日出町,Hinodecho
+0x0010,庄内東五丁目,Shonai-higashi 5-chome
+0x0011,庄内駅前,Shonai-eki-mae
+0x0012,庄内東一丁目,Shonai-higashi 1-chome
+0x0013,稲津,Inazu
+0x0014,服部南町,Hattori-minamimachi
+0x0015,服部,Hattori
+0x0016,豊中四中前,Toyonaka-yonchu-mae
+0x0017,城山町,Shiroyamacho
+0x0018,南桜塚一丁目,Minami-sakurazuka 1-chome
+0x0019,豊中市役所前,Toyonaka-shiyakusho-mae
+0x001A,桜塚,Sakurazuka
+0x001B,北桜塚,Kita-sakurazuka
+0x001C,豊中,Toyonaka
+0x001D,千里川,Senrigawa
+0x001E,蛍池,Hotarugaike
+0x001F,蛍池東町,Hotarugaike-higashimachi
+0x0035,箕面,Mino
+0x0040,十三元今里,Juso-motoimazato
+0x0041,田川通,Tagawa-dori
+0x0042,三津屋,Mitsuya
+0x0043,加島東,Kashima-higashi
+0x0044,加島,Kashima
+0x0045,加島西,Kashima-nishi
+0x0046,神崎橋,Kanzakibashi
+0x0048,西川,Nishikawa
+0x0049,松本,Matsumoto
+0x004A,五反田,Gotanda
+0x004B,小園,Kozono
+0x004C,丸橋,Maruhashi
+0x004D,坂部,Sakabe
+0x004E,朝日ヶ丘北公園,Asahigaoka-kita-koen
+0x004F,阪神水道前,Hanshin-suido-mae
+0x0050,西坂部,Nishi-sakabe
+0x0051,塚口,Tsukaguchi
+0x0108,緑地公園駅前,Ryokuchi-koen-eki-mae
+0x0116,市場,Ichiba
+0x0154,尼崎北署前,Amagasaki-kitasho-mae
+0x0155,阪急塚口,Hankyu Tsuka-guchi
+0x015A,パルティ川西前,Parti Kawanishi-mae
+0x015B,川西市役所前,Kawanishi-shiyakusho-mae
+0x015D,北摂皮革組合前,Hokusetsu-hikaku-kumiai-mae
+0x015E,滝山,Takiyama
+0x015F,鼓ヶ滝,Tsutsumigataki
+0x0160,矢問,Yato
+0x0161,多田神社前,Tada-jinja-mae
+0x0162,多田大橋,Tada-ohashi
+0x0163,移瀬,Utsuse
+0x0200,けやき坂一丁目,Keyakizaka 1-chome
+0x0203,差組,Sashikumi
+0x0204,肝川橋,Kimokawabashi
+0x0205,広根,Hirone
+0x0206,上野,Ueno
+0x0207,猪名川町役場前,Inagawacho-yakuba-mae
+0x0208,柏梨田,Kashiuda
+0x0209,紫合,Yuda
+0x020A,北野,Kitano
+0x020B,ゆうあいセンター前,Yuai Center-mae
+0x020C,北田原東口,Kita-tahara-higashiguchi
+0x020D,北田原,Kita-tahara
+0x0230,深山池公園南,Miyamaike-koen-minami
+0x0231,深山池公園北,Miyamaike-koen-kita
+0x0232,美山台三丁目,Miyamadai 3-chome
+0x0233,伏見台三丁目,Fushimidai 3-chome
+0x0234,伏見池公園前,Fushimiike-koen-mae
+0x025D,平野,Hirano
+0x0263,パークタウン中央,Park Town-chuo
+0x0300,大原公園前,Ohara-koen-mae
+0x0301,パークプラザ前,Park Plaza-mae
+0x0302,パークタウン東口,Park Town-higashiguchi
+0x0320,けやき坂二丁目,Keyakizaka 2-chome
+0x0321,けやき坂四丁目,Keyakizaka 4-chome
+0x0322,けやき坂三丁目,Keyakizaka 3-chome
+0x0326,ＪＲ川西池田,JR Kawanishi-ikeda
+0x0361,庄内西小学校前,Shonai-nishi-shogakko-mae
+0x0362,庄内栄町五丁目,Shonai-sakaemachi 5-chome
+0x0363,名神豊中,Meishin-toyonaka
+0x0400,上津島,Kozushima
+0x0401,利倉,Tokura
+0x0402,原田,Harada
+0x0403,梨井橋,Nashiibashi
+0x0404,勝部,Katsube
+0x0406,庄内栄町三丁目,Shonai-sakaemachi 3-chome
+0x0407,庄内出張所前,Shonai-shutchojo-mae
+0x040C,走井,Hashirii
+0x040D,山ノ上,Yamanoue
+0x040E,岡町北,Okamachi-kita
+0x040F,克明小学校前,Kokumei-shogakko-mae
+0x0410,岡上の町二丁目,Okakaminocho 2-chome
+0x0411,阪急岡町,Hankyu Okamachi
+0x0412,島江,Shimae
+0x0413,庄本,Shomoto
+0x0414,寸賀尻橋,Sungajiribashi
+0x0415,今在家町,Imazaikecho
+0x0424,電話局前,Denwakyoku-mae
+0x0425,紫合東口,Yuda-higashiguchi
+0x0434,阪急園田,Hankyu Sonoda
+0x0443,夙川小学校前,Shukugawa-shogakko-mae
+0x0444,北夙川小学校前,Kita-shukugawa-shogakko-mae
+0x0445,かぶとやま荘,Kabutoyamaso
+0x0448,甲武橋西詰,Kobubashi-nishizume
+0x044B,能登町,Notocho
+0x044C,広田,Hirota
+0x044D,中村,Nakamura
+0x044E,市役所東,Shiyakusho-higashi
+0x044F,阪神西宮駅東,Hanshin Nishinomiya-eki-higashi
+0x0450,西宮本町,Nishinomiya-hommachi
+0x0452,宮前町,Miyamaecho
+0x0453,川東町,Kawahigashicho
+0x0454,阪神香枦園,Hanshin Koroen
+0x0455,樋ノ口町,Hinokuchicho
+0x0456,新田,Shinden
+0x0457,上武庫橋,Kami-mukobashi
+0x0458,松山町,Matsuyamacho
+0x0459,二見町,Futamicho
+0x045A,ＪＲ甲子園口,JR Koshien-guchi
+0x045B,甲東園,Kotoen
+0x045C,上甲東園,Kami-kotoen
+0x045D,住宅前,Jutaku-mae
+0x045E,関西学院前,Kwansei Gakuin-mae
+0x045F,上ヶ原二番町,Uegahara-nibancho
+0x0460,上ヶ原四番町,Uegahara-yombancho
+0x0461,愛宕山,Atagoyama
+0x0462,高座町,Takakuracho
+0x0463,高座橋,Takakurabashi
+0x0500,市民運動場前,Shimin-undojo-mae
+0x0501,昭和町,Showacho
+0x0503,両度町,Ryodocho
+0x0504,西宮北口,Nishinomiya-kitaguchi
+0x0505,上ヶ原,Uegahara
+0x0506,上ヶ原六番町,Uegahara-rokubancho
+0x0507,上ヶ原南口,Uegahara-minamiguchi
+0x0508,一ヶ谷町,Ichigayacho
+0x0509,大社町,Taishacho
+0x050A,広田神社前,Hirota-jinja-mae
+0x050B,仁川口橋,Nigawaguchibashi
+0x050C,田近野,Tajikano
+0x050E,西宮甲山高校前,Nishinomiya-kabutoyama-koko-mae
+0x050F,阪急夙川,Hankyu Shukugawa
+0x0512,獅子ヶ口,Shishigaguchi
+0x0513,神園町,Kamizonocho
+0x0514,夙川短大前,Shukugawa-tandai-mae
+0x0515,柏堂町,Kayandocho
+0x0516,鷲林寺南口,Jurinji-minamiguchi
+0x0517,鷲林寺,Jurinji
+0x0518,甲山墓園,Kabutoyama-boen
+0x0519,北山貯水池前,Kitayama-chosuichi-mae
+0x051A,甲山大師前,Kabutoyama-daishi-mae
+0x051B,関学道,Kangakumichi
+0x051C,甲山橋,Kabutoyamabashi
+0x051D,五ヶ池,Gokaike
+0x051E,西宮営業所前,Nishinomiya-eigyosho-mae
+0x051F,高畑町,Takahatacho
+0x0520,瓦木支所前,Kawaragi-shisho-mae
+0x0521,甲子園学院前,Koshien-gakuin-mae
+0x0522,熊野町,Kumanocho
+0x0523,大森町,Omoricho
+0x0524,上之町,Kaminocho
+0x0525,芦原町,Ashiharacho
+0x0526,ＪＲ西宮,JR Nishinomiya
+0x0527,用海町,Yogaicho
+0x0528,東町,Higashimachi
+0x0529,浜松原町,Hamamatsubaracho
+0x052A,東浜町,Higashihamacho
+0x052B,朝凪町,Asanagicho
+0x052C,国道夙川,Kokudo-shukugawa
+0x052D,誠成公倫,Seisei Korin
+0x052E,苦楽園口,Kurakuenguchi
+0x052F,菊谷町,Kikutanicho
+0x0530,樋之池公園前,Hinoike-koen-mae
+0x0531,苦楽園一番町,Kurakuen-ichibancho
+0x0532,苦楽園,Kurakuen
+0x0533,仁川駅前,Nigawa-eki-mae
+0x0534,競馬場,Keibajo
+0x0535,仁川北一丁目,Nigawa-kita 1-chome
+0x0538,新明和前,ShinMaywa-mae
+0x0539,東蔵人,Higashi-kurando
+0x053A,美幸町,Miyukicho
+0x053B,高松,Takamatsu
+0x053C,御所前,Gosho-mae
+0x053D,宝塚市役所前,Takarazuka-shiyakusho-mae
+0x053E,伊孑志,Isoshi
+0x053F,阪急逆瀬川,Hankyu Sakasegawa
+0x0547,阪急芦屋川,Hankyu Ashiyagawa
+0x0548,大正橋,Taishobashi
+0x0549,ＪＲ芦屋,JR Ashiya
+0x054A,上宮川橋,Kami-miyagawabashi
+0x054B,岸の郷橋,Kishinogobashi
+0x054C,水道橋,Suidobashi
+0x054D,岩園幼稚園前,Iwazono-yochien-mae
+0x054E,芦屋病院西口,Ashiya-byoin-nishiguchi
+0x054F,芦屋病院前,Ashiya-byoin-mae
+0x0550,甲南高校前,Konan-koko-mae
+0x0551,市立芦屋高校前,Shiritsu Ashiya-koko-mae
+0x0552,開森橋,Kaimoribashi
+0x0553,岩ヶ平,Iwagahira
+0x0554,日出橋,Hinodebashi
+0x0556,芦屋病院南口,Ashiya-byoin-minamiguchi
+0x0557,苦楽園五番町,Kurakuen-gobancho
+0x0558,岩園町,Iwazonocho
+0x0559,仲池前,Nakaike-mae
+0x055A,岩園橋,Iwazonobashi
+0x055B,親王塚町,Shinnozukacho
+0x055C,国道打出,Kokudo-uchide
+0x055D,阪神打出,Hanshin Uchide
+0x055E,宮川小学校前,Miyagawa-shogakko-mae
+0x0562,呉川町,Kurekawacho
+0x0602,テニスコート前,Tennis Court-mae
+0x0603,永保橋,Eihobashi
+0x0604,阪神芦屋,Hanshin Ashiya
+0x0605,業平橋,Narihirabashi
+0x0606,中央公園前,Chuo-koen-mae
+0x0607,シーサイド西口,Seaside-nishiguchi
+0x060C,ＪＲ芦屋南口,JR Ashiya-minamiguchi
+0x060D,茶屋ノ町,Chayanocho
+0x060E,宮塚公園前,Miyazuka-koen-mae
+0x060F,県立芦屋高校前,Kenritsu Ashiya-koko-mae
+0x0741,川西中学校前,Kawanishi-chugakko-mae
+0x0959,蛍池北町,Hotarugaike-kitamachi
+0x095A,空港一丁目,Kuko 1-chome
+0x095B,大阪国際空港,Osaka International Airport
+0x0961,ちゃやまち,Chayamachi
+0x0A1B,阪急曽根,Hankyu Sone
+0x0A1C,丸の内町,Marunouchicho
+0x0A1D,出在家町,Dezaikecho
+0x0A1F,西宮市役所前,Nishinomiya-shiyakusho-mae
+0x0A20,石在町,Ishizaicho
+0x0A22,火打二丁目,Hiuchi 2-chome
+0x0A32,山下駅前,Yamashita-eki-mae
+0x0A33,若葉二丁目,Wakaba 2-chome
+0x0A3F,芦屋病院東口,Ashiya-byoin-higashiguchi
+0x0A40,霊園前,Reien-mae
+0x0A42,緑台公民館前,Midoridai-kominkan-mae
+0x0A43,緑台四丁目,Midoridai 4-chome
+0x0A44,グリーンハイツセンター,Green Heights Center
+0x0A45,向陽台三丁目,Koyodai 3-chome
+0x0A46,陽明小学校前,Yomei-shogakko-mae
+0x0A4A,清和台四丁目,Seiwadai 4-chome
+0x0A4B,清和台中央,Seiwadai-chuo
+0x0A4F,エキスポランド,Expo Land
+0x0A50,水明台三丁目,Suimeidai 3-chome
+0x0A51,水明台一丁目,Suimeidai 1-chome
+0x0A52,水明台四丁目,Suimeidai 4-chome
+0x0A57,剣谷,Kentani
+0x0A5C,阪急三番街,Hankyu Sambangai
+0x0A5F,松が丘南,Matsugaoka-minami
+0x0A60,鴬が丘第１公園前,Uguisugaoka Daiichi-koen-mae
+0x0A61,八皇子神社前,Hachioji-jinja-mae
+0x0A62,松が丘北,Matsugaoka-kita
+0x0B00,江坂駅前,Esaka-eki-mae
+0x0B03,服部寿町二丁目,Hattori-kotobukicho 2-chome
+0x0B04,服部寿町三丁目,Hattori-kotobukicho 3-chome
+0x0B05,上津島東,Kozushima-higashi
+0x0B09,千里中央,Senri-chuo
+0x0B0A,利倉西,Tokura-nishi
+0x0B0F,桃山台駅前,Momoyamadai-eki-mae
+0x0B17,日高町,Hidakacho
+0x0B18,清和台一丁目,Seiwadai 1-chome
+0x0B19,清和台営業所前,Seiwadai-eigyosho-mae
+0x0B1A,石道口,Ishimichiguchi
+0x0B32,老松町,Oimatsucho
+0x0B33,江上町,Egamicho
+0x0B39,西多田,Nishi-tada
+0x0B3A,湯山台,Yuyamadai
+0x0B44,戸田町,Todacho
+0x0B56,湯山台中央,Yuyamadai-chuo
+0x0B57,湯山台口,Yuyamadaiguchi
+0x0B58,萩原台,Hagiharadai
+0x0B5E,西宮中央病院前,Nishinomiya-chuo-byoin-mae
+0x0B5F,大淀南一丁目,Oyodo-minami 1-chome
+0x0B60,大淀中一丁目,Oyodo-naka 1-chome
+0x0C0A,大屋町,Oyacho
+0x0C0D,明峰小学校前,Meiho-shogakko-mae
+0x0C1E,八十塚橋,Yasozukabashi
+0x0C1F,山手町,Yamatecho
+0x0C20,水車谷,Suishadani
+0x0C21,芦屋ゲート,Ashiya Gate
+0x0C22,東おたふく山登山口,Higashi-otafukuyama-tozanguchi
+0x0C23,奥池,Okuike
+0x0C27,雉が谷,Kijigatani
+0x0C28,ゴロゴロ橋,Gorogorobashi
+0x0C29,芦屋ハイランド,Ashiya Highland
+0x0C2A,猪名川高校前,Inagawa-koko-mae
+0x0C2F,朝日ヶ丘町,Asahigaokacho
+0x0C30,芦屋市民プール前,Ashiya-shimin Pool-mae
+0x0C31,東山町,Higashiyamacho
+0x0C3B,ハイランド北,Highland-kita
+0x0C46,東淀工業高校前,Higashiyodo-kogyo-koko-mae
+0x0C47,日生中央,Nissei-chuo
+0x0C4B,南宮町西,Nangucho-nishi
+0x0C4C,新浜町,Niihamacho
+0x0C4E,シーサイドセンター,Seaside Center
+0x0C4F,高浜町,Takahamacho
+0x0C50,芦屋浜営業所前,Ashiyahama-eigyosho-mae
+0x0C51,若葉町,Wakabacho
+0x0C52,緑町,Midoricho
+0x0C53,潮見町,Shiomicho
+0x0C57,加島中,Kashima-naka
+0x0D08,緑台三丁目,Midoridai 3-chome
+0x0D1F,うぐいす谷,Uguisudani
+0x0D40,西多田北,Nishi-tada-kita
+0x0D41,多田院高詰,Tadain-takazume
+0x0D42,けやき坂二丁目南,Keyakizaka 2-chome-minami
+0x0D43,けやき坂小学校前,Keyakizaka-shogakko-mae
+0x0D4D,川西バスターミナル,Kawanishi Bus Terminal
+0x0D4E,白金三丁目,Shirogane 3-chome
+0x0D4F,白金二丁目,Shirogane 2-chome
+0x0D56,阪急六甲,Hankyu Rokko
+0x0D57,丁字ヶ辻,Chojigatsuji
+0x0D58,六甲山ホテル前,Rokkosan Hotel-mae
+0x0D59,六甲山頂,Rokko-sancho
+0x0D60,苦楽園麓,Kurakuen-fumoto
+0x0D62,グリーンハイツ北,Green Heights-kita
+0x0D63,文珠橋,Monjubashi
+0x0E00,西畦野,Nishi-uneno
+0x0E01,川西病院前,Kawanishi-byoin-mae
+0x0E03,総合公園前,Sogo-koen-mae
+0x0E04,白金一丁目,Shirogane 1-chome
+0x0E18,丸山台三丁目,Maruyamadai 3-chome
+0x0E19,カリヨンの丘,Carillon no Oka
+0x0E1A,勝福寺前,Shofukuji-mae
+0x0E1B,萩原,Hagihara
+0x0E1C,鴬台,Uguisudai
+0x0E1D,南野坂,Minami-nosaka
+0x0E1E,南野坂二丁目,Minami-nosaka 2-chome
+0x0E22,つつじが丘一丁目,Tsutsujigaoka 1-chome
+0x0E23,錦松台,Nishikimatsudai
+0x0E26,清和台南,Seiwadai-minami
+0x0E32,加島駅前,Kashima-eki-mae
+0x0E34,銀山口,Ginzanguchi
+0x0E35,猪渕口,Ibuchiguchi
+0x0E36,つつじが丘二丁目,Tsutsujigaoka 2-chome
+0x0E38,大東町,Daitocho
+0x0E3A,南宮町南,Nangucho-minami
+0x0E3F,二葉町,Futabacho
+0x0E41,大島町,Oshimacho
+0x0E42,千成小学校前,Sennari-shogakko-mae
+0x0E43,三和町,Sanwacho
+0x0E4B,ＪＲ西宮駅北,JR Nishinomiya-eki-kita
+0x0E4D,瓦木中学校前,Kawaragi-chugakko-mae
+0x0E4E,門前町,Monzencho
+0x0E4F,樋ノ口小学校前,Hinoguchi-shogakko-mae
+0x0E50,大島町,Oshimacho
+0x0E51,門前町南,Monzencho-minami
+0x0F09,けやき坂口,Keyakizakaguchi
+0x0F0E,潮芦屋中央,Shio-ashiya-chuo
+0x0F0F,浜風大橋南,Hamakaze-ohashi-minami
+0x0F10,陽光町,Yokocho
+0x0F11,芦屋市総合公園前,Ashiya-shi-sogo-koen-mae
+0x0F12,あしや喜楽苑前,Ashiya Kirakuen-mae
+0x0F13,浜風大橋北,Hamakaze-ohashi-kita
+0x0F1F,西多田一丁目,Nishi-tada 1-chome
+0x0F2D,甲子園短期大学前,Koshien-tanki-daigaku-mae
+0x0F2E,西宮職業安定所前,Nishinomiya-shokugyo-anteisho-mae
+0x0F39,畦野駅,Uneno-eki
+0x0F3A,牧の台会館前,Makinodai-kaikan-mae
+0x0F3B,大和自治会館前,Daiwa-jichi-kaikan-mae
+0x0F3C,大和東四丁目,Daiwa-higashi 4-chome
+0x0F3D,大和東二丁目,Daiwa-higashi 2-chome
+0x0F3E,第八公園前,Daihachi-koen-mae
+0x0F3F,第三自治会館前,Daisan-jichi-kaikan-mae
+0x0F40,第十公園前,Daiju-koen-mae
+0x0F41,大和東五丁目,Daiwa-higashi 5-chome
+0x0F42,大和東三丁目,Daiwa-higashi 3-chome
+0x0F43,大和東一丁目,Daiwa-higashi 1-chome
+0x0F44,牧の台小学校前,Makinodai-shogakko-mae
+0x0F45,大和西一丁目,Daiwa-nishi 1-chome
+0x0F46,大和西二丁目,Daiwa-nishi 2-chome
+0x0F47,大和西五丁目,Daiwa-nishi 5-chome
+0x0F48,大和西三丁目,Daiwa-nishi 3-chome
+0x0F49,東谷行政センター前,Higashitani-gyosei Center-mae
+0x0F4A,川西病院,Kawanishi-byoin
+0x0F5B,摩耶ロープウェー山上駅,Maya Ropeway-sanjo-eki
+0x0F5C,摩耶ロッジ前,Maya Lodge-mae
+0x0F5D,摩耶山天上寺前,Mayasan-tenjoji-mae
+0x0F5E,摩耶山市立自然の家前,Mayasan-shizen-no-ie-mae
+0x0F5F,六甲山牧場,Rokkosan-bokujo
+0x0F60,三国池,Mikuniike
+0x1004,つつじが丘,Tsutsujigaoka
+0x1005,差組大橋,Sashikumi-ohashi
+0x1008,広根中,Hirone-naka
+0x111D,クリーンスポーツランド前,Clean Sports Land-mae
+0x113C,六甲ケーブル山上駅,Rokko Cable-sanjo-eki
+0x1141,つつじが丘三丁目,Tsutsujigaoka 3-chome
+0x1142,つつじが丘四丁目,Tsutsujigaoka 4-chome
+0x1143,つつじが丘五丁目,Tsutsujigaoka 5-chome
+0x1145,段上町６丁目,Danjocho 6-chome
+0x1146,段上町７丁目,Danjocho 7-chome
+0x1147,上大市５丁目,Kami-oichi 5-chome
+0x1154,甲武橋,Kobubashi
+0x1205,阪神西宮,Hanshin Nishinomiya
+0x1206,県立西宮病院前,Kenritsu Nishinomiya-byoin-mae
+0x130E,原田中一丁目,Harada-naka 1-chome
+0x130F,原田中二丁目,Harada-naka 2-chome
+0x1310,原田下水処理場前,Harada-gesui-shorijo-mae

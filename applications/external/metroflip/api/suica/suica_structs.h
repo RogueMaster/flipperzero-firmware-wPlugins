@@ -14,6 +14,7 @@ typedef enum {
 } SuicaHistoryType;
 
 typedef struct {
+    View* view_log;
     View* view_history;
     FuriTimer* timer;
     FuriString* suica_file_data;

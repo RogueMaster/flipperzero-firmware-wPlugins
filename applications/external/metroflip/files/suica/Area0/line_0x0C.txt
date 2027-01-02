@@ -1,11 +1,53 @@
-0x0C,0x01,Osaka Loop,Osaka,11,0
-0x0C,0x02,Osaka Loop,Temma,10,0
-0x0C,0x03,Osaka Loop,Sakuranomiya,9,0
-0x0C,0x04,Osaka Loop,Kyobashi,8,0
-0x0C,0x05,Osaka Loop,Osakajo-koen,7,0
-0x0C,0x06,Osaka Loop,Morinomiya,6,0
-0x0C,0x07,Osaka Loop,Tamatsukuri,5,0
-0x0C,0x08,Osaka Loop,Tsuruhashi,4,0
-0x0C,0x09,Osaka Loop,Momodani,3,0
-0x0C,0x0B,Osaka Loop,Teradacho,2,0
-0x0C,0x0C,Osaka Loop,Tennoji,1,0
+LINE,Osaka Loop,JRWest,O,-1,0,大阪環状線
+0x0C,0x01,Osaka Loop,Osaka,11,0,大阪
+0x0C,0x02,Osaka Loop,Temma,10,0,天満
+0x0C,0x03,Osaka Loop,Sakuranomiya,9,0,桜ノ宮
+0x0C,0x04,Osaka Loop,Kyobashi,8,0,京橋
+0x0C,0x05,Osaka Loop,Osakajo-koen,7,0,大阪城公園
+0x0C,0x06,Osaka Loop,Morinomiya,6,0,森ノ宮
+0x0C,0x07,Osaka Loop,Tamatsukuri,5,0,玉造
+0x0C,0x08,Osaka Loop,Tsuruhashi,4,0,鶴橋
+0x0C,0x09,Osaka Loop,Momodani,3,0,桃谷
+0x0C,0x0B,Osaka Loop,Teradacho,2,0,寺田町
+0x0C,0x0C,Osaka Loop,Tennoji,1,0,天王寺
+LINE,Kansai Main,JRCentral,CJ,0,0,関西本線
+0x0C,0xA9,Kansai Main,Kameyama,17,0,亀山
+LINE,Hanwa,JRWest,R,0,0,阪和線
+0x0C,0x11,Hanwa,Nagai,24,B,長居
+0x0C,0x17,Hanwa,Mikunigaoka,29,B,三国ヶ丘
+0x0C,0x18,Hanwa,Mozu,30,B,百舌鳥
+0x0C,0x19,Hanwa,Uenoshiba,31,B,上野芝
+LINE,Kisei Main,JRPageOneOnly,,0,0,紀勢本線
+0x0C,0x36,Kisei Main,Wakayama,0,0,和歌山
+0x0C,0x37,Kisei Main,Miyamae,0,0,宮前
+0x0C,0x38,Kisei Main,Kimiidera,0,0,紀三井寺
+0x0C,0x39,Kisei Main,Kuroe,0,0,黒江
+0x0C,0x3A,Kisei Main,Kainan,0,0,海南
+0x0C,0x3B,Kisei Main,Shimizuura,0,0,冷水浦
+0x0C,0x44,Kisei Main,Yuasa,0,0,湯浅
+0x0C,0x49,Kisei Main,Gobo,0,0,御坊
+0x0C,0x52,Kisei Main,Minabe,0,0,南部
+0x0C,0x53,Kisei Main,Haya,0,0,芳養
+0x0C,0x54,Kisei Main,Kii-Tanabe,0,0,紀伊田辺
+0x0C,0x58,Kisei Main,Shirahama,0,0,白浜
+0x0C,0x70,Kisei Main,Kii-Katsuura,0,0,紀伊勝浦
+0x0C,0x71,Kisei Main,Kii-Temma,0,0,紀伊天満
+0x0C,0x72,Kisei Main,Nachi,0,0,那智
+0x0C,0x75,Kisei Main,Kii-Sano,0,0,紀伊佐野
+0x0C,0x76,Kisei Main,Miwasaki,0,0,三輪崎
+0x0C,0x77,Kisei Main,Shingu,0,0,新宮
+0x0C,0x78,Kisei Main,Udono,0,0,鵜殿
+0x0C,0x80,Kisei Main,Kumanoshi,0,0,熊野市
+0x0C,0x81,Kisei Main,Odomari,0,0,大泊
+0x0C,0x84,Kisei Main,Atashika,0,0,新鹿
+0x0C,0x8B,Kisei Main,Owase,0,0,尾鷲
+0x0C,0x90,Kisei Main,Kii-Nagashima,0,0,紀伊長島
+0x0C,0x9E,Kisei Main,Taki,0,0,多気
+0x0C,0x9F,Kisei Main,Tokuwa,0,0,徳和
+0x0C,0xA0,Kisei Main,Matsusaka,0,0,松阪
+0x0C,0xA2,Kisei Main,Rokken,0,0,六軒
+0x0C,0xA3,Kisei Main,Takachaya,0,0,高茶屋
+0x0C,0xA4,Kisei Main,Akogi,0,0,阿漕
+0x0C,0xA5,Kisei Main,Tsu,0,0,津
+0x0C,0xA7,Kisei Main,Ishinden,0,0,一身田
+0x0C,0xA8,Kisei Main,Shimonosho,0,0,下庄

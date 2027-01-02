@@ -1,0 +1,36 @@
+# Profiles of the Rav-Kav, from Cardpeek (GPLv3), (c) 2013 Anthony Berkow and Alain Pannetrat
+1,Adult
+2,Child
+3,Extended Student
+4,Senior Citizen
+5,Disabled
+6,Blind or low vision
+7,Deaf
+8,Unemployed
+9,Personal
+10,Army and security forces
+11,Resident
+12,Transport
+13,Public Transport Employee
+14,Long-term transport
+15,Local transport
+16,Commuter
+17,Animal
+18,Object
+19,Standard Student
+32,Child aged 5-10
+33,Youth aged 5-18
+34,National Service
+35,Unpaid or pre-army service
+36,Israel Police
+37,Prison Services
+38,Member of Parliament
+39,Parliament Guard
+40,Eligible for Social Security
+41,Victim of Hostilities
+42,New Immigrant, Rural Settlement
+43,Companion of a blind person
+53,Resident of the South
+54,Resident of the Valley
+55,Resident of Ahihud
+59,Youth Student, intercity ride

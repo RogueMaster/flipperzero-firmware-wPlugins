@@ -1,0 +1,14 @@
+000E00C5,Ningchu,Chuzhou Gaotiezhan
+000E00C6,Ningchu,Yaopu
+000E00C7,Ningchu,Huaboyuan
+000E00C8,Ningchu,Langyashan
+000E00C9,Ningchu,Chuzhouzhengwu Zhongxin
+000E00CA,Ningchu,Danzi
+000E00CB,Ningchu,Suchu Shangwu Zhongxin
+000E00CC,Ningchu,Dawangying
+000E00CD,Ningchu,Linlou
+000E00CE,Ningchu,Shuikou
+000E00CF,Ningchu,Shi'erliban
+000E00D0,Ningchu,Xiangguan
+000E00D1,Ningchu,Chahe Xincheng
+000E00D2,Ningchu,Chahe

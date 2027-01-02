@@ -1,0 +1,122 @@
+1101,Plaza Espana
+1102,Avda. del Puerto
+1103,Puertas de Tierra
+1104,Avda. Andalucia
+1105,Comisaria
+1106,Cuarteles
+1107,San Felipe
+1108,San Jose
+1109,Residencia
+1110,Balneario
+1111,Estadio
+1112,Telegrafia
+1113,Cortadura
+1114,Cortadura
+1115,Telegrafia
+1116,Estadio
+1117,Balneario
+1118,Residencia
+1119,San Jose
+1120,San Felipe
+1121,Cuarteles
+1122,Comisaria
+1123,Avda. Andalucia
+1124,Puertas de Tierra
+1125,Renfe
+1126,Avda. del Puerto
+1201,Plaza Espana
+1207,Hospital Mora
+1208,San Felix
+1209,Sagasta
+1210,Mercado
+1211,Mirandilla
+1212,Puertas de Tierra
+1213,Acacias
+1214,Brunete
+1215,Ciudad de Santander
+1216,Vicente Aleixandre
+1217,Guillen Moreno
+1218,Avda. Portugal
+1219,Trille
+1220,Santo Tomas
+1221,Avda. Marconi
+1222,Puntales
+1223,Bda. Loreto
+1224,Puntales
+1225,Avda. Lacave
+1226,Alcalde Blazquez
+1227,Trille
+1228,Avda. Portugal
+1229,Guillen Moreno
+1230,Cibeles
+1231,Tolosa Latour 1
+1232,Tolosa Latour 2
+1233,Juan Ramon Jimenez
+1234,Puertas de Tierra
+1235,Mirandilla
+1236,Catedral
+1237,Mercado
+1238,Sagasta
+1239,San Felix
+1240,Hospital Mora
+1241,Hotel Atlantico
+1242,Parque Genoves
+1243,Alameda Marques de Comillas
+1244,Alameda Apodaca
+1245,Republica Argentina
+1246,Plaza Espana
+1301,Plaza Espana
+1302,San Severiano
+1303,Santo Domingo
+1304,Brigadier Tofino
+1305,Federico Joly
+1306,Sotillo
+1307,Avda. Guadalete
+1308,Avda. Lacave
+1309,Avda. Marconi
+1310,Puntales
+1311,Avda. Marconi
+1312,Avda. Guadalete
+1313,Sotillo
+1314,Federico Joly
+1315,Brigadier Tofino
+1316,Santo Domingo
+1317,San Severiano
+1501,Plaza Espana
+1502,Avda. del Puerto
+1503,Plaza Sevilla
+1504,Dique
+1505,Avda. Las Cortes
+1506,Centro comercial
+1507,Avda. de Huelva
+1508,La Laguna 1
+1509,La Laguna 2
+1510,Estadio
+1511,Jimena de la Fra.
+1512,R. de Vigilancia 1
+1513,R. de Vigilancia 2
+1514,C.D. Elcano
+1515,Avda. Sanchez Cossio
+1516,Zona Franca
+1517,Avda. Sanchez Cossio
+1518,Algeciras
+1519,Glorieta Zona Franca
+1520,Bda. Loreto
+1521,Cerro del Moro
+1522,Avda. de Huelva
+1523,Centro comercial
+1524,Avda. Las Cortes
+1525,Dique
+1526,Casa del Mar
+1701,Ingeniero La Cierva
+1702,Isecotel
+1703,San Felipe
+1704,Plaza Asdrubal
+1705,Comisaria
+1706,C/ Barcelona
+1707,Simon Bolivar
+1708,C/ Barcelona
+1709,Comisaria
+1710,Plaza Asdrubal
+1711,San Felipe
+1712,Isecotel

@@ -45,6 +45,8 @@ typedef struct {
     uint16_t total_lines; // set by draw callback for scroll clamping
     bool show_save;
     bool show_delete;
+    bool is_delete_asked; // the next OK deletes the file
+    bool show_nfc_app;
 } MetroflipCardViewModel;
 
 // Forward declare - full definition is in metroflip_i.h
@@ -85,8 +87,14 @@ void metroflip_card_view_add_field(
 void metroflip_card_view_set_save(View* view, bool show);
 void metroflip_card_view_set_delete(View* view, bool show);
 
+// Show/hide the OK=NFC app button, for cards whose keys are missing
+void metroflip_card_view_set_nfc_app(View* view, bool show);
+
 // Switch the view dispatcher to display the card view
 void metroflip_card_view_show(Metroflip* app);
+
+// Show the next frame of the header icon - call on every tick event
+void metroflip_card_view_tick(Metroflip* app);
 
 // Reset card view model (keeps the view alive and registered)
 void metroflip_card_view_free(Metroflip* app);

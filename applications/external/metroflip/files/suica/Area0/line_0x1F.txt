@@ -1,7 +1,35 @@
-0x1F,0x42,Seto-Ohashi,Omoto,2,0
-0x1F,0x43,Seto-Ohashi,Bizen-Nishiichi,3,0
-0x1F,0x44,Seto-Ohashi,Senoo,4,0
-0x1F,0x46,Seto-Ohashi,Bitchu-Mishima,5,0
-0x1F,0x47,Seto-Ohashi,Hayashima,6,0
-0x1F,0x48,Seto-Ohashi,Kukuhara,7,0
-0x1F,0x49,Seto-Ohashi,Chayamachi,8,0
+LINE,Seto-Ohashi,JRWest,M,-1,0,瀬戸大橋線
+0x1F,0x42,Seto-Ohashi,Omoto,2,0,大元
+0x1F,0x43,Seto-Ohashi,Bizen-Nishiichi,3,0,備前西市
+0x1F,0x44,Seto-Ohashi,Senoo,4,0,妹尾
+0x1F,0x46,Seto-Ohashi,Bitchu-Mishima,5,0,備中箕島
+0x1F,0x47,Seto-Ohashi,Hayashima,6,0,早島
+0x1F,0x48,Seto-Ohashi,Kuguhara,7,0,久々原
+0x1F,0x49,Seto-Ohashi,Chayamachi,8,0,茶屋町
+LINE,Sagami,JRPageOneOnly,,0,0,相模線
+0x1F,0x02,Sagami,Kita-Chigasaki,0,0,北茅ケ崎
+0x1F,0x03,Sagami,Kagawa,0,0,香川
+0x1F,0x04,Sagami,Samukawa,0,0,寒川
+0x1F,0x06,Sagami,Miyayama,0,0,宮山
+0x1F,0x07,Sagami,Kurami,0,0,倉見
+0x1F,0x08,Sagami,Kadosawabashi,0,0,門沢橋
+0x1F,0x09,Sagami,Shake,0,0,社家
+0x1F,0x0B,Sagami,Atsugi,0,0,厚木
+0x1F,0x0C,Sagami,Ebina,0,0,海老名
+0x1F,0x0D,Sagami,Iriya,0,0,入谷
+0x1F,0x0E,Sagami,Sobudaishita,0,0,相武台下
+0x1F,0x0F,Sagami,Shimomizo,0,0,下溝
+0x1F,0x10,Sagami,Harataima,0,0,原当麻
+0x1F,0x12,Sagami,Banda,0,0,番田
+0x1F,0x13,Sagami,Kamimizo,0,0,上溝
+0x1F,0x14,Sagami,Minami-Hashimoto,0,0,南橋本
+LINE,Ban'etsu West,JRPageOneOnly,,0,0,磐越西線
+0x1F,0x82,Ban'etsu West,Kikuta,0,0,喜久田
+0x1F,0x90,Ban'etsu West,Hirota,0,0,広田
+0x1F,0x91,Ban'etsu West,Aizu-Wakamatsu,0,0,会津若松
+0x1F,0xAE,Ban'etsu West,Gosen,0,0,五泉
+0x1F,0xAF,Ban'etsu West,Kita-Gosen,0,0,北五泉
+0x1F,0xB0,Ban'etsu West,Shinseki,0,0,新関
+0x1F,0xB1,Ban'etsu West,Higashi-Niitsu,0,0,東新津
+LINE,Hakodate Main,JRHokkaido,N,0,0,函館本線
+0x1F,0xC2,Hakodate Main,Ikedaen,71,0,池田園

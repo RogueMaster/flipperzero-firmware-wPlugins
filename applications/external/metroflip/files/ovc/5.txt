@@ -1,0 +1,11 @@
+# Stations and stops of RET for the OV-chipkaart, from Metrodroid, made with ovc-tools
+507,Station Alexander
+529,Station Blaak
+1029,Oostplein
+2566,Centraal Station
+3001,Mathenesserplein
+3007,Centraal Station
+3023,Centraal Station
+3028,Mathenesserplein
+3061,Centraal Station
+3189,Station Blaak

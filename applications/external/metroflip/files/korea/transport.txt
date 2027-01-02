@@ -1,0 +1,305 @@
+100,Seoul Bus
+101,Seoul Bus
+102,Seoul Seated Bus
+103,Seoul Seated Bus
+104,Seoul Circular Bus
+105,Seoul Village Bus
+106,Seoul Airport Bus
+110,Seoul Trunk Bus
+115,Seoul Trunk Bus
+120,Seoul Branch Bus
+121,Seoul Branch Bus
+122,Seoul Branch Bus
+130,Seoul Metropolitan Bus
+131,Seoul Night Bus
+132,Seoul City Tour Bus
+133,Seoul City Tour Bus
+134,Seoul Metropolitan Bus
+140,Seoul Circular Bus
+142,Seoul Circular Bus
+151,Seoul Village Bus
+152,Seoul Express Bus
+200,Metro
+201,Seoul Metro
+202,KORAIL
+203,Seoul Metro
+204,Incheon Metro
+205,Seoul Line 9
+206,Airport Railroad
+207,Airport Railroad
+208,Shinbundang Line
+209,Shinbundang Line
+210,Shinbundang Line
+231,Yongin EverLine
+232,Uijeongbu Light Rail
+235,Ui-Sinseol Light Rail
+237,Sillim Line
+290,GTX-A
+300,Taxi
+301,Taxi
+302,Taxi
+303,Taxi
+321,Taxi
+400,Incheon Bus
+401,Ganghwa Bus
+402,Incheon Trunk Bus
+403,Incheon Branch Bus
+404,Incheon Metropolitan Bus
+406,Incheon Seated Bus
+408,Incheon Intercity Bus
+430,Incheon Metropolitan Bus
+431,Incheon Intercity Bus
+440,Airport Railroad
+450,Incheon Seated Bus
+451,Incheon Seated Bus
+452,Incheon Seated Bus
+453,Incheon Seated Bus
+454,Incheon Seated Bus
+455,Incheon Seated Bus
+456,Incheon Seated Bus
+457,Incheon Seated Bus
+458,Incheon Seated Bus
+459,Incheon Seated Bus
+460,Incheon Seated Bus
+461,Incheon Seated Bus
+462,Incheon Seated Bus
+463,Incheon Seated Bus
+464,Incheon Seated Bus
+465,Incheon Tour Bus
+466,Incheon Tour Bus
+467,Incheon Tour Bus
+470,Incheon Trunk Bus
+471,Incheon Trunk Bus
+472,Incheon Village Bus
+474,Incheon Express Bus
+475,Incheon Express Bus
+476,Incheon Seated Bus
+477,Incheon Seated Bus
+480,Incheon Branch Bus
+481,Incheon Village Bus
+482,Incheon Village Bus
+483,Incheon Airport Bus
+484,Incheon Metropolitan Bus
+485,Incheon Metropolitan Bus
+486,Incheon Airport Bus
+487,Incheon Metropolitan Bus
+488,Incheon Metropolitan Bus
+489,Incheon Metropolitan Bus
+490,Incheon Seated Bus
+491,Incheon Seated Bus
+496,Incheon Metropolitan Bus
+500,Gyeonggi Bus
+501,Gyeonggi Bus
+502,Gyeonggi Bus
+503,Gyeonggi Bus
+504,Gyeonggi Bus
+505,Gyeonggi Bus
+506,Gyeonggi Bus
+507,Gyeonggi Bus
+508,Gyeonggi Bus
+509,Gyeonggi Bus
+510,Gyeonggi Bus
+511,Gyeonggi Bus
+512,Gyeonggi Bus
+513,Gyeonggi Bus
+514,Gyeonggi Bus
+515,Gyeonggi Seated Bus
+516,Gyeonggi Seated Bus
+517,Gyeonggi Seated Bus
+518,Gyeonggi Seated Bus
+519,Gyeonggi Seated Bus
+520,Gyeonggi Seated Bus
+521,Gyeonggi Seated Bus
+522,Gyeonggi Seated Bus
+523,Gyeonggi Seated Bus
+524,Gyeonggi Seated Bus
+525,Gyeonggi Seated Bus
+526,Gyeonggi Seated Bus
+527,Gyeonggi Seated Bus
+528,Gyeonggi Seated Bus
+529,Gyeonggi Seated Bus
+530,Gyeonggi Seated Bus
+531,Gyeonggi Seated Bus
+532,Gyeonggi Seated Bus
+533,Gyeonggi Seated Bus
+534,Gyeonggi Seated Bus
+535,Gyeonggi Seated Bus
+536,Gyeonggi Seated Bus
+537,Gyeonggi Seated Bus
+538,Gyeonggi Airport Bus
+539,Gyeonggi Intercity Bus
+540,Gyeonggi Intercity Bus
+541,Gyeonggi Intercity Bus
+542,Gyeonggi Intercity Bus
+543,Gyeonggi Intercity Bus
+544,Gyeonggi Seated Bus
+545,Gyeonggi Airport Bus
+546,Gyeonggi Airport Bus
+550,Gyeonggi Circular Bus
+570,Gyeonggi Metropolitan Bus
+580,Gyeonggi Village Bus
+581,Gyeonggi Village Bus
+582,Gyeonggi Village Bus
+583,Gyeonggi Village Bus
+584,Gyeonggi Village Bus
+599,Gyeonggi Intercity Bus
+601,Busan Bus
+602,Busan Seated Bus
+603,Busan Express Bus
+604,Busan Night Bus
+605,Busan Village Bus
+606,Busan Village Bus
+607,Busan Village Bus
+608,Busan Village Bus
+609,Busan Village Bus
+610,Busan Village Bus
+611,Busan Village Bus
+612,Busan Village Bus
+613,Busan Village Bus
+614,Busan Village Bus
+615,Busan Bus
+616,Busan Bus
+617,Busan Village Bus
+618,Busan Night Bus
+621,Ulsan Bus
+622,Ulsan Seated Bus
+623,Ulsan Intercity Bus
+624,Ulsan Village Bus
+625,Ulsan Airport Bus
+626,Ulsan Bus
+627,Changwon Bus
+628,Changwon Seated Bus
+629,Changwon Intercity Bus
+630,Changwon Village Bus
+631,Changwon Bus
+632,Yangsan Bus
+633,Yangsan Seated Bus
+634,Yangsan Intercity Bus
+635,Yangsan Village Bus
+636,Yangsan Bus
+637,Jinju Bus
+638,Jinju Seated Bus
+639,Jinju Intercity Bus
+640,Jinju Bus
+641,Gimhae Bus
+642,Gimhae Seated Bus
+643,Gimhae Intercity Bus
+644,Gimhae Bus
+645,Miryang Bus
+646,Miryang Seated Bus
+647,Miryang Intercity Bus
+648,Haman Bus
+649,Haman Seated Bus
+650,Haman Intercity Bus
+651,Cheonan Bus
+652,Cheonan Seated Bus
+653,Cheonan Intercity Bus
+654,Cheonan Village Bus
+655,Cheonan Bus
+656,Asan Bus
+657,Asan Seated Bus
+658,Asan Intercity Bus
+659,Asan Village Bus
+660,Asan Bus
+661,Chungnam Bus
+662,Chungnam Bus
+663,Chungnam Bus
+664,Chungnam Seated Bus
+665,Chungnam Seated Bus
+666,Chungnam Seated Bus
+667,Chungnam Bus
+672,Daejeon Bus
+673,Daejeon Village Bus
+674,Daejeon Express Bus
+675,Daejeon Branch Bus
+676,Daejeon Trunk Bus
+677,Daejeon Trunk Bus
+678,Daejeon Trunk Bus
+679,Daejeon Trunk Bus
+680,Daejeon Bus
+681,Daejeon Bus
+682,Daejeon Bus
+683,Daejeon Bus
+691,Gwangju Metro
+699,Airport Railroad
+701,Pohang Bus
+702,Pohang Seated Bus
+703,Pohang Bus
+704,Tongyeong Bus
+705,Tongyeong Bus
+706,Andong Bus
+707,Andong Seated Bus
+708,Andong Bus
+709,Geoje Bus
+710,Geoje Bus
+711,Wonju Bus
+712,Wonju Intercity Bus
+713,Wonju Seated Bus
+714,Hoengseong Bus
+715,Hoengseong Intercity Bus
+716,Hoengseong Seated Bus
+717,Chuncheon Bus
+718,Chuncheon Intercity Bus
+719,Chuncheon Seated Bus
+720,Gangneung Bus
+721,Gangneung Seated Bus
+729,Gangwon Intercity Bus
+736,Daegu Bus
+741,Daegu Bus
+770,Gwangju Bus
+771,Gwangju Seated Bus
+772,Gwangju Intercity Bus
+773,Gwangju Village Bus
+774,Gwangju Airport Bus
+775,Gwangju Bus
+776,Suncheon Bus
+777,Suncheon Seated Bus
+778,Suncheon Intercity Bus
+779,Suncheon Bus
+780,Mokpo Bus
+781,Mokpo Seated Bus
+782,Mokpo Intercity Bus
+783,Mokpo Bus
+784,Gwangyang Bus
+785,Gwangyang Seated Bus
+786,Gwangyang Intercity Bus
+787,Gwangyang Bus
+788,Yeosu Bus
+789,Yeosu Seated Bus
+790,Yeosu Intercity Bus
+791,Yeosu Bus
+792,Naju Bus
+793,Naju Seated Bus
+794,Naju Intercity Bus
+795,Naju Bus
+796,Sacheon Bus
+797,Sacheon Seated Bus
+798,Sacheon Intercity Bus
+799,Sacheon Bus
+810,Airport Bus
+811,Airport Limousine
+812,Airport Limousine
+813,Airport Limousine
+814,Airport Limousine
+815,Airport Limousine
+816,Airport Limousine
+817,Airport Bus
+818,Airport Bus
+819,Airport Bus
+820,Airport Bus
+850,Light Rail
+851,Yongin EverLine
+853,Daejeon Metro
+870,Busan Metro
+871,Gwangju Metro
+872,Daegu Metro
+990,Jeju Intercity Bus
+991,Jeju Airport Limousine
+992,Jeju Circular Bus
+993,Jeju Intercity Bus
+994,Jeju Bus
+995,Jeju Seated Bus
+996,Jeju Bus
+997,Seogwipo Bus
+998,Seogwipo Seated Bus
+999,Seogwipo Bus

@@ -1,0 +1,2245 @@
+# Stops of the Mobib by the numbers of the card, from Metrodroid. Contains public transit data of
+# STIB/MIVB, and data of the MOBIB Extractor project, (c) 2009, free use for any purpose
+14658,De Brouckere
+14668,Gare Centrale
+14677,Parc
+14687,Arts-Loi
+14697,Maelbeek
+14707,Schuman
+14716,Merode
+14726,Montgomery
+14736,Joseph.-Charlotte
+14746,Gribaumont
+14755,Tomberg
+14765,Roodebeek
+14775,Vandervelde
+14785,Alma
+14795,Crainhem
+14804,Stockel
+14912,Sainte-Catherine
+14921,Comte de Flandre
+14931,Etangs Noirs
+17314,Gare de l'Ouest
+17324,Beekkant
+24707,Trone
+24716,Porte de Namur
+24726,Louise
+24736,Hotel des Monnaies
+24746,Porte de Hal
+24755,Gare du Midi
+24756,Gare du Midi
+24765,Clemenceau
+24775,Delacroix
+24814,Madou
+24824,Botanique
+24834,Rogier
+24843,Yser
+24863,Ribaucourt
+27099,Osseghem
+27109,Simonis
+53906,Thieffry
+53916,Petillon
+53925,Hankar
+53935,Delta
+53945,Beaulieu
+53955,Demey
+53964,Herrmann-Debroux
+56289,Erasme
+56299,Eddy Merckx
+56308,Ceria
+56318,La Roue
+56328,Bizet
+56337,Veeweyde
+56347,Saint-Guidon
+56357,Aumale
+56367,Jacques Brel
+66181,Belgica
+66191,Pannenhuis
+66201,Bockstael
+66211,Stuyvenbergh
+66220,Houba-Brugmann
+66230,Heysel
+66240,Roi Baudouin
+29424860,Georges Henri
+29424870,Diamant
+29424948,Boileau
+29453874,Gare du Nord
+29453875,Gare du Nord
+29453952,Bourse
+29453961,Anneessens
+29453971,Lemonnier
+29454001,Parvis St-Gilles
+29454010,Horta
+29454020,Albert
+63022056,Legrelle
+63022059,Pompiers
+63022060,Liebrecht
+63022061,Schuermans
+63022062,Dieleghem
+63022063,Bonaventure
+63022064,Reniers
+63022065,Eugene Toussaint
+63022066,Le Roux
+63022069,Bruxellois
+63022070,Miroir
+63022082,Liebrecht
+63022083,Legrelle
+63022118,Bruxellois
+63022121,Le Roux
+63022122,Eugene Toussaint
+63022123,Reniers
+63022124,Bonaventure
+63022125,Soetens
+63022126,Schuermans
+63022130,Uz Brussel
+63022131,Pompiers
+63022136,Demunter
+63022137,Demunter
+63022239,Simonis
+63025126,Laerbeek
+63025172,Parc Elisabeth
+63025280,Arbre Ballon
+63025281,Laerbeek
+63025282,Arbre Ballon
+63027861,Broustin
+63027920,Broustin
+63027921,Miroir
+63030248,Legrelle
+63030261,Bruxellois
+63030262,Miroir
+63030264,Willebroek
+63030267,Picard
+63030268,Tour et Taxis
+63030269,Armateurs
+63030270,WTC
+63030271,Gare du Nord
+63030273,Simonis
+63030275,Legrelle
+63030278,Gare du Nord
+63030299,Willebroek
+63030300,WTC
+63030301,Flessingue
+63030302,Armateurs
+63030303,Tour et Taxis
+63030304,Picard
+63030310,Bruxellois
+63030322,Uz Brussel
+63030326,Dieleghem
+63030327,De Rivieren
+63030431,Simonis
+63031148,Gare du Nord
+63033312,Dieleghem
+63033313,De Rivieren
+63033364,Parc Elisabeth
+63034257,Belgica
+63034259,Vanderstichelen
+63034322,Vanderstichelen
+63034324,Belgica
+63036053,Broustin
+63036112,Broustin
+63036113,Miroir
+63038351,Sq. du Centenaire
+63038440,Legrelle
+63038443,Pompiers
+63038444,Liebrecht
+63038445,Schuemans
+63038446,Dieleghem
+63038447,Bonaventure
+63038448,Reniers
+63038449,Eugene Toussaint
+63038450,Le Roux
+63038452,Sq. du Centenaire
+63038453,Bruxellois
+63038454,Miroir
+63038456,Willebroek
+63038459,Picard
+63038460,Tour et Taxis
+63038461,Armateurs
+63038462,WTC
+63038463,Gare du Nord
+63038465,Simonis
+63038466,Liebrecht
+63038467,Legrelle
+63038470,Gare du Nord
+63038491,Willebroek
+63038492,WTC
+63038493,Flessingue
+63038494,Armateurs
+63038495,Tour et Taxis
+63038496,Picard
+63038502,Bruxellois
+63038505,Le Roux
+63038506,Eugene Toussaint
+63038507,Reniers
+63038508,Bonaventure
+63038509,Soetens
+63038510,Schuemans
+63038514,Uz Brussel
+63038515,Pompiers
+63038520,Demunter
+63038521,Demunter
+63038623,Simonis
+63039340,Gare du Nord
+63041510,Laerbeek
+63041556,Parc Elisabeth
+63041664,Arbre Ballon
+63041665,Laerbeek
+63041666,Arbre Ballon
+63042449,Belgica
+63042451,Vanderstichelen
+63042514,Vanderstichelen
+63042516,Belgica
+63044245,Broustin
+63044304,Broustin
+63044305,Miroir
+63054691,Heiligenborre
+63058111,Internat. School
+63058112,Internat. School
+63058113,Etangs Boitsfort
+63058114,Kattenberg
+63058115,Pepiniere
+63058116,Etangs Boitsfort
+63058117,Brillant
+63058118,Tercoigne
+63058119,Gardon
+63058120,Berensheide
+63058121,Beaulieu
+63058122,Michiels
+63058123,Brillant
+63058134,Keym
+63058135,Vander Elst
+63058136,Ortolans
+63058137,Les 3 Tilleuls
+63058143,Equipages
+63058165,Diabolo
+63058166,Diabolo
+63058171,Miraval
+63058172,Miraval
+63058173,Wiener
+63058179,Les 3 Tilleuls
+63058180,Ortolans
+63058181,Vander Elst
+63058182,Keym
+63058192,Wiener
+63079495,Place de l'Eglise
+63079496,Benes
+63079497,Bastogne
+63079498,Sippelberg
+63079501,Hunderenveld
+63079502,Sept Etoiles
+63079505,Comhaire
+63079507,Hopital Francais
+63079508,Goffin
+63079512,Simonis
+63079514,Vanhuffel
+63079515,Autrique
+63079517,Delacroix
+63079518,Gare de l'Ouest
+63079546,Beekkant
+63079571,KU Brussel
+63079576,Gare de l'Ouest
+63079578,Delacroix
+63079579,Autrique
+63079580,Vanhuffel
+63079581,KU Brussel
+63079582,Sippelberg
+63079583,Simonis
+63079588,Hopital Francais
+63079590,Comhaire
+63079593,Sept Etoiles
+63079594,Hunderenveld
+63079597,Bastogne
+63079598,Benes
+63079599,Goffin
+63079602,Osseghem
+63079609,Place de l'Eglise
+63079610,Beekkant
+63082410,Etangs Noirs
+63082511,Etangs Noirs
+63082514,Osseghem
+63082998,Broek
+63083061,Broek
+63083506,Schweitzer
+63083571,Schweitzer
+63087722,Trone
+63087723,Luxembourg
+63087724,Treves
+63087725,Parc Leopold
+63087752,Treves
+63087754,Luxembourg
+63087755,Trone
+63087756,Ducale
+63087854,Luxembourg
+63087862,Schuman
+63087994,Michel-Ange
+63087995,Jamblinne de Meux
+63088000,Brussels Airport
+63088008,Froissard
+63088010,Schuman
+63088011,Gueux
+63088055,Gueux
+63088056,Michel-Ange
+63088068,Froissart
+63088089,Toulouse
+63088108,Opale
+63088109,Diamant
+63088141,Rtbf
+63088148,Diamant
+63088155,Opale
+63088321,Science
+63088368,Science
+63089808,Plasky
+63089843,Flasky
+63089892,Lekaerts
+63089893,Nato
+63089894,Nato
+63089895,Germinal
+63089896,Matisse
+63089897,Lekaerts
+63089911,Bale
+63089954,Lekaerts
+63089955,Germinal
+63089956,Bale
+63089996,Loisirs
+63090008,Permeke
+63090050,Loisirs
+63090058,Evere Shopping
+63090059,Geneve
+63090060,Paul Leduc
+63090063,Permeke
+63090299,Jamblinne de Meux
+63090496,Carene
+63090497,Colonel Bourg
+63090548,Colonel Bourg
+63090549,Carene
+63090553,Mommaerts
+63091092,RTL
+63091097,Mommaerts
+63091142,Rtbf
+63091146,Diamant
+63091147,Paul Leduc
+63091148,Geneve
+63091149,Evere Shopping
+63091150,RTL
+63095918,Nerviens
+63095919,Gaulois
+63095920,Merode
+63095921,Montgomery
+63095933,Breydel
+63095939,Montgomery
+63095940,Merode
+63095941,Gaulois
+63095942,Nerviens
+63095997,Charlemagne
+63095998,Maelbeek
+63095999,Joseph II
+63096000,Guimard
+63096001,Belliard
+63096046,Luxembourg
+63096047,Belliard
+63096048,Guimard
+63096049,Arts-Loi
+63096050,Joseph II
+63096051,Maelbeek
+63096054,Schuman
+63096057,Ambiorix
+63096201,Breydel
+63097754,Livingstone
+63098183,Schuman
+63103804,Montgomery
+63136857,Ichec
+63136867,Gare du Midi
+63136869,Hop. Saint-Pierre
+63136870,Jeu de Balle
+63136871,Chapelle
+63136872,Petit Sablon
+63136873,Royale
+63136874,Trone
+63136875,Luxembourg
+63136876,Treves
+63136877,Parc Leopold
+63136878,Nerviens
+63136879,Gaulois
+63136880,Merode
+63136881,Montgomery
+63136883,Georges Henri
+63136884,Degrooff
+63136885,Meudon
+63136896,Meudon
+63136897,Degrooff
+63136898,Georges Henri
+63136899,Montgomery
+63136900,Merode
+63136901,Gaulois
+63136902,Nerviens
+63136904,Treves
+63136906,Luxembourg
+63136907,Trone
+63136908,Ducale
+63136909,Royale
+63136910,Grand Sablon
+63136911,Chapelle
+63136912,Jeu de Balle
+63136913,Porte de Hal
+63137220,Froissart
+63137241,Toulouse
+63137266,Verheyleweghen
+63137283,Andromede
+63137473,Science
+63137520,Science
+63138162,Fontainas
+63138211,Porte de Hal
+63138244,Gare du Midi
+63139643,Moonens
+63139644,Sainte-Famille
+63139653,Sainte-Famille
+63139654,Moonens
+63139663,Verheyleweghen
+63145076,Degrooff
+63145077,Meudon
+63145088,Meudon
+63145089,Degrooff
+63145090,Georges Henri
+63145339,Jamblinne de Meux
+63145340,Victor Hugo
+63145341,Diamant
+63145342,Vergote
+63145344,Montald
+63145345,Tomberg
+63145346,Melard
+63145348,Voot
+63145351,Stade Fallon
+63145357,Slegers
+63145358,Deportes
+63145359,Parc Malou
+63145360,Georges Henri
+63145385,Slegers
+63145386,Deportes
+63145387,Parc Malou
+63145390,Voot
+63145392,Melard
+63145393,Tomberg
+63145394,Montald
+63145395,Georges Henri
+63145396,Vergote
+63145397,Diamant
+63145398,Victor Hugo
+63145766,Konkel
+63145767,Don Bosco
+63145768,Don Bosco
+63145769,Stade Fallon
+63146855,Brabanconne
+63149957,Chasseurs Arden.
+63149991,Jamblinne de Meux
+63149992,Chasseurs Arden.
+63153629,De Brouckere
+63153630,Arenberg
+63153636,Madou
+63153637,Saint-Josse
+63153638,Gutenberg
+63153639,Clovis
+63153640,Vincotte
+63153641,Dailly
+63153642,Radium
+63153643,Plasky
+63153644,Opale
+63153645,Diamant
+63153646,Levie
+63153647,MAI
+63153648,Heydenberg
+63153649,Speeckaert
+63153650,Verheyleweghen
+63153653,Peupliers
+63153654,Marcel Thiry
+63153655,Jespers
+63153656,Hof Ten Berg
+63153657,Hymans
+63153658,Roodebeek
+63153668,Charmille
+63153678,Charmille
+63153680,Jespers
+63153681,Marcel Thiry
+63153682,Peupliers
+63153685,Verheyleweghen
+63153686,Speeckaert
+63153687,Heydenberg
+63153688,MAI
+63153689,Levie
+63153690,Diamant
+63153691,Opale
+63153693,Radium
+63153694,Dailly
+63153695,Vincotte
+63153696,Clovis
+63153697,Gutenberg
+63153698,Saint-Josse
+63153699,Madou
+63153700,Congres
+63153703,Assaut
+63153704,Anspach-De Brouckere
+63153705,Roodebeek
+63153706,Hymans
+63155344,Plasky
+63155458,Gare Centrale
+63155459,Parc
+63155479,Parc
+63155480,Gare Centrale
+63155481,Treurenberg
+63155482,Presse
+63156027,Moonens
+63156038,Moonens
+63194218,Trone
+63194251,Trone
+63194796,Parnasse
+63194800,Fetis
+63194801,La Chasse
+63194802,Buedts
+63194803,Arsenal
+63194804,Strategie
+63194805,Hankar
+63194806,Eglise St-Julien
+63194807,Vandromme
+63194808,Valduc
+63194816,Museum
+63194817,Science
+63194821,Etangs
+63194844,Valduc
+63194845,Vandromme
+63194846,Eglise St-Julien
+63194847,Hankar
+63194848,Strategie
+63194849,Arsenal
+63194850,Buedts
+63194851,La Chasse
+63194852,Fetis
+63194857,Museum
+63194858,Porte de Namur
+63194864,Science
+63194865,Etangs
+63194995,Luxembourg
+63195070,Parnasse
+63195813,Bergoje
+63195815,Deux Chaussees
+63195816,Sainte-Anne
+63195840,Deux Chaussees
+63195841,Bergoje
+63196592,Porte de Namur
+63197455,Luxembourg
+63210620,Schuman
+63210621,Breydel
+63210889,Breydel
+63211274,Nerviens
+63211275,Leman
+63211276,Louis Hap
+63211277,La Chasse
+63211278,Onze Novembre
+63211279,Roi Vainqueur
+63211280,Thieffry
+63211281,Boileau
+63211282,Baron de Castro
+63211283,Dreve de Nivelles
+63211284,Mouettes
+63211285,Chant d'Oiseau
+63211286,Ocean Atlantique
+63211287,Mostinck
+63211288,Chien Vert
+63211290,Kelle
+63211291,Mertens
+63211293,Rue Au Bois
+63211294,Manoir d'Anjou
+63211295,Vander Meerschen
+63211297,Sainte-Alix
+63211298,Paddock
+63211300,Gersis
+63211301,Val des Seigneurs
+63211302,Konkel
+63211306,Mareyde
+63211307,Bouleaux
+63211312,Bouleaux
+63211313,Mareyde
+63211318,Val des Seigneurs
+63211319,Gersis
+63211320,Stockel
+63211322,Paddock
+63211323,Sainte-Alix
+63211324,Vander Meerschen
+63211325,Manoir d'Anjou
+63211326,Rue Au Bois
+63211328,Mertens
+63211329,Kelle
+63211330,Woluwe
+63211331,Chien Vert
+63211332,Jules Cesar
+63211333,Ocean Atlantique
+63211334,Chant d'Oiseau
+63211335,Mouettes
+63211336,Dreve de Nivelles
+63211337,Baron de Castro
+63211338,Boileau
+63211339,Thieffry
+63211340,Roi Vainqueur
+63211341,Onze Novembre
+63211342,La Chasse
+63211343,Louis Hap
+63211344,Leman
+63211345,Nerviens
+63211351,Stockel
+63212871,Schuman
+63214977,Woluwe
+63214978,Musee du Tram
+63218483,La Chasse
+63226986,Trone
+63227019,Trone
+63227357,De Brouckere
+63227358,Arenberg
+63227431,Assaut
+63227432,Anspach-De Brouckere
+63227585,Science
+63227632,Science
+63227759,Biarritz
+63227763,Luxembourg
+63227764,Parnasse
+63227765,Blyckaerts
+63227766,Malibran
+63227768,Vleurgat
+63227769,Van Eyck
+63227770,Patton
+63227771,Bascule
+63227772,Longchamp
+63227773,Gossart
+63227774,Montjoie
+63227775,Rene Gobert
+63227776,Floride
+63227777,Houzeau
+63227798,Statuaires
+63227799,Statuaires
+63227824,Zeecrabbe
+63227825,Houzeau
+63227826,Floride
+63227827,Rene Gobert
+63227828,Montjoie
+63227829,Gossart
+63227831,Bascule
+63227832,Van Eyck
+63227833,Vleurgat
+63227836,Malibran
+63227837,Blyckaerts
+63227838,Parnasse
+63227842,Biarritz
+63227846,Ducale
+63228978,Flagey
+63229120,Gare Centrale
+63229178,Gare Centrale
+63229358,Bozar
+63229359,Royale
+63229423,Royale
+63229424,Bozar
+63230223,Luxembourg
+63231111,Longchamp
+63231112,Bascule
+63231968,Flagey
+63234880,Heros
+63251264,Heros
+63252186,Herrmann-Debroux
+63252352,Floride
+63252353,Houzeau
+63252374,Statuaires
+63252402,Floride
+63252448,Dries
+63252450,Futaie
+63252477,Sapiniere
+63252482,Herrmann-Debroux
+63252506,Futaie
+63252508,Dries
+63252511,Watermael Gare
+63252512,Watermael Gare
+63252539,Bien-Faire
+63252547,Bien-Faire
+63252562,Houzeau
+63253144,Hopital Deux Alice
+63253146,Hop.Ste-Elisabeth
+63253147,Vert Chasseur
+63253148,Montana
+63253153,Gendarmes
+63253154,Statuaires
+63253156,Demey
+63253163,Sapiniere
+63253193,Montana
+63253194,Vert Chasseur
+63253195,Hop.Ste-Elisabeth
+63253980,Demey
+63253981,Vignette
+63254742,Keym
+63254790,Keym
+63254833,Loutrier
+63254834,Hannetons
+63254835,Archiducs
+63254837,Pecheries
+63254839,Vignette
+63254840,Tritomas
+63254881,Tritomas
+63254884,Pecheries
+63254886,Archiducs
+63254887,Hannetons
+63254888,Loutrier
+63255848,Boondael Gare
+63255883,Boondael Gare
+63255890,Gendarmes
+63259929,Vellemolen
+63260149,Peupliers
+63260154,Roodebeek
+63260164,Charmille
+63260174,Charmille
+63260175,Marcel Thiry
+63260177,Marcel Thiry
+63260178,Peupliers
+63260201,Roodebeek
+63260347,Schoonejans
+63260348,Sacre-Coeur
+63260349,Transvaal
+63260376,Sacre-Coeur
+63260377,Schoonejans
+63260378,Herrmann-Debroux
+63260441,Woluwe
+63260482,Woluwe
+63260622,Debecker
+63260627,Voot
+63260629,Parc des Sources
+63260630,Viaduc e40
+63260632,Val Duchesse
+63260639,Viaduc e40
+63260641,Saint-Antoine
+63260649,Annecy
+63260651,Dunette
+63260653,Thumas
+63260660,Hof Ter Musschen
+63260664,Hof Ter Musschen
+63260670,Herrmann-Debroux
+63260683,Val Duchesse
+63260686,Parc des Sources
+63260688,Voot
+63260689,Vellemolen
+63260693,Ucl Saint-Luc
+63260695,Annecy
+63260699,Saint-Antoine
+63260708,Ucl Saint-Luc
+63260709,Dunette
+63260711,Thumas
+63268475,Lenneke Mare
+63268477,Hof Ter Musschen
+63268500,Lenneke Mare
+63268551,Place Saint-Job
+63268552,De Wansijn
+63268555,De Wansijn
+63268556,Place Saint-Job
+63268742,Rittweger
+63268744,Trois Arbres
+63268745,Engeland
+63268746,Chateau d'Or
+63268747,Bigarreaux
+63268748,Griottes
+63268749,Moensberg Station
+63268750,Bourdon
+63268751,Braves
+63268752,Linkebeek Gare
+63268754,Homborch
+63268760,Hospices
+63268767,Heros
+63268769,Cabris
+63268770,Linkebeek Gare
+63268771,Braves
+63268772,Bourdon
+63268773,Moensberg Station
+63268774,Griottes
+63268775,Bigarreaux
+63268776,Chateau d'Or
+63268777,Engeland
+63268778,Uccle Calevoet
+63268780,Rittweger
+63268800,Globe
+63268801,Globe
+63268811,Trois Arbres
+63268915,Gazelle
+63268919,Verrewinkel
+63268920,GUI
+63268924,Place Saint-Job
+63268928,Pasteur
+63268929,Kauwberg
+63268930,Kauwberg
+63268968,Place Saint-Job
+63268970,De Wansijn
+63268972,GUI
+63268973,Verrewinkel
+63268977,Pasteur
+63268983,Gazelle
+63268984,Homborch
+63268985,Biches
+63271874,Heros
+63272633,Uccle Calevoet
+63284298,Saint-Vincent
+63284725,Peupliers
+63284731,Marcel Thiry
+63284732,Tractebel
+63284733,Gulledelle
+63284734,Ciceron
+63284735,Paduwa
+63284736,Gulledelle
+63284737,Roodebeek
+63284738,De Lombaerde
+63284740,Charmille
+63284750,Charmille
+63284753,Marcel Thiry
+63284754,Peupliers
+63284777,Roodebeek
+63286124,Oud Kapelleke
+63286326,Vandenhoven
+63286376,Vandenhoven
+63286405,Bordet
+63286478,Bordet
+63286506,Hoedemaekers
+63286561,Hoedemaekers
+63286602,Guillaume
+63286603,Dunant
+63286604,Loisirs
+63286616,Permeke
+63286620,Oud Kapelleke
+63286658,Loisirs
+63286659,Dunant
+63286660,Guillaume
+63286661,Paduwa
+63286662,Ciceron
+63286663,Gulledelle
+63286664,Tractebel
+63286665,Gulledelle
+63286671,Permeke
+63292593,Moortebeek
+63292595,Westland Shopping
+63292653,Westland Shopping
+63292879,Pommier
+63293604,Bourse
+63293605,Buanderie
+63293606,Pte d'Anderlecht
+63293607,Liverpool
+63293608,Clemenceau
+63293609,Albert I
+63293610,Cureghem
+63293612,Resistance
+63293645,Parking 58
+63293648,Saint-Guidon
+63293649,Resistance
+63293651,Cureghem
+63293652,Albert I
+63293653,Clemenceau
+63293654,Liverpool
+63293655,Pte d'Anderlecht
+63293656,Buanderie
+63293657,Bourse
+63293662,De Brouckere
+63293711,Hopital Bracops
+63293712,Saint-Guidon
+63293715,Meir
+63293765,De Linde
+63293767,Hopital Bracops
+63293910,De Linde
+63293927,Saint-Guidon
+63295104,Vanhellemont
+63295105,Scherdemael
+63295109,Sibelius
+63295110,Neerpede
+63295143,Neerpede
+63295144,Sibelius
+63295147,Scherdemael
+63295148,Vanhellemont
+63298201,Douvres
+63298250,Douvres
+63300417,WTC
+63300418,WTC
+63300997,Minnemolen
+63300998,Ennepetal
+63300999,Twee Leeuwenweg
+63301000,VTM
+63301001,Hoogveld
+63301018,Minnemolen
+63301019,Vlierkens
+63301023,Ennepetal
+63301024,Twee Leeuwenweg
+63301026,VTM
+63301027,Hoogveld
+63301099,Jordaen
+63301172,Heldenplein
+63301175,Kerk Vilvoorde
+63301176,Vilvoorde
+63301178,Heldenplein
+63301179,Kerk Vilvoorde
+63301180,Sportcomplex
+63301784,Mabru
+63301785,Quai des Usines
+63301787,Destouvelles
+63301788,Destouvelles
+63301791,Glibert
+63301793,Nicolay
+63301795,Beguinage
+63301819,Yser
+63301820,Yser
+63301837,Parking 58
+63301851,Beguinage
+63301853,Nicolay
+63301855,Glibert
+63301884,Quai des Usines
+63301893,Avant-Port
+63301894,Heembeek
+63301895,Pres Communs
+63301896,Zavelput
+63301897,Peter Benoit
+63301898,Ramier
+63301899,Chemin Vert
+63301900,Trassersweg
+63301901,Antoon van Oss
+63301902,Mabru
+63301905,CRS
+63301934,De Brouckere
+63301936,Hop. Militaire
+63301937,CRS
+63301942,Antoon van Oss
+63301943,Trassersweg
+63301944,Chemin Vert
+63301945,Ramier
+63301946,Peter Benoit
+63301947,Zavelput
+63301948,Pres Communs
+63301958,Heembeek
+63301960,Van Praet
+63302585,Hop. Militaire
+63302586,Dghr Domaine Militaire
+63302648,Dghr Domaine Militaire
+63305354,Van Praet
+63305687,Jules de Trooz
+63305707,Masui
+63305752,Jules de Trooz
+63308901,Hop. Saint-Pierre
+63308902,Jeu de Balle
+63308903,Chapelle
+63308943,Chapelle
+63308944,Jeu de Balle
+63308945,Porte de Hal
+63308994,Barriere
+63309477,Bourse
+63309478,Saint-Jean
+63309479,Grand Sablon
+63309547,Saint-Jean
+63309548,Plattesteen
+63310178,Parvis St-Gilles
+63310180,Combaz
+63310183,Laine
+63310184,Mont Kemmel
+63310186,Altitude Cent
+63310187,Duden
+63310188,Domaine
+63310189,Forestoise
+63310190,Decroly
+63310191,Aulne
+63310192,Victor Allard
+63310193,Uccle Stalle
+63310194,Fontainas
+63310228,Victor Allard
+63310229,Decroly
+63310230,Forestoise
+63310231,Domaine
+63310232,Duden
+63310233,Altitude Cent
+63310235,Mont Kemmel
+63310236,Laine
+63310238,Rochefort
+63310239,Combaz
+63310241,Parvis St-Gilles
+63310243,Porte de Hal
+63310710,Albert
+63310733,Albert
+63312891,Rochefort
+63312936,Barriere
+63313586,Timmermans
+63313587,Moliere-Longchamp
+63313634,Moliere-Longchamp
+63313635,Timmermans
+63316803,Breesch
+63317175,Paulsen
+63317211,Orban
+63317225,Paulsen
+63318170,Bockstael
+63318191,Meir
+63318193,Aristide Briand
+63318194,Van Kalken
+63318220,Aristide Briand
+63318222,Meir
+63318224,Saint-Guidon
+63318468,Gare du Midi
+63318470,Breesch
+63318471,Loyaute
+63318472,Woeste
+63318473,Leopold I
+63318474,Miroir
+63318475,Simpson
+63318476,Riethuisen
+63318477,Bossaert-Basilique
+63318478,Bastogne
+63318479,Cim. de Molenbeek
+63318480,Leroy
+63318481,Candries
+63318482,Machtens
+63318485,Veeweyde
+63318489,Digue du Canal
+63318490,Prince de Liege
+63318491,Ile Sainte-Helene
+63318492,Charroi
+63318494,Fierlant
+63318499,Gare du Midi
+63318500,Jacob Smits
+63318501,Beaute
+63318502,Broeren
+63318503,Saint-Guidon
+63318504,Peterbos
+63318507,Suede
+63318508,Avenue du Roi
+63318512,Avenue du Roi
+63318514,Wiels
+63318518,Van Kalken
+63318519,Charroi
+63318521,Orban
+63318524,Ile Sainte-Helene
+63318525,Digue du Canal
+63318528,Beaute
+63318529,Jacob Smits
+63318530,Maison d'Erasme
+63318532,Prince de Liege
+63318533,Machtens
+63318534,Candries
+63318535,Leroy
+63318536,Cim. de Molenbeek
+63318537,Bastogne
+63318538,Bossaert-Basilique
+63318539,Riethuisen
+63318540,Simpson
+63318541,Miroir
+63318542,Leopold I
+63318543,Woeste
+63318544,Loyaute
+63318547,Peterbos
+63318548,Veeweyde
+63318639,Suede
+63318830,Bockstael
+63319677,Resistance
+63321127,Wiels
+63325403,Orban
+63326660,Gare du Midi
+63326684,Charroi
+63326686,Fierlant
+63326698,Gare du Midi
+63326699,Suede
+63326700,Avenue du Roi
+63326704,Avenue du Roi
+63326706,Wiels
+63326713,Orban
+63326715,Charroi
+63326768,Bempt
+63326769,Rue Longue
+63326771,Gilson
+63326819,Gilson
+63326821,Rue Longue
+63326822,Uccle Sport
+63326823,Neerstalle
+63326825,Max Waller
+63326829,Bempt
+63326831,Suede
+63329312,Saint-Denis
+63329319,Wiels
+63329321,Forest Centre
+63329879,Saint-Denis
+63329880,Max Waller
+63329881,Neerstalle
+63330072,Anciens Etangs
+63330075,Forest Centre
+63330111,Anciens Etangs
+63333811,Kerk Ruisbroek
+63333812,Ruisbroek Centrum
+63333814,Kapel Ruisbroek
+63333815,Voetbalclub
+63333816,Beka
+63333817,Waterbury
+63333818,LOT
+63333819,Station Lot
+63333820,Sportcentrum Ruisbroek
+63333837,Waterbury
+63333838,Beka
+63333839,Voetbalclub
+63333840,Kapel Ruisbroek
+63333842,Ruisbroek Centrum
+63333843,Kerk Ruisbroek
+63333845,Sportcentrum Ruisbroek
+63349571,Breesch
+63349737,Uz Brussel
+63349739,Pompiers-UZ Brussel
+63349740,Liebrecht
+63349741,Schuermans
+63349742,Dieleghem
+63349743,Bonaventure
+63349762,Liebrecht
+63349804,Bonaventure
+63349805,Soetens
+63349806,Schuermans
+63349810,Uz Brussel
+63349811,Pompiers-UZ Brussel
+63349816,Demunter
+63349817,Demunter
+63350938,Bockstael
+63351048,Zavelput
+63351049,Peter Benoit
+63351064,Wimpelberg
+63351088,Hop. Militaire
+63351098,Peter Benoit
+63351099,Zavelput
+63351237,Bockstael
+63351281,Karel Bogaerd
+63351313,Breesch
+63351537,Crocq
+63351538,Hopital Brugmann
+63351539,Lorge
+63351540,Jette Gare
+63351541,Cim. de Jette
+63351543,Prince Leopold
+63351544,Jacobs Fontaine
+63351545,Karel Bogaerd
+63351546,Artistes
+63351548,Ecole des Cadets
+63351549,De Wand
+63351550,Pagodes
+63351551,Long Bonnier
+63351552,Versailles
+63351553,Beyseghem
+63351555,Kruipweg
+63351558,Val Maria
+63351559,Ferme Nos Pilifs
+63351560,Serres Royales
+63351561,Bockstael Gare
+63351562,Val Maria
+63351563,Ferme Nos Pilifs
+63351565,Hop. Militaire
+63351588,Kruipweg
+63351589,Beyseghem
+63351590,Versailles
+63351591,Long Bonnier
+63351592,Pagodes
+63351593,De Wand
+63351594,Ecole des Cadets
+63351595,Guill. de Greef
+63351596,Artistes
+63351598,Bockstael
+63351599,Jacobs Fontaine
+63351601,Duysburgh
+63351603,Hopital Brugmann
+63351607,Lorge
+63351608,Crocq
+63351611,Serres Royales
+63351613,Cim. de Jette
+63352806,Laerbeek-UZ Brussel
+63352960,Arbre Ballon
+63352961,Laerbeek-UZ Brussel
+63352962,Arbre Ballon
+63352969,Bockstael Gare
+63353817,Guill. de Greef
+63354909,Prince Leopold
+63355536,Jette Gare
+63358058,Trone
+63358090,Luxembourg
+63358091,Trone
+63358161,Luxembourg
+63358657,Science
+63358704,Science
+63359339,Duden
+63359384,Duden
+63359856,Fernand Cocq
+63359857,Vanne
+63359859,Trinite
+63359860,Ma Campagne
+63359862,Albert
+63359863,Jupiter
+63359864,Tournoi
+63359865,Mystere
+63359866,Forest National
+63359867,Gare Forest-Est
+63359877,Bailli
+63359878,Prison
+63359879,Jupiter
+63359880,Gare Forest-Est
+63359881,Forest National
+63359882,Mystere
+63359883,Tournoi
+63359885,Albert
+63359887,Ma Campagne
+63359888,Trinite
+63359890,Vanne
+63359891,Fernand Cocq
+63359892,Quart.St-Boniface
+63359893,Prison
+63359894,Bailli
+63359895,Matonge
+63360432,Porte de Namur
+63360434,Quart.St-Boniface
+63360446,Matonge
+63361880,Porte de Namur
+63362080,Saint-Denis
+63362089,Forest Centre
+63362090,Anciens Etangs
+63362647,Saint-Denis
+63362843,Forest Centre
+63382520,Willebroek
+63382525,Armateurs
+63382526,WTC
+63382527,Gare du Nord
+63382533,Gare du Nord
+63382555,Willebroek
+63382556,WTC
+63382558,Armateurs
+63383808,Steamers
+63383809,Entrepot
+63383811,Outre-Ponts
+63383812,Van Praet
+63383819,Chemin Vert
+63383820,Trassersweg
+63383821,Antoon van Oss
+63383825,CRS
+63383829,Claessens
+63383830,Claessens
+63383831,Rive Gauche
+63383856,Hop. Militaire
+63383857,Crs
+63383862,Antoon van Oss
+63383863,Trassersweg
+63383864,Chemin Vert
+63383872,Outre-Ponts
+63383874,Entrepot
+63383875,Steamers
+63383880,Van Praet
+63384505,Hop. Militaire
+63384506,Dghr Domaine Militaire
+63384507,Marly
+63384509,Trois Pertuis
+63384511,Biebuyck
+63384512,Avant-Port
+63384517,Pavillons Meudon
+63384518,Rive Gauche
+63384562,Avant-Port
+63384563,Biebuyck
+63384565,Trois Pertuis
+63384567,Marly
+63384568,Dghr Domaine Militaire
+63384569,Pavillons Meudon
+63390719,Gare du Nord
+63390725,Gare du Nord
+63390729,Yser
+63390730,Rogier
+63391899,Destouvelles
+63391900,Destouvelles
+63391903,Glibert
+63391933,Masui
+63391934,Stephenson
+63391935,Pavillon
+63391965,Nicolay
+63391967,Glibert
+63392594,Verboekhoven
+63392801,Zenobe Gramme
+63392802,Schaerbeek Gare
+63392865,Princ. Elisabeth
+63392866,Schaerbeek Gare
+63392867,Zenobe Gramme
+63394998,Princ. Elisabeth
+63395406,Verboekhoven
+63395437,Pavillon
+63395438,Stephenson
+63395601,Aquiris
+63395602,Rive Droite
+63395605,Moulin Marly
+63395606,Chemin de Fer
+63395607,Pont Albert
+63395609,Monnoyer
+63395654,Pont Albert
+63395655,Chemin de Fer
+63395656,Moulin Marly
+63395661,Monnoyer
+63395663,Rive Droite
+63395664,Aquiris
+63395819,Masui
+63398721,WTC
+63398722,WTC
+63399447,Vilvoorde
+63399449,Blokken
+63399450,Drie Fonteinen
+63399451,Bicoque
+63399452,Diegemstraat
+63399470,Saint-Josse
+63399472,Diegemstraat
+63399473,Bicoque
+63399474,Drie Fonteinen
+63399475,Blokken
+63399476,Heldenplein
+63400810,Livingstone
+63400811,Maelbeek
+63400857,Maelbeek
+63400858,Livingstone
+63400988,Gutenberg
+63400989,Saint-Vincent
+63400990,Picardie
+63400991,Carli
+63400992,Chaumontel
+63400993,Zenobe Gramme
+63400994,Schaerbeek Gare
+63400997,Eenens
+63400998,Ernest Laude
+63400999,Herman
+63401000,Coteaux
+63401001,Geefs
+63401002,Bossuet
+63401005,Parc Leopold
+63401006,Braemt
+63401008,Natation
+63401009,Wery
+63401010,Flagey
+63401012,Levure
+63401013,Hop. Ett.-Ixelles
+63401014,Vandenhoven
+63401015,Bordet
+63401016,Haren-Ecolage
+63401017,Haren-Atelier
+63401018,Haren-Stib
+63401040,Levure
+63401042,Flagey
+63401043,Wery
+63401044,Natation
+63401047,Parc Leopold
+63401049,Gutenberg
+63401050,Houwaert
+63401051,Geefs
+63401052,Coteaux
+63401053,Herman
+63401054,Ernest Laude
+63401055,Eenens
+63401056,Verboekhoven
+63401057,Princ. Elisabeth
+63401058,Schaerbeek Gare
+63401059,Zenobe Gramme
+63401060,Chaumontel
+63401061,Carli
+63401062,Picardie
+63401063,Saint-Vincent
+63401064,Vandenhoven
+63401066,Bordet
+63401067,Haren-Atelier
+63401805,Senghor
+63401806,Senghor
+63403190,Princ. Elisabeth
+63403598,Verboekhoven
+63407350,Schuman
+63407351,Froissart
+63407352,Jourdan
+63407353,Ambiorix
+63407496,Froissart
+63407498,Schuman
+63407505,Ambiorix
+63407815,Place Saint-Job
+63407816,De Wansijn
+63407817,Drossart
+63407818,Drossart
+63407819,De Wansijn
+63407820,Place Saint-Job
+63407983,Biarritz
+63407992,Vleurgat
+63408009,Engeland
+63408041,Engeland
+63408042,Uccle Calevoet
+63408056,Van Eyck
+63408057,Vleurgat
+63408059,Observatoire
+63408066,Biarritz
+63408079,Observatoire
+63408080,Churchill
+63408201,Georges Brugmann
+63408203,Cavell
+63408204,Brunard
+63408205,Langeveld
+63408206,Houzeau
+63408208,Clinique Edith Cavell
+63408209,Clinique Edith Cavell
+63408210,Houzeau
+63408211,Langeveld
+63408212,Brunard
+63408213,Cavell
+63408215,Georges Brugmann
+63408781,Uccle Calevoet
+63408782,Groelstveld
+63408783,Papenkasteel
+63408784,Hellevelt
+63408785,Chenaie
+63408849,Chenaie
+63408850,Hellevelt
+63408851,Groelstveld
+63409000,Ambiorix
+63409001,Palmerston
+63409200,Natation
+63409201,Wery
+63409202,Flagey
+63409234,Flagey
+63409235,Wery
+63409236,Natation
+63409238,Jourdan
+63409240,Etangs
+63409997,Senghor
+63410785,Washington
+63410884,Mercure
+63410933,Mercure
+63412192,Flagey
+63412487,Tenbosch
+63412488,Churchill
+63412532,Tenbosch
+63412533,Washington
+63415100,Montgomery
+63415101,Botanique
+63415102,Botanique
+63415103,Rue Traversiere
+63415371,Dailly
+63415376,Dailly
+63415408,Merode
+63415409,Montgomery
+63415427,Montgomery
+63415428,Merode
+63416076,Montgomery
+63416172,Gare du Nord
+63416174,Rogier
+63416260,Rogier
+63417191,Brabanconne
+63417245,Brabanconne
+63417585,Quetelet
+63420288,Limite
+63420289,Houwaert
+63420290,Steurs
+63420291,Fuss
+63420292,Clays
+63420293,Chasseurs Arden.
+63420294,Wappers
+63420295,Jamblinne de Meux
+63420296,Chevalerie
+63420325,Chevalerie
+63420326,Wappers
+63420327,Jamblinne de Meux
+63420328,Chasseurs Arden.
+63420330,Clays
+63420331,Fuss
+63420332,Steurs
+63420333,Bossuet
+63420334,Rue Traversiere
+63431929,Ambiorix
+63432058,Michel-Ange
+63432059,Jamblinne de Meux
+63432075,Gueux
+63432157,De Brouckere
+63432158,Arenberg
+63432164,Madou
+63432165,Saint-Josse
+63432166,Gutenberg
+63432225,Gutenberg
+63432226,Saint-Josse
+63432227,Madou
+63432228,Congres
+63432231,Assaut
+63432232,Anspach-De Brouckere
+63433576,Ambiorix
+63433577,Palmerston
+63433871,Meiser
+63433872,Plasky
+63433873,Gueux
+63433874,Marguerite
+63433875,Waterloo Wilson
+63433896,Optimisme
+63433907,Plasky
+63433922,Max-Plasky
+63433924,Meiser
+63433930,Cim. de Bruxelles
+63433941,Diablotins
+63433986,Gare Centrale
+63433987,Parc
+63434007,Parc
+63434008,Gare Centrale
+63434009,Treurenberg
+63434010,Presse
+63434057,Cim. de Bruxelles
+63434358,Arbre Unique
+63434360,Paul Leduc
+63434361,Frans Courtens
+63434363,Jamblinne de Meux
+63434417,Leopold Iii
+63434418,Frans Courtens
+63434419,Paul Leduc
+63434421,Arbre Unique
+63434422,Optimisme
+63435964,Leopold Iii
+63439978,Trone
+63439979,Luxembourg
+63439980,Treves
+63440008,Treves
+63440010,Luxembourg
+63440011,Trone
+63440121,Ambiorix
+63440345,Toulouse
+63440577,Science
+63440624,Science
+63441743,Omnisports Haren
+63441747,Witloof
+63441748,Fonson
+63441751,Fonson
+63441753,Twyeninck
+63441754,Cortenbach
+63441755,Haren-Sud Gare
+63441756,Biplan
+63441757,Saint-Vincent
+63441758,Paix
+63441760,Notre-Dame
+63441763,Josaphat
+63441764,Chazal
+63441765,Patrie
+63441766,Dailly
+63441767,Brabanconne
+63441768,Ambiorix
+63441769,Palmerston
+63441770,Livingstone
+63441771,Maelbeek
+63441772,Oud Kapelleke
+63441774,Bichon
+63441775,Parc Leopold
+63441817,Maelbeek
+63441818,Livingstone
+63441821,Brabanconne
+63441822,Dailly
+63441823,Patrie
+63441824,Chazal
+63441825,Josaphat
+63441828,Notre-Dame
+63441830,Paix
+63441832,Biplan
+63441833,Cortenbach
+63441834,Twyeninck
+63441837,Haren-Sud Gare
+63441838,Bichon
+63441839,Witloof
+63441840,Saint-Vincent
+63441843,Oud Kapelleke
+63441844,Conscience
+63441845,Conscience
+63441847,Vandenhoven
+63441848,NBN
+63441974,Vandenhoven
+63442352,Porte de Namur
+63443800,Porte de Namur
+63447908,Quetelet
+63447911,Hopital Saint-Etienne
+63447912,Rue Traversiere
+63448549,Kerk Machelen
+63448550,Raedemaekers
+63448551,Kasteel Beaulieu
+63448552,Machelen
+63448553,Kerk Machelen
+63448554,Pellenberg
+63448573,Kasteel Beaulieu
+63448574,Raedemaekers
+63448575,Parkstraat
+63448576,Koningin Fabiola
+63448577,Pellenberg
+63449955,Josaphat
+63449956,Chazal
+63449957,Patrie
+63449966,Bichon
+63450015,Patrie
+63450016,Chazal
+63450017,Josaphat
+63450020,Notre-Dame
+63450030,Bichon
+63450036,Conscience
+63450037,Conscience
+63450339,Bienfaiteurs
+63450341,Nato
+63450342,Nato
+63450343,Germinal
+63450344,Matisse
+63450345,Lekaerts
+63450346,Hoedemaekers
+63450347,Notre-Dame
+63450349,Coteaux
+63450353,Quetelet
+63450357,Hopital Saint-Etienne
+63450359,Bale
+63450368,Bourget
+63450370,Gare Centrale
+63450371,Parc
+63450372,Madou
+63450389,Gare Centrale
+63450390,Gare Centrale
+63450391,Parc
+63450393,Treurenberg
+63450394,Presse
+63450395,Madou
+63450398,Presse
+63450399,Treurenberg
+63450401,Hoedemaekers
+63450402,Lekaerts
+63450403,Germinal
+63450404,Bale
+63453102,Rue Traversiere
+63453243,Coteaux
+63453250,Bienfaiteurs
+63453345,Robiano
+63453402,Robiano
+63456734,Arenberg
+63456767,Paduwa
+63456807,Assaut
+63456808,Anspach-De Brouckere
+63458442,Artemis
+63458504,Paduwa
+63458505,Artemis
+63458515,Peage
+63458541,Coteaux
+63458545,Quetelet
+63458549,Hopital Saint-Etienne
+63458550,De Brouckere
+63458562,Gare Centrale
+63458563,Parc
+63458564,Madou
+63458582,Gare Centrale
+63458583,Parc
+63458585,Treurenberg
+63458586,Presse
+63458587,Madou
+63458590,Presse
+63458591,Treurenberg
+63458629,Cim. de Bruxelles
+63458630,Cim. de Bruxelles
+63458634,Guillaume
+63458635,Dunant
+63458639,Kennis
+63458640,Latinis
+63458641,Louis Bertrand
+63458642,Crossing
+63458643,Kurth
+63458646,Azalees
+63458649,Evere Shopping
+63458650,Evere Gare
+63458651,Conscience
+63458680,Evere Gare
+63458681,Kurth
+63458682,Evere Shopping
+63458683,Azalees
+63458684,Crossing
+63458685,Louis Bertrand
+63458686,Kennis
+63458691,Dunant
+63458692,Guillaume
+63458702,Conscience
+63461294,Rue Traversiere
+63461435,Coteaux
+63461537,Robiano
+63461594,Robiano
+63464292,Quetelet
+63464295,Hopital Saint-Etienne
+63464296,Rue Traversiere
+63480927,Jules Bordet
+63482909,Saint-Vincent
+63482910,Picardie
+63482911,Carli
+63482912,Chaumontel
+63482913,Zenobe Gramme
+63482916,Schaerbeek Gare
+63482934,Vandenhoven
+63482978,Schaerbeek Gare
+63482979,Zenobe Gramme
+63482980,Chaumontel
+63482981,Carli
+63482982,Picardie
+63482983,Saint-Vincent
+63482984,Vandenhoven
+63483013,Bordet
+63483014,Germinal
+63483085,Germinal
+63483086,Bordet
+63497356,Ducale
+63497694,Arenberg
+63497696,Gare Centrale
+63497767,Assaut
+63497768,Anspach-De Brouckere
+63497896,Ducale
+63498182,Ducale
+63499120,Fernand Cocq
+63499155,Fernand Cocq
+63499156,Quart.St-Boniface
+63499159,Matonge
+63499514,Gare Centrale
+63499516,Gare Centrale
+63499693,De Brouckere
+63499694,Bozar
+63499695,Royale
+63499696,Porte de Namur
+63499698,Quart.St-Boniface
+63499702,Geo Bernier
+63499703,Buyl
+63499704,Jeanne
+63499705,ULB
+63499706,Cim. d'Ixelles
+63499707,Fraiteur
+63499708,Triomphe
+63499709,Etangs d'Ixelles
+63499710,Matonge
+63499711,Flagey
+63499712,Delta
+63499713,Beaulieu
+63499723,Van Volsem
+63499748,Delta
+63499749,Fraiteur
+63499750,Cim. d'Ixelles
+63499751,ULB
+63499752,Jeanne
+63499753,Buyl
+63499754,Geo Bernier
+63499759,Royale
+63499760,Bozar
+63499762,Etangs d'Ixelles
+63499763,Van Volsem
+63499765,Flagey
+63501144,Porte de Namur
+63506138,Herrmann-Debroux
+63506430,Herrmann-Debroux
+63507108,Demey
+63507897,ULB
+63507898,Cim. d'Ixelles
+63507899,Fraiteur
+63507900,Triomphe
+63507906,Adeps
+63507907,Deveze-ULB
+63507908,Jardin Massart
+63507910,Jardin Massart
+63507913,Rouge-Cloitre
+63507914,Rouge-Cloitre
+63507930,Delta
+63507931,Invalides
+63507932,Demey
+63507933,Vignette
+63507934,Roodenberg
+63507935,Clesse
+63507936,Roodenberg
+63507937,Clesse
+63507940,Delta
+63507941,Fraiteur
+63507942,Cim. d'Ixelles
+63507943,ULB
+63508791,Vignette
+63530164,Fruits
+63530220,Fruits
+63530430,Sainte-Bernadette
+63530437,Ceria
+63530438,Campus Ceria
+63530439,Colombophiles
+63530440,Waxweiler
+63530441,Bizet
+63530442,Rene Henry
+63530443,Westland Shopping
+63530444,Pommier
+63530445,Bon Air
+63530446,Bon Air
+63530447,Pommier
+63530448,Westland Shopping
+63530449,Rene Henry
+63530450,Van Beethoven
+63530451,Bizet
+63530452,Waxweiler
+63530453,Wauters
+63530454,Campus Ceria
+63530455,Van Beethoven
+63530456,Sainte-Bernadette
+63530458,Huit Heures
+63531279,Hopital Bracops
+63531335,Hopital Bracops
+63538753,Reine Astrid
+63538754,Violettes
+63538757,Louis Marcelis
+63538765,Wezembeek-Shop.
+63538766,Ring 0
+63538767,Gergel
+63538769,Plaine des Sports
+63538772,Hernalsteen
+63538779,Stijn Streuvels
+63538781,Oppem
+63538783,Stijn Streuvels
+63538790,Crainhem
+63538808,Hernalsteen
+63538809,Plaine des Sports
+63538811,Gergel
+63538812,Ring 0
+63538813,Wezembeek-Shop.
+63538820,Violettes
+63538821,Louis Marcelis
+63538825,Reine Astrid
+63546316,Marmotte
+63546321,Vier Huiskens
+63546713,Vier Huiskens
+63546719,Gergel
+63546721,Deutsche Schule
+63546724,Long-Chene
+63546725,Long-Chene
+63546731,Deutsche Schule
+63546945,Reine Astrid
+63546957,Wezembeek-Shop.
+63546960,Voisins
+63546969,Eglise Wezembeek
+63546978,Marie-therese
+63546979,Eglise Wezembeek
+63546982,Crainhem
+63547005,Wezembeek-Shop.
+63547017,Reine Astrid
+63552845,Hippodrome
+63554659,Gare du Midi
+63556036,Gare du Midi
+63556064,Veterinaires
+63556077,Place V. Horta
+63557336,Eloy
+63557338,Veterinaires
+63557339,Bruxelles X
+63557340,Deux Gares
+63557341,Petite Ile
+63557344,Digue du Canal
+63557346,Bollinckx
+63557348,Labeur
+63557350,Mozart
+63557351,Mozart
+63557386,Humanite
+63557387,Bollinckx
+63557388,Deux Gares
+63557389,Boulevard International
+63557392,Digue du Canal
+63557394,Petite Ile
+63557395,Labeur
+63557396,Boulevard International
+63557397,Bruxelles X
+63560342,Bara
+63560398,Bara
+63563130,Michel-Ange
+63563131,Jamblinne de Meux
+63563132,Victor Hugo
+63563146,Schuman
+63563147,Gueux
+63563189,Diamant
+63563190,Victor Hugo
+63563191,Gueux
+63563192,Michel-Ange
+63563202,Schuman
+63563259,Marcel Thiry
+63563260,Tractebel
+63563264,Gulledelle
+63563277,Rtbf
+63563279,Marcel Thiry
+63563389,Hof Ter Musschen
+63563761,Crainhem
+63563765,Cliniques-Ucl
+63563766,Auditoires-Ucl
+63563767,Mounier
+63563769,Mounier
+63563770,Auditoires-Ucl
+63563771,Cliniques-Ucl
+63563772,Hof Ter Musschen
+63565192,Tractebel
+63565193,Gulledelle
+63565630,Capricorne
+63565631,Pleiades
+63565632,Carene
+63565633,Colonel Bourg
+63565648,Andromede
+63565684,Colonel Bourg
+63565685,Carene
+63565686,Pleiades
+63565687,Capricorne
+63565690,Andromede
+63566278,Rtbf
+63566282,Diamant
+63567783,Jamblinne de Meux
+63571033,Ichec
+63571050,Trone
+63571055,Gaulois
+63571056,Merode
+63571057,Montgomery
+63571059,Georges Henri
+63571060,Degrooff
+63571061,Meudon
+63571072,Meudon
+63571073,Degrooff
+63571074,Georges Henri
+63571075,Montgomery
+63571076,Merode
+63571079,Gaulois
+63571083,Trone
+63571625,Porte de Namur
+63571628,Parnasse
+63571648,Museum
+63571649,Science
+63571689,Museum
+63571696,Science
+63571827,Luxembourg
+63571902,Parnasse
+63573078,Jourdan
+63573080,Etangs
+63573119,Aerodrome
+63573120,Diablotins
+63573121,Maes
+63573123,Middelweg
+63573124,Sabca
+63573126,Germinal
+63573127,Jules Bordet
+63573129,Cim. de Bruxelles
+63573130,Artemis
+63573133,Bordet
+63573134,Bordet
+63573192,Paduwa
+63573193,Artemis
+63573194,Cim. de Bruxelles
+63573196,Jules Bordet
+63573197,Germinal
+63573199,Sabca
+63573200,Middelweg
+63573205,Diablotins
+63573424,Porte de Namur
+63573818,Paduwa
+63573824,Carene
+63573825,Colonel Bourg
+63573826,Fevrier
+63573828,Heydenberg
+63573832,Leman
+63573837,Senghor
+63573872,Fevrier
+63573873,Leman
+63573874,Heydenberg
+63573876,Colonel Bourg
+63573877,Carene
+63574287,Luxembourg
+63579231,Jules Bordet
+63603691,Pompiers-UZ Brussel
+63603700,Sq. du Centenaire
+63603763,Pompiers-UZ Brussel
+63603766,Dieleghem
+63603767,De Rivieren
+63603787,Parc Monnet
+63603788,Hunderenveld
+63603790,Sept Etoiles
+63603881,Sept Etoiles
+63603883,Hunderenveld
+63603884,Parc Monnet
+63605919,Joseph Baeck
+63605920,Dubois
+63605921,Tamaris
+63605923,Candries
+63605924,Thym
+63605926,Condor
+63605927,Condor
+63605940,Tamaris
+63605969,Dubois
+63606690,Berchem-Shopping
+63606701,Joseph Baeck
+63606702,Beekkant
+63606747,Berchem-Shopping
+63606749,Berchem
+63606750,Bois des Iles
+63606751,Van Page
+63606752,Dieleghem
+63606753,De Rivieren
+63606757,Cite Modele 4
+63606758,Laerbeek-UZ Brussel
+63606759,Arbre Ballon
+63606760,De Heyn
+63606789,Basilix
+63606791,Het Veroost
+63606792,Neuberger
+63606793,Nereus
+63606797,Chopin
+63606800,Lowet
+63606803,Ganshoren-Sport
+63606846,Nereus
+63606847,Neuberger
+63606848,Het Veroost
+63606850,Basilix
+63606851,Lowet
+63606852,Van Page
+63606853,Bois des Iles
+63606856,Ganshoren-Sport
+63606857,Chopin
+63606858,Berchem
+63606893,Palfyn
+63606909,Cite Modele 4
+63606911,De Heyn
+63606912,Arbre Ballon
+63606913,Laerbeek-UZ Brussel
+63606915,Roi Baudouin
+63606916,Amethyste
+63606949,Palfyn
+63606952,Heysel
+63606956,Amethyste
+63606957,Roi Baudouin
+63607286,Broek
+63607287,Maricolles
+63607288,Cimetieres
+63607289,Elbers
+63607290,Hoogbosch
+63607340,Vieillesse Heureuse
+63607341,Hoogbosch
+63607343,Elbers
+63607344,Cimetieres
+63607345,Maricolles
+63607346,Thym
+63607347,Candries
+63607348,Elbers
+63607349,Broek
+63611791,Sq. du Centenaire
+63612004,Delacroix
+63612058,Delacroix
+63614110,Gare de l'Ouest
+63614133,Gare de l'Ouest
+63614881,Berchem
+63614882,Berchem-Shopping
+63614883,Alcyons
+63614885,Genot
+63614886,Van Zande
+63614887,Cim. de Molenbeek
+63614888,Karreveld
+63614892,Mennekens
+63614893,Joseph Baeck
+63614895,Beekkant
+63614898,Beekkant
+63614899,Joseph Baeck
+63614900,Joseph Baeck
+63614933,Karreveld
+63614934,Cim. de Molenbeek
+63614935,Van Zande
+63614936,Genot
+63614937,Schweitzer
+63614938,Alcyons
+63614939,Berchem-Shopping
+63616909,Schweitzer
+63616955,Joseph Baeck
+63616956,Mennekens
+63628376,Simonis
+63629783,Riethuisen
+63631365,Basilix
+63631367,Het Veroost
+63631368,Neuberger
+63631369,Nereus
+63631370,Sorensen
+63631371,Beeckmans
+63631373,Chopin
+63631374,College S.-Coeur
+63631376,Lowet
+63631379,Ganshoren-Sport
+63631380,Parc Elisabeth
+63631416,Parc Elisabeth
+63631417,College S.-Coeur
+63631418,Riethuisen
+63631420,Beeckmans
+63631421,Sorensen
+63631422,Nereus
+63631423,Neuberger
+63631424,Het Veroost
+63631426,Basilix
+63631427,Lowet
+63631432,Ganshoren-Sport
+63631433,Chopin
+63636472,Willebroek
+63636477,Armateurs
+63636480,WTC
+63636507,Willebroek
+63636508,WTC
+63636510,Armateurs
+63637658,Bockstael
+63637665,Nicolay
+63637667,Beguinage
+63637691,Yser
+63637692,Yser
+63637709,Parking 58
+63637723,Beguinage
+63637725,Nicolay
+63637760,Steamers
+63637761,Entrepot
+63637780,Parking 58
+63637826,Entrepot
+63637827,Steamers
+63637954,Demineurs
+63637955,Jette Gare
+63637958,Breesch
+63637959,Loyaute
+63637960,Woeste
+63637961,Leopold I
+63637971,Verbeyst
+63638030,Leopold I
+63638031,Woeste
+63638032,Loyaute
+63638039,Jette Gare
+63638040,Demineurs
+63638042,Verbeyst
+63638258,Hopital Brugmann
+63638259,Lorge
+63638318,Bockstael
+63638323,Hopital Brugmann
+63638327,Lorge
+63638677,Dansaert
+63638678,Porte de Flandre
+63638679,Porte de Ninove
+63638680,Duchesse Brabant
+63638681,Quatre-Vents
+63638684,Triangle
+63638686,Gare de l'Ouest
+63638687,Joseph Baeck
+63638688,Dubois
+63638689,Tamaris
+63638690,Machtens
+63638694,Condor
+63638708,Tamaris
+63638709,Gare de l'Ouest
+63638713,Quatre-Vents
+63638714,Duchesse Brabant
+63638715,Porte de Ninove
+63638716,Porte de Flandre
+63638717,Dansaert
+63638718,Bourse
+63638737,Dubois
+63638738,Joseph Baeck
+63639661,Palfyn
+63639662,Tircher
+63639663,Pattijn
+63639673,Dieudonne Lefevre
+63639683,Roi Baudouin
+63639684,Amethyste
+63639706,Crocq
+63639707,Crocq
+63639708,Dieudonne Lefevre
+63639714,Pouchkine
+63639715,Pattijn
+63639716,Tircher
+63639717,Palfyn
+63639720,Heysel
+63639722,Nekkersdal
+63639723,Nekkersdal
+63639724,Amethyste
+63639725,Roi Baudouin
+63639727,Pouchkine
+63642104,Triangle
+63644483,Breesch
+63644500,Cite Jardin
+63644503,Stienon
+63644504,Stienon
+63644510,Cite Jardin
+63644667,Picard
+63644704,Picard
+63644765,Delacroix
+63644826,Delacroix
+63644852,Fruits
+63644853,Willemyns
+63644854,Peterbos
+63644855,Paulsen
+63644856,Henri Rey
+63644859,Jacques Brel
+63644889,Elephant
+63644890,Elephant
+63644901,Jacques Brel
+63644903,Veterans Colon.
+63644904,Henri Rey
+63644905,Paulsen
+63644907,Willemyns
+63644908,Fruits
+63644909,Westland Shopping
+63646184,Peterbos
+63647408,Veterans Colon.
+63647860,Escaut
+63647861,Ribaucourt
+63647862,Merchtem
+63647863,Westland Shopping
+63647901,Ribaucourt
+63647902,Escaut
+63647906,Pouchkine
+63647918,Pannenhuis
+63647919,Pouchkine
+63650349,Comte de Flandre
+63650350,Borne
+63650352,Duchesse Brabant
+63650354,Savonnerie
+63650400,Duchesse Brabant
+63650402,Borne
+63650403,Comte de Flandre
+63693928,Petit Sablon
+63693929,Royale
+63693930,Trone
+63693963,Trone
+63693964,Ducale
+63693965,Royale
+63693966,Grand Sablon
+63694502,Saint-Jean
+63694503,Grand Sablon
+63694529,Science
+63694571,Saint-Jean
+63694572,Plattesteen
+63694576,Science
+63694707,Luxembourg
+63694708,Parnasse
+63694709,Blyckaerts
+63694781,Blyckaerts
+63694782,Parnasse
+63696314,Cim. d'Ixelles
+63696358,Cim. d'Ixelles
+63697101,Bourse
+63697103,Germoir
+63697104,Rodin
+63697105,Delporte
+63697106,Etterbeek Gare
+63697107,Thys
+63697108,Relais
+63697109,Arcades
+63697110,Keym
+63697111,Vander Elst
+63697112,Ortolans
+63697113,Les 3 Tilleuls
+63697147,Miraval
+63697148,Miraval
+63697149,Wiener
+63697151,Wiener
+63697155,Les 3 Tilleuls
+63697156,Ortolans
+63697157,Vander Elst
+63697158,Keym
+63697159,Arcades
+63697160,Relais
+63697162,Thys
+63697163,Etterbeek Gare
+63697164,Delporte
+63697165,Rodin
+63697166,Germoir
+63697167,Luxembourg
+63719327,Heros
+63719360,Globe
+63719361,Globe
+63719986,Drogenbos-Shop.
+63720036,Drogenbos-Shop.
+63721186,Bollinckx
+63721190,Mozart
+63721191,Mozart
+63721227,Bollinckx
+63721230,Ceria
+63722434,Heros
+63723292,Egide van Ophem
+63723293,Wagon
+63723295,Carrefour Stalle
+63723297,Carrefour Stalle
+63723298,Eggergat
+63723299,Eggergat
+63723328,Wagon
+63723329,Egide van Ophem
+63723339,Pathe
+63723340,Pathe
+63727025,Dorent
+63727062,Dorent
