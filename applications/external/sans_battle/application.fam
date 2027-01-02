@@ -4,10 +4,11 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     entry_point="sans_battle_app",
     stack_size=2 * 1024,
-    fap_category="Games",
     sources=["sans_battle.c"],
     fap_icon="sans_battle_icon.png",
+    fap_category="Games",
+    fap_author="Tihon-source",
+    fap_weburl="https://github.com/Tihon-source/flipper-sans-battle",
     fap_version="1.0",
     fap_description="Undertale Sans boss fight demake",
-    fap_author="Tihon-source",
 )

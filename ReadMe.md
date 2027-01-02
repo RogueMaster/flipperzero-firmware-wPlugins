@@ -85,6 +85,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [wM-Buster v2.3.0 (By navysuntum)](https://github.com/navysuntum/wmbuster/commit/9be94d3) adds meter type filters
 - Fixed: [Bitchat v0.6 (By Rune)](https://github.com/runestone74/flipper-bitchat-stock/commit/d8b7b267591a036793ca961df56d2f959b4784fe) checks app state allocation at startup with the fix from v0.6.1
 - Updated: [Metroflip v2.1-beta.1 (By luu176)](https://github.com/luu176/Metroflip)
+- Added: [Sans Battle v1.0 (By Tihon-source)](https://github.com/Tihon-source/flipper-sans-battle)
 
 <a name="release"></a>
 
@@ -382,6 +383,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Roulette v1.0 (By thecoolguy2001)](https://github.com/thecoolguy2001/flipper-roulette) | `Games` |
 | [Rubiks Cube Scrambler v1.4 (By RaZeSloth)](https://github.com/RaZeSloth/flipperzero-rubiks-cube-scrambler) | `Games` |
 | [Rush Hour v0.1.9 (By Endika)](https://github.com/Endika/flipper-tutu) | `Games` |
+| [Sans Battle v1.0 (By Tihon-source)](https://github.com/Tihon-source/flipper-sans-battle) | `Games` |
 | [Scorched Tanks v1.4 (By jasniec)](https://github.com/jasniec/flipper-scorched-tanks-game) | `Games` |
 | [Secret Toggle (By nostrumuva)](https://github.com/nostrumuva/secret_toggle) | `Games` |
 | [Signalmon v1.3 (By jono270)](https://github.com/jono270/Signalmon) - Collect creatures from compatible NFC, RFID, infrared and receive-only Sub-GHz signals | `Games` |
