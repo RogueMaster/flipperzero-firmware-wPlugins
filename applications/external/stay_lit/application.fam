@@ -1,0 +1,14 @@
+App(
+    appid="stay_lit",
+    name="Stay Lit",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="stay_lit_app",
+    stack_size=2 * 1024,
+    fap_icon_assets="images",
+    fap_icon="stay_lit.png",
+    fap_category="Tools",
+    fap_author="pandather",
+    fap_weburl="https://github.com/pandather/StayLit",
+    fap_version="1.0",
+    fap_description="Turns the flipper into a reading light. Tap the middle button to toggle, hold up or down to sweep the brightness, hold the middle button to hide the hint, hold back to leave.",
+)

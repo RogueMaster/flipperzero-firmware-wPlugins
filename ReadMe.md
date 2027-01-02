@@ -91,6 +91,7 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [FlipNote v1.1 (By morty517)](https://github.com/flipperdevices/flipper-application-catalog/pull/1569) fixes file corruption and adds unsaved-change prompts
 - Updated: [Rabalux 550 v2.3 (By orbman7)](https://github.com/orbman7/rabalux-550) queues quick presses and displays estimated lamp settings
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/20) reads NTAG21x user data and reopens saved dumps
+- Added: [StayLit v1.0 (By pandather)](https://github.com/pandather/StayLit) turns the screen into a reading light with adjustable brightness
 
 <a name="release"></a>
 
@@ -1176,6 +1177,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [SSH Runner v0.3 (By SeanChangX)](https://github.com/SeanChangX/flipper-ssh-runner) `Req: ESP32-S3 + W5500 with SSH Runner firmware` - SSH keys stored on the Flipper SD card. | `GPIO/ESP32` |
 | [SSTV TX v1.16 (By k4n3d4-sh0t4r0)](https://github.com/k4n3d4-sh0t4r0/Flipper-SSTV) - Transmit slow-scan TV images | `Sub-GHz` |
 | [Staff Time Clock v2.16 (By vladpereverzyev)](https://github.com/vladpereverzyev/flipper-staff-time-clock) | `Tools` |
+| [StayLit v1.0 (By pandather)](https://github.com/pandather/StayLit) - Dimmable backlight for reading | `Tools` |
 | [Step Seq v0.3 (By rseufert)](https://github.com/rseufert/step_seq) - Melody and drum sequencer | `Media` |
 | [Stopwatch v1.0 (By bergr22)](https://github.com/bergr22/Stopwatch-Flipper) | `Tools` |
 | [StroboMeter v2.0 (By LeanderJDev)](https://github.com/LeanderJDev/FlipperStroboMeterApp) - Stroboscopic frequency measurement | `GPIO` |
