@@ -35,5 +35,4 @@ Install [uFBT - micro Flipper Build Tool](https://github.com/flipperdevices/flip
 
 ## Installing
 
-Drop the compiled `servotesterapp.fap` from `./dist` into `/ext/apps/GPIO/` on the flipper. 
-
+On RogueMaster, install `servotester2.fap` in `/ext/apps/GPIO/Testers/`.

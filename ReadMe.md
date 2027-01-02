@@ -92,6 +92,10 @@ This software is for experimental purposes only and is not meant for any illegal
 - Updated: [Rabalux 550 v2.3 (By orbman7)](https://github.com/orbman7/rabalux-550) queues quick presses and displays estimated lamp settings
 - Updated: [Proxmark5 v1.0.1 (By Rfid Research Group)](https://github.com/RfidResearchGroup/Proxmark5_FlipperZero_FAP/pull/20) reads NTAG21x user data and reopens saved dumps
 - Added: [StayLit v1.0 (By pandather)](https://github.com/pandather/StayLit) turns the screen into a reading light with adjustable brightness
+- Updated: [Analog Clock v1.4 (By scrolltex)](https://github.com/xMasterX/all-the-plugins/tree/dev/apps_source_code/flipper_analog_clock) (Version Only)
+- Updated: [Servo Tester 2 v1.0 (By mhasbini)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/ServoTesterApp) (Version Only)
+- Updated: [LIDAR Emulator v0.3 (By regaly)](https://github.com/xMasterX/all-the-plugins/tree/dev/non_catalog_apps/lidar_emulator) (Version Only)
+- Sub-GHz: [Fix duplicate RPC confirmations](https://github.com/DarkFlippers/unleashed-firmware/commit/30d939d52fb02ebbbf1aabe743dfb573f45fc6ee) that could cause a crash and handle a combined button press and release as a single tap
 
 <a name="release"></a>
 
@@ -470,7 +474,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Amiibo Emulator v1.3 (By Soap-n-Cartridge)](https://github.com/Soap-n-Cartridge/flipper_amiibo) | `NFC` |
 | [AmiiTool v0.3 (By Firefox2100)](https://github.com/Firefox2100/ami_tool) `Req: key_retail.bin on SD card /nfc/assets` | `NFC` |
 | [Amusement IC v0.1 (By object-Object)](https://github.com/object-Object/flip_aic) | `NFC` |
-| [Analog Clock v1.2 (By scrolltex)](https://github.com/scrolltex/flipper_analog_clock) | `Tools` |
+| [Analog Clock v1.4 (By scrolltex)](https://github.com/scrolltex/flipper_analog_clock) | `Tools` |
 | [Analog Output v0.1 (By jamisonderek)](https://github.com/jamisonderek/flipper-zero-tutorials/tree/main/gpio/dac) | `GPIO` |
 | [Android KB Bridge v0.5.8 (By andybeg)](https://github.com/andybeg/AndroidFlipperZeroKBD) | `Bluetooth` |
 | [Anim Previewer v1.0 (By H4W9)](https://github.com/H4W9/AnimationPreviewerFlipperApp) - Previews Dolphin animations | `Tools` |
@@ -884,7 +888,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Letter Beacon v1.0 (By nmrr)](https://github.com/nmrr/flipperzero-rfidbeacon) - RFID/NFC Morse code beacon | `RFID` |
 | [LG AC v1.0 (By xMasterX)](https://github.com/xMasterX/flipper_ac) | `Infrared/AC` |
 | [LGT ISP (SWD) v0.7 (By mkrasem / SimonE)](https://github.com/mkrasem/flipper_lgt_isp) `Req: LGT8F328P` | `GPIO` |
-| [LIDAR Emulator v0.2 (By regaly)](https://github.com/regaly/flipperzero-lidar_emulator) | `Infrared` |
+| [LIDAR Emulator v0.3 (By regaly)](https://github.com/regaly/flipperzero-lidar_emulator) | `Infrared` |
 | [Lightmeter v1.3 (By oleksiikutuzov)](https://github.com/oleksiikutuzov/flipperzero-lightmeter) - Ambient light meter `Req: BH1750/MAX44009` | `GPIO/Sensors` |
 | [Lightning Distance v0.1 (By HyperMuffin12)](https://github.com/HyperMuffin12/Flipper-Lightning-Distance) | `Tools` |
 | [Lishi HU66 v0.3 (By evillero)](https://github.com/evillero/lishi_hu66) - Lock decoding record keeper | `Tools` |
@@ -1135,7 +1139,7 @@ This software is for experimental purposes only and is not meant for any illegal
 | [Serial Chat v1.0 (By Osman Gokce)](https://github.com/osmangokc/flipper_serial_chat) | `GPIO` |
 | [Servo Tester+ v0.5 (By Enlighten Tech)](https://github.com/gbhobbytech/flipper-servo-tester) | `GPIO` |
 | [ServoMotor v1.0 (By alcdaniel)](https://github.com/alcdaniel/flipper-servo-tester-hw) | `GPIO` |
-| [ServoTester (2) v0.2 (By mhasbini)](https://github.com/mhasbini/ServoTesterApp) | `GPIO` |
+| [Servo Tester 2 v1.0 (By mhasbini)](https://github.com/mhasbini/ServoTesterApp) | `GPIO/Testers` |
 | [Servotester v1.2 (By spin7ion)](https://github.com/spin7ion/flipper-servotester) | `GPIO` |
 | [SH1106 Test v0.5 (By gbhobbytech & martinbogo)](https://github.com/gbhobbytech/ssd1306_test) `Req: SH1106 OLED` | `GPIO` |
 | [ShapShup v1.2 (By derskythe)](https://github.com/derskythe/flipperzero-shapshup) - Sub-GHz RAW signal viewer | `Sub-GHz` |
